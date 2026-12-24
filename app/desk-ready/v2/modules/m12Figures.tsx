@@ -121,11 +121,11 @@ function PromptPicture() {
       </div>
       {t(342, 14, 300, <b>A good prompt</b>)}
       <div style={abs(342, 36, 300, 112, { background: C.bubble, borderRadius: 14, fontFamily: UI, fontSize: 11.5, padding: "8px 12px", lineHeight: 1.6, whiteSpace: "normal" })}>
-        Write a {hl("short", "#e3f0ff")}, {hl("friendly", "#e8f5e9")} email {hl("to Rita at Oak Street Deli", C.warn)}. Her delivery has moved from {DELIVERY.was} {hl(`to ${DELIVERY.now}`, "#f3e5f5")}, arriving {hl(`between ${DELIVERY.time}`, "#f3e5f5")}. Say sorry.
+        Write a {hl("short", "#e3f0ff")}, {hl("friendly", "#e8f5e9")} email {hl("to Rita at Oak Street Deli", C.warn)}. Her delivery has moved from {DELIVERY.was} {hl(`to ${DELIVERY.now}`, "#f3e5f5")}, arriving {hl(DELIVERY.between, "#f3e5f5")}. Say sorry.
       </div>
       <div style={abs(342, 160, 300, 122, { border: `1px solid ${C.line}`, borderRadius: 8, fontFamily: UI, fontSize: 10.5, color: C.text2, padding: "10px 12px", lineHeight: 1.55 })}>
         <div>Hi Rita,</div>
-        <div style={{ marginTop: 6 }}>Your delivery has moved to {DELIVERY.now}. It will arrive between {DELIVERY.wrongTime}.</div>
+        <div style={{ marginTop: 6 }}>Your delivery has moved to {DELIVERY.now}. It will arrive {DELIVERY.wrongBetween}.</div>
         <div style={{ marginTop: 6 }}>Sorry for any inconvenience.</div>
       </div>
     </>

@@ -43,7 +43,7 @@ export const MAIL_DELIVERY: Message = msg({
   from: P.sarah,
   subject: "Oak Street Deli delivery",
   time: min(8),
-  body: `Hi Jordan,\n\nCould you let Rita Fenwick at Oak Street Deli know that her delivery has moved from ${DELIVERY.was} to ${DELIVERY.now}? It will arrive between ${DELIVERY.time}. A van is off the road.\n\nKeep it short and friendly, and say sorry. Use Copilot to draft it if you like.\n\nThanks,\nSarah`,
+  body: `Hi Jordan,\n\nCould you let Rita Fenwick at Oak Street Deli know that her delivery has moved from ${DELIVERY.was} to ${DELIVERY.now}? It will arrive ${DELIVERY.between}. A van is off the road.\n\nKeep it short and friendly, and say sorry. Use Copilot to draft it if you like.\n\nThanks,\nSarah`,
 });
 
 /* ── Lesson 3: asking it to explain a formula ──────────────────────── */

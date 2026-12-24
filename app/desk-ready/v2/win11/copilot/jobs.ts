@@ -6,6 +6,8 @@
  * them: the lesson is to check. Pure data and pure functions. No real AI,
  * no network, ever. */
 
+import { addDays, practiceDay, workdayName } from "../outlook/cal";
+
 export interface JobPart {
   id: string;
   /** How a check names it when it is missing: "who it is to". */
@@ -43,8 +45,23 @@ const NOTE_WORDS = ["forklift", "hi-vis", "locker", "gate b", "stock count", "la
 export const HARLOW_SAID = "01632 960 525";
 export const HARLOW_REAL = "01632 960 552";
 
+/** The two days of Sarah's delivery change, from the practice day: the next
+ *  Thursday after it, moved to the Friday after that, so both always come
+ *  after the email that asks for them (on the same calendar as the inbox).
+ *  A week on when either is Christmas Day, Boxing Day or New Year's Day. */
+export function deliveryDays(now: number): { was: string; now: string } {
+  const shut = (t: number) => {
+    const d = new Date(t);
+    return d.getMonth() === 11 ? d.getDate() === 25 || d.getDate() === 26 : d.getMonth() === 0 && d.getDate() === 1;
+  };
+  const day = practiceDay(now);
+  let thu = addDays(day, ((4 - new Date(day).getDay() + 7) % 7) || 7);
+  while (shut(thu) || shut(addDays(thu, 1))) thu = addDays(thu, 7);
+  return { was: workdayName(thu), now: workdayName(addDays(thu, 1)) };
+}
+
 /** Sarah's delivery change for Oak Street Deli, and what Copilot gets wrong. */
-export const DELIVERY = { was: "Thursday 10 December", now: "Friday 11 December", time: "8am to 10am", wrongTime: "9am to 11am" };
+export const DELIVERY = { ...deliveryDays(Date.now()), time: "8am to 10am", wrongTime: "9am to 11am", between: "between 8am and 10am", wrongBetween: "between 9am and 11am" };
 
 /** The formula Lesson 3 explains, and the counting formulas. */
 export const SUMIF_FORMULA = '=SUMIF(A2:A9,"Harlow Packaging",D2:D9)';
@@ -103,7 +120,7 @@ const DELIVERY_GOOD = [
   "",
   "Hi Rita,",
   "",
-  `I hope you're well. I'm writing to let you know that your delivery from Northfield Supplies has moved from ${DELIVERY.was} to ${DELIVERY.now}. It will arrive between ${DELIVERY.wrongTime}.`,
+  `I hope you're well. I'm writing to let you know that your delivery from Northfield Supplies has moved from ${DELIVERY.was} to ${DELIVERY.now}. It will arrive ${DELIVERY.wrongBetween}.`,
   "",
   "Sorry for any inconvenience, and thank you for your understanding.",
   "",
@@ -154,7 +171,7 @@ export const JOBS: Record<string, Job> = {
     is: (p) => /deliver/.test(p),
     parts: [
       { id: "who", label: "who it is to (Rita at Oak Street Deli)", re: /rita|oak street/ },
-      { id: "day", label: "the new day (Friday 11 December)", re: /friday/ },
+      { id: "day", label: `the new day (${DELIVERY.now})`, re: /friday/ },
       { id: "time", label: "the time (8am to 10am)", re: /\b8(:00)?\s*(am|a\.m\.)?\s*(to|-|until|till|and|\u2013)\s*10(?![0-9])|\b8-10\b/ },
       { id: "tone", label: "the tone (friendly, or polite)", re: /friendly|polite|warm|kind|apolog|sorry|professional|cheerful/ },
       { id: "short", label: "how long (short)", re: /short|brief|concise|few lines|quick|not long/ },

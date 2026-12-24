@@ -17,7 +17,7 @@ import { findByPath, type SimFs } from "../win11/fs";
 import type { SendPreview } from "../win11/types";
 import { andList, asSent, heldSay, lastHeld, sentReason, type ComposeSpec, type Sent } from "./m1Checks";
 import { cellAt, diskBook, evs, of, openBook, sheetOf } from "./xlChecks";
-import { COUNT_WRONG, SUMMARY_FAULTS } from "../win11/copilot/jobs";
+import { COUNT_WRONG, JOBS, SUMMARY_FAULTS, partsIn } from "../win11/copilot/jobs";
 import { prompts, replyTo } from "../win11/copilot/cpState";
 import * as D from "./m12Data";
 
@@ -130,11 +130,17 @@ function heldOr(ctx: StepCtx): CheckResult {
 
 /* ── Lesson 2: asking it to draft an email ─────────────────────────── */
 
-/** Step 1: the vague prompt most people try first. */
+/** Has Sarah's delivery email been opened: in this step, or before a
+ *  reload (Outlook keeps it read)? */
+const readDelivery = (ctx: StepCtx) => of(ctx, "mailOpened").some((e) => e.id === D.MAIL_DELIVERY.id) || ctx.mail?.messages.some((m) => m.id === D.MAIL_DELIVERY.id && !m.unread) === true;
+
+/** Step 1: read Sarah's email, then the vague prompt most people try first. */
 export function vagueStep() {
   return (ctx: StepCtx): CheckResult => {
     const asks = asksFor(ctx, "m12-delivery");
-    if (asks.some((a) => replied(ctx, a.replyId)) || (!asks.length && inChats(ctx, "m12-delivery", false))) return pass();
+    if (asks.some((a) => replied(ctx, a.replyId)) || (!asks.length && inChats(ctx, "m12-delivery", false))) {
+      return readDelivery(ctx) ? pass() : pending(`That is the general email you get without the details. Now read Sarah's email in Outlook, "${D.MAIL_DELIVERY.subject}": it has the details the next step needs.`);
+    }
     if (asks.length) return pending();
     if (lastOff(ctx)) return pending(OFF_NUDGE);
     return pending();
@@ -251,8 +257,35 @@ export function countStep() {
     if (!didAsk) return pending("Ask Copilot for the formula first: the step is about checking what it gives you.");
     if (num(g5.value) !== D.ON_HOLD) return pending(`G5 shows ${g5.value}. Count the Hold rows yourself: there are ${D.ON_HOLD}. Check which column the formula looks in.`);
     if (!disk?.formula || num(disk.value) !== D.ON_HOLD) return pending(`G5 shows ${D.ON_HOLD}. Save the workbook (Ctrl+S).`);
+    if (!checkedCopilot(ctx)) {
+      const asks = asksFor(ctx, "m12-count-hold");
+      if (asks.length && !asks.some((a) => replied(ctx, a.replyId))) return pending();
+      return pending(`Your formula was in G5 before Copilot answered. Now test Copilot's: which column does ${COUNT_WRONG} look in, and is that where the Status is? Put it in G5 and see what it shows.`);
+    }
     return pass();
   };
+}
+
+/** Did the learner deal with Copilot's own formula, not just keep one they
+ *  had already: a change to G5 after its answer, or telling it which column
+ *  the Status is in. After a reload the step's events are gone, so the
+ *  saved workbook's time, or a prompt naming the column, stands in. */
+function checkedCopilot(ctx: StepCtx): boolean {
+  const all = evs(ctx);
+  const asks = asksFor(ctx, "m12-count-hold");
+  const named = (p: string) => partsIn(JOBS["m12-count-hold"], p, []).has("colE");
+  if (asks.some((a) => named(a.prompt))) return true;
+  const replies = new Set(asks.map((a) => a.replyId));
+  const at = all.findIndex((e) => e.type === "copilotReplied" && replies.has(e.msgId));
+  if (at >= 0) return all.slice(at + 1).some((e) => e.type === "cellEdited" && e.sheet === D.INVOICE_SHEET && e.addr === "G5");
+  if (asks.length) return false;
+  const c = ctx.copilot;
+  if (!c) return false;
+  const mine = prompts(c).filter((p) => p.job === "m12-count-hold");
+  if (mine.some((p) => named(p.text))) return true;
+  const first = mine.map((p) => replyTo(c, p.id)?.at).find((t): t is number => typeof t === "number");
+  const file = ctx.fs ? findByPath(ctx.fs as SimFs, D.INVOICE_LOG) : undefined;
+  return first !== undefined && !!file && file.modified > first;
 }
 
 /* ── Lesson 4: checking what it wrote ──────────────────────────────── */

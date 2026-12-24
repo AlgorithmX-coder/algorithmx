@@ -4,7 +4,7 @@ import type { SimStep } from "../shell/types";
 import { EXCEL_ACTIONS } from "../win11/excel/perform";
 import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { COPILOT_ACTIONS, codeIn } from "../win11/copilot/perform";
-import { COUNT_RIGHT, COUNT_WRONG, NOTES_TEXT, SUMIF_FORMULA } from "../win11/copilot/jobs";
+import { COUNT_RIGHT, COUNT_WRONG, NOTES_TEXT, SUMIF_FORMULA, deliveryDays } from "../win11/copilot/jobs";
 import type { ScreenWin } from "../win11/screen";
 import * as D from "./m12Data";
 import { M12_DO, M12_SIM_STEPS } from "./m12Steps";
@@ -108,14 +108,14 @@ describe("Lesson 2: drafting an email", () => {
     const l = lesson("m12-draft-good");
     l.ask("Write an email to Rita at Oak Street Deli about her delivery moving to Friday");
     expectPending(l.judge(), /the time \(8am to 10am\)/);
-    l.ask(`Write a short, friendly email to Rita at Oak Street Deli. Her delivery has moved to ${D.DELIVERY.now}, between ${D.DELIVERY.time}. Say sorry.`);
+    l.ask(`Write a short, friendly email to Rita at Oak Street Deli. Her delivery has moved to ${D.DELIVERY.now}, ${D.DELIVERY.between}. Say sorry.`);
     expectPass(l.judge());
   });
   const RITA = { to: [D.ADDR.rita], subject: "Change to your delivery day" };
-  const good = `Hi Rita,\n\nYour delivery has moved from ${D.DELIVERY.was} to ${D.DELIVERY.now}. It will arrive between ${D.DELIVERY.time}.\n\nSorry for any inconvenience.\n\nKind regards,\nJordan`;
+  const good = `Hi Rita,\n\nYour delivery has moved from ${D.DELIVERY.was} to ${D.DELIVERY.now}. It will arrive ${D.DELIVERY.between}.\n\nSorry for any inconvenience.\n\nKind regards,\nJordan`;
   it("refuses each careless send by name", () => {
     expect(deliveryReason(sent({ ...RITA, ownBody: good.replace("Jordan", "[Your Name]") }))).toMatch(/\[Your Name\]/);
-    expect(deliveryReason(sent({ ...RITA, ownBody: good.replace(D.DELIVERY.time, D.DELIVERY.wrongTime) }))).toMatch(/Check the time/);
+    expect(deliveryReason(sent({ ...RITA, ownBody: good.replace(D.DELIVERY.between, D.DELIVERY.wrongBetween) }))).toMatch(/Check the time/);
     expect(deliveryReason(sent({ ...RITA, ownBody: good.replace(`to ${D.DELIVERY.now}`, "to Saturday 12 December") }))).toMatch(/Check the day/);
     expect(deliveryReason(sent({ ...RITA, ownBody: "Here's a draft you can use:\n\n" + good }))).toMatch(/Copilot's own words/);
     expect(deliveryReason(sent({ ...RITA, ownBody: "Dear [Customer Name],\n\nI wanted to provide you with an update regarding your recent delivery. [Insert details about the delivery here.]" }))).toMatch(/first, vague draft/);
@@ -273,12 +273,12 @@ describe("Module 12: Send keeps a wrong email back, draft open", () => {
   });
 
   const RITA = { to: [D.ADDR.rita], subject: "Change to your delivery day" };
-  const GOOD = `Hi Rita,\n\nYour delivery has moved from ${D.DELIVERY.was} to ${D.DELIVERY.now}. It will arrive between ${D.DELIVERY.time}.\n\nSorry for any inconvenience.\n\nKind regards,\nJordan`;
+  const GOOD = `Hi Rita,\n\nYour delivery has moved from ${D.DELIVERY.was} to ${D.DELIVERY.now}. It will arrive ${D.DELIVERY.between}.\n\nSorry for any inconvenience.\n\nKind regards,\nJordan`;
   it("Rita: a gap, the wrong time or Copilot's chatter is kept back; put right, it goes and passes", () => {
     const why = hold("m12-draft-send", draft({ ...RITA, ownBody: GOOD.replace("Jordan", "[Your Name]") }))!;
     expect(why).toMatch(/^Not sent yet\. The email still has "\[Your Name\]" in it/);
     expectFail(judgeEv("m12-draft-send", heldEv(why)), /^Not sent yet/);
-    expect(hold("m12-draft-send", draft({ ...RITA, ownBody: GOOD.replace(D.DELIVERY.time, D.DELIVERY.wrongTime) }))).toMatch(/^Not sent yet\. Check the time/);
+    expect(hold("m12-draft-send", draft({ ...RITA, ownBody: GOOD.replace(D.DELIVERY.between, D.DELIVERY.wrongBetween) }))).toMatch(/^Not sent yet\. Check the time/);
     expect(hold("m12-draft-send", draft({ ...RITA, ownBody: "Here's a draft you can use:\n\n" + GOOD }))).toMatch(/^Not sent yet\. The email still starts with Copilot's own words/);
     expect(hold("m12-draft-send", draft({ to: [D.ADDR.danielPrice], subject: "x", ownBody: GOOD }))).toMatch(/^Not sent yet\. This would go to .*, not Rita\..*put Rita Fenwick .* in To\.$/);
     const good = draft({ ...RITA, ownBody: GOOD });
@@ -337,5 +337,99 @@ describe("Module 12 in the practice Outlook: a wrong email is not sent; Do it fo
     expect(sends()).toBe(1);
     expect(drafts()).toHaveLength(0);
     expectPass(l.judge());
+  });
+});
+
+/* ── Tester's report, 24 Dec ───────────────────────────────────────── */
+
+describe("UAT 24 Dec: Module 12", () => {
+  const opened = (l: ReturnType<typeof lesson>) => [...l.log, { type: "mailOpened", id: D.MAIL_DELIVERY.id, subject: D.MAIL_DELIVERY.subject, folder: "inbox", t: 999 }] as unknown as SimEvent[];
+
+  it("L2 step 1: the vague prompt alone waits for Sarah's email to be read; read, it passes", () => {
+    const l = lesson("m12-draft-vague");
+    expectPending(l.judge({ raw: l.log }));
+    l.ask("Write an email about a delivery change");
+    expectPending(l.judge({ raw: l.log }), /read Sarah's email in Outlook, "Oak Street Deli delivery"/);
+    expectPass(l.judge({ raw: opened(l) }));
+    /* read first, then asked: passes too; read but not asked: still waits */
+    const r = lesson("m12-draft-vague");
+    expectPending(r.judge({ raw: opened(r) }));
+    r.ask("Write an email about a delivery change");
+    expectPass(r.judge({ raw: opened(r) }));
+  });
+
+  it("L2: the delivery days always come after the practice day, Thursday to Friday, never on a bank holiday", () => {
+    expect(deliveryDays(new Date(2026, 10, 30, 10).getTime())).toEqual({ was: "Thursday 3 December", now: "Friday 4 December" });
+    expect(deliveryDays(new Date(2026, 11, 3, 10).getTime())).toEqual({ was: "Thursday 10 December", now: "Friday 11 December" });
+    expect(deliveryDays(new Date(2026, 11, 2, 23, 59).getTime())).toEqual({ was: "Thursday 3 December", now: "Friday 4 December" });
+    /* the tester's Saturday 19 December: not Christmas Day, not New Year's Day */
+    expect(deliveryDays(new Date(2026, 11, 19, 10).getTime())).toEqual({ was: "Thursday 7 January", now: "Friday 8 January" });
+    for (let d = 0; d < 60; d++) {
+      const t = new Date(2026, 10, 1 + d, 9).getTime();
+      const { was, now } = deliveryDays(t);
+      expect(was).toMatch(/^Thursday /);
+      expect(now).toMatch(/^Friday /);
+      expect(was).not.toMatch(/^Thursday (25|26) December|^Thursday 1 January/);
+    }
+  });
+
+  it("L2: the email, Copilot's draft and the marking use the same days, and say 'between 8am and 10am'", () => {
+    expect(D.MAIL_DELIVERY.body).toContain(`from ${D.DELIVERY.was} to ${D.DELIVERY.now}? It will arrive between 8am and 10am.`);
+    const l = lesson("m12-draft-good");
+    l.ask(`Write a short, friendly email to Rita at Oak Street Deli. Her delivery has moved from ${D.DELIVERY.was} to ${D.DELIVERY.now}, ${D.DELIVERY.between}. Say sorry.`);
+    const reply = l.get().copilot.chats[0].msgs[1].text;
+    expect(reply).toContain(`from ${D.DELIVERY.was} to ${D.DELIVERY.now}. It will arrive between 9am and 11am.`);
+    expect(reply).not.toMatch(/between \d+am to/);
+  });
+
+  it("L3 step 3: a right formula saved before asking is not credited until Copilot's own is tested; tried and put right, it passes", () => {
+    const l = lesson("m12-formula-count");
+    l.type("G5", COUNT_RIGHT);
+    l.save();
+    expectPending(l.judge(), /Ask Copilot for the formula first/);
+    l.ask("Write me an Excel formula that counts how many invoices are on hold.");
+    expectPending(l.judge(), /before Copilot answered.*which column does .*COUNTIF\(D2:D9.* look in/);
+    /* saving again with nothing changed is not testing it */
+    l.save();
+    expectPending(l.judge(), /before Copilot answered/);
+    /* Copilot's formula tried in G5: 0, then put right and saved */
+    const reply = l.get().copilot.chats[0].msgs[1];
+    l.ctl.copilot.copy(l.cp, reply.id, codeIn(reply.text));
+    l.click("G5");
+    l.ctl.excel.paste(l.xl());
+    expectPending(l.judge(), /Status column/);
+    l.type("G5", COUNT_RIGHT);
+    /* the saved copy already holds the right one */
+    expectPass(l.judge());
+  });
+
+  it("L3 step 3: asked first, Copilot's wrong formula typed in and saved is still refused", () => {
+    const l = lesson("m12-formula-count");
+    l.ask("formula to count how many invoices are on hold");
+    l.type("G5", COUNT_WRONG);
+    l.save();
+    expectFail(l.judge(), /column D/);
+  });
+
+  it("L3 step 3: after a reload, a workbook saved after Copilot answered passes; one saved before it waits", () => {
+    const l = lesson("m12-formula-count");
+    l.ask("formula to count how many invoices are on hold");
+    const at = l.get().copilot.chats[0].msgs[1].at;
+    l.type("G5", COUNT_RIGHT);
+    l.save();
+    const fs = l.get().fs;
+    const file = Object.values(fs.nodes).find((n) => n.name === "Invoice log December.xlsx")!;
+    const after = { ...fs, nodes: { ...fs.nodes, [file.id]: { ...file, modified: at + 60_000 } } };
+    const before = { ...fs, nodes: { ...fs.nodes, [file.id]: { ...file, modified: at - 60_000 } } };
+    expectPass(l.judge({ raw: [], fs: after }));
+    expectPending(l.judge({ raw: [], fs: before }), /before Copilot answered/);
+  });
+
+  it("L5 step 3 starts with nothing on the clipboard: Ravi's email from step 2 is gone", () => {
+    expect(kit(seedFor("m12-never-password")).get().clip).toEqual({ kind: "text", text: D.STOCK_CLIP });
+    const s3 = step("m12-never-which");
+    expect(s3.seed).toBeTruthy();
+    expect(s3.seed?.needs?.copilot?.clip).toBeUndefined();
+    expect(kit(s3.seed).get().clip).toBeNull();
   });
 });

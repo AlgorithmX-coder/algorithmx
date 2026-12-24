@@ -16,6 +16,7 @@ import { docIssues, type Issue } from "./spell";
 import type { WordState } from "./state";
 import { WI } from "./wdIcons";
 import { opensAbove } from "./pickPlace";
+import { textScroll } from "./textFit";
 
 /* ---------- page geometry (96 px to the inch) ---------- */
 
@@ -322,6 +323,30 @@ export function WordPage({ id, w }: { id: string; w: WordState }) {
       window.removeEventListener("resize", on);
     };
   }, [placeComments, doc.comments.length]);
+
+  /* A window narrower than the page (snapped beside another): each time its
+   * width changes, the page is scrolled across so the text shows whole. */
+  const fitKey = `${w.zoom}|${box.w}|${box.m.l}|${box.m.r}`;
+  useEffect(() => {
+    const canvas = zoomRef.current?.closest<HTMLElement>(".wd-canvas");
+    if (!canvas || typeof ResizeObserver === "undefined") return;
+    let seen = -1;
+    const fit = () => {
+      const view = canvas.clientWidth;
+      const sheet = canvas.querySelector<HTMLElement>(".wd-sheet");
+      if (view === seen || !sheet) return;
+      seen = view;
+      const cb = canvas.getBoundingClientRect();
+      const ratio = canvas.offsetWidth / (cb.width || 1);
+      const k = w.zoom / 100;
+      const left = canvas.scrollLeft + (sheet.getBoundingClientRect().left - cb.left) * ratio + box.m.l * k;
+      canvas.scrollLeft = textScroll(left, (box.w - box.m.l - box.m.r) * k, view, canvas.scrollWidth - view);
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(canvas);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
 
   /* ----- the model's selection, drawn by the browser ----- */
   const rootFor = useCallback((z: Zone) => (z === "body" ? flowRef.current : hfRef.current), []);

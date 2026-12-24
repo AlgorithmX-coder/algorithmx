@@ -4,6 +4,7 @@ import type { ModuleDefV2 } from "../shell/types";
 import { BRAND } from "../shell/tokens";
 import { CopilotFigure, FormulaFigure, NeverFigure, PromptFigure, SummaryFigure } from "./m12Figures";
 import { CHECK_DO, DRAFT_DO, FORMULA_DO, GOOD_BAD_DO, NEVER_DO } from "./m12Steps";
+import { DELIVERY } from "../win11/copilot/jobs";
 
 /* Module 12, v2: AI as your assistant. A nervous new starter learns, by
  * doing it on the practice computer with a practice copy of the work
@@ -37,7 +38,7 @@ const m12: ModuleDefV2 = {
       term: "Prompt",
       what: "What you type into an AI assistant: the job you want done, and everything it needs to know to do it well.",
       key: "Enter",
-      example: "Write a short, friendly email to Rita at Oak Street Deli. Her delivery has moved to Friday 11 December, between 8am and 10am. Say sorry.",
+      example: `Write a short, friendly email to Rita at Oak Street Deli. Her delivery has moved to ${DELIVERY.now}, ${DELIVERY.between}. Say sorry.`,
       returns: "A first draft you can use, once you have checked it. A vague prompt gets a vague draft. That is what this module teaches.",
     },
     outcomes: ["Open the work Copilot and know it by its shield", "Give it the jobs it does well, and catch it when it sounds sure and is wrong", "Ask for an email with who, what, when, tone and length, and fix the draft before it goes", "Have a formula explained, prove you understand it, and test a formula it writes", "Check a summary against its source, and keep names, bank details and passwords out of every prompt"],
@@ -165,7 +166,7 @@ const m12: ModuleDefV2 = {
           h: "What a good prompt says",
           body: ["Brief it like a colleague who knows nothing about it: who the email is to, what it needs to say (the real facts: days, times, numbers), how it should sound, and how long it should be."],
           figure: <PromptFigure focus={["who", "what", "tone"]} />,
-          good: [{ text: "Write a short, friendly email to Rita at Oak Street Deli. Her delivery has moved to Friday 11 December, between 8am and 10am. Say sorry.", note: "Who, what, when, tone, length." }],
+          good: [{ text: `Write a short, friendly email to Rita at Oak Street Deli. Her delivery has moved to ${DELIVERY.now}, ${DELIVERY.between}. Say sorry.`, note: "Who, what, when, tone, length." }],
           bad: [{ text: "Write an email about a delivery change", note: "It can only guess." }],
         },
         {
@@ -392,7 +393,7 @@ const m12: ModuleDefV2 = {
       {
         heading: "Ask clearly",
         entries: [
-          { code: "Who, what, when", what: "Who it is to, the real facts, the days and times.", example: "Rita at Oak Street Deli, Friday 11 December, 8am to 10am." },
+          { code: "Who, what, when", what: "Who it is to, the real facts, the days and times.", example: `Rita at Oak Street Deli, ${DELIVERY.now}, ${DELIVERY.time}.` },
           { code: "Tone and length", what: "How it should sound, and how long.", example: "Short, friendly, say sorry." },
           { code: "Give it the thing", what: "Paste the notes, add the file, copy the formula from the formula bar.", example: "Files, or type / in the box." },
           { code: "Say your columns", what: "For a formula, tell it where things are.", example: "Status is in column E." },
