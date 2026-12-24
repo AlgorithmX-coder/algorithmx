@@ -16,7 +16,10 @@ import awarenessStamps from "@/app/lib/contentStamps/cyber-awareness.json";
  * may point at a screen that has moved: the save is treated as none, and
  * the learner starts the unit from the top. Finished topics, cases and
  * modules are kept elsewhere (Progress, ProProgress, the desk list) and
- * are never touched by this. */
+ * are never touched by this.
+ *
+ * Any bulk write to the saved-place rows (ResumePoint, OpsResume, the desk2
+ * places) moves their saved time and silently cancels a restart still due. */
 
 const STAMPS: Record<ResumeCourse, StampFile> = {
   explorers: explorersStamps as StampFile,

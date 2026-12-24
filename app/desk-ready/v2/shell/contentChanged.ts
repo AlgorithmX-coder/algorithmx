@@ -8,7 +8,10 @@ import { resumeBeat } from "./beats";
  * the account's copy). A module whose content changed after that opens at
  * its first beat; how far the learner had reached, and the finished list,
  * are kept. A place saved before the time was kept has no time: it opens
- * where it was, as before. */
+ * where it was, as before.
+ *
+ * Any bulk write to the saved-place rows (ResumePoint, OpsResume, the desk2
+ * places) moves their saved time and silently cancels a restart still due. */
 
 const STAMPS = deskStamps as StampFile;
 
