@@ -29,6 +29,7 @@ import {
   resolveActiveChildProfileId,
   resetWeekProgress,
 } from "@/app/lib/progressService";
+import { heroesSavedScreen } from "@/app/lib/heroesContentChanged";
 
 /** Slug of the only product whose lesson player this hook currently drives. */
 const PRODUCT_SLUG = "cyber-heroes";
@@ -295,7 +296,7 @@ export async function getProgressionSnapshot(): Promise<ProgressionSnapshot> {
 
   const rows = await prisma.progress.findMany({
     where: { childProfileId, product: { slug: PRODUCT_SLUG } },
-    select: { week: true, xp: true, stars: true, completedAt: true, screen: true },
+    select: { week: true, xp: true, stars: true, completedAt: true, screen: true, updatedAt: true },
   });
 
   const weeks: ProgressionWeekSnapshot[] = rows.map((r) => ({
@@ -303,7 +304,8 @@ export async function getProgressionSnapshot(): Promise<ProgressionSnapshot> {
     xp: r.xp,
     stars: r.stars,
     completed: r.completedAt !== null,
-    screen: r.screen,
+    // No place to carry on from when the week changed since it was saved.
+    screen: heroesSavedScreen(r),
   }));
 
   return {

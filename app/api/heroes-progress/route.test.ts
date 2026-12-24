@@ -22,6 +22,7 @@ vi.mock("@/app/lib/progressService", () => ({
 }));
 
 import { DELETE, POST } from "./route";
+import heroesStamps from "@/app/lib/contentStamps/cyber-heroes.json";
 
 const URL_BASE = "http://localhost/api/heroes-progress";
 const post = (body: unknown, headers: Record<string, string> = {}) =>
@@ -81,5 +82,13 @@ describe("/api/heroes-progress", () => {
     expect(res.status).toBe(200);
     expect(m.resetWeekProgress).toHaveBeenCalledWith({ userId: "family-1", childProfileId: "child-1", productSlug: "cyber-heroes", week: 5 });
     expect((await DELETE(new Request(`${URL_BASE}?week=0`, { method: "DELETE" }))).status).toBe(400);
+  });
+
+  it("tells the merge when the week's saved place is older than the week's content", async () => {
+    await post({ week: 6, screen: 0, stars: 0, xp: 0, completed: false });
+    const { placeOutdated } = m.upsertProgress.mock.calls[0][0] as { placeOutdated: (d: Date) => boolean };
+    const changedAt = new Date(heroesStamps["6"].changedAt).getTime();
+    expect(placeOutdated(new Date(changedAt - 1000))).toBe(true);
+    expect(placeOutdated(new Date(changedAt + 1000))).toBe(false);
   });
 });
