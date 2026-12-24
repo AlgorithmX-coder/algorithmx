@@ -499,8 +499,8 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           title: "Fake candidates",
           tint: "crit",
           body: "A remote hire, or a contractor, who is not who they say they are.",
-          detail: "US authorities report that North Korean IT workers used stolen and fake identities to get remote jobs at more than 100 US companies, some using AI face-swapping in video interviews. KnowBe4, a security company, hired one in 2024 after four video interviews. His new laptop started loading malware at once; KnowBe4 says no data was lost.",
-          sources: [SOURCES.dojItWorkers, SOURCES.fbiItWorkers, SOURCES.knowbe4],
+          detail: "KnowBe4, a security company, hired a North Korean IT worker in 2024 after four video interviews. He used a stolen identity and an AI-altered photo, and his new laptop started loading malware at once. US authorities report the same scheme at more than 100 US companies.",
+          sources: [SOURCES.knowbe4, SOURCES.dojItWorkers],
         },
         {
           title: "Chatbots posing as support",
