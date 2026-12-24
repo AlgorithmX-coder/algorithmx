@@ -48,8 +48,8 @@ function seededOrder(n: number, seed: number): number[] {
  * them in the learner's account save (proSave.ts), so it resumes on any
  * device.
  *
- * A persistent outline rail (desktop) shows the four stages and the
- * learner's place, so it reads as a course, not a slideshow. */
+ * A contents rail (desktop) and a Contents sheet (phone) show the whole
+ * module and the learner's place, so it reads as a course, not a slideshow. */
 
 type StageKey = Exclude<LessonPhase, "intro" | "done">;
 const STAGES: { key: StageKey; label: string; sub: string; desc: string }[] = [
@@ -69,7 +69,7 @@ function StageIcon({ kind, size = 22 }: { kind: StageKey; size?: number }) {
   return <svg {...common}><path d="M12 3.5l7 2.6v5.3c0 4.2-3 6.9-7 8.4-4-1.5-7-4.2-7-8.4V6.1l7-2.6z" /><path d="M9 12l2 2 4-4.4" /></svg>;
 }
 
-/* --- the outline rail --- */
+/* --- the contents rail: status dots --- */
 function TickDot({ state }: { state: "done" | "current" | "upcoming" }) {
   /* All three share the SAME border-box footprint (20x20 incl. border) so
    * the ring diameters match down the column and the inner dot/tick sits
@@ -88,43 +88,133 @@ function TickDot({ state }: { state: "done" | "current" | "upcoming" }) {
   return <span style={{ ...ring, border: `1.5px solid ${T.edge}` }} />;
 }
 
-function Rail({ phase, learnIdx, learnCount, onGo }: { phase: LessonPhase; learnIdx: number; learnCount: number; onGo: (p: LessonPhase) => void }) {
-  const idx = STAGE_ORDER.indexOf(phase as (typeof STAGE_ORDER)[number]);
+/* --- the module's contents ---
+ * The whole module as a list: every topic (finished ones ticked), each one a
+ * link, as on the module page; the open topic expanded into its four stages
+ * and its Learn ideas named by their headings. Stages and ideas the learner
+ * has reached are links; the rest are shown dimmer. The same list is the
+ * desktop rail and the phone's Contents sheet. */
+export type ContentsTopic = { title: string; done: boolean; started: boolean };
+
+function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, onTopic, headingId }: {
+  topics: ContentsTopic[];
+  current: number;
+  phase: LessonPhase;
+  learnIdx: number;
+  ideas: string[];
+  onGo: (p: StageKey) => void;
+  onIdea: (k: number) => void;
+  onTopic?: (i: number) => void;
+  headingId?: string;
+}) {
+  const idx = STAGE_ORDER.indexOf(phase as StageKey);
   return (
-    <div style={{ position: "sticky", top: 22 }}>
-      <div style={{ fontFamily: T.mono, fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: T.faint, marginBottom: 16 }}>Your progress</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        {STAGES.map((s, i) => {
-          const state: "done" | "current" | "upcoming" = i < idx ? "done" : i === idx ? "current" : "upcoming";
-          const reached = i <= idx;
+    <nav className="pro-toc" aria-labelledby={headingId}>
+      <ol className="pro-toc-topics">
+        {topics.map((t, i) => {
+          if (i !== current) {
+            const inner = (
+              <>
+                <TickDot state={t.done ? "done" : "upcoming"} />
+                <span className="pro-toc-t"><span className="pro-toc-n">{i + 1}</span>{t.title}</span>
+                <span className="sr-only">{t.done ? ", done" : t.started ? ", started" : ""}</span>
+              </>
+            );
+            return (
+              <li key={i}>
+                {onTopic
+                  ? <button type="button" className="pro-toc-row" onClick={() => onTopic(i)}>{inner}</button>
+                  : <span className="pro-toc-row">{inner}</span>}
+              </li>
+            );
+          }
           return (
-            <div key={s.key}>
-              <button onClick={() => reached && onGo(s.key)} disabled={!reached}
-                style={{ display: "flex", alignItems: "center", gap: 11, width: "100%", textAlign: "left", background: "transparent", border: "none", padding: "7px 0", cursor: reached ? "pointer" : "default" }}>
-                <TickDot state={state} />
-                <span style={{ display: "flex", flexDirection: "column" }}>
-                  <span style={{ fontFamily: T.display, fontSize: 14.5, fontWeight: 700, color: state === "upcoming" ? T.faint : T.ink }}>{s.label}</span>
-                  <span style={{ fontSize: 11.5, color: state === "current" ? T.cyan : T.faint }}>{s.sub}</span>
-                </span>
-              </button>
-              {/* sub-steps for the multi-part Learn stage */}
-              {s.key === "learn" && i === idx && learnCount > 1 && (
-                <div style={{ marginLeft: 9, paddingLeft: 15, borderLeft: `1px solid ${T.edge}`, display: "flex", flexDirection: "column", gap: 5, padding: "4px 0 8px 15px" }}>
-                  {Array.from({ length: learnCount }, (_, k) => (
-                    <span key={k} style={{ fontSize: 12, fontFamily: T.mono, color: k === learnIdx ? T.cyan : k < learnIdx ? T.muted : T.faint }}>
-                      {k < learnIdx ? "✓ " : k === learnIdx ? "→ " : "• "}Idea {k + 1}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+            <li key={i} className="pro-toc-open" aria-current="true">
+              <span className="pro-toc-row" data-open="">
+                <TickDot state={t.done ? "done" : "current"} />
+                <span className="pro-toc-t"><span className="pro-toc-n">{i + 1}</span>{t.title}</span>
+              </span>
+              <ol className="pro-toc-stages">
+                {STAGES.map((s, si) => {
+                  const state: "done" | "current" | "upcoming" = si < idx ? "done" : si === idx ? "current" : "upcoming";
+                  const reached = si <= idx;
+                  const label = (
+                    <>
+                      <TickDot state={state} />
+                      <span className="pro-toc-stage"><b>{s.label}</b><small>{s.sub}</small></span>
+                    </>
+                  );
+                  return (
+                    <li key={s.key}>
+                      {reached
+                        ? <button type="button" className="pro-toc-row" aria-current={state === "current" ? "step" : undefined} onClick={() => onGo(s.key)}>{label}</button>
+                        : <span className="pro-toc-row" data-dim="">{label}<span className="sr-only">, not reached yet</span></span>}
+                      {s.key === "learn" && ideas.length > 0 && (
+                        <ol className="pro-toc-ideas">
+                          {ideas.map((h, k) => {
+                            const ideaReached = idx > 0 || (idx === 0 && k <= learnIdx);
+                            const now = idx === 0 && k === learnIdx;
+                            const seen = idx > 0 || k < learnIdx;
+                            return (
+                              <li key={k}>
+                                {ideaReached
+                                  ? <button type="button" className="pro-toc-idea" data-now={now ? "" : undefined} aria-current={now ? "step" : undefined} onClick={() => onIdea(k)}><span aria-hidden className="pro-toc-mark">{seen ? "✓" : now ? "→" : "•"}</span>{h}</button>
+                                  : <span className="pro-toc-idea" data-dim=""><span aria-hidden className="pro-toc-mark">•</span>{h}</span>}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </li>
           );
         })}
+      </ol>
+    </nav>
+  );
+}
+
+/* The phone's Contents sheet: a modal over the lesson, focus kept inside it,
+ * Esc or Close shuts it, and focus goes back to the Contents button. */
+function ContentsSheet({ onClose, returnFocus, children }: { onClose: () => void; returnFocus: React.RefObject<HTMLButtonElement | null>; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement | null>(null);
+  const closeBtn = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    closeBtn.current?.focus();
+    const back = returnFocus.current;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prevOverflow; back?.focus(); };
+  }, [returnFocus]);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") { e.preventDefault(); onClose(); return; }
+    if (e.key !== "Tab" || !panel.current) return;
+    const items = Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]"));
+    if (items.length === 0) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  return (
+    <div className="pro-toc-sheet" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panel} className="pro-toc-panel" role="dialog" aria-modal="true" aria-labelledby="pro-toc-sheet-h" onKeyDown={onKeyDown}>
+        <div className="pro-toc-sheet-head">
+          <h2 id="pro-toc-sheet-h" className="pro-toc-h">Contents</h2>
+          <button ref={closeBtn} type="button" className="pro-head-btn" onClick={onClose}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+            Close
+          </button>
+        </div>
+        {children}
       </div>
     </div>
   );
 }
 
+const ListIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>;
 const HomeIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3.5 11 12 4l8.5 7" /><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" /></svg>;
 
 /* --- inline diagrams (SVG, theme-driven) --- */
@@ -427,7 +517,7 @@ function renderGlossaryOnly(text: string, glossary: GlossaryEntry[] | undefined,
 /* When a lesson runs as one topic inside a week, the player takes a few
  * extra props: a topic counter for the header, and callbacks to finish
  * the topic (advance the week) or jump back to the week overview. */
-export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplete, onExit, initial, onSave, resumed }: {
+export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplete, onExit, initial, onSave, resumed, contents, onOpenTopic }: {
   lesson: LessonManifest;
   topicIndex?: number; // 0-based position within the week
   topicCount?: number; // total topics in the week
@@ -440,8 +530,14 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
   onSave?: (cp: TopicSave) => void;
   /** Opened by "Carry on where you left off": bring the exact question into view. */
   resumed?: boolean;
+  /** Every topic of the module, for the contents list. */
+  contents?: ContentsTopic[];
+  /** Open another topic of the module from the contents list. */
+  onOpenTopic?: (i: number) => void;
 }) {
   const embedded = typeof topicIndex === "number" && typeof topicCount === "number";
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const contentsBtn = useRef<HTMLButtonElement | null>(null);
   const nQ = lesson.check.quiz.length;
   const [phase, setPhase] = useState<LessonPhase>(() => initial?.phase ?? "intro");
   const [learnIdx, setLearnIdx] = useState(() => Math.min(Math.max(0, initial?.learnIdx ?? 0), Math.max(0, lesson.learn.length - 1)));
@@ -553,6 +649,22 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
     </button>
   );
 
+  /* The module's contents: the desktop rail, and the phone's sheet, which
+   * closes once the learner has picked somewhere. */
+  const contentsList = (headingId: string, after?: () => void) => (
+    <ContentsList
+      topics={contents ?? [{ title: lesson.title, done: false, started: true }]}
+      current={topicIndex ?? 0}
+      phase={phase}
+      learnIdx={learnIdx}
+      ideas={lesson.learn.map((c) => c.heading)}
+      onGo={(p) => { setPhase(p); after?.(); }}
+      onIdea={(k) => { setPhase("learn"); setLearnIdx(k); after?.(); }}
+      onTopic={onOpenTopic ? (i) => { after?.(); onOpenTopic(i); } : undefined}
+      headingId={headingId}
+    />
+  );
+
   return (
     <div className="pro-learn" style={{ minHeight: "100vh", color: T.body, fontFamily: T.sans }}>
       <style>{`
@@ -568,14 +680,14 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
         .pro-learn p { margin: 0 0 14px; }
         .pro-learn .quiz-opt:not([disabled]):hover { border-color: ${T.primary}; background: ${T.primarySoft}; }
         .pro-shell { display: flex; justify-content: center; gap: 34px; max-width: 760px; margin: 0 auto; padding: 20px 24px 90px; }
-        .pro-shell.with-rail { max-width: 1000px; }
+        .pro-shell.with-rail { max-width: 1040px; }
         .pro-shell--intro { max-width: 900px; }
         .pro-shell--intro .pro-main { max-width: 900px; }
         .pro-rail { display: none; }
         .pro-main { flex: 1 1 auto; min-width: 0; max-width: 720px; }
         .pro-topbar { display: flex; align-items: center; gap: 8px; }
         @media (min-width: 940px) {
-          .pro-rail { display: block; width: 208px; flex-shrink: 0; }
+          .pro-rail { display: block; width: 244px; flex-shrink: 0; }
           .pro-topbar { display: none; }
         }
         /* the header's own links: Course home, at every width and stage */
@@ -584,6 +696,35 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
         .pro-head-btn:hover, .pro-home:hover { color: ${T.ink}; border-color: ${T.primary}; }
         @media (max-width: 559px) { .pro-home-word { display: none; } .pro-home, .pro-head-btn { padding: 6px 8px; gap: 5px; } }
         .pro-topbar { flex-basis: 100%; flex-wrap: wrap; }
+
+        /* ---- the module's contents: rail (desktop) and sheet (phone) ---- */
+        @media (min-width: 940px) { .pro-contents-btn { display: none !important; } }
+        .pro-toc-h { font-family: ${T.mono}; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: ${T.faint}; margin: 0 0 12px; }
+        .pro-toc ol { list-style: none; margin: 0; padding: 0; }
+        .pro-toc-topics { display: flex; flex-direction: column; gap: 2px; }
+        .pro-toc-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: transparent; border: none; border-radius: 8px; padding: 7px 6px; margin: 0 -6px; font: inherit; color: ${T.body}; cursor: pointer; }
+        button.pro-toc-row:hover { background: ${T.panelSoft}; }
+        .pro-toc-row[data-dim], .pro-toc-row[data-open] { cursor: default; }
+        .pro-toc-t { font-family: ${T.display}; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: ${T.ink}; }
+        .pro-toc-row:not([data-open]) .pro-toc-t { font-weight: 600; color: ${T.body}; }
+        .pro-toc-n { font-family: ${T.mono}; font-size: 11px; color: ${T.faint}; margin-right: 7px; }
+        .pro-toc-open { padding-bottom: 6px; }
+        .pro-toc-stages { margin: 2px 0 4px 9px !important; padding-left: 13px !important; border-left: 1px solid ${T.edge}; display: flex; flex-direction: column; gap: 1px; }
+        .pro-toc-stage { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .pro-toc-stage b { font-family: ${T.display}; font-size: 13.5px; font-weight: 700; color: ${T.ink}; }
+        .pro-toc-stage small { font-size: 11.5px; color: ${T.faint}; }
+        .pro-toc-row[aria-current="step"] .pro-toc-stage small { color: ${T.cyan}; }
+        .pro-toc-row[data-dim] .pro-toc-stage b { color: ${T.faint}; }
+        .pro-toc-ideas { margin: 0 0 4px 9px !important; padding-left: 15px !important; border-left: 1px solid ${T.edge}; display: flex; flex-direction: column; gap: 2px; }
+        .pro-toc-idea { display: flex; gap: 7px; width: 100%; text-align: left; background: transparent; border: none; padding: 4px 0; font-family: ${T.sans}; font-size: 12.5px; line-height: 1.4; color: ${T.muted}; cursor: pointer; }
+        button.pro-toc-idea:hover { color: ${T.ink}; }
+        .pro-toc-idea[data-now] { color: ${T.cyan}; font-weight: 700; }
+        .pro-toc-idea[data-dim] { cursor: default; color: ${T.faint}; }
+        .pro-toc-mark { font-family: ${T.mono}; flex-shrink: 0; width: 12px; }
+        .pro-toc-sheet { position: fixed; inset: 0; z-index: 70; background: rgba(4,3,10,0.66); display: flex; align-items: flex-end; }
+        .pro-toc-panel { width: 100%; max-height: 86vh; overflow-y: auto; box-sizing: border-box; background: ${T.panel}; border-top: 1px solid ${T.edge}; border-radius: 16px 16px 0 0; padding: 16px 20px 28px; box-shadow: 0 -16px 40px rgba(0,0,0,0.5); }
+        .pro-toc-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+        .pro-toc-sheet-head .pro-toc-h { margin: 0; }
 
         /* ---- intro ---- */
         .pro-intro { padding-top: 40px; }
@@ -655,8 +796,16 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
       <div className={`pro-shell${inLesson ? " with-rail" : phase === "intro" ? " pro-shell--intro" : ""}`}>
         {inLesson && (
           <aside className="pro-rail">
-            <Rail phase={phase} learnIdx={learnIdx} learnCount={lesson.learn.length} onGo={(p) => setPhase(p)} />
+            <div style={{ position: "sticky", top: 22, maxHeight: "calc(100vh - 44px)", overflowY: "auto" }}>
+              <h2 id="pro-toc-rail-h" className="pro-toc-h">Contents</h2>
+              {contentsList("pro-toc-rail-h")}
+            </div>
           </aside>
+        )}
+        {sheetOpen && (
+          <ContentsSheet onClose={() => setSheetOpen(false)} returnFocus={contentsBtn}>
+            {contentsList("pro-toc-sheet-h", () => setSheetOpen(false))}
+          </ContentsSheet>
         )}
 
         <div className="pro-main">
@@ -682,6 +831,11 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
               )}
             </div>
             <div className="pro-head-actions">
+              {inLesson && (
+                <button ref={contentsBtn} type="button" className="pro-head-btn pro-contents-btn" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
+                  <ListIcon />Contents
+                </button>
+              )}
               {/* a full page load: the place is already saved on every change
                   (onSave runs in a layout effect), and the shared save sends it
                   once more as the page hides */}

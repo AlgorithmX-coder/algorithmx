@@ -371,6 +371,9 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
           else setActive(null);
         }}
         onExit={() => setActive(null)}
+        /* the contents list: every topic of the module, any of which can be opened, as on the module page */
+        contents={week.topics.map((t) => ({ title: t.title, done: doneIds.includes(t.id), started: startedIds.includes(t.id) }))}
+        onOpenTopic={setActive}
       />
     );
   }

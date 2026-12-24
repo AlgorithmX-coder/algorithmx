@@ -25,3 +25,25 @@ describe("Course home link", () => {
     expect(html(module01.topics[0], "learn")).toContain(module01.weekLabel);
   });
 });
+
+describe("Contents", () => {
+  const contents = module01.topics.map((t, i) => ({ title: t.title, done: i === 1, started: false }));
+  it("lists every topic of the module as a link, and the open topic's stages and ideas", () => {
+    const out = html(module01.topics[0], "see", { contents, onOpenTopic: () => {} });
+    expect(out).toContain(">Contents</h2>");
+    for (const t of module01.topics.slice(1)) expect(out).toContain(t.title);
+    /* topics 2 to 5 are buttons, whether finished or not */
+    expect(out.match(/<button type="button" class="pro-toc-row">(?:(?!<\/button>).)*pro-toc-t/g)?.length).toBe(module01.topics.length - 1);
+    /* Learn ideas by their headings */
+    for (const c of module01.topics[0].learn) expect(out).toContain(c.heading);
+  });
+  it("keeps stages not yet reached as text, not links", () => {
+    const out = html(module01.topics[0], "see", { contents, onOpenTopic: () => {} });
+    expect(out).toContain("not reached yet");
+    expect((out.match(/data-dim=""><span/g) ?? []).length).toBe(2); // Try and Check
+  });
+  it("shows the phone's Contents button inside a lesson, not on the intro", () => {
+    expect(html(module01.topics[0], "learn", { contents })).toContain('class="pro-head-btn pro-contents-btn"');
+    expect(html(module01.topics[0], "intro", { contents })).not.toContain('class="pro-head-btn pro-contents-btn"');
+  });
+});
