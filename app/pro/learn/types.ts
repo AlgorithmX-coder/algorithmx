@@ -25,6 +25,16 @@ export interface LearnCard {
    * read, so the idea is shown and done, not only described. The engine
    * maps the id to a component in learnVisuals.tsx. */
   visual?: LearnVisual;
+  /* A short terminal session shown under the card's body: each command after
+   * a $ prompt, with what the machine printed beneath it. Outputs must be
+   * exactly what the module's own practice machine prints (linuxSim.ts). */
+  terminal?: TerminalSession;
+}
+
+export interface TerminalSession {
+  /* The window's title, such as "analyst@web01: ~". */
+  title?: string;
+  lines: { cmd: string; out?: string[] }[];
 }
 
 /* The interactive / diagram visuals the Learn engine can render inline.
@@ -201,6 +211,11 @@ export interface WeekManifest {
    * screen. Just mp3 URLs under /public; optional per module, so modules
    * without audio are unaffected (the pilot pattern from Cyber Ops). */
   briefing?: { introAudio?: string; introBlurb?: string; outroAudio?: string; outroBlurb?: string };
+  /* Study aids, trialled on one module: the lesson rail becomes a contents
+   * list of the whole module (a sheet on a phone), every stage carries a
+   * Theory or Interactive label, and the lesson header has a Course home
+   * link. Modules without it look exactly as before. */
+  studyAids?: boolean;
   topics: TopicManifest[];
 }
 

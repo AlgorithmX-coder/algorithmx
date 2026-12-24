@@ -10,6 +10,9 @@ export const T = Object.freeze({
   panelSoft: "rgba(255,255,255,0.035)",
   edge: "#272544",
   edgeSoft: "rgba(255,255,255,0.08)",
+  /* the terminal window: the darkest panel, the same shade as the Module 22
+     practice terminal */
+  term: "#07060f",
 
   ink: "#f3f2fb",  // headings / emphasis, near-white
   body: "#dcdaf1", // reading body, bright for sharp contrast on the dark ground

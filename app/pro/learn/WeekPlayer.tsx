@@ -7,6 +7,7 @@ import { useResumePoint } from "@/app/lib/useResumePoint";
 import { fetchProgressWithRetry, importLegacyDone } from "./legacyDone";
 import { proDoneSync } from "./topicDoneSync";
 import ProCertificateCta from "./ProCertificateCta";
+import { KindCounts } from "./studyAids";
 import {
   emptyModuleSave,
   fitSave,
@@ -371,6 +372,12 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
           else setActive(null);
         }}
         onExit={() => setActive(null)}
+        {...(week.studyAids ? {
+          studyAids: true,
+          /* the contents list: a topic is a link once it is finished, started or open */
+          contents: week.topics.map((t, i) => ({ title: t.title, done: doneIds.includes(t.id), reached: doneIds.includes(t.id) || startedIds.includes(t.id) || i === active })),
+          onOpenTopic: (i: number) => setActive(i),
+        } : {})}
       />
     );
   }
@@ -531,6 +538,7 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
                         <span className="pro-week-sep" />
                         <span>1 lab</span>
                       </div>
+                      {week.studyAids && <div style={{ marginTop: 8 }}><KindCounts /></div>}
                     </div>
                   </button>
                 </li>

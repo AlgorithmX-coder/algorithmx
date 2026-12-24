@@ -31,6 +31,7 @@ const module22: WeekManifest = {
     outroAudio: "/pro/briefings/m22-outro.mp3",
     outroBlurb: "A short recap of what you can now do, and the one idea to carry forward.",
   },
+  studyAids: true,
   topics: [topic1, topic2, topic3, topic4, topic5],
 };
 
