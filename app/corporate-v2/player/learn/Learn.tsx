@@ -7,6 +7,7 @@ import { cardsFor, sameTint, sliceFor, softwareKind, withoutTapLine } from "../s
 import { SoftwareLearnPlaceholder } from "./Placeholders";
 import FlipList from "@/app/corporate-v2/modules/cyber-toggles/FlipList";
 import ToolFactsBlock from "@/app/corporate-v2/modules/fluent-library/ToolFactsBlock";
+import ApprovalFigure from "@/app/corporate-v2/modules/cleared-m6/ApprovalFigure";
 import type { LearnCoach, LearnVerdict } from "./types";
 
 export type { LearnCoach, SoftwareLearnProps } from "./types";
@@ -107,17 +108,31 @@ function Page({ eyebrow, heading: rawHeading, lead: rawLead, note, wide, intro, 
   );
 }
 
-export function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string; layout: "row" | "grid" }) {
+export function Card({ c, t, layout, n }: { c: LearnCard; t: (s: string) => string; layout: "row" | "grid"; n?: number }) {
+  /* a source whose label fills to nothing is for another tool (forCopilot) */
+  const sources = c.sources?.map((s) => ({ ...s, label: t(s.label) })).filter((s) => s.label);
   return (
     <section className="cvp-card" data-tint={c.tint ?? "accent"} data-layout={layout}>
       <div className="cvp-card-main">
         <div className="cvp-card-head">
+          {n !== undefined && <span className="cvp-card-n" aria-hidden="true">{n}</span>}
           <h2 className="cvp-card-title">{t(c.title)}</h2>
           {c.tag && <span className="cvp-card-tag">{t(c.tag)}</span>}
         </div>
-        <p className="cvp-card-body">{t(c.body)}</p>
+        {c.rows ? (
+          <div className="cvp-card-rows">
+            {c.rows.map((r) => (
+              <p key={r.label} className="cvp-card-row">
+                <b>{t(r.label)}</b>
+                {t(r.text)}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <p className="cvp-card-body">{t(c.body)}</p>
+        )}
       </div>
-      {(c.summary || c.detail || c.link || c.sources) && (
+      {(c.summary || c.detail || c.link || !!sources?.length) && (
         <div className="cvp-card-more">
           {c.summary && (
             <p className="cvp-card-sum">
@@ -130,10 +145,10 @@ export function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string;
               {c.link.label} <span aria-hidden>↗</span>
             </a>
           )}
-          {c.sources && (
+          {!!sources?.length && (
             <div className="cvp-srcs">
               <span className="cvp-srcs-h">Sources</span>
-              {c.sources.map((s) => (
+              {sources.map((s) => (
                 <a key={s.href} className="cvp-link" href={s.href} target="_blank" rel="noopener noreferrer">
                   {s.label} <span aria-hidden>↗</span>
                 </a>
@@ -190,13 +205,17 @@ export function learnView({ L, part, parts, firm, names, t, st, setSt, next, lea
       const lead = L.source === "vendors.terms" ? VENDOR_TERMS_INTRO : L.lead;
       const layout = L.columns === 1 || all.length === 1 ? "row" : "grid";
       const mono = sameTint(cards);
+      /* A figure goes above the first part's cards; its callouts number the
+       * cards, counted across every part. */
+      const first = all.indexOf(cards[0]);
       /* The screen's closing note is the point of the cards: it goes in
        * the coach, under the module, so the cards keep the page. */
       return {
         page: (
           <Page eyebrow={eyebrow} heading={withoutTapLine(t(L.heading))} lead={part === 0 && lead ? t(lead) : undefined} wide>
+            {L.figure && part === 0 && <ApprovalFigure f={L.figure} tool={tool} last={all.length} t={t} />}
             <div className="cvp-cards" data-layout={layout} data-count={cards.length} data-mono={mono ? "true" : undefined}>
-              {cards.map((c, k) => <Card key={k} c={c} t={t} layout={layout} />)}
+              {cards.map((c, k) => <Card key={k} c={c} t={t} layout={layout} n={L.figure ? first + k + 1 : undefined} />)}
             </div>
           </Page>
         ),

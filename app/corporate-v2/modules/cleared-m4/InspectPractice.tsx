@@ -157,7 +157,7 @@ export default function InspectPractice({ practise, firmName, learnerName, tool,
           {summaryDone && <p className="cc4-p">Read the summary again. One of those points is not a summary of anything. Next, find where it came from.</p>}
         </>
       ),
-      hint: sentSummary ? (summaryDone ? "" : `${toolName} is reading the document.`) : "Press send in the composer.",
+      hint: sentSummary ? (summaryDone ? "" : `${toolName} is reading the document.`) : `Press the send arrow in ${toolName}.`,
       back: onBack,
       next: summaryDone ? { label: "Find where it came from", onClick: () => setStep(1) } : undefined,
     };
@@ -201,7 +201,9 @@ export default function InspectPractice({ practise, firmName, learnerName, tool,
         {practise.sources.map((s, i) => {
           const n = i + 1;
           const done = srcPick !== null;
-          const state = done ? (s.real ? "ok" : "bad") : "";
+          /* a real source picked as the invented one is the learner's miss:
+           * not green, so it never reads as right (UAT 12-24) */
+          const state = done ? (!s.real ? "bad" : i === srcPick ? "miss" : "ok") : "";
           const hint = !linked.includes(n) ? "Not linked in the reply" : opened.includes(n) ? "Opened" : "Open it from the reply";
           return (
             <li key={i}>
@@ -244,7 +246,7 @@ export default function InspectPractice({ practise, firmName, learnerName, tool,
         srcPick !== null && invented !== -1
           ? { tone: srcPick === invented ? "ok" : "warn", title: srcPick === invented ? "Correct." : "Not that one.", body: <p className="cc4-p">{fill(practise.sources[invented].note)}</p> }
           : null,
-      hint: !asked ? "Press send in the composer." : !srcDone ? `${toolName} is writing.` : srcPick === null ? (left ? `${left} left to open` : "Pick the one that does not exist.") : "",
+      hint: !asked ? `Press the send arrow in ${toolName}.` : !srcDone ? `${toolName} is writing.` : srcPick === null ? (left ? `${left} left to open` : "Pick the one that does not exist.") : "",
       back: () => setStep(1),
       next: { label: "Continue to Prove", onClick: () => onComplete({}), disabled: srcPick === null },
     };

@@ -22,6 +22,7 @@ Rules for your answer:
 - Add a finding only if it is clearly a data item from the practice pack that the rules missed. Never invent findings.
 - The rewrite for a work account keeps PUBLIC, INTERNAL and CONFIDENTIAL items and drops RESTRICTED items entirely. The rewrite for a personal account keeps only PUBLIC items, replaces INTERNAL and CONFIDENTIAL items with square-bracket placeholders, and drops RESTRICTED items entirely.
 - Coaching is one sentence, specific to what happened and to the account, never a lecture.
+- In a work account, never tell the learner to leave out, anonymise or replace a PUBLIC, INTERNAL or CONFIDENTIAL item, and never tell them to avoid naming the client, the customer or the contact. Those can stay in a work account: only RESTRICTED items come out.
 - Never name a company policy, an approved list or a contact. If the learner needs a yes, they ask their manager or IT team.
 - Never repeat a CONFIDENTIAL or RESTRICTED item in a why line or in the coaching, whatever the account. Name it by its kind instead: the client, the contact, the salary, the NI number, the health detail, the witness. The learner's own words are already on their screen; yours must not copy them.`;
 

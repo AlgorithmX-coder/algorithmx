@@ -198,7 +198,7 @@ export const FLUENT_MODULE_104: ModuleManifest = {
           tag: "Not the whole story",
           tint: "warn",
           body: "The invented match was one of several inaccuracies in the report. The police watchdog's investigation was still open in August 2026: nothing about any person is proven.",
-          sources: [{ label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }, { label: "Police Professional, August 2026", href: "https://policeprofessional.com/?p=144251" }],
+          sources: [{ label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }, { label: "Police Professional, August 2026", href: "https://policeprofessional.com/news/former-wmp-chief-constable-investigated-for-gross-misconduct-over-maccabi-tel-aviv-ban/" }],
         },
         {
           title: "What to take from it",

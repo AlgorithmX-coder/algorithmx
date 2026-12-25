@@ -54,8 +54,11 @@ export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCo
           <ul className="cc4-srcs">
             {screen.sources.map((s, i) => {
               const seen = opened.includes(i + 1);
+              /* the card opens its source too, as the reply's link does (UAT 12-24) */
+              const c = cites[i];
               return (
-                <li key={i} className="cc4-src" data-state={seen ? (s.real ? "ok" : "bad") : ""}>
+                <li key={i}>
+                  <button type="button" className="cc4-src" data-state={seen ? (s.real ? "ok" : "bad") : ""} onClick={() => c && open(c)}>
                   <span className="n">{i + 1}</span>
                   <span>
                     <b>{t(s.label)}</b>
@@ -64,9 +67,10 @@ export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCo
                         <span className="cc4-tag" data-real={s.real ? "1" : "0"}>{s.real ? "Exists" : "Does not exist"}</span> {t(s.note)}
                       </small>
                     ) : (
-                      <small className="hint">Open it from the reply</small>
+                      <small className="hint">Tap to open it</small>
                     )}
                   </span>
+                  </button>
                 </li>
               );
             })}
@@ -75,7 +79,7 @@ export default function SourcesLearn({ screen, t, learnerName, firm, tool, setCo
         </div>
       ),
     });
-  }, [setCoach, left, opened, screen.sources, t]);
+  }, [setCoach, left, opened, screen.sources, t, cites, open]);
 
   return (
     <div className="cc4" data-learn="sources">

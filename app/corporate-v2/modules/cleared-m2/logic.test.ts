@@ -3,7 +3,7 @@ import { MODULE_2 } from "@/app/ai-cleared/manifests/module2";
 import { FLUENT_MODULE_3 } from "@/app/ai-fluent/manifests/module3";
 import { resolveTrack, type LearnScreen, type SandboxPractise, type Track } from "@/app/ai-cleared/engine/types";
 import { scriptedReply } from "@/app/ai-cleared/engine/scripted";
-import { attemptOf, composerOf, DESK, deskFiles, deskOf, deskReply, echoOf, fileText, gapsIn, groupFindings, isClearedM2Compare, markLocal, splitTask } from "./logic";
+import { attemptOf, composerOf, DESK, deskFiles, deskOf, deskReply, echoOf, fileText, gapsIn, groupFindings, isClearedM2Compare, markLocal, replyCheck, splitTask } from "./logic";
 import { WHY } from "@/app/ai-cleared/engine/grading";
 
 const DESKS = ["finance", "legal", "hr", "general"] as const;
@@ -127,8 +127,37 @@ describe("the tool's reply without a model", () => {
     expect(deskReply("sales", "x")).toBe(deskReply("general", "x"));
   });
 
-  it("lists each gap once and leaves out the sign-off", () => {
-    expect(gapsIn("Dear [client], [client] owes [amount].\n[Your name]")).toEqual(["[client]", "[amount]"]);
+  it("lists each gap once, the sign-off's too", () => {
+    expect(gapsIn("Dear [client], [client] owes [amount].\n[Your name]")).toEqual(["[client]", "[amount]", "[Your name]"]);
+  });
+});
+
+describe("step 4: the reply pasted into the email", () => {
+  const reply = deskReply("general", "Reply to the customer about the leaking roof");
+  const filled = reply.replace("[customer]", "Mrs Vance").replace("[order number]", "ORD-55810").replace("[Your name]", "Sam");
+
+  it("an empty message is empty", () => {
+    expect(replyCheck(reply, "  ").state).toBe("empty");
+  });
+
+  it("a message without the reply in it is not pasted", () => {
+    expect(replyCheck(reply, "Hello, we will come and look at it.").state).toBe("notPasted");
+  });
+
+  it("the reply pasted as it is still has its gaps, [Your name] included", () => {
+    const r = replyCheck(reply, reply);
+    expect(r.state).toBe("gaps");
+    expect(r.gaps).toContain("[Your name]");
+  });
+
+  it("filled in, it is done, even with the markdown and line breaks gone", () => {
+    expect(replyCheck(reply, filled).state).toBe("done");
+    expect(replyCheck(`**${reply}**`.replace("[customer]", "Mrs Vance").replace("[order number]", "ORD-55810").replace("[Your name]", "Sam").replace(/\n+/g, " "), filled.replace(/\n+/g, " ")).state).toBe("done");
+  });
+
+  it.each(DESKS)("%s: the scripted reply, filled in, passes", (d) => {
+    const r = deskReply(d, clearPrompt(sandboxOf(d)));
+    expect(replyCheck(r, r.replace(/\[[^\]]+\]/g, "Filled")).state).toBe("done");
   });
 });
 
