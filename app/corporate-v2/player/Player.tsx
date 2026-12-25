@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { libraryModuleLabel } from "./moduleLabel";
 import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
 import { earlierNoteTitles } from "@/app/ai-fluent/library/earlierCourse";
-import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
+import { certificateReady, COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
@@ -736,6 +736,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               ? "The next module is waiting on the course page."
               : "The next module opens on your course page when it is released."
       : undefined;
+    /* AI Cleared, course complete: the certificate is ready, on the existing
+     * certificate screen (the same link as the course page). */
+    const certReady = certificateReady({ passed, courseDone, addon, course, certificate: courseDef.certificate });
     /* AI Cleared final assessment, not passed: the questions that were wrong,
      * the right answer to each and the module each one came from. */
     const review = !passed && isFinal && course === "ai-cleared" ? finalReview(proveSet, proveAnswers, manifest.n, names, t) : null;
@@ -747,6 +750,13 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           <div className="cvp-eyebrow">{modPre}{manifest.title}</div>
           <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal && !addon ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
           <p className="cvp-lead">{lead}</p>
+          {certReady && (
+            <Link href={`${courseDef.base}/certificate`} className="cvp-cert" data-cert="">
+              <span className="cvp-cert-stamp">Certificate</span>
+              <span className="cvp-cert-text">Your {courseDef.name} certificate is ready, with your name, the day you finished and its own serial number.</span>
+              <span className="cvp-cert-go">Download your certificate</span>
+            </Link>
+          )}
           {review && review.missed.length > 0 && (
             <section className="cvp-review" aria-label="What to go back over">
               <h2 className="cvp-review-h">What to go back over</h2>
