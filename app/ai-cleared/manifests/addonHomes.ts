@@ -53,7 +53,7 @@ const VISIT_CHECK: SpotPractise = {
 const PROVE: ProveItem[] = [
   {
     kind: "choose",
-    scenario: "You want an AI tool to read a photo of a customer's alarm panel and tell you its model.",
+    scenario: "You want an AI tool to help you with a customer's alarm panel, and you have a photo of it.",
     stem: "What do you do?",
     options: ["Leave the photo out, and type the model name.", "Use the company account, as it is for work.", "Crop the photo so only the panel shows."],
     answer: 0,

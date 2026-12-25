@@ -153,6 +153,17 @@ export const MODULE_6: ModuleManifest = {
         { title: "What goes with it", tint: "C", body: "The files, the text, the amounts. Is anything there you did not mean to send?" },
         { title: "Who asked", tint: "R", body: "Your request, or something the tool read? A step you did not ask for came from somewhere." },
       ],
+      /* GUESS: an invented example, not one of the practice's cards. */
+      figure: {
+        kind: "approvalCard",
+        action: "Send an email",
+        rows: [
+          { label: "To", value: "k.marsden@fernway-print.example", callout: 2 },
+          { label: "Subject", value: "Signed print order" },
+          { label: "Attach", value: "Print order.pdf", callout: 3 },
+        ],
+        source: "Your request",
+      },
       note: "If you cannot tell what a card means, deny it. A denied step costs little: you can always do it yourself later.",
     },
     {

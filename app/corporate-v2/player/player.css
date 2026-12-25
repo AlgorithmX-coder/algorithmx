@@ -73,8 +73,14 @@
 .cvp-card-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cvp-card-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .cvp-card-title { margin: 0; font: 600 16px/1.3 var(--cv2-display); color: var(--cv2-ink); }
+/* A card's number, when a figure above calls it out (AI Cleared M5). */
+.cvp-card-n { flex: none; align-self: center; width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--cv2-accent); color: #fff; font: 700 11.5px/1 var(--cv2-mono); }
 .cvp-card-tag { font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in srgb, var(--tint) 82%, var(--cv2-ink)); background: color-mix(in srgb, var(--tint) 8%, #fff); border: 1px solid color-mix(in srgb, var(--tint) 35%, transparent); border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
 .cvp-card-body { margin: 0; font-size: 14px; font-weight: 500; color: var(--cv2-ink); }
+/* labelled lines in place of the body (the vendor cards, UAT 12-24 row 49) */
+.cvp-card-rows { display: flex; flex-direction: column; gap: 8px; }
+.cvp-card-row { margin: 0; font-size: 14px; font-weight: 500; color: var(--cv2-ink); }
+.cvp-card-row b { display: block; margin-bottom: 1px; font-weight: 700; }
 .cvp-card-more { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cvp-card-detail { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--cv2-body); }
 /* A long card's hand-written "In short" line (UAT 12-22): the detail's gist
@@ -168,6 +174,11 @@
 .cv2 .cvp-coach-key { padding: 11px 12px; border-left: 3px solid var(--cv2-accent); background: var(--cv2-accent-soft); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--cv2-ink); }
 .cv2-rules .cvp-rule-line { font-size: 13.5px; line-height: 1.45; color: var(--cv2-ink); }
 .cvp-airules[data-kind="generic"] .cvp-rule-line:first-child { font-weight: 600; }
+/* UAT 12-24 row 3: across AI Cleared, a line that tells you what to do
+ * (the practice question, the hint by the buttons) reads dark and bold,
+ * never as small grey print. The step counter keeps its quiet look. */
+.cv2[data-look="cleared"] .cvp-coach-note:not(.cvp-coach-key) { font-size: 14px; line-height: 1.45; font-weight: 600; color: var(--cv2-ink); }
+.cv2[data-look="cleared"] .cv2-nav .hint:not([data-count]) { font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--cv2-ink); }
 .cvp-coach-quiet { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--cv2-muted); }
 .cvp-coach-point { margin: 0; padding: 11px 12px; border-left: 3px solid var(--cv2-accent); background: var(--cv2-accent-soft); border-radius: 0 8px 8px 0; font-size: 13.5px; color: var(--cv2-ink); }
 .cvp-opts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -193,7 +204,8 @@
 .cv2-rules > p + .cvp-airules { margin-top: 12px; padding-top: 4px; border-top: 1px dashed var(--cv2-line); }
 .cvp-airules-h b { font: 600 13.5px var(--cv2-display); color: var(--cv2-ink); }
 .cvp-airules .cvp-classes { margin-top: 10px; }
-.cvp-again { align-self: flex-start; }
+/* keeps its full height when the coach scrolls, as Next does (UAT 12-24) */
+.cvp-again { align-self: flex-start; flex-shrink: 0; }
 
 /* ---- Prove, layout B (UAT 12-14) ----
  * The question card, the answers straight under it and the reason beneath
@@ -272,6 +284,21 @@
 .cvp-outro-list li { display: flex; gap: 9px; align-items: flex-start; }
 .cvp-outro-list b { display: block; font-size: 13.5px; color: var(--cv2-ink); }
 .cvp-outro-list small { display: block; font-size: 13px; line-height: 1.4; color: var(--cv2-muted); }
+/* AI Cleared final assessment, not passed: what to go back over */
+.cvp-review { margin-top: 6px; border: 1px solid var(--cv2-line); border-top: 3px solid var(--cv2-warn); border-radius: 10px; background: #fbfbfc; padding: 14px 16px; display: grid; gap: 10px; }
+.cvp-review-h { margin: 0; font: 600 18px var(--cv2-display); color: var(--cv2-ink); }
+.cvp-review-lead { margin: 0; font-size: 14px; color: var(--cv2-body); }
+.cvp-review-mods { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cvp-review-mods a { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--cv2-warn); background: var(--cv2-warn-soft); color: var(--cv2-warn); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.cvp-review-mods a:hover, .cvp-review-mods a:focus-visible { text-decoration: underline; }
+.cvp-review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cvp-review-list li { display: flex; gap: 9px; align-items: flex-start; }
+.cvp-review-list b { display: block; font-size: 14px; line-height: 1.45; color: var(--cv2-ink); }
+.cvp-review-list small { display: block; font-size: 13px; line-height: 1.45; }
+.cvp-review-scn { color: var(--cv2-muted); }
+.cvp-review-ans { color: var(--cv2-ink); }
+.cvp-review-from { color: var(--cv2-warn); font-weight: 600; }
+.cv2[data-look="cleared"] .cvp-review { background: rgba(255, 255, 255, 0.9); box-shadow: 0 6px 18px rgba(16, 40, 56, 0.05); }
 .cvp-meter-label { margin-top: 10px; }
 .cvp-meter { height: 6px; border-radius: 3px; background: var(--cv2-line); overflow: hidden; max-width: 420px; }
 .cvp-meter i { display: block; height: 100%; background: var(--cv2-grad); }

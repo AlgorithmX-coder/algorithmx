@@ -33,6 +33,7 @@ const NEWSLETTER_CHECK: SpotPractise = {
     "Ellie M. will have her EpiPen with her, as her nut allergy is severe.",
   ],
   errorIndex: 4,
+  find: "the line that is not for every family",
   why: "A child's name and her health need, sent to every family. That stays with the staff, the trip leader and her parents, as the notes say. The newsletter can ask families not to pack nuts without naming anyone.",
   material: {
     title: "Trip notes, Year 4",
