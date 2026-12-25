@@ -103,6 +103,10 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
   const lastPick = [...walk.steps].reverse().find((s) => s.pick);
   const isClosed = !!closed[ci];
   const leftCall = !!hungUp[ci];
+  /* AI Cleared (UAT 24 Dec, rows 29 and 31): the company rule stands out,
+   * and what was said on the call stays readable in the coach. Cyber
+   * Awareness is unchanged. */
+  const cleared = !manifest.course || manifest.course === "ai-cleared";
 
   /* Captions come up one line at a time. */
   useEffect(() => {
@@ -120,6 +124,14 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
     const id = window.setTimeout(() => setClosed((all) => ({ ...all, [ci]: true })), leftCall ? 1600 : 300);
     return () => window.clearTimeout(id);
   }, [summary, walk.ended, settled, isClosed, ci, leftCall]);
+
+  /* AI Cleared: with what was said above them, the choices can land below
+   * the coach's fold, so bring them into view as they come up. */
+  useEffect(() => {
+    if (!cleared || !canAct) return;
+    const id = window.setTimeout(() => document.querySelector(".cv2-coach .cm7-opts")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 80);
+    return () => window.clearTimeout(id);
+  }, [cleared, canAct, openTurn]);
 
   const answer = () => setAnswered((all) => ({ ...all, [ci]: true }));
   const notNow = () => setNudged((all) => ({ ...all, [ci]: true }));
@@ -290,7 +302,15 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
         <>
           {ci === 0 && <p className="cv2-p">{t(practise.task)}</p>}
           {context}
-          {practise.scene && <p className="cv2-p cm7-scene">{t(practise.scene)}</p>}
+          {practise.scene &&
+            (cleared ? (
+              <div className="cm7-rule">
+                <div className="cv2-label">Your company&apos;s rule</div>
+                <p>{t(practise.scene)}</p>
+              </div>
+            ) : (
+              <p className="cv2-p cm7-scene">{t(practise.scene)}</p>
+            ))}
         </>
       );
     } else if (walk.ended) {
@@ -318,11 +338,25 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
       /* Cyber Awareness offers every response as a choice, so the best one
        * named in the feedback is always on the list (UAT 22 Dec). */
       const opts = openTurn === null ? [] : coachOptionsAt(call, openTurn, manifest.course === "cyber-awareness");
+      /* AI Cleared: everything said so far, in full, as the captions on the
+       * phone are small and scroll away (UAT 24 Dec, row 31). */
+      const said =
+        cleared && visible > 0 ? (
+          <div className="cm7-said" aria-live="polite">
+            <div className="cv2-label">What was said</div>
+            {lines.slice(0, visible).map((l) => (
+              <p key={l.id} data-who={l.who}>
+                <b>{l.who === "you" ? "You" : t(call.caller)}:</b> {t(l.text)}
+              </p>
+            ))}
+          </div>
+        ) : null;
       if (canAct) task = call.kind === "voice" ? "Choose what you do, or end the call with the red End button." : "Choose what you do, or end the call with Leave.";
       else if (openTurn !== null) task = "Read what the caller says. Your choices come up when they finish.";
       body = (
         <>
           {context}
+          {said}
           {verdict}
           {then}
           {canAct && openTurn !== null && (
@@ -358,7 +392,7 @@ export default function CallsPractice({ practise, manifest, learnerName, fill: t
       next: { label: at === total - 1 ? words.toSummary : "Next call", onClick: () => go(at + 1), disabled: !(walk.ended && replyIn) },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, nudged, t, setCoach, onComplete, onBack]);
+  }, [summary, at, ci, pickedUp, walks, replyIn, canAct, openTurn, nudged, visible, t, setCoach, onComplete, onBack]);
 
   /* ---------- the screen ---------- */
 
