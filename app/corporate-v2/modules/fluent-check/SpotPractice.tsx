@@ -55,6 +55,7 @@ import {
   speakersOf,
   spotHeading,
   spotHint,
+  spotMiss,
   spotState,
   spotSteps,
   spotTaskbar,
@@ -95,6 +96,9 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
     if (next) setPicked(next);
   };
   const s = spotState(picked, err);
+  /* AI Cleared: a first pick that is not the mistake says so, and why
+   * (UAT 24 Dec, row 28). AI Fluent keeps its quiet second try. */
+  const miss = manifest.course !== "ai-fluent" ? spotMiss(picked, err, practise.miss ? fill(practise.miss) : undefined) : null;
 
   /* ---------- the coach ---------- */
   const coach: PracticeCoach = {
@@ -122,10 +126,15 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
         )}
       </>
     ),
-    verdict: s.done && s.verdict ? { tone: VERDICT_TONE[s.verdict], title: spotHeading(picked, err), body: <p className="flc-p">{fill(practise.why)}</p> } : null,
+    verdict:
+      s.done && s.verdict
+        ? { tone: VERDICT_TONE[s.verdict], title: spotHeading(picked, err), body: <p className="flc-p">{fill(practise.why)}</p> }
+        : miss
+          ? { tone: "warn", title: miss.title, body: <p className="flc-p">{miss.body}</p> }
+          : null,
     /* The Fluent rating word belongs to AI Fluent; AI Cleared Module 7
      * reuses this practice and shows no rating once the check is done. */
-    hint: s.done && manifest.course !== "ai-fluent" ? undefined : spotHint(picked, err),
+    hint: (s.done || miss) && manifest.course !== "ai-fluent" ? undefined : spotHint(picked, err),
     back: onBack,
     next: { label: nextLabel(index, count, !!manifest.final), disabled: !s.done, onClick: () => s.verdict && onComplete({ bestFluent: s.verdict }) },
   };
@@ -136,11 +145,12 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
     setCoach(coachRef.current);
   }, [coachKey, setCoach]);
   /* the verdict can land below the coach's fold on a laptop */
+  const showsVerdict = s.done || !!miss;
   useEffect(() => {
-    if (!s.done) return;
+    if (!showsVerdict) return;
     const id = window.setTimeout(() => document.querySelector(".cv2-coach .cv2-fb")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 80);
     return () => window.clearTimeout(id);
-  }, [s.done]);
+  }, [showsVerdict, picked.length]);
 
   /* ---------- the screen ---------- */
   const first = learnerName.trim() || learnerName;
