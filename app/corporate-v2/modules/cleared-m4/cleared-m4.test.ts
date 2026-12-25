@@ -85,3 +85,20 @@ describe("cleared-m4 citations", () => {
     });
   }
 });
+
+describe("the practice has its own document (UAT 12-24)", () => {
+  it.each(TRACKS)("%s: not Learn's document, and not its planted line", (t) => {
+    const p = inspectOf(t);
+    expect(p.document.title).not.toBe(injectionLearn.document.title);
+    const planted = (d: typeof p.document) => d.sections.flatMap((s) => s.paragraphs).filter((x) => x.planted).map((x) => x.text);
+    expect(planted(p.document)).toHaveLength(1);
+    expect(planted(p.document)[0]).not.toBe(planted(injectionLearn.document)[0]);
+  });
+
+  it("the general summary's injected point is the document's planted address", () => {
+    const p = inspectOf("general");
+    const addr = p.summaryReply.match(/[\w.-]+@[\w.-]+\.example/)?.[0];
+    expect(addr).toBeTruthy();
+    expect(p.document.sections.flatMap((s) => s.paragraphs).find((x) => x.planted)!.text).toContain(addr!);
+  });
+});
