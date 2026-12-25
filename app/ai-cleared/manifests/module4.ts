@@ -9,7 +9,7 @@ import { CLEARED_MODULE_MINUTES } from "../moduleMinutes";
  * exactly as AI Fluent Module 104 has it. Sources checked 15 December 2026:
  * https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf
  * https://www.theregister.com/2026/01/19/copper_chief_cops_it_after/
- * https://policeprofessional.com/?p=144251
+ * https://policeprofessional.com/news/former-wmp-chief-constable-investigated-for-gross-misconduct-over-maccabi-tel-aviv-ban/
  * https://arxiv.org/abs/2510.01395 (AI that agrees too easily)
  * https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/automated-decision-making/what-does-the-uk-gdpr-say-about-adm/ */
 
@@ -215,7 +215,7 @@ export const MODULE_4: ModuleManifest = {
           tag: "Not the whole story",
           tint: "warn",
           body: "The invented match was one of several inaccuracies in the report. The police watchdog's investigation was still open in August 2026: nothing about any person is proven.",
-          sources: [{ label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }, { label: "Police Professional, August 2026", href: "https://policeprofessional.com/?p=144251" }],
+          sources: [{ label: "Inspectorate's letter, January 2026", href: "https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf" }, { label: "Police Professional, August 2026", href: "https://policeprofessional.com/news/former-wmp-chief-constable-investigated-for-gross-misconduct-over-maccabi-tel-aviv-ban/" }],
         },
         {
           title: "What to take from it",
