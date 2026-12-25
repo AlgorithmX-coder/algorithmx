@@ -605,6 +605,10 @@ export interface SpotPractise {
    * taskbar shows this time on the material's own day: the meeting's day
    * for a meeting recap. Default: the real time and date. */
   clock?: string;
+  /* The organisation whose account and documents the screen shows, when the
+   * scene belongs somewhere else than the learner's practice company (a
+   * school, a care company). Default: the course's practice company. */
+  firm?: string;
 }
 
 /* A reply that cites sources; the learner marks the invented one. */

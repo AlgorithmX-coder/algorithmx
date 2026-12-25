@@ -63,7 +63,10 @@ import {
 } from "./logic";
 
 
-export default function SpotPractice({ practise, index, manifest, track, firmName, learnerName, tool, fill, setCoach, onComplete, onBack }: PracticeProps<SpotPractise>) {
+export default function SpotPractice({ practise, index, manifest, track, firmName: courseFirm, learnerName, tool, fill, setCoach, onComplete, onBack }: PracticeProps<SpotPractise>) {
+  /* The account and documents belong to the scene's own organisation when it
+   * names one (a school, a care company); otherwise to the practice company. */
+  const firmName = practise.firm ?? courseFirm;
   const doc = practise.material;
   const app = doc ? appOf(doc) : null;
   /* The reply in the app's own Copilot pane, or in the tool in Edge. */

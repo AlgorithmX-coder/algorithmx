@@ -66,8 +66,8 @@ describe("AI Cleared add-ons", () => {
         expect(spotState([], pr.errorIndex).done).toBe(false);
         expect(pr.errorIndex).toBeGreaterThanOrEqual(0);
         expect(pr.errorIndex).toBeLessThan(pr.sentences.length);
-        /* the scene says the company allows this data in its account */
-        expect(pr.task).toMatch(/your company allows .+ in it/);
+        /* the scene says the company (or the school) allows this data in its account */
+        expect(pr.task).toMatch(/your (company|school) allows .+ in it/);
         expect(pr.material?.sections.length).toBeGreaterThan(0);
       }
     }
@@ -249,5 +249,27 @@ describe("AI Cleared add-ons", () => {
     const labels = JSON.stringify(getModule(22)).match(/"label":"ICO:[^"]*"/g) ?? [];
     expect(labels.some((l) => /what is personal data/.test(l) && /under review/.test(l))).toBe(true);
     expect(labels.some((l) => /special category data/.test(l) && !/under review/.test(l))).toBe(true);
+  });
+});
+
+describe("AI Cleared add-ons: whose account the practice shows", () => {
+  const spotOf = (task: string) => {
+    const m = addons.find((a) => a.addon?.task === task);
+    const p = m ? practisesOf(resolveTrack(m, "general").block)[0] : undefined;
+    if (p?.kind !== "spot") throw new Error("spot practice");
+    return p;
+  };
+
+  it("children and health name their own invented school and care company, not the practice company", () => {
+    const children = spotOf("I work with children or pupils");
+    expect(children.firm).toBe("Fernhollow Primary School");
+    expect(children.task).toMatch(/^This is Fernhollow Primary School's account, and your school allows/);
+    const health = spotOf("I handle health or care information");
+    expect(health.firm).toBe("Brackenmoor Home Care");
+    expect(health.task).toMatch(/^This is Brackenmoor Home Care's account/);
+    for (const p of [children, health]) {
+      expect(p.task).not.toMatch(/\{\{firm\.name\}\}/);
+      expect(JSON.stringify(p)).not.toMatch(/Marlow Fenwick/);
+    }
   });
 });
