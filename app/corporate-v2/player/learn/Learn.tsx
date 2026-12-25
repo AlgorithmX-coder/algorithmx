@@ -109,6 +109,8 @@ function Page({ eyebrow, heading: rawHeading, lead: rawLead, note, wide, intro, 
 }
 
 export function Card({ c, t, layout, n }: { c: LearnCard; t: (s: string) => string; layout: "row" | "grid"; n?: number }) {
+  /* a source whose label fills to nothing is for another tool (forCopilot) */
+  const sources = c.sources?.map((s) => ({ ...s, label: t(s.label) })).filter((s) => s.label);
   return (
     <section className="cvp-card" data-tint={c.tint ?? "accent"} data-layout={layout}>
       <div className="cvp-card-main">
@@ -130,7 +132,7 @@ export function Card({ c, t, layout, n }: { c: LearnCard; t: (s: string) => stri
           <p className="cvp-card-body">{t(c.body)}</p>
         )}
       </div>
-      {(c.summary || c.detail || c.link || c.sources) && (
+      {(c.summary || c.detail || c.link || !!sources?.length) && (
         <div className="cvp-card-more">
           {c.summary && (
             <p className="cvp-card-sum">
@@ -143,10 +145,10 @@ export function Card({ c, t, layout, n }: { c: LearnCard; t: (s: string) => stri
               {c.link.label} <span aria-hidden>↗</span>
             </a>
           )}
-          {c.sources && (
+          {!!sources?.length && (
             <div className="cvp-srcs">
               <span className="cvp-srcs-h">Sources</span>
-              {c.sources.map((s) => (
+              {sources.map((s) => (
                 <a key={s.href} className="cvp-link" href={s.href} target="_blank" rel="noopener noreferrer">
                   {s.label} <span aria-hidden>↗</span>
                 </a>

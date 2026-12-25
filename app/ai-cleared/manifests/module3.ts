@@ -286,11 +286,11 @@ const GRIEVANCE: ReframeRequest = {
 const PROVE: ProveItem[] = [
   {
     kind: "choose",
-    scenario: "Your employer licenses Copilot, but you draft in Claude on your own account because it writes better.",
+    scenario: "Your employer licenses Copilot, but you draft in {{copilot|Claude|{{tool}}}} on your own account because it writes better.",
     stem: "What changes about what you type?",
-    options: ["Nothing: the same rule applies in both tools.", "Work data can go into Copilot, none into Claude.", "Claude is fine for work once training is off."],
+    options: ["Nothing: the same rule applies in both tools.", "Work data can go into Copilot, none into {{copilot|Claude|{{tool}}}}.", "{{copilot|Claude|{{tool}}}} is fine for work once training is off."],
     answer: 1,
-    why: "Copilot on your work account is what the licence is for, so work data can go in, though health, pay, bank details and client secrets still need a yes. Claude on your own account is personal: nothing from work goes in, whatever its settings.",
+    why: "Copilot on your work account is what the licence is for, so work data can go in, though health, pay, bank details and client secrets still need a yes. {{copilot|Claude|{{tool}}}} on your own account is personal: nothing from work goes in, whatever its settings.",
   },
   {
     kind: "choose",
@@ -451,7 +451,7 @@ export const MODULE_3: ModuleManifest = {
           "Write a welcome email to Tom Reyes, operations director at Kestrel Logistics, confirming we start their payroll audit on 12 January, the fee is £6,800 plus VAT, and his contact here is Priya Shah on 020 7946 0321.",
         reply:
           "Subject: Welcome, and what happens next\n\nDear Tom,\n\nThank you for choosing us for Kestrel Logistics' payroll audit. We will start on 12 January, and the agreed fee is £6,800 plus VAT. Your contact here is Priya Shah, on 020 7946 0321, who will be in touch before we begin.\n\nKind regards",
-        note: "A good email, but this is Copilot on a personal Microsoft account, and the client, their director, the fee and a colleague's direct line all went into it.",
+        note: "A good email, but this is {{copilot|Copilot on a personal Microsoft account|{{tool}} on a personal account}}, and the client, their director, the fee and a colleague's direct line all went into it.",
       },
       after: {
         prompt:

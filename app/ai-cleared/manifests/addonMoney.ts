@@ -1,4 +1,4 @@
-import type { ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
+import { forCopilot, type ModuleManifest, type ProveItem, type SpotPractise } from "../engine/types";
 
 /* Add-on · I handle money or payments. Optional, and it does not count
  * towards the certificate: the account rule for money, two real traps, one
@@ -120,7 +120,7 @@ export const ADDON_MONEY: ModuleManifest = {
       lead: "An AI summary of an invoice or a statement reads well. A wrong number in it does not stand out.",
       cards: [
         { title: "Where it slips", tint: "warn", body: "A total, a VAT figure, a date, a decimal point, or two digits swapped round." },
-        { title: "What the maker says", tint: "I", body: "Microsoft's help for Copilot in Excel says it “can sometimes make mistakes, misinterpret information, or produce inaccurate results.”", sources: [MS_XL] },
+        { title: "What the maker says", tint: "I", body: "{{copilot|Microsoft's help for Copilot in Excel says it “can sometimes make mistakes, misinterpret information, or produce inaccurate results.”|{{tool}} says so under the box where you type: it can make mistakes, so check every figure it gives you.}}", sources: [forCopilot(MS_XL)] },
         { title: "The habit", tint: "ok", body: "Check every amount, account number and date against the invoice or the sheet before anything is paid." },
       ],
     },
