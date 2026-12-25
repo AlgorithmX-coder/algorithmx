@@ -5,6 +5,7 @@ import type { SimTier, SortPractise } from "@/app/ai-cleared/engine/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
+import { coachToTop } from "@/app/corporate-v2/player/practice/coachTop";
 import { sortHeading, sortTone } from "./logic";
 import "./cleared-m1.css";
 
@@ -60,8 +61,9 @@ export default function SortPractice({ practise: sp, fill, setCoach, onComplete,
     });
   }, [i, picked, item, last, sp, fill, setCoach, onBack, onComplete]);
 
-  /* each window starts clean */
+  /* each window starts clean, with the coach at the top (UAT 12-24) */
   useEffect(() => setDraft(""), [i]);
+  useEffect(() => coachToTop(), [i]);
 
   const tl = TOOLS[item.sim.tool];
   return (

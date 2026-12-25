@@ -189,7 +189,8 @@ describe("Lesson 4: checking a summary", () => {
     const l = lesson("m12-check-snap");
     const w = (app: string, title: string, snap?: "left" | "right") => ({ id: app, app, title, minimised: false, ...(snap ? { snap } : {}) }) as unknown as ScreenWin;
     expectPending(l.judge({ screen: [w("copilot", "Copilot")] }), /Open/);
-    expectPending(l.judge({ screen: [w("word", "Returns policy - Word", "left"), w("copilot", "Copilot")] }), /Windows \+ Right/);
+    expectPending(l.judge({ screen: [w("word", "Returns policy - Word", "left"), w("copilot", "Copilot")] }), /click Windows \+ Right below the practice desktop/);
+    for (const s of M12_SIM_STEPS) for (const t of [s.say, s.didIt, s.done, ...s.hints]) expect(t, s.id).not.toMatch(/press(ed)? Windows/);
     expectPass(l.judge({ screen: [w("word", "Returns policy - Word", "left"), w("copilot", "Copilot", "right")] }));
   });
   it("names each fault, and the unchecked summary", () => {

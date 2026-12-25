@@ -7,7 +7,7 @@ import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { TEAMS_ACTIONS } from "../win11/teams/perform";
 import { SHARE_ACTIONS } from "../win11/sharePerform";
 import { F, type MailState, type Message } from "../win11/outlook/mail";
-import { pwFacts } from "../win11/web/secure";
+import { pwFacts, siteRefuses } from "../win11/web/secure";
 import { ME_FOR_PASSWORDS } from "../win11/edge/secure/secureData";
 import { findByPath } from "../win11/fs";
 import type { ScreenWin } from "../win11/screen";
@@ -513,12 +513,22 @@ describe("UAT 24 December: Module 11", () => {
     expect(pwReason(facts("AppleApplePear"))).toMatch(/same word more than once/);
     expect(pwReason(facts("Kettle Cactus Rowing"))).toBeNull();
     expect(pwReason(facts("Lantern Pebble Orchard"))).toBeNull();
+    /* the HR site refuses it too, and the lesson gives the same reason */
+    expectFail(judge("m11-pw-change", { raw: ev({ type: "pwChangeError", message: siteRefuses("apple apple apple", "apple apple apple") ?? "" }) }), /same word more than once/);
     expectFail(judge("m11-pw-change", { raw: ev({ type: "pwChanged", facts: facts("apple apple apple") }) }), /same word/);
     /* facts saved before the count existed are judged as before */
     const { distinct: _d, ...old } = facts("Kettle Cactus Rowing");
     void _d;
     expect(pwReason(old)).toBeNull();
     expect(pwReason(facts("Cactus12"))).toMatch(/too short/);
+  });
+  it("Lesson 1: the address is a warning sign, never proof of who sent it", async () => {
+    const m11 = (await import("./m11")).default;
+    const term = m11.glossary?.find((g) => g.term === "sender's address");
+    expect(term?.definition).toMatch(/free email address .*warning sign/);
+    expect(term?.definition).not.toMatch(/cannot hide/);
+    expect(step("m11-scam-gift").hints[0]).toMatch(/free email address is a warning sign/);
+    expect(step("m11-scam-gift").hints[0]).not.toMatch(/cannot hide/);
   });
   it("Lesson 3: locking says to click the key below the practice desktop", () => {
     expect(step("m11-pw-lock").say).toMatch(/click Windows \+ L below the practice desktop/);

@@ -43,6 +43,14 @@ describe("password facts", () => {
     expect(siteRefuses("longenough", "longenougH")).toMatch(/match/);
     expect(siteRefuses("Jordan2026", "Jordan2026")).toBeNull();
   });
+  it("the site refuses one word used over and over, as the lesson does", () => {
+    expect(siteRefuses("apple apple apple", "apple apple apple")).toMatch(/same word more than once/);
+    expect(siteRefuses("Apple apple APPLE", "Apple apple APPLE")).toMatch(/same word more than once/);
+    expect(siteRefuses("AppleApplePear", "AppleApplePear")).toMatch(/same word more than once/);
+    expect(siteRefuses("Kettle Cactus Rowing", "Kettle Cactus Rowing")).toBeNull();
+    expect(siteRefuses("Kettle Kettle Cactus Rowing", "Kettle Kettle Cactus Rowing")).toBeNull();
+    expect(siteRefuses("apple apple apple", "apple apple")).toMatch(/match/);
+  });
 });
 
 describe("number matching", () => {

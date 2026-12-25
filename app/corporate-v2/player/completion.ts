@@ -23,3 +23,10 @@ export function resultStamp(p: { passed: boolean; library: boolean; completedNow
   if (p.library ? p.completedNow : p.isFinal && p.courseDone) return "Course complete";
   return p.addon ? "Add-on done" : `Module ${p.doneWord}`;
 }
+
+/* AI Cleared: the result screen offers the certificate on the pass that
+ * leaves the course complete (and on a replay after it), never on an
+ * add-on, and only while the course issues certificates. */
+export function certificateReady(p: { passed: boolean; courseDone: boolean; addon: boolean; course: string; certificate: boolean }): boolean {
+  return p.passed && p.courseDone && !p.addon && p.course === "ai-cleared" && p.certificate;
+}

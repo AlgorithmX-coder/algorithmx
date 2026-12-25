@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { GEMINI_HISTORY_URL, GeminiHistoryPage, ToolApp, signedInEmail, type ToolSettingsOpen, type ToolTier } from "@/app/corporate-v2/tools";
 import type { SoftwareLearnProps } from "@/app/corporate-v2/player/learn/types";
 import { D } from "@/app/corporate-v2/tools/drawn";
-import { STEPS, WHERE, WHERE_ICON, allTouched, isOn, showPlan, switchKind, type SwitchKind } from "./logic";
+import { STEPS, WHERE, WHERE_ICON, allTouched, isOn, leftToFlip, showPlan, switchKind, switchTitle, trainingHiddenAtWork, type SwitchKind } from "./logic";
 import "./cleared-m1.css";
 
 export { isToolSwitches } from "./logic";
@@ -63,6 +63,9 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
 
   const showMe = useCallback((k: SwitchKind) => {
     const plan = showPlan(tool, k);
+    /* UAT 12-24 row 48: the work account has no training switch, so
+     * "Show me" goes back to the personal account first */
+    if (k === "training" && tier === "enterprise" && trainingHiddenAtWork(tool)) setTier("consumer-free");
     setMenu(plan.menu);
     if (plan.settings === "closed") setSettings(false);
     else {
@@ -73,11 +76,29 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
     if (plan.tab === "history") setHistoryTab(true);
     setActive(plan.tab);
     setPoint(k);
-  }, [tool]);
+  }, [tool, tier]);
+
+  /* UAT 12-24 row 51: Claude lists "Help improve Claude" last on its
+   * Privacy page, below the fold in a short window. When the settings
+   * open, the page scrolls just far enough to show it. */
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (tool !== "claude" || !settings || active !== "tool") return;
+    const id = window.requestAnimationFrame(() => {
+      const sw = root.current?.querySelector<HTMLElement>('[aria-label="Help improve Claude"]');
+      const row = sw?.closest<HTMLElement>(".cld-setp-row") ?? sw;
+      const page = row?.closest<HTMLElement>(".cld-setp");
+      if (!row || !page) return;
+      const below = row.getBoundingClientRect().bottom - page.getBoundingClientRect().bottom;
+      if (below > 0) page.scrollTop += below + 16;
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [tool, settings, active, tier]);
 
   const kinds = useMemo(() => screen.toggles.map((g, i) => switchKind(g.label, i)), [screen.toggles]);
   const work = tier === "enterprise";
   const done = allTouched(kinds, touched);
+  const left = leftToFlip(kinds, touched);
 
   /* ---- the coach part: the three switches, and the gate ---- */
   useEffect(() => {
@@ -87,6 +108,8 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
       body: (
         <div className="cc1-sws">
           <span className="cv2-label">In {TOOLS[tool].name}</span>
+          {/* UAT 12-24 row 46: the gate, bold and at the top */}
+          {!done && <p className="cc1-sw-hint">Flip each switch once to continue ({left} left)</p>}
           {screen.toggles.map((g, i) => {
             const k = kinds[i];
             const on = isOn(k, world);
@@ -102,7 +125,7 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
                 onMouseLeave={() => setHover((h) => (h === k ? null : h))}
               >
                 <div className="cc1-sw-head">
-                  <b>{t(g.label)}</b>
+                  <b>{t(switchTitle(tool, k, g.label))}</b>
                   <span className="cc1-sw-state">{on ? "On" : "Off"}</span>
                 </div>
                 <small className="cc1-sw-where">
@@ -114,14 +137,16 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
                   <button type="button" className="cc1-sw-show" onClick={() => showMe(k)} onFocus={() => setHover(k)} onBlur={() => setHover((h) => (h === k ? null : h))}>Show me</button>
                 </p>
                 <p className="cc1-sw-says">{t(on ? g.on : g.off)}</p>
+                {k === "training" && work && !touched.training && trainingHiddenAtWork(tool) && (
+                  <p className="cc1-sw-back">Your work account does not show this switch. Switch back to your personal account to flip it.</p>
+                )}
               </section>
             );
           })}
-          {!done && <p className="cc1-sw-hint">Flip each switch once</p>}
         </div>
       ),
     });
-  }, [setCoach, done, training, temporary, work, tool, screen.toggles, kinds, touched, last, t, point, showMe]);
+  }, [setCoach, done, left, training, temporary, work, tool, screen.toggles, kinds, touched, last, t, point, showMe]);
 
   const tl = TOOLS[tool];
   const tabs: BrowserTab[] = [{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }];
@@ -129,7 +154,7 @@ export default function TogglesLearn({ screen, t, learnerName, firm, tool, setCo
   const email = signedInEmail({ learnerName, firmName, tier });
 
   return (
-    <div className="cc1" data-screen="toggles" data-tool={tool} data-point={hover ?? point ?? undefined} data-settings={settings ? "1" : "0"} data-tab={active}>
+    <div ref={root} className="cc1" data-screen="toggles" data-tool={tool} data-point={hover ?? point ?? undefined} data-settings={settings ? "1" : "0"} data-tab={active}>
       <BrowserFrame
         tabs={tabs}
         active={active}

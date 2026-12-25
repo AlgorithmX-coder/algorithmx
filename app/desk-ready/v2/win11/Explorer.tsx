@@ -874,6 +874,10 @@ function FolderView({
   const inBin = loc === "bin";
   const head = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  /* True from pressing the Name column's edge until just after letting go.
+   * Letting go over the Name header still sends that header a click, and a
+   * resize must never flip the sort, as in Windows. */
+  const resizing = useRef(false);
   // Redraw while a file shows the "syncing" arrows, so they turn to a tick.
   const [, tick] = useState(0);
   useEffect(() => {
@@ -940,7 +944,13 @@ function FolderView({
   return (
     <>
       <div ref={head} className="w11-details-head" style={{ gridTemplateColumns: cols, ...(wide ? { width: "max-content", minWidth: "100%" } : {}) }}>
-        <button className="w11-col" data-sim="explorer.col.name" onClick={() => ctl.setSort(win.id, "name")}>
+        <button
+          className="w11-col"
+          data-sim="explorer.col.name"
+          onClick={() => {
+            if (!resizing.current) ctl.setSort(win.id, "name");
+          }}
+        >
           Name{arrow("name")}
           <span
             className="w11-col-grip"
@@ -952,7 +962,19 @@ function FolderView({
               e.stopPropagation();
               e.preventDefault();
               const start = (e.currentTarget.parentElement as HTMLElement).offsetWidth;
-              trackDrag(e, scale, (dx) => setNameW(dragNameWidth(start, dx)), (dx) => setNameW(dragNameWidth(start, dx)));
+              resizing.current = true;
+              trackDrag(
+                e,
+                scale,
+                (dx) => setNameW(dragNameWidth(start, dx)),
+                (dx) => {
+                  setNameW(dragNameWidth(start, dx));
+                  // The click that follows this pointerup arrives before the timer runs.
+                  window.setTimeout(() => {
+                    resizing.current = false;
+                  }, 0);
+                },
+              );
             }}
             onDoubleClick={(e) => {
               e.stopPropagation();

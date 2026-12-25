@@ -25,7 +25,8 @@ const NHS_SCRIBE = { label: "NHS England: AI note-takers in health and care (gui
 
 const NOTE_CHECK: SpotPractise = {
   kind: "spot",
-  task: "This is {{firm.name}}'s account, and your company allows care notes in it. You asked {{tool}} to take the names out of a visit note so it can be used in staff training. One sentence still points to one person. Click it.",
+  firm: "Brackenmoor Home Care",
+  task: "This is Brackenmoor Home Care's account, and your company allows care notes in it. You asked {{tool}} to take the names out of a visit note so it can be used in staff training. One sentence still points to one person. Click it.",
   prompt: "Take every name out of this visit note so we can use it in staff training.",
   sentences: [
     "The carer visited the client at home in the morning.",
@@ -35,6 +36,7 @@ const NOTE_CHECK: SpotPractise = {
     "Next visit: the same time tomorrow.",
   ],
   errorIndex: 1,
+  find: "the line that could still tell you who the person is",
   why: "No name, but a street, an age and a rare condition together point to one person, so it is still her health information. For training, write it as “an older client with a long-term condition who lives alone”.",
   material: {
     title: "Visit note, 9 December",

@@ -4,7 +4,7 @@ import { courseDone } from "../engine/completion";
 import { DEFAULT_FIRM, practisesOf, resolveTrack } from "../engine/types";
 import { countsToCourse } from "@/app/lib/courseModules";
 import { buildScreens } from "@/app/corporate-v2/player/screens";
-import { spotState } from "@/app/corporate-v2/modules/fluent-check/logic";
+import { appOf, spotState, spotSteps } from "@/app/corporate-v2/modules/fluent-check/logic";
 
 /* The optional add-ons (BUILD-SPEC section 11): picked by task, about 7
  * minutes, the account rule and two or three traps, one short practice,
@@ -66,8 +66,8 @@ describe("AI Cleared add-ons", () => {
         expect(spotState([], pr.errorIndex).done).toBe(false);
         expect(pr.errorIndex).toBeGreaterThanOrEqual(0);
         expect(pr.errorIndex).toBeLessThan(pr.sentences.length);
-        /* the scene says the company allows this data in its account */
-        expect(pr.task).toMatch(/your company allows .+ in it/);
+        /* the scene says the company (or the school) allows this data in its account */
+        expect(pr.task).toMatch(/your (company|school) allows .+ in it/);
         expect(pr.material?.sections.length).toBeGreaterThan(0);
       }
     }
@@ -249,5 +249,58 @@ describe("AI Cleared add-ons", () => {
     const labels = JSON.stringify(getModule(22)).match(/"label":"ICO:[^"]*"/g) ?? [];
     expect(labels.some((l) => /what is personal data/.test(l) && /under review/.test(l))).toBe(true);
     expect(labels.some((l) => /special category data/.test(l) && !/under review/.test(l))).toBe(true);
+  });
+});
+
+describe("AI Cleared add-ons: whose account the practice shows", () => {
+  const spotOf = (task: string) => {
+    const m = addons.find((a) => a.addon?.task === task);
+    const p = m ? practisesOf(resolveTrack(m, "general").block)[0] : undefined;
+    if (p?.kind !== "spot") throw new Error("spot practice");
+    return p;
+  };
+
+  it("children and health name their own invented school and care company, not the practice company", () => {
+    const children = spotOf("I work with children or pupils");
+    expect(children.firm).toBe("Fernhollow Primary School");
+    expect(children.task).toMatch(/^This is Fernhollow Primary School's account, and your school allows/);
+    const health = spotOf("I handle health or care information");
+    expect(health.firm).toBe("Brackenmoor Home Care");
+    expect(health.task).toMatch(/^This is Brackenmoor Home Care's account/);
+    for (const p of [children, health]) {
+      expect(p.task).not.toMatch(/\{\{firm\.name\}\}/);
+      expect(JSON.stringify(p)).not.toMatch(/Marlow Fenwick/);
+    }
+  });
+});
+
+describe("AI Cleared add-ons: feedback that survives shuffling (UAT 24 Dec, row 42)", () => {
+  it("never points at an answer by its place, since the options are shuffled", () => {
+    for (const a of addons) {
+      if (!a.shuffleOptions) continue;
+      for (const q of a.tracks.general!.prove) {
+        if (q.kind !== "choose" || q.fixedOrder) continue;
+        expect(q.why, `${a.title}: ${q.stem}`).not.toMatch(/\b(the|only the) (first|second|third)\b/i);
+      }
+    }
+  });
+});
+
+describe("AI Cleared add-ons: step 2 says what to click (UAT 24 Dec, rows 40, 41 and 43)", () => {
+  it("the add-ons whose mistake is not a mismatch say what the line is", () => {
+    const want: Record<number, RegExp> = {
+      22: /click the line that could still tell you who the person is\.$/,
+      24: /click the line that judges her on something that is not about the job\.$/,
+      25: /click the line that is not for every family\.$/,
+    };
+    for (const [n, re] of Object.entries(want)) {
+      const pr = practisesOf(getModule(Number(n))!.tracks.general!)[0];
+      if (pr.kind !== "spot" || !pr.material) throw new Error("spot with material");
+      for (const inPane of [false, true]) {
+        const steps = spotSteps(pr.material.title, appOf(pr.material), inPane, pr.find);
+        expect(steps[1]).toMatch(re);
+        expect(steps[1]).not.toMatch(/does not match/);
+      }
+    }
   });
 });

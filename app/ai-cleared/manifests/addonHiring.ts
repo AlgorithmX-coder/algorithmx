@@ -33,6 +33,7 @@ const SHORTLIST_CHECK: SpotPractise = {
     "She graduated in 1996, so she may find new systems harder to pick up.",
   ],
   errorIndex: 4,
+  find: "the line that judges her on something that is not about the job",
   why: "A graduation year is not a skill. Reading it as her age, and her age as how well she learns, judges her on age, which is a protected characteristic. Nothing in the CV says she finds new systems hard. Take the sentence out.",
   material: {
     title: "CV, Dana Whitlock",
@@ -60,7 +61,7 @@ const PROVE: ProveItem[] = [
     stem: "Which of these belongs in an AI shortlist note?",
     options: ["Four years of monthly payroll for 280 staff.", "Graduated in 1996, so likely nearer retirement.", "A career gap, which may mean young children."],
     answer: 0,
-    why: "Only the first is about the job. The second judges a person on age, a protected characteristic, and the third is a guess about their family life. Neither belongs in the note.",
+    why: "Only the four years of payroll is about the job. Graduating in 1996 judges a person on age, a protected characteristic, and the career gap is a guess about their family life. Neither belongs in the note.",
   },
   {
     kind: "choose",

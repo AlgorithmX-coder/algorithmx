@@ -374,3 +374,39 @@
     animation: none;
   }
 }
+
+/* AI Cleared only (UAT 24 Dec, rows 29 and 31): the company's rule for
+ * payment calls, set apart and in bold; and what was said on the call, in
+ * full, in the coach. Cyber Awareness uses neither class. */
+.cm7-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #d9a441;
+  background: var(--cv2-warn-soft, #fdf3dc);
+}
+.cm7-rule .cv2-label {
+  color: var(--cv2-warn, #8a5a00);
+}
+.cm7-rule p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cv2-ink);
+}
+.cm7-said {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cm7-said p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cv2-ink);
+}
+.cm7-said p[data-who="you"] {
+  color: var(--cv2-muted);
+}

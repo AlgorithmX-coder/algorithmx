@@ -53,12 +53,15 @@ describe("splitting learn screens", () => {
   });
 
   it("splits a cards screen whose words outrun one screen, and leaves lighter ones whole", () => {
-    const m6 = getAwarenessModule(6)!;
-    /* "Four habits that stop it": four long cards */
-    expect(partsOf(m6.learn[4], FIRM)).toBe(2);
-    /* "Three reports": heavy, but fits */
-    expect(partsOf(getAwarenessModule(1)!.learn[1], FIRM)).toBe(1);
-    expect(screenWeight(getAwarenessModule(1)!.learn[1], FIRM)).toBeLessThan(CARD_BUDGET);
+    const m7 = getAwarenessModule(7)!;
+    /* "Two failed attempts, and two warnings": four long cards */
+    expect(partsOf(m7.learn[2], FIRM)).toBe(2);
+    /* "Three reports": under the word budget, so whole by words alone; its
+     * manifest asks for two screens (parts: 2) to fit a 1366x650 laptop */
+    const reports = getAwarenessModule(1)!.learn[1];
+    expect(screenWeight(reports, FIRM)).toBeLessThan(CARD_BUDGET);
+    expect(partsOf({ ...reports, parts: undefined } as typeof reports, FIRM)).toBe(1);
+    expect(partsOf(reports, FIRM)).toBe(2);
     /* never more parts than cards */
     for (const m of modules()) m.learn.forEach((L) => expect(partsOf(L, FIRM)).toBeLessThanOrEqual(Math.max(1, itemCount(L, FIRM))));
   });
