@@ -53,9 +53,9 @@ describe("splitting learn screens", () => {
   });
 
   it("splits a cards screen whose words outrun one screen, and leaves lighter ones whole", () => {
-    const m6 = getAwarenessModule(6)!;
-    /* "Four habits that stop it": four long cards */
-    expect(partsOf(m6.learn[4], FIRM)).toBe(2);
+    const m7 = getAwarenessModule(7)!;
+    /* "Two failed attempts, and two warnings": four long cards */
+    expect(partsOf(m7.learn[2], FIRM)).toBe(2);
     /* "Three reports": heavy, but fits */
     expect(partsOf(getAwarenessModule(1)!.learn[1], FIRM)).toBe(1);
     expect(screenWeight(getAwarenessModule(1)!.learn[1], FIRM)).toBeLessThan(CARD_BUDGET);
