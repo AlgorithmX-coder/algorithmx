@@ -68,6 +68,8 @@ import StringsAttached from "@/app/components/exercises/StringsAttached";
 import BelieveOMeter from "@/app/components/exercises/BelieveOMeter";
 import NameTagCheck from "@/app/components/exercises/NameTagCheck";
 import { stopAllSpokenAudio } from "@/app/components/lesson/InfoNarration";
+import LessonHomeButton from "@/app/components/lesson/LessonHomeButton";
+import { leavingRestartsScreen } from "@/app/lib/lessonLeave";
 import { resetVerdictMemory } from "@/app/components/lesson/VerdictVoice";
 import ReplyCards from "@/app/components/exercises/ReplyCards";
 import ClueBoard from "@/app/components/exercises/ClueBoard";
@@ -4931,6 +4933,7 @@ function DynamicLessonInner({
         caseMeta={SHOW_HUD_CASE_CHIP ? deriveCaseMeta(def, screen) : null}
         muted={muted}
         accent={weekTheme?.accent}
+        homeSlot={showBoss || showBadgeScene ? undefined : <LessonHomeButton confirm={leavingRestartsScreen(content.screens[screen]?.type, false)} accent={weekTheme?.accent} lifted />}
       />
 
       {/* No character guides anywhere near the boss: the bespoke fights
@@ -4992,6 +4995,13 @@ function DynamicLessonInner({
       </main>
 
       {/* Boss battle fullscreen overlay */}
+      {/* The boss covers the top bar, so the way back to the mission map sits
+          in the top-right corner over it, clear of the fight, and asks first. */}
+      {showBoss && (
+        <div style={{ position: "fixed", top: "max(46px, calc(env(safe-area-inset-top, 0px) + 46px))", right: 14, zIndex: 90 }}>
+          <LessonHomeButton confirm={leavingRestartsScreen(undefined, true)} accent={weekTheme?.accent} floating />
+        </div>
+      )}
       {showBoss && (
         <div style={{ position: "fixed", inset: 0, zIndex: 80 }}>
           {content.bossQuiz ? (
