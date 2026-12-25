@@ -153,6 +153,11 @@ export interface LearnCard {
   /* The published reports a real case is drawn from, listed under the
    * detail once it is open. Each opens in a new tab. */
   sources?: { label: string; href: string }[];
+  /* Labelled lines the v2 player shows in place of the body, each on
+   * its own line under a bold label (the vendor cards' Consumer and
+   * Enterprise, UAT 12-24 row 49). The body still carries the same words
+   * for the notes and the screen-split weight. */
+  rows?: { label: string; text: string }[];
 }
 
 export type LearnScreen =
