@@ -282,11 +282,11 @@ export const MODULE_4: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · the files you technically have access to",
-      heading: "Copilot finds what your permissions allow. The permissions are often wrong.",
+      heading: "{{tool}} finds what your permissions allow. The permissions are often wrong.",
       lead: "Tap each card.",
       reveal: true,
       cards: [
-        { title: "The folder that should never have been open", tint: "R", body: "You ask Copilot for last quarter's figures and it quotes a board paper you have never seen.", detail: "The tool did nothing wrong: it read a file your account could read. The file was shared too widely years ago and nobody noticed until a tool that reads everything arrived. Reading on makes you part of the incident. Stop, and tell IT the folder is open." },
+        { title: "The folder that should never have been open", tint: "R", body: "You ask {{copilot|Copilot|{{tool}}, connected to your company's files,}} for last quarter's figures and it quotes a board paper you have never seen.", detail: "The tool did nothing wrong: it read a file your account could read. The file was shared too widely years ago and nobody noticed until a tool that reads everything arrived. Reading on makes you part of the incident. Stop, and tell IT the folder is open." },
         { title: "The rule", tint: "warn", body: "Access you technically have is not access you should use.", detail: "If a tool surfaces something that is not yours by role, the question is not “can I” but “should I”. Tell IT the same week so the permission is fixed; that report is in your favour on the register." },
       ],
     },

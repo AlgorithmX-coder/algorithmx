@@ -1767,6 +1767,14 @@ export function chooseForTool(text: string, tool: Tool): string {
   return out;
 }
 
+/* A source only a Copilot learner sees: its label fills to nothing for
+ * any other tool, and a card leaves out a source whose label is empty (v2
+ * player, learn/Learn.tsx). For a maker's page that names Copilot, under
+ * words that name the learner's own tool otherwise (UAT 12-24). */
+export function forCopilot<S extends { label: string }>(s: S): S {
+  return { ...s, label: `${CHOICE}${s.label}|}}` };
+}
+
 /* Where an Office-app practice happens, for {{where.word}} and the rest:
  * Copilot works inside the app; any other tool works in Edge, with the
  * file attached and the app open on the taskbar. */
