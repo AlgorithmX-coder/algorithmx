@@ -159,3 +159,69 @@
   margin-top: 8px;
   color: #777;
 }
+
+/* Make the phone smaller, and open it again: a small handle on top of the
+ * handset, and a tab in its place while it is small (UAT 25 Dec: the phone
+ * hid the email being typed behind it). */
+.w11 .w11-phone-shrink {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 30px;
+  padding: 0;
+  border-radius: 15px;
+  border: 1px solid #3a3a3c;
+  background: #1c1c1e;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.w11 .w11-phone-shrink:hover {
+  background: #2c2c2e;
+}
+.w11 .w11-phone-shrink:focus-visible,
+.w11 .w11-phone-open:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.w11 .w11-phone-tab {
+  position: absolute;
+  right: 18px;
+  bottom: 62px;
+  z-index: 9992;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.w11 .w11-phone-open {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 23px;
+  border: 1px solid #3a3a3c;
+  background: #1c1c1e;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.w11 .w11-phone-open:hover {
+  background: #2c2c2e;
+}
+.w11 .w11-phone-open-icon,
+.w11 .w11-phone-open-chev {
+  display: inline-flex;
+}
+.w11 .w11-phone-open-dot {
+  background: #c42b1c;
+  color: #fff;
+  border-radius: 10px;
+  padding: 2px 9px;
+  font-size: 13px;
+}
