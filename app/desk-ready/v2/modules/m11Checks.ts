@@ -342,6 +342,7 @@ export function newPasswordStep() {
     }
     if (last.type === "pwChangeError") {
       if (/at least|too short|characters/i.test(last.message)) return fail(`Too short: the site will not take it, and short passwords are guessed quickly anyway. Use three random words, like Kettle Cactus Rowing (but not that one).`);
+      if (/same word/i.test(last.message)) return fail(`It uses the same word more than once: the site will not take it, and it is far easier to guess than it looks. Use three different words that have nothing to do with each other, like Kettle Cactus Rowing (but not that one).`);
       return pending(last.message);
     }
     if (last.type === "signInTried" && !last.ok && last.why === "wrong") return pending(`That is not the password. Type the temporary one from IT's slip, exactly: ${D.TEMP_PASSWORD}.`);
