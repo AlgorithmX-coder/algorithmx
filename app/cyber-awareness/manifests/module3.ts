@@ -121,7 +121,7 @@ const BLOCK: TrackBlock = {
   prove: [
     {
       kind: "choose",
-      stem: "Signing in to the firm's HR portal, you are offered a passkey, unlocked with your fingerprint. A colleague says passkeys are a gimmick and a password is safer. What do you do next?",
+      stem: "Signing in to your company's HR portal, you are offered a passkey, unlocked with your fingerprint. A colleague says passkeys are a gimmick and a password is safer. What do you do next?",
       options: [
         "Set up the passkey, since it cannot be phished the way a password can.",
         "Skip it, and stay with the password and code you already know well.",
@@ -165,14 +165,14 @@ const BLOCK: TrackBlock = {
     },
     {
       kind: "choose",
-      stem: "A colleague left the firm on Friday. On Monday his manager asks you to sign in as him to look for a client email, and reads you his password. What do you do next?",
+      stem: "A colleague left the company on Friday. On Monday his manager asks you to sign in as him to look for a client email, and reads you his password. What do you do next?",
       options: [
         "Text the colleague and ask him to forward the email to you.",
         "Ask IT to give the manager access to the mailbox properly.",
         "Sign in as him to find it, then tell IT straight away that you did.",
       ],
       answer: 1,
-      why: "A leaver's account should be closed, not used, and signing in as someone else breaks the record of who did what, even if you tell IT straight after. IT can give the manager access to the mailbox the proper way. Asking the leaver to forward client email sends firm data to someone who no longer works there.",
+      why: "A leaver's account should be closed, not used, and signing in as someone else breaks the record of who did what, even if you tell IT straight after. IT can give the manager access to the mailbox the proper way. Asking the leaver to forward client email sends company data to someone who no longer works there.",
     },
   ],
 };
@@ -220,7 +220,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           title: "Guessed",
           tag: "The obvious ones first",
           tint: "warn",
-          body: "The common passwords, a name and a year, the firm and a number.",
+          body: "The common passwords, a name and a year, the company name and a number.",
           detail: "In 2019 the NCSC analysed breached passwords and reported that 23.2 million victim accounts worldwide used 123456. Attackers try the common ones first, across thousands of accounts at once. A password anyone could guess is not really a lock.",
           sources: [SOURCES.ncscHacked],
         },

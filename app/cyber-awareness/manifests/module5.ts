@@ -54,7 +54,7 @@ const BLOCK: TrackBlock = {
             value: "Sam Whitlock <sam.whitlock@harbourlets.example>",
             external: true,
             look: { action: "Show who this is", seen: "Sam Whitlock, a letting agent you emailed once in March.", found: "Sam Whitlock, a letting agent you emailed once in March. Your mail app offered him as soon as you typed Sam." },
-            fixed: "Sam Fielding, Finance, inside the firm",
+            fixed: "Sam Fielding, Finance, inside your company",
           },
           {
             id: "file",
@@ -65,7 +65,7 @@ const BLOCK: TrackBlock = {
         ],
         body: "Hi Sam, could you give this a quick look before I send it to the Lindells on Friday? Thanks.",
         fault: ["to"],
-        why: "Your mail app offered the last Sam you emailed, and he is outside the firm: the External tag is the giveaway. A family's finances sent to a letting agent is a data breach. Read the whole name and address before you press Send, every time. The ICO suggests firms turn auto-complete off for exactly this reason.",
+        why: "Your mail app offered the last Sam you emailed, and he is outside your company: the External tag is the giveaway. A family's finances sent to a letting agent is a data breach. Read the whole name and address before you press Send, every time. The ICO suggests firms turn auto-complete off for exactly this reason.",
       },
       {
         kind: "email",
@@ -84,7 +84,7 @@ const BLOCK: TrackBlock = {
         ],
         body: "Dear all,\nOur office closes at 1pm on 24 December and reopens on 2 January. Season's greetings from everyone at {{firm.name}}.",
         fault: ["bcc", "to"],
-        why: "The message is harmless; the list is not. With 40 clients in To, every one of them sees the other 39: who your clients are, and how to reach them. Put the addresses in Bcc and yourself in To, or better, use the firm's mailing tool if it has one. The ICO says getting Bcc wrong is one of the top breaches reported to it every year.",
+        why: "The message is harmless; the list is not. With 40 clients in To, every one of them sees the other 39: who your clients are, and how to reach them. Put the addresses in Bcc and yourself in To, or better, use your company's mailing tool if it has one. The ICO says getting Bcc wrong is one of the top breaches reported to it every year.",
       },
       {
         kind: "email",
@@ -154,7 +154,7 @@ const BLOCK: TrackBlock = {
             label: "To",
             value: "Claims team <claims@brightwaterinsurance.example>",
             external: true,
-            look: { action: "Show who this is", seen: "The claims team at Brightwater Insurance, the firm's insurer.", found: "The claims team at Brightwater Insurance, the firm's insurer. The right address." },
+            look: { action: "Show who this is", seen: "The claims team at Brightwater Insurance, your company's insurer.", found: "The claims team at Brightwater Insurance, your company's insurer. The right address." },
           },
           {
             id: "file",
@@ -198,7 +198,7 @@ const BLOCK: TrackBlock = {
         meant: "Share the November board pack with the three directors, view only, before Thursday's meeting.",
         cls: "R",
         parts: [
-          { id: "with", label: "Shared with", value: "Ana Ruiz, Tom Kerr and Lena Ward, all inside the firm" },
+          { id: "with", label: "Shared with", value: "Ana Ruiz, Tom Kerr and Lena Ward, all inside your company" },
           {
             id: "access",
             label: "Who can open it",
@@ -208,14 +208,14 @@ const BLOCK: TrackBlock = {
           { id: "perm", label: "They can", value: "View only, no download" },
           { id: "ends", label: "Access ends", value: "Friday, the day after the meeting" },
         ],
-        why: "Named people inside the firm, view only, with an end date: this is how a sensitive file should be shared. Nothing to fix. Share it.",
+        why: "Named people inside your company, view only, with an end date: this is how a sensitive file should be shared. Nothing to fix. Share it.",
       },
     ],
   },
   prove: [
     {
       kind: "choose",
-      stem: "You have just emailed a client's tax letter, which shows her salary and home address, to the wrong Jo: someone outside the firm. You notice a minute later. What do you do next?",
+      stem: "You have just emailed a client's tax letter, which shows her salary and home address, to the wrong Jo: someone outside your company. You notice a minute later. What do you do next?",
       options: [
         "Recall the message, and say nothing if the recall seems to work.",
         "Email the wrong Jo to ask her to delete it, and leave it at that.",
@@ -223,7 +223,7 @@ const BLOCK: TrackBlock = {
         "Ring {{firm.contact}} now: what went, to whom, and when you sent it.",
       ],
       answer: 3,
-      why: "Speed matters. A recall often fails, and asking her to delete it may help, but it is not your call to close the matter. Sending personal data to the wrong person is a data breach, and the firm may have only 72 hours from becoming aware of it to report it to the ICO, so Friday may be too late. Tell {{firm.contact}} at once, and let them decide. Nobody is blamed for saying so fast.",
+      why: "Speed matters. A recall often fails, and asking her to delete it may help, but it is not your call to close the matter. Sending personal data to the wrong person is a data breach, and your company may have only 72 hours from becoming aware of it to report it to the ICO, so Friday may be too late. Tell {{firm.contact}} at once, and let them decide. Nobody is blamed for saying so fast.",
     },
     {
       kind: "choose",
@@ -247,7 +247,7 @@ const BLOCK: TrackBlock = {
         "Wait a week, then pass it on to {{firm.contact}} if she rings again.",
       ],
       answer: 2,
-      why: "It counts. The ICO says a request can be made verbally or in writing and needs no special words, and the firm has one month to answer it, counted from the day it came in. So pass it on the same day, with the date. Waiting eats into that month, and sending bits yourself risks sending the wrong things, or someone else's data with them.",
+      why: "It counts. The ICO says a request can be made verbally or in writing and needs no special words, and your company has one month to answer it, counted from the day it came in. So pass it on the same day, with the date. Waiting eats into that month, and sending bits yourself risks sending the wrong things, or someone else's data with them.",
     },
     {
       kind: "choose",
@@ -271,7 +271,7 @@ const BLOCK: TrackBlock = {
         "Tell {{firm.contact}} next week, once the spelling has been sorted out.",
       ],
       answer: 2,
-      why: "An ID document on a personal messaging app is outside the firm's control: on every phone in the group, and in their backups. Deleting your own copy leaves everyone else's, and a week is a week of copies. In the NHS Lanarkshire case, a group like this had someone from outside added by mistake. Have it removed, tell {{firm.contact}}, and use your company's own messaging tool.",
+      why: "An ID document on a personal messaging app is outside your company's control: on every phone in the group, and in their backups. Deleting your own copy leaves everyone else's, and a week is a week of copies. In the NHS Lanarkshire case, a group like this had someone from outside added by mistake. Have it removed, tell {{firm.contact}}, and use your company's own messaging tool.",
     },
   ],
 };
@@ -282,7 +282,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
   title: "Data Handling",
   minutes: 15,
   course: "cyber-awareness",
-  promise: "Know what counts as personal data, keep it on the firm's systems, and catch the wrong recipient, the hidden tab and the open link before you press Send.",
+  promise: "Know what counts as personal data, keep it on your company's systems, and catch the wrong recipient, the hidden tab and the open link before you press Send.",
   passMark: 4,
   shuffleOptions: true,
   dock: [
@@ -338,8 +338,8 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
       heading: "Four classes of data: the same ones AI Cleared uses.",
       tiles: [
         { cls: "P", title: "Already public.", body: "On the website or in a published report. Fine to share anywhere." },
-        { cls: "I", title: "Fine inside the firm, not outside it.", body: "Rotas, internal notices, a colleague's name and work email. Firm systems only, never a personal account." },
-        { cls: "C", title: "Clients, deals and people.", body: "Client files, contact details, anything that identifies a person or could harm a deal. Named people only, on the firm's own systems." },
+        { cls: "I", title: "Fine inside your company, not outside it.", body: "Rotas, internal notices, a colleague's name and work email. Company systems only, never a personal account." },
+        { cls: "C", title: "Clients, deals and people.", body: "Client files, contact details, anything that identifies a person or could harm a deal. Named people only, on your company's own systems." },
         { cls: "R", title: "The most harm if it got out.", body: "Health and HR records, salaries, ID documents, account numbers: special category data lives here. Shared only when it must be, with the right person." },
       ],
       check: {
@@ -382,7 +382,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · where data must not live",
-      heading: "On the firm's systems, and nowhere else. Tap each.",
+      heading: "On your company's systems, and nowhere else. Tap each.",
       lead: "Each of these feels like a shortcut. Each one takes data somewhere your company cannot see, protect or get back.",
       reveal: true,
       columns: 2,
@@ -410,13 +410,13 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "File-transfer websites",
           tint: "warn",
           body: "A free site to send a file that is too big for email.",
-          detail: "A free transfer site holds a copy of what you upload on its own terms, and its link can be forwarded to anyone. If a file is too big for email, use the firm's own sharing, with a link for named people, or ask IT.",
+          detail: "A free transfer site holds a copy of what you upload on its own terms, and its link can be forwarded to anyone. If a file is too big for email, use your company's own sharing, with a link for named people, or ask IT.",
         },
         {
           title: "Personal USB sticks",
           tint: "warn",
           body: "A copy on your own stick, to take home.",
-          detail: "Easy to lose, rarely encrypted, and invisible to the firm. Module 4 covered sticks from the malware side; from the data side the answer is the same: use the firm's storage, not your own stick.",
+          detail: "Easy to lose, rarely encrypted, and invisible to your company. Module 4 covered sticks from the malware side; from the data side the answer is the same: use your company's storage, not your own stick.",
         },
         {
           title: "AI tools",
@@ -425,7 +425,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           detail: "That is AI Cleared's ground: work data goes only into an AI account your company gave you, never a personal one.",
         },
       ],
-      note: "The rule under all six: work data stays on work systems, where the firm can protect it and you can find it again.",
+      note: "The rule under all six: work data stays on work systems, where your company can protect it and you can find it again.",
     },
     {
       kind: "cards",
@@ -452,7 +452,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "The right attachment",
           tint: "warn",
           body: "Draft or final? This client's, or the last one's?",
-          detail: "Open the attachment before you send it, not just the file with the same name in your downloads. Check it is the final version, for this client, with no tracked changes or comments that were never meant to leave the firm.",
+          detail: "Open the attachment before you send it, not just the file with the same name in your downloads. Check it is the final version, for this client, with no tracked changes or comments that were never meant to leave your company.",
         },
         {
           title: "Hidden tabs and columns",
@@ -495,7 +495,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "Printers",
           tint: "warn",
           body: "A printout in the tray belongs to whoever picks it up.",
-          detail: "Collect what you print straight away, and use secure printing if the firm has it, so nothing comes out until you are standing at the printer. A page missing from the tray is something to mention, not something to print again.",
+          detail: "Collect what you print straight away, and use secure printing if your company has it, so nothing comes out until you are standing at the printer. A page missing from the tray is something to mention, not something to print again.",
         },
         {
           title: "Disposal",
@@ -534,7 +534,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           tag: "Pass it on today",
           tint: "I",
           body: "A client, a colleague or a member of the public asks what you hold about them.",
-          detail: "People have a right to a copy of their personal data. The ICO says a request can be made verbally or in writing, with no special words, and the firm must answer within one month. So \"send me everything you have on me\" counts. Pass it to {{firm.contact}} the same day, and do not send anything yourself.",
+          detail: "People have a right to a copy of their personal data. The ICO says a request can be made verbally or in writing, with no special words, and your company must answer within one month. So \"send me everything you have on me\" counts. Pass it to {{firm.contact}} the same day, and do not send anything yourself.",
           sources: [SOURCES.icoSar],
         },
       ],

@@ -72,7 +72,7 @@ const BLOCK: TrackBlock = {
         from: "A courier with a large box",
         text: "He says the box has to go straight up to the server room, his hands are full, and could you just tap him through the security door?",
         levers: ["helpfulness"],
-        why: "Helpfulness: his hands are full and you want to help. Holding a secure door for someone nobody has checked walks them past every lock the firm paid for. The habit: ask him to sign in at reception, and let the person expecting the box come and collect it.",
+        why: "Helpfulness: his hands are full and you want to help. Holding a secure door for someone nobody has checked walks them past every lock your company paid for. The habit: ask him to sign in at reception, and let the person expecting the box come and collect it.",
       },
       {
         time: "10:40",
@@ -221,7 +221,7 @@ export const AWARENESS_MODULE_1: ModuleManifest = {
         { title: "Your login", tag: "Most common", tint: "R", body: "A sign-in page that looks like Microsoft 365, or a \"service desk\" call asking for a code.", detail: "With your password and the code from your phone, they are you: your email, your files, your Teams. Then they use your account to fool the next person, because a message from you is trusted." },
         { title: "A payment", tag: "Fastest win", tint: "R", body: "New bank details on an invoice. Pay this supplier today. Buy gift cards for a director.", detail: "Money is the quickest return. The request often comes from a real colleague's or supplier's account that has been taken over, so the address looks right. Module 6 goes deeper." },
         { title: "Data", tag: "Sold or ransomed", tint: "C", body: "A client list, a payroll export, a copy of someone's passport.", detail: "Data can be sold, used to fool your clients, or held to ransom. A request for \"just the list\" from someone you cannot check is a request for data." },
-        { title: "A way in for someone else", tag: "You are the door", tint: "C", body: "Reset this password. Plug this in. Let me through the side door.", detail: "Often you are not the target, you are the door. At M&S, it was reported that a help desk resetting passwords was part of the way in. One small favour can open the whole firm." },
+        { title: "A way in for someone else", tag: "You are the door", tint: "C", body: "Reset this password. Plug this in. Let me through the side door.", detail: "Often you are not the target, you are the door. At M&S, it was reported that a help desk resetting passwords was part of the way in. One small favour can open your whole company." },
       ],
     },
     {

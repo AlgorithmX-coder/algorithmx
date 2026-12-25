@@ -176,7 +176,7 @@ const BLOCK: TrackBlock = {
         "Check with the partner on their usual number or on Teams.",
       ],
       answer: 2,
-      why: "A new number and a vague favour is a lure built to get a reply; the real request comes next. A profile photo can be copied from the firm's website. Check through a channel you already have: their usual number, Teams, or their assistant.",
+      why: "A new number and a vague favour is a lure built to get a reply; the real request comes next. A profile photo can be copied from your company's website. Check through a channel you already have: their usual number, Teams, or their assistant.",
     },
   ],
 };
@@ -281,7 +281,7 @@ export const AWARENESS_MODULE_2: ModuleManifest = {
       parts: 2,
       cards: [
         { title: "LinkedIn", tag: "Your profile", tint: "C", body: "Your job title, your manager, your new role, the event you just went to.", detail: "Enough to write as your manager, a recruiter or someone you met last week. A post about starting a new job is a favourite: new starters do not yet know how things are normally done, or who is who." },
-        { title: "The firm's website", tag: "Team pages", tint: "C", body: "Who works where, the partners' names, your clients, your office address.", detail: "That is how a fake email can name your real colleague and a real client in its first line, and sound like someone who knows the firm." },
+        { title: "Your company's website", tag: "Team pages", tint: "C", body: "Who works where, the partners' names, your clients, your office address.", detail: "That is how a fake email can name your real colleague and a real client in its first line, and sound like someone who knows your company." },
         { title: "Out-of-office replies", tag: "Auto-reply", tint: "C", body: "\"I'm away until Monday. For anything urgent, contact Sam in accounts.\"", detail: "One automatic reply tells a stranger who is away, for how long, and who covers. Now they can email Sam \"on behalf of\" someone who cannot be reached to check. Keep external auto-replies short: say when you are back, not who covers for you." },
         {
           title: "Put together",

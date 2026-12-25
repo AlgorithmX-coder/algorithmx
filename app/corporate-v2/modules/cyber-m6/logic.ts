@@ -77,7 +77,7 @@ export const NUM = {
   ashby: "01632 960418",
   /* Manifest: Laura's directory mobile "ends 900712". */
   lauraMobile: "07700 900712",
-  /* Implied by "Call Helen on the number in the firm's directory". */
+  /* Implied by "Call Helen on the number in your company's directory". */
   helenMobile: "07700 900481",
   helenWork: "01632 960201",
   /* A supplier record has a phone number; the manifest does not give
