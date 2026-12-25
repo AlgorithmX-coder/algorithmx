@@ -10,7 +10,7 @@
 .cld-foot[data-two="1"] { height: 52px; }
 
 /* account menu, opens upward over the rail foot */
-.cld-am { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 2px); z-index: 30; padding: 6px; background: var(--cld-menu); border: 1px solid var(--cld-field-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14); }
+.cld-am { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 2px); z-index: 30; overflow-y: auto; scrollbar-width: thin; padding: 6px; background: var(--cld-menu); border: 1px solid var(--cld-field-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14); }
 .cld-am-mail { padding: 6px 10px 8px; font-size: 13px; color: var(--cld-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cld-am-i { display: flex !important; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 0 10px !important; border-radius: 8px; font-size: 14px; color: var(--cld-ink) !important; }
 .cld-am-i:hover { background: var(--cld-hover) !important; }
