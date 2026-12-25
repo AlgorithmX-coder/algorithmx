@@ -169,7 +169,7 @@ export const MODULE_6: ModuleManifest = {
     {
       kind: "cards",
       eyebrow: "Learn · always allow",
-      heading: "Why Always allow lasts",
+      heading: "What happens when you press “Always allow”",
       lead: "Allow once covers this one step. Always allow covers every step like it, in this job and the next, until you change it.",
       cards: [
         { title: "Allow once", tint: "ok", body: "The tool may take this step, now. Next time, it asks again." },

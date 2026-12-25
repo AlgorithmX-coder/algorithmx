@@ -93,6 +93,14 @@ describe("ProveCard, answered", () => {
     const out = html(CLASSIFY, "I");
     expect(out).toContain(`It is ${names.R}.`);
   });
+
+  it("with the reason in the coach, the main card shows the marked answers and no reason", () => {
+    const out = renderToStaticMarkup(<ProveCard q={CLASSIFY} picked="P" onPick={() => {}} names={names} t={t} label="Item 1" whyInCoach />);
+    expect(out).toMatch(/data-state="wrong"/);
+    expect(out).toMatch(/data-state="right"/);
+    expect(out).not.toContain(CLASSIFY.why);
+    expect(out).not.toContain("cvp-why");
+  });
 });
 
 describe("proveOptions and proveVerdict", () => {

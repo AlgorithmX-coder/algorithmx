@@ -71,6 +71,9 @@ export type ComposeHandlers = {
   /** Bcc revealed with the Bcc button. */
   onShowBcc?: () => void;
   onPopOut?: () => void;
+  /** With it the body is a text box the learner can type or paste into;
+   * the whole text comes back on each change. */
+  onBody?: (text: string) => void;
 };
 
 /** A link or a button in a message body, and where it really goes. The
