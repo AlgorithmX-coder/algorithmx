@@ -22,7 +22,8 @@ const KCSIE = { label: "Department for Education: Keeping children safe in educa
 
 const NEWSLETTER_CHECK: SpotPractise = {
   kind: "spot",
-  task: "This is {{firm.name}}'s account, and your company allows pupil notes, health needs included, in it. You asked {{tool}} to turn your trip notes into the Year 4 newsletter that goes to every family. One sentence shares something about one child that is not for everyone. Click it.",
+  firm: "Fernhollow Primary School",
+  task: "This is Fernhollow Primary School's account, and your school allows pupil notes, health needs included, in it. You asked {{tool}} to turn your trip notes into the Year 4 newsletter that goes to every family. One sentence shares something about one child that is not for everyone. Click it.",
   prompt: "Turn these trip notes into a short newsletter for every Year 4 family.",
   sentences: [
     "Year 4 visit the Harbury Museum on Thursday 14 January.",

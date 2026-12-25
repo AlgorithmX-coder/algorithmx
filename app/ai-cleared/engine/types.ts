@@ -616,6 +616,10 @@ export interface SpotPractise {
    * taskbar shows this time on the material's own day: the meeting's day
    * for a meeting recap. Default: the real time and date. */
   clock?: string;
+  /* The organisation whose account and documents the screen shows, when the
+   * scene belongs somewhere else than the learner's practice company (a
+   * school, a care company). Default: the course's practice company. */
+  firm?: string;
   /* AI Cleared: why a line the learner clicked is not the mistake, shown
    * with "Not that one" after a first wrong pick (UAT 24 Dec, row 28).
    * Default: a general line (fluent-check/logic.ts, spotMiss). */
