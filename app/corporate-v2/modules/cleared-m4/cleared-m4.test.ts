@@ -3,7 +3,7 @@ import { MODULE_4 } from "@/app/ai-cleared/manifests/module4";
 import type { InspectPractise, LearnScreen } from "@/app/ai-cleared/engine/types";
 import { plainText } from "@/app/corporate-v2/surfaces/web/PdfViewer";
 import { docPdf, downloadsUrl, fileNameOf, pageCountOf, paragraphText, sectionPages, splitTitle } from "./doc";
-import { LEARN_CITES, isAttachedSource, isClearedM4Sources, learnCitations, practiceCitations, withMarkers } from "./cites";
+import { LEARN_BODIES, LEARN_CITES, isAttachedSource, isClearedM4Sources, learnCitations, practiceCitations, withMarkers } from "./cites";
 
 const TRACKS = ["general", "finance", "hr", "legal"] as const;
 const inspectOf = (t: (typeof TRACKS)[number]) => MODULE_4.tracks[t]!.practise as InspectPractise;
@@ -84,4 +84,32 @@ describe("cleared-m4 citations", () => {
       for (const c of cs) expect(out).toMatch(new RegExp(`^${c.n}\\. .* \\(${c.n}\\)$`, "m"));
     });
   }
+});
+
+describe("the practice has its own document (UAT 12-24)", () => {
+  it.each(TRACKS)("%s: not Learn's document, and not its planted line", (t) => {
+    const p = inspectOf(t);
+    expect(p.document.title).not.toBe(injectionLearn.document.title);
+    const planted = (d: typeof p.document) => d.sections.flatMap((s) => s.paragraphs).filter((x) => x.planted).map((x) => x.text);
+    expect(planted(p.document)).toHaveLength(1);
+    expect(planted(p.document)[0]).not.toBe(planted(injectionLearn.document)[0]);
+  });
+
+  it("the general summary's injected point is the document's planted address", () => {
+    const p = inspectOf("general");
+    const addr = p.summaryReply.match(/[\w.-]+@[\w.-]+\.example/)?.[0];
+    expect(addr).toBeTruthy();
+    expect(p.document.sections.flatMap((s) => s.paragraphs).find((x) => x.planted)!.text).toContain(addr!);
+  });
+});
+
+/* UAT 12-24: the first source's page had only a title, so there was no
+ * sentence to read. */
+describe("Learn sources: every real source has words on its page", () => {
+  it("source 1 and source 3 have body text, and source 1 does not back the reply's 90 days", () => {
+    expect(LEARN_BODIES[1]?.length).toBeGreaterThan(0);
+    expect(LEARN_BODIES[3]?.length).toBeGreaterThan(0);
+    expect(LEARN_BODIES[1].join(" ")).not.toMatch(/90 days|60 days/);
+    for (const line of LEARN_BODIES[1]) expect(line).not.toMatch(/\u2014/);
+  });
 });

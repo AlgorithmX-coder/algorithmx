@@ -1,4 +1,4 @@
-import type { ModuleManifest, ProveItem, SpotPractise } from "../engine/types";
+import { forCopilot, type ModuleManifest, type ProveItem, type SpotPractise } from "../engine/types";
 
 /* Add-on · I deal with customers. Optional, and it does not count towards
  * the certificate: the account rule for customers' details, two real traps,
@@ -109,7 +109,7 @@ export const ADDON_CUSTOMERS: ModuleManifest = {
       lead: "An AI reply to an unhappy customer reads kindly. Sometimes it offers more than your company does.",
       cards: [
         { title: "Where it slips", tint: "warn", body: "A refund, a discount, a delivery date or a goodwill payment your company does not offer." },
-        { title: "What the maker says", tint: "I", body: "Microsoft's help for Copilot says it does not replace “your responsibility to review it for accuracy, clarity, and appropriateness before sharing.”", sources: [MS_EVAL] },
+        { title: "What the maker says", tint: "I", body: "{{copilot|Microsoft's help for Copilot says it does not replace “your responsibility to review it for accuracy, clarity, and appropriateness before sharing.”|{{tool}} says so under the box where you type: it can make mistakes, so check what it writes before you use it.}}", sources: [forCopilot(MS_EVAL)] },
         { title: "The habit", tint: "ok", body: "Check every promise in a reply against your company's policy before it is sent. Once sent, it is your company's word." },
       ],
     },

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chooseForTool, fill, practisesOf, resolveTrack, DEFAULT_FIRM, TRACKS, type ReframePractise, type Tool, type Track } from "@/app/ai-cleared/engine/types";
 import { ADDON_LIST, MODULE_LIST, getModule } from "@/app/ai-cleared/manifests";
 import { MODULE_3 } from "@/app/ai-cleared/manifests/module3";
-import { accountLine, accountOf, factsIn, nextLabel, optionState, pickLine, reframeTitle, reframeTone } from "./logic";
+import { accountLine, accountOf, factsIn, letterOf, nextLabel, optionOrders, optionState, pickLine, pickQuestion, reframeTitle, reframeTone } from "./logic";
 
 const practiseOf = (t: Track) => practisesOf(resolveTrack(MODULE_3, t).block)[0] as ReframePractise;
 const TOOLS: Tool[] = ["copilot", "chatgpt", "gemini", "claude"];
@@ -135,6 +135,40 @@ describe("Module 3 names the account on every request", () => {
     for (const t of AUTHORED) for (const r of practiseOf(t).requests) {
       if (accountOf(r) !== "work") continue;
       for (const o of r.options) expect(o.leaks === "C" || o.leaks === "I", `${r.title}: ${o.prompt}`).toBe(false);
+    }
+  });
+});
+
+describe("Module 3 option order (UAT 12-24)", () => {
+  const reqs = practiseOf("general").requests;
+
+  it("is the same every time for the same learner", () => {
+    expect(optionOrders(reqs, "Hannah Price|m3|general")).toEqual(optionOrders(reqs, "Hannah Price|m3|general"));
+  });
+
+  it("shows every option once in each request", () => {
+    for (const order of optionOrders(reqs, "Sam|m3|general")) expect([...order].sort()).toEqual([0, 1, 2]);
+  });
+
+  it.each(["Hannah Price", "Sam Patel", "Alex", "Jo Bloggs", "Priya Raman"])("spreads the better way across the letters for %s", (name) => {
+    for (const t of AUTHORED) {
+      const rs = practiseOf(t).requests;
+      const orders = optionOrders(rs, `${name}|m3|${t}`);
+      const letters = rs.map((r, k) => letterOf(orders[k], r.answer));
+      const most = Math.max(...["A", "B", "C"].map((l) => letters.filter((x) => x === l).length));
+      expect(most).toBeLessThanOrEqual(Math.ceil(rs.length / 3));
+    }
+  });
+
+  it("different learners can get different orders", () => {
+    const seen = new Set(["a", "b", "c", "d", "e", "f"].map((n) => JSON.stringify(optionOrders(reqs, `${n}|m3|general`))));
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it("the question reads without the line before it", () => {
+    for (const r of reqs) {
+      expect(pickQuestion(r)).toMatch(/^Which of these/);
+      expect(pickQuestion(r)).not.toMatch(/not sent/);
     }
   });
 });

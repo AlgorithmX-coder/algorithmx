@@ -27,10 +27,9 @@ export const OPS_MEETING: AttachedDocument = {
   title: "Thursday operations meeting",
   kind: "Meeting recap, Thursday, 12 minutes",
   transcript: [
-    { who: "Hannah Okafor", line: "Morning, all. Before we start: is everyone fine with me turning on the transcript and the recap?" },
-    { who: "Ravi Mehta", line: "Fine by me." },
-    { who: "Claire Dunmore", line: "Yes, go ahead." },
-    { who: "Hannah Okafor", line: "Thanks. It is on now. Claire, you first." },
+    /* The transcript starts once it is turned on: Hannah asked, and everyone
+     * said yes, before it (UAT 24 Dec, row 27). */
+    { who: "Hannah Okafor", line: "It is on now, and thank you all for agreeing to it. Claire, you first." },
     { who: "Claire Dunmore", line: "Harbour Cleaning emailed on Tuesday to say their bank details have changed." },
     { who: "Claire Dunmore", line: "Nothing changes until I have rung them on the number in our supplier file. Friday's invoice goes to the account we already hold, unless I tell you otherwise in person." },
     { who: "Hannah Okafor", line: "Understood. The office move: the van is booked for the 14th, and Ravi has the floor plan." },
