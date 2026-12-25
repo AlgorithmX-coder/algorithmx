@@ -70,7 +70,7 @@ export const SCAM_DO: DoIt = {
       kind: "sim",
       id: "m11-scam-gift",
       say: `Next, "${D.SCAM_GIFT.subject}", from Daniel Okafor, your manager. Or is it? Open it and select the name Daniel Okafor at the top to see the full address. Then report it: Report on the ribbon, then Report phishing.`,
-      hints: ["The name on an email can be anything. The address beside it cannot hide where it came from: Daniel's ends @northfieldsupplies.example.", "Open the email, click Daniel Okafor at the top and read the address on the card. Close the card, then choose Report on the ribbon and Report phishing."],
+      hints: ["The name on an email can be anything, so read the address beside it. Daniel's work address ends @northfieldsupplies.example, and a free email address is a warning sign.", "Open the email, click Daniel Okafor at the top and read the address on the card. Close the card, then choose Report on the ribbon and Report phishing."],
       didIt: `I opened "${D.SCAM_GIFT.subject}", selected Daniel Okafor and saw ${D.ADDR.fakeDaniel}, then chose Report, Report phishing.`,
       done: "A free email address, gift cards, hurry and secrecy: a scam every time.",
       showMe: `outlook.msg.${D.SCAM_GIFT.id}`,
