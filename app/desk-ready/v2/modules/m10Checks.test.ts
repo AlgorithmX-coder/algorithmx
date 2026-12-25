@@ -79,6 +79,10 @@ describe("Module 10 steps are well formed", () => {
   it("no em-dashes in anything the learner reads", () => {
     for (const s of M10_SIM_STEPS) for (const t of [s.say, ...s.hints, s.didIt, s.done]) expect(t, s.id).not.toMatch(/—/);
   });
+  it("snapping says to click the keys below the practice desktop, never to press real ones", () => {
+    for (const s of M10_SIM_STEPS) for (const t of [s.say, ...s.hints, s.didIt, s.done]) expect(t, s.id).not.toMatch(/press(ed)? Windows/);
+    expect(step("m10-read-snap").say).toMatch(/click Windows \+ Left below the practice desktop/);
+  });
 });
 
 describe("the paperwork adds up to the penny", () => {
@@ -125,7 +129,9 @@ describe("Lesson 1: an invoice next to its order", () => {
     expectPass(judgeCtx("m10-read-tab", { screen: [win("edge-1", [INV_DL]), win("edge-2", [D.FILES.po4436])], raw: ev({ type: "tabMovedToWindow", windowId: "edge-2", from: "edge-1", url: fileUrl(D.FILES.po4436) }) }));
   });
   it("side by side means one on each half", () => {
-    expectPending(judgeCtx("m10-read-snap", { screen: [win("edge-1", [INV_DL], { snap: "left" }), win("edge-2", [D.FILES.po4436])] }));
+    const halfway = judgeCtx("m10-read-snap", { screen: [win("edge-1", [INV_DL], { snap: "left" }), win("edge-2", [D.FILES.po4436])] });
+    expectPending(halfway);
+    expect(text(halfway)).toMatch(/click Windows \+ Right below the practice desktop/);
     expectFail(judgeCtx("m10-read-snap", { screen: [win("edge-1", [INV_DL], { snap: "left" }), win("edge-2", [D.FILES.po4436]), { id: "outlook-1", app: "outlook", title: "Inbox - Outlook", snap: "right", maximised: false, minimised: false }] }), /right half has Inbox/);
     expectPass(judgeCtx("m10-read-snap", { screen: [win("edge-1", [INV_DL], { snap: "left" }), win("edge-2", [D.FILES.po4436], { snap: "right" })], raw: ev({ type: "windowSnapped", app: "edge", windowId: "edge-1", side: "left", via: "keyboard" }) }));
   });

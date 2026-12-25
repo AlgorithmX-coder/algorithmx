@@ -70,7 +70,7 @@ export const PLACEHOLDER_APPS: Record<string, { title: string; blurb: string }> 
   calculator: { title: "Calculator", blurb: "Calculator adds up numbers, the same as a calculator on your desk." },
   clock: { title: "Clock", blurb: "Clock has alarms, timers and a stopwatch." },
   paint: { title: "Paint", blurb: "Paint is for drawing and simple picture changes." },
-  snipping: { title: "Snipping Tool", blurb: "Snipping Tool takes a picture of your screen. You can also press Windows + Shift + S." },
+  snipping: { title: "Snipping Tool", blurb: "Snipping Tool takes a picture of your screen. At work, you can also press Windows + Shift + S." },
   mail: { title: "Mail", blurb: "Mail is for email." },
   calendar: { title: "Calendar", blurb: "Calendar keeps your meetings and reminders." },
   camera: { title: "Camera", blurb: "Camera uses the webcam for photos and video calls." },
@@ -114,7 +114,7 @@ export const APP_NAMES: Record<string, string> = {
  * that says what the control does at work. */
 export const INFO: Record<string, { title: string; body: string }> = {
   photosTools: { title: "Photos", body: "Zoom, rotate and edit change how a picture looks. To read a receipt you only need to look: nothing here changes the file." },
-  snapNothing: { title: "Windows + Left or Right", body: "These keys snap the window in front to half of the screen. Click a window first, then press them." },
+  snapNothing: { title: "Windows + Left or Right", body: "These keys snap the window in front to half of the screen. Click a window first, then click the key again below the practice desktop." },
   syncStatus: { title: "Status", body: "OneDrive's sign for each file. A green tick: on this PC and online, up to date. A cloud: online only, so it downloads when you open it. A solid green tick: always kept on this PC. Two people: shared with someone. Right-click a file for Always keep on this device or Free up space." },
   shareOne: { title: "Share", body: "Share one file at a time from OneDrive or your team's library, so you can see exactly who each one goes to." },
   share: { title: "Share", body: "Share sends a file to a colleague, for example by email or Teams. Pick a person and Windows sends it for you." },
