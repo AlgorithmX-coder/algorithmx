@@ -18,6 +18,7 @@ import "./reframe.css";
 import { useEffect, useMemo, useState } from "react";
 import type { ReframePractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
+import { coachToTop } from "@/app/corporate-v2/player/practice/coachTop";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
 import { accountLine, factsIn, letterOf, nextLabel, OPTION_LETTERS, optionOrders, optionState, pickQuestion, reframeTitle, reframeTone } from "./logic";
@@ -44,9 +45,9 @@ export default function ReframePractice({ practise, manifest, track, fill, setCo
     return () => window.clearTimeout(id);
   }, [picked, answered, i]);
 
-  /* a new request starts the coach at the top */
+  /* a new request starts the coach at the top, after its new words are in */
   useEffect(() => {
-    document.querySelector(".cv2-coach-scroll")?.scrollTo({ top: 0 });
+    coachToTop();
   }, [i]);
 
   useEffect(() => {
