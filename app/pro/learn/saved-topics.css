@@ -1,0 +1,122 @@
+/* Cyber Pro saved topics: the Save star on a topic (SaveTopicButton.tsx,
+ * prefix pro-save) and the Saved topics list on the course home
+ * (SavedTopics.tsx, prefix pro-saved). State is data-saved="true|false". */
+
+/* ---- the star, on the learn surface (colours from learn/tokens.ts) ---- */
+.pro-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  font-family: var(--font-pro-mono), "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #b4afd4;
+  background: transparent;
+  border: 1px solid #272544;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.pro-save:hover { color: #f3f2fb; border-color: #8b6dff; }
+.pro-save[data-saved="true"] { color: #ffb454; background: rgba(255, 180, 84, 0.12); border-color: rgba(255, 180, 84, 0.55); }
+.pro-save[data-saved="true"]:hover { color: #ffc77a; border-color: #ffb454; }
+.pro-save:focus-visible { outline: 2px solid #35d6f0; outline-offset: 2px; }
+.pro-save[data-variant="icon"] { width: 30px; height: 30px; padding: 0; border-color: transparent; border-radius: 7px; color: #8681a8; }
+.pro-save[data-variant="icon"]:hover { border-color: #272544; color: #f3f2fb; }
+.pro-save[data-variant="icon"][data-saved="true"] { color: #ffb454; background: transparent; border-color: transparent; }
+.pro-save[data-variant="icon"][data-saved="true"]:hover { border-color: rgba(255, 180, 84, 0.55); }
+@media (max-width: 559px) {
+  .pro-save[data-variant="head"] { padding: 6px 8px; gap: 5px; }
+  .pro-save[data-variant="head"] .pro-save-word { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pro-save { transition: none; } }
+
+/* a save that did not go through */
+.pro-save-msg {
+  margin: 10px 0 0;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: rgba(255, 180, 84, 0.12);
+  border: 1px solid rgba(255, 180, 84, 0.35);
+  color: #dcdaf1;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.pro-learn p.pro-save-msg { margin: 10px 0 0; }
+
+/* a contents row with its star beside it */
+.pro-toc-item { display: flex; align-items: center; gap: 2px; }
+.pro-toc-item > .pro-toc-row { flex: 1 1 auto; min-width: 0; }
+
+/* ---- Saved topics on the course home (Night Console variables, .hb6) ---- */
+.hb6 .pro-saved { margin: 34px 0 6px; }
+.hb6 .pro-saved-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.hb6 .pro-saved-h {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--hb6-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hb6-acc-text);
+}
+.hb6 .pro-saved-h svg { color: #ffb454; }
+.hb6 .pro-saved-count { font-family: var(--hb6-mono); font-size: 11.5px; color: var(--hb6-dim); }
+.hb6 .pro-saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.hb6 .pro-saved-item {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  background: var(--hb6-panel);
+  border: 1px solid var(--hb6-line);
+  border-radius: var(--hb6-r2);
+  transition: border-color 0.2s;
+}
+.hb6 .pro-saved-item:hover { border-color: var(--hb6-line2); }
+.hb6 .pro-saved-link { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 13px 8px 13px 16px; border-radius: var(--hb6-r2) 0 0 var(--hb6-r2); }
+.hb6 .pro-saved-mod { font-family: var(--hb6-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hb6-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb6 .pro-saved-title { font-family: var(--hb6-disp); font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--hb6-ink); }
+.hb6 .pro-saved-link:hover .pro-saved-title { color: var(--hb6-acc-text); }
+.hb6 .pro-saved-link:focus-visible, .hb6 .pro-saved-remove:focus-visible { outline: 2px solid var(--hb6-acc); outline-offset: 2px; }
+.hb6 .pro-saved-remove {
+  flex-shrink: 0;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 6px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #ffb454;
+}
+.hb6 .pro-saved-remove:hover { border-color: var(--hb6-line2); }
+.hb6 .pro-saved-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 13px 16px;
+  border: 1px dashed var(--hb6-line2);
+  border-radius: var(--hb6-r2);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hb6-muted);
+}
+.hb6 .pro-saved-empty svg { flex-shrink: 0; color: var(--hb6-dim); }
+.hb6 .pro-saved-msg { margin: 10px 0 0; font-size: 13.5px; color: var(--hb6-body); }
+@media (max-width: 560px) {
+  .hb6 .pro-saved-list { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .hb6 .pro-saved-item { transition: none; } }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireCourse } from "@/app/lib/courseAccess";
 import PlayClient from "@/app/operators/range/PlayClient";
 import { getOpsResume } from "@/app/lib/opsPortfolio.actions";
+import { opsTourAccount } from "@/app/operators/range/tourAccount";
 
 export const metadata: Metadata = {
   title: "Cyber Ops · Module",
@@ -29,8 +30,8 @@ export default async function OperatorsPlayPage({ params }: { params: Promise<{ 
   const n = Number(module);
   const moduleNo = Number.isInteger(n) && n > 0 ? n : 1;
 
-  await requireCourse("cyberstart", `/operators/play/${moduleNo}`);
+  const { userId } = await requireCourse("cyberstart", `/operators/play/${moduleNo}`);
 
   const legacy = await getOpsResume(moduleNo).catch(() => null);
-  return <PlayClient module={moduleNo} legacy={legacy} />;
+  return <PlayClient module={moduleNo} legacy={legacy} tourAccount={opsTourAccount(userId)} />;
 }

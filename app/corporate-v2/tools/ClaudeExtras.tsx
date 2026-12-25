@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import type { ToolCitation, ToolMessage, ToolProps, ToolSettingsOpen } from "./types";
 import { D } from "./drawn";
 import { CONNECT_NOTE, CiteChip, SIGN_OUT_NOTE, SimMeter, SimSelect, Switch, UPGRADE_NOTE, citeLookup, opensText, signedInEmail, useDismiss, type Sim } from "./extras";
@@ -20,6 +20,23 @@ const LANGS = ["English (United Kingdom)", "English (United States)", "Français
 export function CldAccountMenu({ p, sim, lang, setLang, close, openSettings }: { p: ToolProps; sim: Sim; lang: string; setLang: (v: string) => void; close: () => void; openSettings: () => void }) {
   const ref = useDismiss(true, close);
   const [langs, setLangs] = useState(false);
+  /* As ChatGPT's (UAT 12-24 row 47): in a short window, with Language
+   * open, the menu ran off the top of the rail with no way to reach its
+   * first rows. It keeps to the room above the account row and scrolls
+   * inside. */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const rail = el?.closest(".cld-rail");
+    const anchor = el?.parentElement;
+    if (!el || !rail || !anchor) return;
+    const fit = () => {
+      const room = anchor.getBoundingClientRect().top - rail.getBoundingClientRect().top - 8;
+      el.style.maxHeight = room > 0 ? `${Math.floor(room)}px` : "";
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [ref]);
   const note = (t: string) => { sim.say(t); close(); };
   const tier = p.tier ?? "enterprise";
   const work = tier === "enterprise";

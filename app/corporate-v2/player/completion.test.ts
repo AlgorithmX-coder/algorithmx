@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CORE_MODULES, FINISH_MODULE } from "@/app/ai-fluent/library/catalogue";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { COURSES } from "@/app/ai-cleared/engine/courses";
 import { getModule } from "@/app/ai-cleared/manifests";
 import { getFluentModule } from "@/app/ai-fluent/manifests";
@@ -117,9 +117,26 @@ describe("certificateReady", () => {
     expect(certificateReady({ ...done, addon: true })).toBe(false);
     expect(certificateReady({ ...done, certificate: false })).toBe(false);
   });
-  it("leaves the other courses as they are", () => {
-    expect(certificateReady({ ...done, course: "ai-fluent" })).toBe(false);
-    expect(certificateReady({ ...done, course: "cyber-awareness" })).toBe(false);
+  it("offers the AI Fluent and Cyber Awareness certificates the same way", () => {
+    for (const course of ["ai-fluent", "cyber-awareness"]) {
+      expect(certificateReady({ ...done, course })).toBe(true);
+      expect(certificateReady({ ...done, course, passed: false })).toBe(false);
+      expect(certificateReady({ ...done, course, courseDone: false })).toBe(false);
+      expect(certificateReady({ ...done, course, addon: true })).toBe(false);
+      expect(certificateReady({ ...done, course, certificate: false })).toBe(false);
+    }
+  });
+  it("only for a course that issues a certificate", () => {
+    expect(certificateReady({ ...done, course: "desk-ready" })).toBe(false);
+    for (const slug of ["ai-cleared", "ai-fluent", "cyber-awareness"] as const) {
+      const def = COURSES[slug];
+      expect(certificateReady({ ...done, course: def.slug, certificate: def.certificate })).toBe(def.certificate);
+    }
+  });
+  it("each course has a certificate page to link to", () => {
+    for (const slug of ["ai-cleared", "ai-fluent", "cyber-awareness"] as const) {
+      expect(existsSync(`app${COURSES[slug].base}/certificate/page.tsx`)).toBe(true);
+    }
   });
   it("links to the existing certificate screen", () => {
     const src = readFileSync("app/corporate-v2/player/Player.tsx", "utf8");

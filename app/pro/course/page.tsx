@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import CourseHub from "../CourseHub";
 import { requireCourse } from "@/app/lib/courseAccess";
 import { readWeeklyStreak } from "@/app/lib/learningDays";
+import { readSavedTopics } from "@/app/lib/proSavedTopics";
 
 /**
  * /pro/course — the course hub: all 22 modules across the four acts,
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default async function ProCoursePage() {
   const { userId } = await requireCourse("cyberstart-pro", "/pro/course");
   // Cyber Pro is learnt on the adult's own account: no child profile.
-  const streak = await readWeeklyStreak(userId, "pro");
-  return <CourseHub streak={streak} />;
+  // Neither read throws: each gives null when it could not be read.
+  const [streak, saved] = await Promise.all([readWeeklyStreak(userId, "pro"), readSavedTopics(userId)]);
+  return <CourseHub streak={streak} saved={saved} />;
 }

@@ -1,4 +1,5 @@
 import { editionTwoComplete } from "@/app/ai-fluent/library/catalogue";
+import type { CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 
 /* AI Fluent's library (edition 2): whether the course is complete once this
  * pass counts, and whether this pass is what completed it. A module
@@ -31,9 +32,13 @@ export function resultStamp(p: { passed: boolean; library: boolean; completedNow
   return p.addon ? "Add-on done" : `Module ${p.doneWord}`;
 }
 
-/* AI Cleared: the result screen offers the certificate on the pass that
- * leaves the course complete (and on a replay after it), never on an
- * add-on, and only while the course issues certificates. */
+/* The courses that issue a certificate, each on its own certificate page. */
+const CERTIFIED: readonly CertifiedCourseSlug[] = ["ai-cleared", "ai-fluent", "cyber-awareness"];
+
+/* AI Cleared, AI Fluent and Cyber Awareness: the result screen offers the
+ * course's certificate on the pass that leaves the course complete (and on
+ * a replay after it), never on an add-on, and only while the course issues
+ * certificates (the course definition's `certificate`). */
 export function certificateReady(p: { passed: boolean; courseDone: boolean; addon: boolean; course: string; certificate: boolean }): boolean {
-  return p.passed && p.courseDone && !p.addon && p.course === "ai-cleared" && p.certificate;
+  return p.passed && p.courseDone && !p.addon && (CERTIFIED as readonly string[]).includes(p.course) && p.certificate;
 }
