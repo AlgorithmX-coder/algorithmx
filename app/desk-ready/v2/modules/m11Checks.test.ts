@@ -522,6 +522,14 @@ describe("UAT 24 December: Module 11", () => {
     expect(pwReason(old)).toBeNull();
     expect(pwReason(facts("Cactus12"))).toMatch(/too short/);
   });
+  it("Lesson 1: the address is a warning sign, never proof of who sent it", async () => {
+    const m11 = (await import("./m11")).default;
+    const term = m11.glossary?.find((g) => g.term === "sender's address");
+    expect(term?.definition).toMatch(/free email address .*warning sign/);
+    expect(term?.definition).not.toMatch(/cannot hide/);
+    expect(step("m11-scam-gift").hints[0]).toMatch(/free email address is a warning sign/);
+    expect(step("m11-scam-gift").hints[0]).not.toMatch(/cannot hide/);
+  });
   it("Lesson 3: locking says to click the key below the practice desktop", () => {
     expect(step("m11-pw-lock").say).toMatch(/click Windows \+ L below the practice desktop/);
     expect(step("m11-pw-lock").say).not.toMatch(/press Windows/);

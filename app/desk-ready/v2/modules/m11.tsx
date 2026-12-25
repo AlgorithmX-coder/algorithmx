@@ -76,7 +76,7 @@ const m11: ModuleDefV2 = {
   glossary: [
     { term: "phishing", definition: "An email, text or call pretending to be someone you trust, to get a password, money or a click.", example: "\"Your password expires today\"." },
     { term: "scam", definition: "A trick to get money or information from you.", example: "A fee to redeliver a parcel." },
-    { term: "sender's address", definition: "The full email address an email came from, beside the name. The name can say anything; the address cannot hide where it came from.", example: "danielokafor.nfs@freemail.example." },
+    { term: "sender's address", definition: "The full email address an email came from, beside the name. The name can say anything, so read the address too. A free email address from someone at work is a warning sign: check with them using a number you already know.", example: "danielokafor.nfs@freemail.example." },
     { term: "lookalike", definition: "An address or website made to look like a real one, often one character off.", example: "harlow-packaging.example." },
     { term: "address bar", definition: "The box at the top of Edge showing the address of the page you are on: whose page it really is.", example: "hr.northfieldsupplies.example." },
     { term: "Report phishing", definition: "Outlook's way to tell IT about a scam: Report on the ribbon, then Report phishing. It moves the email out of your inbox.", example: "Report, Report phishing." },
