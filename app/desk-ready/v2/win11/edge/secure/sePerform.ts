@@ -130,6 +130,13 @@ export async function performSecure(action: string, arg: unknown, k: PerformKit)
       while (!sc.waiting() && Date.now() < end) await sleep(250);
       const p = sc.waiting();
       if (!p) throw new Error("No sign-in request on the phone.");
+      /* the learner may have made the phone smaller: open it first */
+      const tab = k.find("phone.expand");
+      if (tab) {
+        await point("phone.expand", "Opening your phone");
+        tab.click();
+        await settle();
+      }
       if (s("answer") === "no") {
         await point("phone.deny", "Choosing No, it's not me");
         sc.answer(p.id, "no", "");
