@@ -48,7 +48,8 @@ function LinesPicture() {
 }
 const LINE_PARTS: FigPart[] = [
   { k: "note", n: 1, name: "Your rough notes", what: "What you did, in your own words. Everything a recruiter needs is in there: it just isn't in order yet.", at: [0, 75], side: "left", box: [0, 0, 300, 150] },
-  { k: "doing", n: 2, name: "A doing word first", what: "Counted, Planned, Trained, Served, Handled: what you did. Never \"responsible for\".", at: [470, 0], side: "top", box: [374, 38, 114, 15] },
+  /* straight down into the card, right of its heading, onto the doing word's own outline */
+  { k: "doing", n: 2, name: "A doing word first", what: "Counted, Planned, Trained, Served, Handled: what you did. Never \"responsible for\".", at: [470, 38], side: "top", box: [374, 38, 114, 15] },
   { k: "figure", n: 3, name: "A figure", what: "How many, how often, how much: 400 lines, 12 staff, three months. A number makes it real.", at: [660, 46], side: "right", box: [536, 38, 104, 15] },
   { k: "result", n: 4, name: "How it turned out", what: "No errors at audit. All of them stayed. The result says you did it well.", at: [490, 70], side: "right", box: [374, 62, 112, 15] },
   { k: "skills", n: 5, name: "Skills, by name", what: "Name each skill the way an advert does, so a recruiter searching for it finds you.", at: [330, 300], side: "bottom", box: [0, 172, 660, 128] },
