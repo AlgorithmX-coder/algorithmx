@@ -108,12 +108,12 @@ export function sideBySideStep() {
     const inv = wins.find((w) => w.app === "edge" && front(w, isInvoice));
     const po = wins.find((w) => w.app === "edge" && front(w, isPo) && w.id !== inv?.id);
     if (!inv || !po) return pending("Put the invoice and the order in their own windows first, each showing at the front.");
-    if (inv.snap && po.snap && inv.snap !== po.snap) return pass(of(ctx, "windowSnapped").some((e) => e.via === "keyboard" || e.via === "keycap") ? undefined : "Windows + Left and Windows + Right do the same, quicker.");
+    if (inv.snap && po.snap && inv.snap !== po.snap) return pass(of(ctx, "windowSnapped").some((e) => e.via === "keyboard" || e.via === "keycap") ? undefined : "Windows + Left and Windows + Right, below the practice desktop, do the same, quicker.");
     const snapped = wins.filter((w) => w.snap);
     const odd = snapped.find((w) => w.id !== inv.id && w.id !== po.id);
-    if (odd) return fail(`The ${odd.snap} half has ${odd.title.replace(/ - Microsoft Edge$/, "")} in it. The invoice and the order go side by side: click the ${inv.snap ? "order" : "invoice"} and press Windows + ${odd.snap === "left" ? "Left" : "Right"}.`);
-    if (inv.snap && !po.snap) return pending(`The invoice is on the ${inv.snap}. Now click the PO 4436 window and press Windows + ${inv.snap === "left" ? "Right" : "Left"} (or choose it in Snap Assist).`);
-    if (po.snap && !inv.snap) return pending(`The order is on the ${po.snap}. Now click the invoice window and press Windows + ${po.snap === "left" ? "Right" : "Left"} (or choose it in Snap Assist).`);
+    if (odd) return fail(`The ${odd.snap} half has ${odd.title.replace(/ - Microsoft Edge$/, "")} in it. The invoice and the order go side by side: click the ${inv.snap ? "order" : "invoice"}, then click Windows + ${odd.snap === "left" ? "Left" : "Right"} below the practice desktop.`);
+    if (inv.snap && !po.snap) return pending(`The invoice is on the ${inv.snap}. Now click the PO 4436 window, then click Windows + ${inv.snap === "left" ? "Right" : "Left"} below the practice desktop (or choose it in Snap Assist).`);
+    if (po.snap && !inv.snap) return pending(`The order is on the ${po.snap}. Now click the invoice window, then click Windows + ${po.snap === "left" ? "Right" : "Left"} below the practice desktop (or choose it in Snap Assist).`);
     return pending();
   };
 }

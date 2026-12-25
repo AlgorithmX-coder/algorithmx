@@ -265,8 +265,8 @@ export const CHECK_DO: DoIt = {
     {
       kind: "sim",
       id: "m12-check-snap",
-      say: `Open ${D.POLICY_NAME} from Documents, in Word. Put it and Copilot side by side: click one and press Windows + Left, then click the other and press Windows + Right.`,
-      hints: ["Checking means reading the two together, line by line. Side by side, you never lose your place.", `File Explorer > Documents > double-click ${D.POLICY_NAME}. Press Windows + Left. Then click Copilot and press Windows + Right.`],
+      say: `Open ${D.POLICY_NAME} from Documents, in Word. Put it and Copilot side by side: click one, then click Windows + Left below the practice desktop. Click the other, then click Windows + Right.`,
+      hints: ["Checking means reading the two together, line by line. Side by side, you never lose your place.", `File Explorer > Documents > double-click ${D.POLICY_NAME}. Click the Windows + Left key in the row below the practice desktop. Then click Copilot and click Windows + Right. Pressing the real keys here would move your own browser window instead. At work, you hold the Windows key and press Left or Right.`],
       didIt: "I opened the policy in Word and snapped it beside Copilot.",
       done: "The source on one side, the summary on the other.",
       showMe: "taskbar.explorer",

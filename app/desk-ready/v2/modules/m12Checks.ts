@@ -306,8 +306,8 @@ export function snapStep() {
     if (!word) return pending(`Open ${D.POLICY_NAME} from Documents, in Word.`);
     if (!cop) return pending("Bring Copilot back: click it on the taskbar.");
     if (word.snap && cop.snap && word.snap !== cop.snap) return pass();
-    if (word.snap && !cop.snap) return pending(`The policy is on the ${word.snap}. Now click Copilot and press Windows + ${word.snap === "left" ? "Right" : "Left"}.`);
-    if (cop.snap && !word.snap) return pending(`Copilot is on the ${cop.snap}. Now click the policy in Word and press Windows + ${cop.snap === "left" ? "Right" : "Left"}.`);
+    if (word.snap && !cop.snap) return pending(`The policy is on the ${word.snap}. Now click Copilot, then click Windows + ${word.snap === "left" ? "Right" : "Left"} below the practice desktop.`);
+    if (cop.snap && !word.snap) return pending(`Copilot is on the ${cop.snap}. Now click the policy in Word, then click Windows + ${cop.snap === "left" ? "Right" : "Left"} below the practice desktop.`);
     return pending();
   };
 }

@@ -127,9 +127,9 @@ export const READ_DO: DoIt = {
     {
       kind: "sim",
       id: "m10-read-snap",
-      say: "Now put them side by side. Click the invoice window and press Windows + Left: it fills the left half. Then pick the order in Snap Assist (or click it and press Windows + Right).",
-      hints: ["Windows + Left and Windows + Right snap a window to half the screen. Snap Assist then offers your other windows for the empty half.", "Click on the invoice, press Windows + Left. In the thumbnails that appear on the right, click PO 4436."],
-      didIt: "I clicked the invoice, pressed Windows + Left, then chose PO 4436 in Snap Assist.",
+      say: "Now put them side by side. Click the invoice window, then click Windows + Left below the practice desktop: it fills the left half. Then pick the order in Snap Assist (or click it, then click Windows + Right).",
+      hints: ["Windows + Left and Windows + Right snap a window to half the screen. Snap Assist then offers your other windows for the empty half.", "Click on the invoice, then click the Windows + Left key in the row below the practice desktop. In the thumbnails that appear on the right, click PO 4436. Pressing the real keys here would move your own browser window instead. At work, you hold the Windows key and press Left."],
+      didIt: "I clicked the invoice, clicked Windows + Left below the practice desktop, then chose PO 4436 in Snap Assist.",
       done: "Side by side: read across, line by line. Same item, same quantity, same price.",
       showMe: "keys.snapLeft",
       keyNote: "Windows + Left / Windows + Right",
