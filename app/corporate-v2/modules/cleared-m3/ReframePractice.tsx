@@ -20,17 +20,20 @@ import type { ReframePractise } from "@/app/ai-cleared/engine/types";
 import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
-import { accountLine, factsIn, nextLabel, OPTION_LETTERS, optionState, pickLine, reframeTitle, reframeTone } from "./logic";
+import { accountLine, factsIn, letterOf, nextLabel, OPTION_LETTERS, optionOrders, optionState, pickQuestion, reframeTitle, reframeTone } from "./logic";
 
 /* How long the tool "thinks" before the reply lands. */
 const THINK_MS = 900;
 
-export default function ReframePractice({ practise, fill, setCoach, onComplete, onBack, firmName, learnerName, tool }: PracticeProps<ReframePractise>) {
+export default function ReframePractice({ practise, manifest, track, fill, setCoach, onComplete, onBack, firmName, learnerName, tool }: PracticeProps<ReframePractise>) {
   const list = practise.requests;
+  /* each learner's own order of the ways of asking, the same every visit */
+  const orders = useMemo(() => optionOrders(list, `${learnerName}|m${manifest.n}|${track}`), [list, learnerName, manifest.n, track]);
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [answered, setAnswered] = useState<Record<number, boolean>>({});
   const r = list[Math.min(i, list.length - 1)];
+  const order = orders[Math.min(i, list.length - 1)];
   const picked = picks[i] ?? null;
   const last = i >= list.length - 1;
 
@@ -59,11 +62,13 @@ export default function ReframePractice({ practise, fill, setCoach, onComplete, 
         <>
           <p className="cc3-ask">{fill(r.ask)}</p>
           <p className="cc3-account" data-account={r.tier === "enterprise" ? "work" : "personal"}>{fill(accountLine(r))}</p>
-          <p className="cvp-coach-note">
-            {picked === null ? pickLine(r) : "The better way to ask is in the tool now, with its answer."}
-          </p>
+          {picked === null ? (
+            <p className="cc3-q">{pickQuestion(r)}</p>
+          ) : (
+            <p className="cvp-coach-note">The better way to ask is in the tool now, with its answer.</p>
+          )}
           <div className="cvp-opts cc3-opts" data-variant="text" role="group" aria-label="How would you ask?">
-            {r.options.map((o, k) => (
+            {order.map((k, at) => ({ o: r.options[k], k, at })).map(({ o, k, at }) => (
               <button
                 key={k}
                 type="button"
@@ -72,7 +77,7 @@ export default function ReframePractice({ practise, fill, setCoach, onComplete, 
                 disabled={picked !== null}
                 onClick={() => setPicks((p) => (p[i] !== undefined ? p : { ...p, [i]: k }))}
               >
-                <span className="cc3-letter" aria-hidden="true">{OPTION_LETTERS[k]}</span>
+                <span className="cc3-letter" aria-hidden="true">{OPTION_LETTERS[at]}</span>
                 <span className="cc3-prompt">{fill(o.prompt)}</span>
               </button>
             ))}
@@ -94,7 +99,7 @@ export default function ReframePractice({ practise, fill, setCoach, onComplete, 
                 <>
                   <p className="cvp-fb-p">{fill(mine.why)}</p>
                   {ok && kept.length > 0 && <p className="cvp-fb-p cc3-kept">Stayed out of the prompt: {kept.join(", ")}.</p>}
-                  {!ok && <p className="cvp-fb-p cc3-kept">The better way, {OPTION_LETTERS[r.answer]}, is now in {fill("{{tool}}")}: {fill(right.why)}</p>}
+                  {!ok && <p className="cvp-fb-p cc3-kept">The better way, {letterOf(order, r.answer)}, is now in {fill("{{tool}}")}: {fill(right.why)}</p>}
                 </>
               ),
             }
@@ -107,7 +112,7 @@ export default function ReframePractice({ practise, fill, setCoach, onComplete, 
         onClick: () => (last ? onComplete({}) : setI(i + 1)),
       },
     });
-  }, [i, r, picked, last, list.length, practise.task, fill, setCoach, onComplete, onBack]);
+  }, [i, r, order, picked, last, list.length, practise.task, fill, setCoach, onComplete, onBack]);
 
   return (
     <div className="cc3" data-screen="reframe" data-item={i} data-picked={picked === null ? "0" : "1"}>
