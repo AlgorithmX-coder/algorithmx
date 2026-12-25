@@ -40,8 +40,16 @@ export function learnCitations(sources: SourceRow[]): ToolCitation[] {
 }
 
 /** Body text for the real Learn sources that have one. legislation.gov.uk
- * text is Crown copyright under the Open Government Licence. */
+ * text is Crown copyright under the Open Government Licence. Source 1 is
+ * our own plain wording (GUESS, UAT 12-24: the page was blank, so there was
+ * no sentence to read): general guidance that names no notice period, so
+ * the reply's "90 days" is not on the page it cites. */
 export const LEARN_BODIES: Record<number, string[]> = {
+  1: [
+    "How much notice you need to give to end a cleaning contract is set by the contract itself, not by one rule for the whole industry.",
+    "Before you give notice, read the termination clause. It says how long the notice period is, how notice must be given, and whether there is a minimum term before you can end the contract.",
+    "If the contract says nothing about notice, take advice before you end it.",
+  ],
   3: [
     "57 Liability that cannot be excluded or restricted",
     "(1) A term of a contract to supply services is not binding on the consumer to the extent that it would exclude the trader's liability arising under section 49 (service to be performed with reasonable care and skill).",
