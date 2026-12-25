@@ -79,6 +79,7 @@ export default function NotesList({
                 <div className="fn-meta">
                   <span>{when(n.createdAt)}</span>
                   {n.source === "card" && <span>From a Learn screen</span>}
+                  {n.source === "summary" && <span>Summarised from a lesson</span>}
                 </div>
                 {!isEditing &&
                   (confirming === n.id ? (
