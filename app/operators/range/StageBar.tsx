@@ -22,7 +22,7 @@ export default function StageBar({ model, accent, ink, soft, font }: { model: St
       <div className="co-stg-groups" aria-hidden="true">
         {model.groups.map((g) =>
           g.kind === "wrap-up" ? null : (
-            <span key={g.start} className="co-stg-group" data-current={g.kind === currentKind ? "" : undefined} style={{ gridColumn: `${g.start + 1} / span ${g.span}` }}>
+            <span key={g.start} className="co-stg-group" data-kind={g.kind} data-current={g.kind === currentKind ? "" : undefined} style={{ gridColumn: `${g.start + 1} / span ${g.span}` }}>
               {KIND_LABEL[g.kind]}
             </span>
           ),
@@ -30,7 +30,7 @@ export default function StageBar({ model, accent, ink, soft, font }: { model: St
       </div>
       <ol className="co-stg-list" aria-label="Module stages">
         {model.stages.map((s) => (
-          <li key={s.id} className="co-stg-item" data-state={s.state} aria-current={s.state === "current" ? "step" : undefined}>
+          <li key={s.id} className="co-stg-item" data-kind={s.kind} data-state={s.state} aria-current={s.state === "current" ? "step" : undefined}>
             <span className="co-stg-seg" aria-hidden="true" />
             <span className="co-stg-name">
               {s.state === "done" ? <span className="co-stg-tick" aria-hidden="true">✓ </span> : null}

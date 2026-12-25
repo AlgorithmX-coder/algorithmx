@@ -18,6 +18,8 @@ import { PHASE_LABEL } from "./opsResume";
 import Link from "next/link";
 import StageBar from "./StageBar";
 import { moduleBeats, stageBar } from "./stages";
+import { ModuleTourOverlay, ModuleTourReplay, useModuleTour } from "./ModuleTour";
+import { moduleTourEligible } from "./moduleTourRules";
 
 export type LessonBlock = { h: string; body: string };
 export type ExampleLine = { t: string; leak?: boolean };
@@ -268,6 +270,7 @@ export default function Engagement({
   onExit,
   liveRank,
   filing,
+  tourAccount,
 }: {
   mod: ModuleDef;
   /** Fired once when the learner reaches the report beat - the completion
@@ -285,6 +288,10 @@ export default function Engagement({
    *  did not save, so the report must not say it was added to the portfolio.
    *  Previews pass nothing and show the designed text. */
   filing?: "saving" | "saved" | "failed";
+  /** The signed-in account's opaque tag, for remembering the first-visit tour
+   *  of the module screen on this device (moduleTourRules.ts). The live module
+   *  passes it; previews pass nothing and have no tour. */
+  tourAccount?: string | null;
 }) {
   const defaultPhase: Phase = mod.industry ? "intro" : "brief";
   // Save and resume: inside the live module (a KeepProvider, see keep.tsx and
@@ -323,6 +330,11 @@ export default function Engagement({
   const stages = stageBar(moduleBeats(mod), phase);
   const world = worldOf(mod.moduleNo);
   const soc = mod.moduleNo >= 12 && mod.moduleNo <= 14;
+  // The first-visit tour of this screen: live module only (an account and a
+  // Portfolio way out), once per device, never over the cheat sheet or the report.
+  const tourLive = !!onExit && !!tourAccount;
+  const tour = useModuleTour(tourLive ? tourAccount ?? null : null, moduleTourEligible({ live: tourLive, phase, cheatOpen }));
+  const tourShape = useMemo(() => ({ portfolio: !!onExit, cheatsheet: !!mod.cheatsheet, stuckMap: !!mod.plan && mod.plan.length > 0 }), [onExit, mod.cheatsheet, mod.plan]);
   // Themed brief + scope cards, brighter body text, and a "view as map" plan in the
   // handler. Rolled to every module (proven on M5).
   const bodyBright = "#D9E0EE";
@@ -342,11 +354,12 @@ export default function Engagement({
       <style>{styles}</style>
       {/* cheat sheet: a side tab, open any time, into a full-screen beginner-friendly reference */}
       {mod.cheatsheet && (
-        <button onClick={() => setCheatOpen(true)} className="co-btn" style={{ position: "fixed", right: 0, top: "42%", transform: "translateY(-50%)", zIndex: 60, display: "flex", alignItems: "center", gap: 8, writingMode: "vertical-rl", padding: "16px 9px", borderRadius: "10px 0 0 10px", border: `1px solid ${world.accent}`, borderRight: "none", background: "rgba(13,15,22,0.92)", color: world.accent, fontFamily: MONO, fontSize: 11.5, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", cursor: "pointer", boxShadow: `0 0 22px -6px ${world.accent}` }}>
+        <button onClick={() => setCheatOpen(true)} data-ops-tour="cheatsheet" className="co-btn" style={{ position: "fixed", right: 0, top: "42%", transform: "translateY(-50%)", zIndex: 60, display: "flex", alignItems: "center", gap: 8, writingMode: "vertical-rl", padding: "16px 9px", borderRadius: "10px 0 0 10px", border: `1px solid ${world.accent}`, borderRight: "none", background: "rgba(13,15,22,0.92)", color: world.accent, fontFamily: MONO, fontSize: 11.5, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", cursor: "pointer", boxShadow: `0 0 22px -6px ${world.accent}` }}>
           <span aria-hidden style={{ writingMode: "horizontal-tb" }}>▦</span>Cheat sheet
         </button>
       )}
       {mod.cheatsheet && cheatOpen && <CheatSheet cs={mod.cheatsheet} world={world} moduleNo={mod.moduleNo} onClose={() => setCheatOpen(false)} />}
+      {tour.open && !cheatOpen && <ModuleTourOverlay shape={tourShape} onClose={tour.close} />}
       <div style={{ width: "100%", maxWidth: 720, position: "relative", zIndex: 1 }}>
         {soc ? (
           // SOC watch-floor: a live status strip, so the defence modules read as a blue-team console room.
@@ -356,9 +369,10 @@ export default function Engagement({
               <span style={{ color: world.accent }}>SOC Watch-Floor</span>
               <span style={{ color: C.mute }}>· M{String(mod.moduleNo).padStart(2, "0")} · <span style={{ color: C.soft }}>{mod.title}</span></span>
             </span>
-            <span style={{ display: "flex", alignItems: "center", gap: 10, color: C.mute }}>
+            <span style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, rowGap: 6, color: C.mute }}>
               <span style={{ color: world.accent, display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden style={{ width: 6, height: 6, borderRadius: "50%", background: world.accent, animation: "cn-led 1.6s infinite", display: "inline-block" }} />Monitoring</span>
               <span>· {callsign || "-"}</span>
+              {tourLive && <ModuleTourReplay onClick={tour.replay} accent={world.accent} />}
               {onExit && <PortfolioLink accent={world.accent} />}
             </span>
           </div>
@@ -370,11 +384,12 @@ export default function Engagement({
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>operator <span style={{ color: world.accent }}>{callsign || "-"}</span></div>
+              {tourLive && <ModuleTourReplay onClick={tour.replay} accent={world.accent} />}
               {onExit && <PortfolioLink accent={world.accent} />}
             </div>
           </div>
         )}
-        <StageBar model={stages} accent={world.accent} ink={C.ink} soft={C.soft} font={MONO} />
+        <div data-ops-tour="stages"><StageBar model={stages} accent={world.accent} ink={C.ink} soft={C.soft} font={MONO} /></div>
         {/* INDUSTRY INTRO */}
         {phase === "intro" && mod.industry && (
           <IntroPage mod={mod} world={world} onContinue={() => setPhase("brief")} />
@@ -440,7 +455,7 @@ export default function Engagement({
             )}
             <KeepScope id="act"><mod.Act onCapture={afterCapture} /></KeepScope>
             <div>
-              <button onClick={() => setHint(!hint)} className="co-btn" style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(139,123,255,0.12)", border: `1px solid ${C.indigo2}`, color: C.indigo2, fontFamily: MONO, fontSize: 12, fontWeight: 700, letterSpacing: ".02em", cursor: "pointer", padding: "8px 14px", borderRadius: 8 }}>{hint ? "Hide hint" : "Need a hint?"}</button>
+              <button onClick={() => setHint(!hint)} data-ops-tour="hint" className="co-btn" style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(139,123,255,0.12)", border: `1px solid ${C.indigo2}`, color: C.indigo2, fontFamily: MONO, fontSize: 12, fontWeight: 700, letterSpacing: ".02em", cursor: "pointer", padding: "8px 14px", borderRadius: 8 }}>{hint ? "Hide hint" : "Need a hint?"}</button>
               {hint && <div style={{ marginTop: 8, padding: "12px 14px", borderLeft: `2px solid ${C.indigo}`, background: "rgba(139,123,255,0.05)", fontSize: 13.5, color: bodyBright, lineHeight: 1.55 }}>{mod.hint}</div>}
             </div>
           </div>
@@ -748,7 +763,7 @@ function CheckBox({ check, onPass }: { check: Check; onPass: () => void }) {
  * "Carry on where you left off" brings the learner back to the same place. */
 function PortfolioLink({ accent }: { accent: string }) {
   return (
-    <Link href="/operators/portfolio" className="co-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 7, border: `1px solid ${accent}66`, background: "rgba(13,15,22,0.6)", color: C.ink, fontFamily: MONO, fontSize: 11, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", textDecoration: "none", whiteSpace: "nowrap" }}>
+    <Link href="/operators/portfolio" data-ops-tour="portfolio" className="co-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 7, border: `1px solid ${accent}66`, background: "rgba(13,15,22,0.6)", color: C.ink, fontFamily: MONO, fontSize: 11, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", textDecoration: "none", whiteSpace: "nowrap" }}>
       <span aria-hidden style={{ color: accent }}>←</span>Portfolio
     </Link>
   );
@@ -1325,7 +1340,7 @@ function ScopeRow({ label, value, why, accent, mark }: { label: string; value: s
 function StuckHelp({ accent, open, onToggle, plan, bodyColor }: { accent: string; open: boolean; onToggle: () => void; plan: { label: string; goal: string }[]; bodyColor: string }) {
   return (
     <div>
-      <div style={{ padding: "14px 16px", borderRadius: 14, background: `${accent}0d`, border: `1px dashed ${accent}59` }}>
+      <div data-ops-tour="stuck" style={{ padding: "14px 16px", borderRadius: 14, background: `${accent}0d`, border: `1px dashed ${accent}59` }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
           <div style={{ minWidth: 220, flex: 1 }}>
             <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: "#fff", display: "flex", alignItems: "center", gap: 8 }}><span aria-hidden style={{ color: accent }}>✦</span>Not clicking yet? We&rsquo;ve got you.</div>
