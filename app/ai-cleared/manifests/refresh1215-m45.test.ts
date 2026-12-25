@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MODULE_4 } from "./module4";
 import { MODULE_5 } from "./module5";
 import { MODULE_LIST, getModule } from "./index";
-import { TRACKS, resolveTrack, type LearnScreen, type ModuleManifest } from "../engine/types";
+import { GENERIC_FIRM, TRACKS, fill, resolveTrack, type LearnScreen, type ModuleManifest, type Tool } from "../engine/types";
 
 /* The December refresh of Modules 4 and 5 (build spec section 11): what each
  * module must now teach, kept in place by these checks, plus the house
@@ -120,5 +120,24 @@ describe("house rules for the refreshed modules", () => {
       expect(MODULE_LIST.find((s) => s.n === m.n)?.minutes).toBe(m.minutes);
       expect(JSON.stringify(getModule(m.n)!.learn[0])).toContain(`about ${m.minutes} minutes`);
     }
+  });
+});
+
+describe("an open folder is reported straight away (UAT 12-24 row 19)", () => {
+  it("the final assessment's folder question says tell IT straight away", () => {
+    const q = MODULE_5.final!.bank.find((i) => i.kind === "choose" && i.from === 4 && /a folder you did not know you could open/.test(i.scenario ?? ""));
+    expect(q?.why).toContain("tell IT straight away");
+  });
+  it("the final assessment's folder question names the learner's tool", () => {
+    const q = MODULE_5.final!.bank.find((i) => i.kind === "choose" && i.from === 4 && /a folder you did not know you could open/.test(i.scenario ?? ""));
+    const read = (tool: Tool) => fill(JSON.stringify(q), { firm: GENERIC_FIRM, tool });
+    expect(read("chatgpt")).toContain("ChatGPT, connected to your company's files, surfaces a folder you did not know you could open.");
+    expect(read("claude")).toContain("If Claude shows it to you, it is yours to read.");
+    for (const tool of ["chatgpt", "gemini", "claude"] as const) expect(read(tool)).not.toContain("Copilot");
+    expect(read("copilot")).toContain("Copilot surfaces a folder you did not know you could open.");
+    expect(read("copilot")).toContain("If Copilot shows it to you, it is yours to read.");
+  });
+  it("no module says to report it the same week", () => {
+    for (const m of MODULE_LIST) expect(JSON.stringify(getModule(m.n))).not.toMatch(/same[- ]week/i);
   });
 });
