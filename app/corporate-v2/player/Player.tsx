@@ -382,7 +382,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       <AiRulesBlock panel={aiRules} names={names} extra={manifest.quickRef ? t(manifest.quickRef) : undefined} selfEmployed={manifest.selfEmployed} />
     </>
   );
-  /* Prove items: no quick reference on Cyber Awareness (quickRef.ts) */
+  /* Prove items: no quick reference on Cyber Awareness or AI Cleared (quickRef.ts) */
   const proveRules = quickRefInProve(course) ? rules : undefined;
 
   /* Notes: AI Fluent, and Cyber Awareness (UAT 12-22; notes.ts hasNotes) */
