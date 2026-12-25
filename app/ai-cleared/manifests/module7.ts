@@ -62,6 +62,7 @@ const MINUTES: SpotPractise = {
     "The fire drill is on Wednesday at ten.",
   ],
   errorIndex: 1,
+  miss: "That sentence matches the transcript: it is what was said. One sentence says something nobody said. Find it and click it.",
   why: "Claire said the opposite: nothing changes until she has rung Harbour on the supplier-file number, and Friday's invoice goes to the account already held. Minutes that turn a \"not yet\" into a \"yes\" are how money goes to the wrong account. Correct them before they go round.",
   material: OPS_MEETING,
 };
