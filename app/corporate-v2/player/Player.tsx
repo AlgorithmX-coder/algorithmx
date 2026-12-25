@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { libraryModuleLabel } from "./moduleLabel";
 import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
 import { earlierNoteTitles } from "@/app/ai-fluent/library/earlierCourse";
-import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
+import { certificateReady, COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
 import type { CourseMapEntry } from "@/app/ai-cleared/engine/ClearedPlayer";
@@ -734,6 +735,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               ? "The next module is waiting on the course page."
               : "The next module opens on your course page when it is released."
       : undefined;
+    /* AI Cleared, course complete: the certificate is ready, on the existing
+     * certificate screen (the same link as the course page). */
+    const certReady = certificateReady({ passed, courseDone, addon, course, certificate: courseDef.certificate });
     where = `${modPre}Result`;
     left = (
       <article className="cvp-page" data-result={passed ? "pass" : "fail"}>
@@ -742,6 +746,13 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           <div className="cvp-eyebrow">{modPre}{manifest.title}</div>
           <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal && !addon ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
           <p className="cvp-lead">{lead}</p>
+          {certReady && (
+            <Link href={`${courseDef.base}/certificate`} className="cvp-cert" data-cert="">
+              <span className="cvp-cert-stamp">Certificate</span>
+              <span className="cvp-cert-text">Your {courseDef.name} certificate is ready, with your name, the day you finished and its own serial number.</span>
+              <span className="cvp-cert-go">Download your certificate</span>
+            </Link>
+          )}
           {outro && (
             <section className="cvp-outro" aria-label={t(courseDone ? outro.done : outro.pending)}>
               <h2 className="cvp-outro-h">{t(courseDone ? outro.done : outro.pending)}</h2>
