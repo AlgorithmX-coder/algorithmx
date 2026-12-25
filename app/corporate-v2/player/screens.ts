@@ -16,6 +16,15 @@ import { isReadingToggles } from "@/app/corporate-v2/modules/cyber-toggles/logic
 
 export const MAX_ITEMS = 4;
 
+/* A date stored as YYYY-MM-DD, written the UK way: "16 December 2026"
+ * (UAT 12-24 row 49). Anything else is returned as it is. */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function ukDate(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  return m && month ? `${Number(m[3])} ${month} ${m[1]}` : iso;
+}
+
 export type V2Screen =
   | { kind: "learn"; i: number; part: number; parts: number; phase: "learn"; legacy: number }
   | { kind: "practise"; p: number; phase: "practise"; legacy: number }
@@ -84,9 +93,10 @@ export function cardsFor(L: Extract<LearnScreen, { kind: "cards" }>, firm: FirmV
       const verified = facts.map((v) => v.verifiedOn).sort().reverse()[0];
       return {
         title: TOOL_LABEL[tl],
-        tag: `Checked ${verified}`,
+        tag: `Checked ${ukDate(verified)}`,
         tint: "I" as const,
         body: `${con ? `Consumer: ${con.trains}` : ""}${con && ent ? " " : ""}${ent ? `Enterprise: ${ent.trains}` : ""}`,
+        rows: [...(con ? [{ label: "Consumer", text: con.trains }] : []), ...(ent ? [{ label: "Enterprise", text: ent.trains }] : [])],
         detail: `Look for: “${(ent ?? con)?.terms.find ?? ""}”`,
         link: { label: (ent ?? con)?.terms.title ?? "", href: (ent ?? con)?.terms.url ?? "" },
       };
@@ -120,11 +130,14 @@ export function screenWeight(L: LearnScreen, firm: FirmView): number {
   return (L.lead?.length ?? 0) + cardsFor(L, firm).reduce((n, c) => n + cardWeight(c), 0);
 }
 
-/* How many screens one Learn screen becomes. */
+/* How many screens one Learn screen becomes. A cards screen can ask for
+ * at least `parts` screens, where the word budget alone lets it overflow
+ * a laptop screen. */
 export function partsOf(L: LearnScreen, firm: FirmView): number {
   const n = itemCount(L, firm);
   if (!n) return 1;
-  return Math.min(n, Math.max(partsFor(n), Math.ceil(screenWeight(L, firm) / CARD_BUDGET)));
+  const asked = L.kind === "cards" ? (L.parts ?? 0) : 0;
+  return Math.min(n, Math.max(partsFor(n), Math.ceil(screenWeight(L, firm) / CARD_BUDGET), asked));
 }
 
 /* How many screens the live player gives one practice. Copied from the

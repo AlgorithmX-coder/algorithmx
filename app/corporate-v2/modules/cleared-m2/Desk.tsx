@@ -4,10 +4,15 @@ import "@/app/corporate-v2/cleared-m2/documents.css";
 import "@/app/corporate-v2/inbox/outlook.css";
 import "@/app/corporate-v2/surfaces/outlook/outlook-x.css";
 import "./cc2.css";
+import type { ReactNode } from "react";
 import { PDF_TAB_ICON, XLSX_TAB_ICON } from "@/app/corporate-v2/cleared-m2/Documents";
 import { PdfViewer } from "@/app/corporate-v2/surfaces/web";
-import { Reading } from "@/app/corporate-v2/surfaces/outlook";
+import { Compose, Reading, type ComposeDraft, type ComposeHandlers, type MailItem } from "@/app/corporate-v2/surfaces/outlook";
 import type { DeskFile } from "./logic";
+
+/** Step 4's message, when it is open: the form being written, or the
+ * message once it has gone. */
+export type DeskReply = { draft: ComposeDraft; quoted?: MailItem; handlers: ComposeHandlers; sent?: MailItem };
 
 /* The desk's documents as the learner opens them in Edge, beside the tool:
  * a PDF in Edge's viewer (surface B3), a sheet in Excel for the web (the
@@ -141,9 +146,50 @@ export function WebSheet({ f, initials }: { f: Extract<DeskFile, { kind: "sheet"
   );
 }
 
+/* Step 4's message in Outlook's reading pane: the compose form, or the
+ * sent message once Send has gone through. */
+function ReplyPane({ r, people }: { r: DeskReply; people?: MailItem["from"][] }) {
+  if (r.sent)
+    return (
+      <section className="ibo-read" aria-label="Reading pane">
+        <Reading m={r.sent} people={people} />
+      </section>
+    );
+  return (
+    <section className="ibo-read olx cc2-owa-compose" aria-label="Compose">
+      <Compose draft={r.draft} handlers={r.handlers} quoted={r.quoted} popped />
+    </section>
+  );
+}
+
 /** One message opened from Outlook on the web in its own tab: Outlook's
- * header bar over the shared reading pane. */
-export function MailTab({ f, initials }: { f: Extract<DeskFile, { kind: "mail" }>; initials: string }) {
+ * header bar over the shared reading pane. With onReply, Reply and Reply
+ * all open the reply in the same pane. */
+export function MailTab({ f, initials, onReply, reply }: { f: Extract<DeskFile, { kind: "mail" }>; initials: string; onReply?: (all: boolean) => void; reply?: DeskReply | null }) {
+  return (
+    <OwaShell initials={initials}>
+      {reply ? (
+        <ReplyPane r={reply} people={f.people} />
+      ) : (
+        <section className="ibo-read" aria-label="Reading pane">
+          <Reading m={f.item} people={f.people} onReply={onReply} />
+        </section>
+      )}
+    </OwaShell>
+  );
+}
+
+/** A new message opened from Outlook on the web in its own tab, for the
+ * desks whose documents hold no email. */
+export function NewMessageTab({ initials, reply }: { initials: string; reply: DeskReply }) {
+  return (
+    <OwaShell initials={initials}>
+      <ReplyPane r={reply} />
+    </OwaShell>
+  );
+}
+
+function OwaShell({ initials, children }: { initials: string; children: ReactNode }) {
   return (
     <div className="ibo cc2-owa">
       {/* GUESS: Outlook on the web's header for a message opened in its own
@@ -159,18 +205,14 @@ export function MailTab({ f, initials }: { f: Extract<DeskFile, { kind: "mail" }
           <span className="cc2-owa-me">{initials}</span>
         </span>
       </div>
-      <div className="cc2-owa-body">
-        <section className="ibo-read" aria-label="Reading pane">
-          <Reading m={f.item} people={f.people} />
-        </section>
-      </div>
+      <div className="cc2-owa-body">{children}</div>
     </div>
   );
 }
 
 /** The file's view, filling its tab. */
-export function DeskView({ f, initials }: { f: DeskFile; initials: string }) {
+export function DeskView({ f, initials, onReply, reply }: { f: DeskFile; initials: string; onReply?: (all: boolean) => void; reply?: DeskReply | null }) {
   if (f.kind === "pdf") return <PdfViewer fileName={f.fileName} pages={f.pages} />;
   if (f.kind === "sheet") return <WebSheet f={f} initials={initials} />;
-  return <MailTab f={f} initials={initials} />;
+  return <MailTab f={f} initials={initials} onReply={onReply} reply={reply} />;
 }

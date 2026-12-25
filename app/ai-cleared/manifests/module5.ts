@@ -241,7 +241,7 @@ export const MODULE_5: ModuleManifest = {
       more: "Show step {n}",
       items: [
         { title: "Stop. Do not send anything else.", body: "Close the chat. Do not paste more to “fix” it and do not ask the tool to forget it." },
-        { title: "Do not delete and hope.", body: "Deleting the chat removes it from your view, not from the vendor. And a deleted chat with no report is the one thing the register cannot forgive." },
+        { title: "Do not delete and hope.", body: "Deleting the chat removes it from your view, not from the vendor. And deleting the chat and not telling anyone makes it worse." },
         { title: "Tell {{firm.contact}} today.", body: "What went in, which tool and account, and when. Early is containable. That is the whole point of the same-day rule." },
         { title: "Write down what, where, when.", body: "One paragraph, while you remember. Your company may need it for a regulator or a client, and it shows you acted properly." },
       ],

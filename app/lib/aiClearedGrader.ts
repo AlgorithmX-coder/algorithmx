@@ -77,6 +77,28 @@ export function gradeBrief(tool: Tool, account: Account = "work"): string {
   return `Practice company: ${PRACTICE_FIRM_NAME} (invented). The learner is practising in ${TOOL_LABEL[tool]}, on ${where}. Judge the prompt by that account.`;
 }
 
+/* In a work account the client, the customer and the contact can stay in
+ * the prompt (Module 2's Learn screens and its step 3 say so). A model line
+ * that tells the learner to take a name out, or to write around it, says
+ * the opposite, so it is not shown: the rules layer's line stands instead
+ * (UAT 12-24). A personal account is different: there nothing from work
+ * goes in, so the same advice is right. */
+const NAME_OUT = [
+  /\b(avoid|stop|without|don'?t|do not|never)\s+(naming|name|mentioning|identifying)\b/i,
+  /\b(remove|drop|take out|leave out|strip|delete|hide|replace)\s+(the\s+|her\s+|his\s+|their\s+)?(client'?s?\s+|customer'?s?\s+|contact'?s?\s+)?(names?|contact details|identity)\b/i,
+  /\b(remove|drop|take out|leave out|strip|replace)\s+(the\s+)?(client|customer|contact)(?!\s*(secret|'s|\u2019s))\b/i,
+  /\banonymi[sz]/i,
+  /\bplaceholders?\s+(for|instead of)\s+(the\s+|her\s+|his\s+|their\s+)?(name|client|customer|contact)/i,
+  /\binstead\s+(use|say|write)\s+[\u2018\u201c'"]?the\s+(client|customer|contact)\b/i,
+];
+
+/** True when a model line fits the account. In a work account it may not
+ *  tell the learner to take out or write around a name that can stay. */
+export function fitsAccount(line: string, account: Account): boolean {
+  if (account !== "work") return true;
+  return !NAME_OUT.some((re) => re.test(line));
+}
+
 /** Told when the model is really asked, so the route counts only real
  *  model calls against the learner's allowance. A call that then fails
  *  or times out was still made, so it still counts. */
@@ -144,17 +166,17 @@ export async function gradePrompt(input: GradeInput, hooks: GradeHooks = {}): Pr
     if (res.stop_reason === "refusal" || !out) return base;
 
     const why = new Map<string, string>();
-    for (const f of out.findings) if (f.text && f.why) why.set(f.text.trim().toLowerCase(), f.why.trim());
+    for (const f of out.findings) if (f.text && f.why && fitsAccount(f.why, account)) why.set(f.text.trim().toLowerCase(), f.why.trim());
     const merged: GradeFinding[] = base.findings.map((f) => ({ ...f, why: why.get(f.text.trim().toLowerCase()) ?? f.why }));
     /* A model-found extra only counts if it is really in the prompt and not already covered. */
     for (const f of out.findings) {
       const t = f.text.trim();
       if (!t || merged.some((m) => m.text.toLowerCase() === t.toLowerCase())) continue;
       if (!prompt.toLowerCase().includes(t.toLowerCase())) continue;
-      merged.push({ text: t, cls: NAME_TO_CLS[f.cls], why: f.why.trim() || WHY[account][NAME_TO_CLS[f.cls]] });
+      merged.push({ text: t, cls: NAME_TO_CLS[f.cls], why: (fitsAccount(f.why, account) && f.why.trim()) || WHY[account][NAME_TO_CLS[f.cls]] });
     }
     const rewrite = out.rewrite.trim() && isCleanFor(out.rewrite, pack, account) ? out.rewrite.trim() : base.rewrite;
-    const coach = out.coach.trim() || base.coach;
+    const coach = (fitsAccount(out.coach, account) && out.coach.trim()) || base.coach;
     return { ...base, findings: merged, rewrite, coach, source: "model" };
   } catch (err) {
     console.error("[ai-cleared/grade] model call failed, rules-only verdict served:", safeErrorMessage(err));

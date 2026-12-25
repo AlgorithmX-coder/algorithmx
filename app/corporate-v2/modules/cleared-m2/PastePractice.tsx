@@ -33,8 +33,20 @@ import { bestOfVerdict, postJson } from "@/app/corporate-v2/player/progress";
 import { BrowserFrame, TOOLS, type BrowserTab } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
 import { firmDomain, signedInEmail } from "@/app/corporate-v2/tools/extras";
-import { DeskView, tabIcon, tabTitle } from "./Desk";
-import { attemptOf, classLabel, DESK, deskFiles, deskOf, deskReply, echoOf, gapsIn, groupFindings, isGrade, markLocal, splitTask, type Marked } from "./logic";
+import type { MailItem, Recipient } from "@/app/corporate-v2/surfaces/outlook";
+import { DeskView, NewMessageTab, OUTLOOK_TAB_ICON, tabIcon, tabTitle, type DeskReply } from "./Desk";
+import { attemptOf, classLabel, DESK, deskFiles, deskOf, deskReply, echoOf, gapsIn, groupFindings, isGrade, markLocal, replyCheck, splitTask, type Marked, type ReplyState } from "./logic";
+
+/* Step 4's message: open (from Reply on the desk's email, or the New
+ * message tab on a desk with no email), what is typed in it, and the state
+ * Send last found it in. */
+type Reply = { open: boolean; all: boolean; body: string; tried: ReplyState | null; left: string[]; sent: boolean };
+const NO_REPLY: Reply = { open: false, all: false, body: "", tried: null, left: [], sent: false };
+/* GUESS: Outlook on the web's own address for a new message. */
+const NEW_MESSAGE_URL = "https://outlook.office.com/mail/deeplink/compose";
+/* Outlook's date on a message, "Thu 03/12/2026 09:14". */
+const owaWhen = (d: Date) =>
+  `${d.toLocaleDateString("en-GB", { weekday: "short" })} ${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
 
 type Attempt = {
   id: number;
@@ -102,6 +114,8 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
     [practise, track, firmName, learnerName, pack],
   );
   const initials = learnerName.slice(0, 1).toUpperCase();
+  const learnerEmail = signedInEmail({ learnerName, firmName, tier: "enterprise" });
+  const mail = files.find((f) => f.kind === "mail");
 
   const [step, setStep] = useState(0);
   const [tab, setTab] = useState("tool");
@@ -111,6 +125,7 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
   const [halt, setHalt] = useState<string | null>(null);
   /* Set when the grade route answers 429: the day's model allowance is spent. */
   const [allowance, setAllowance] = useState<string | null>(null);
+  const [reply, setReply] = useState<Reply>(NO_REPLY);
   const best = useRef<Verdict | undefined>(undefined);
   const stepRef = useRef(step);
   useEffect(() => {
@@ -224,6 +239,49 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
   const lastReply = [...messages].reverse().find((m) => m.role === "assistant" && !m.pending)?.text ?? "";
   const gaps = useMemo(() => gapsIn(lastReply), [lastReply]);
   const allOpen = files.every((f) => opened.includes(f.id));
+  const replied = reply.sent;
+
+  /* ---- step 4's message ---- */
+  const sendReply = useCallback(() => {
+    const r = replyCheck(lastReply, reply.body);
+    setReply((cur) => ({ ...cur, tried: r.state, left: r.gaps, sent: r.state === "done" }));
+  }, [lastReply, reply.body]);
+  const deskReplyView = useMemo((): DeskReply | null => {
+    /* On a desk with no email the new message is always open. */
+    if (mail && !reply.open && !reply.sent) return null;
+    const subjectLine = lastReply.match(/^Subject:\s*(.+)$/m)?.[1]?.trim() ?? "";
+    let to: Recipient[] = [];
+    let cc: Recipient[] = [];
+    let subject = subjectLine;
+    let quoted: MailItem | undefined;
+    if (mail && mail.kind === "mail") {
+      const m = mail.item;
+      to = [{ id: "to0", name: m.from.name, address: m.from.address, external: m.from.external }];
+      cc = reply.all ? (m.cc ?? []) : [];
+      subject = `RE: ${m.subject}`;
+      quoted = m;
+    } else {
+      /* A desk with no email: the contact on its documents, if there is one. */
+      const contact = practise.desk.flatMap((d) => d.rows).find((r) => r.key === "Contact")?.value.split("·").map((s) => s.trim());
+      if (contact?.[1]) to = [{ id: "to0", name: contact[0], address: contact[1], external: true }];
+    }
+    const lines = reply.body.split("\n");
+    const draft = { from: learnerEmail, to, cc, bcc: [], subject, body: lines, attachments: [] };
+    const sent: MailItem | undefined = reply.sent
+      ? { id: "sent", from: { name: learnerName, address: learnerEmail, company: firmName }, to, cc, subject, time: "Now", when: owaWhen(new Date()), body: reply.body.split(/\n+/).filter((l) => l.trim()) }
+      : undefined;
+    return {
+      draft,
+      quoted,
+      sent,
+      handlers: {
+        onBody: (text) => setReply((cur) => ({ ...cur, body: text })),
+        onSend: sendReply,
+        onDiscard: () => setReply((cur) => ({ ...cur, open: false, body: "", tried: null, left: [] })),
+      },
+    };
+  }, [reply, lastReply, mail, practise.desk, learnerEmail, learnerName, firmName, sendReply]);
+  const onReply = step === 3 && !reply.sent ? (all: boolean) => setReply((cur) => ({ ...cur, open: true, all })) : undefined;
   const { lead, quote } = useMemo(() => splitTask(t(practise.task)), [t, practise.task]);
 
   /* ---- the coach ---- */
@@ -315,12 +373,20 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
       };
     } else {
       const cleanFirst = !!first && shown(first) === "ok";
+      const where = mail ? <>Press Reply on the email in Outlook, paste it in, fill the gaps and send it.</> : <>Open the New message tab in Outlook, paste it in, fill the gaps and send it.</>;
+      const replyVerdict: PracticeCoach["verdict"] =
+        replied || !reply.tried
+          ? null
+          : reply.tried === "gaps"
+            ? { tone: "warn", title: "Fill the gaps before you send", body: <p className="cc2-p">Still in square brackets: {reply.left.map((g) => <code key={g}>{g}</code>)}. Type the real details in, then send it again.</p> }
+            : { tone: "warn", title: `Paste ${tl.name}'s reply in first`, body: <p className="cc2-p">Copy the reply from the {tl.name} tab, paste it into the message, then send it.</p> };
       c = {
         eyebrow: "Practise · step 4 of 4 · finish it yourself",
         title: "What you left out goes in at your end",
-        task: <>Copy the reply into {desk.fillIn} and add what you left out there. Do not type it back into {tl.name}.</>,
+        task: <>Copy the reply into {desk.fillIn} and add what you left out there. Do not type it back into {tl.name}. {where}</>,
+        verdict: replyVerdict,
         back: () => setStep(leaked ? 2 : 1),
-        hint: writing,
+        hint: writing || (replied ? "Sent." : ""),
         /* The live player's "Continue to Prove": the best send's verdict
          * goes into the module's score. */
         next: { label: "Continue to Prove", onClick: () => onComplete({ bestVerdict: best.current }), disabled: busy },
@@ -332,6 +398,7 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
                 <p className="cc2-gaps">{gaps.map((g) => <code key={g}>{g}</code>)}</p>
               </>
             )}
+            {replied && (
             <div className="cc2-result">
               <b className="h">Paste test passed</b>
               <ul>
@@ -341,24 +408,36 @@ export default function PastePractice({ practise, manifest, track, firm, firmNam
               </ul>
               <p><b>The habit:</b> check which account you are in. In your company&apos;s, work details are fine and health, pay, bank details and client secrets wait for a yes. In a personal one, nothing from work goes in.</p>
             </div>
+            )}
           </>
         ),
       };
     }
     setCoach(c);
-  }, [setCoach, step, files, opened, allOpen, first, fix, halt, allowance, busy, leaked, passed, gaps, desk, tl.name, names, lead, quote, onBack, onComplete]);
+  }, [setCoach, step, files, opened, allOpen, first, fix, halt, allowance, busy, leaked, passed, gaps, desk, tl.name, names, lead, quote, onBack, onComplete, mail, reply.tried, reply.left, replied]);
 
   /* ---- the screen ---- */
-  const tabs: BrowserTab[] = [{ id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url }, ...files.map((f) => ({ id: f.id, title: tabTitle(f), icon: tabIcon(f), url: f.url }))];
+  /* A desk with no email gets a new message in Outlook at step 4. */
+  const newTab = step === 3 && !mail;
+  const tabs: BrowserTab[] = [
+    { id: "tool", title: tl.tabTitle, icon: tl.logo, url: tl.url },
+    ...files.map((f) => ({ id: f.id, title: tabTitle(f), icon: tabIcon(f), url: f.url })),
+    ...(newTab ? [{ id: "new", title: "New message - Outlook", icon: OUTLOOK_TAB_ICON, url: NEW_MESSAGE_URL }] : []),
+  ];
 
   return (
     <div className="cc2" data-step={step} data-tab={tab} data-tool={tool}>
       <BrowserFrame tabs={tabs} active={tab} onTab={openTab} initials={initials}>
         {files.map((f) => (
           <div key={f.id} className="cc2-pane" hidden={tab !== f.id}>
-            <DeskView f={f} initials={initials} />
+            <DeskView f={f} initials={initials} onReply={f.kind === "mail" ? onReply : undefined} reply={f.kind === "mail" ? deskReplyView : null} />
           </div>
         ))}
+        {newTab && (
+          <div className="cc2-pane" hidden={tab !== "new"}>
+            {deskReplyView && <NewMessageTab initials={initials} reply={deskReplyView} />}
+          </div>
+        )}
         <div className="cc2-pane" hidden={tab !== "tool"}>
           <ToolApp
             tool={tool}
