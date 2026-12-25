@@ -314,3 +314,10 @@ export function paragraphs(text: string): string[] {
 export function quoted(s: string): string | null {
   return s.match(/"([^"]+)"/)?.[1] ?? null;
 }
+
+/* The mark beside a request in the week list: a tick for a right decision,
+ * a cross for a wrong one (as the lists in Modules 2, 5 and 8). */
+export function requestMark(right: boolean, decided: boolean, open: boolean): "done" | "done miss" | "now" | "" {
+  if (decided) return right ? "done" : "done miss";
+  return open ? "now" : "";
+}

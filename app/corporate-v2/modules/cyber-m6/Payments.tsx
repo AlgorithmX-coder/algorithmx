@@ -49,6 +49,7 @@ import {
   JUDGE_LABEL,
   JUDGE_Q,
   judgedLine,
+  requestMark,
   SAYS,
   SKIPPED_NOTE,
   runItemId,
@@ -432,7 +433,7 @@ export default function Payments({ practise, firm, firmName, learnerName, fill, 
           {R.map((r, i) => {
             const d = picks[i];
             return (
-              <li key={i} className={d ? "done" : focus === i && !summary ? "now" : ""}>
+              <li key={i} className={requestMark(t.rightOn(i), !!d, focus === i && !summary)}>
                 <button type="button" className="pm6-q" onClick={() => show(i)}>
                   <span className="pm6-q-from">{fill(r.from)}</span>
                   <span className="pm6-q-meta">

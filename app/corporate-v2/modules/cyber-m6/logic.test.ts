@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { PaymentsPractise } from "@/app/ai-cleared/engine/types";
 import { AWARENESS_MODULE_6 } from "@/app/cyber-awareness/manifests/module6";
 import { buildWorld, domainOf } from "./data";
-import { arrivesOnPhone, asksFirst, bankParts, callTarget, checkTaken, digits, headline, isCyberM6Payments, judgedLine, NO_EVIDENCE, nextUndecided, NUM, paragraphs, SAYS, SKIPPED_NOTE, summaryLine, tally, type Evidence } from "./logic";
+import { arrivesOnPhone, asksFirst, bankParts, callTarget, checkTaken, digits, headline, isCyberM6Payments, judgedLine, NO_EVIDENCE, nextUndecided, NUM, paragraphs, requestMark, SAYS, SKIPPED_NOTE, summaryLine, tally, type Evidence } from "./logic";
 
 const block = AWARENESS_MODULE_6.tracks.general!.practise;
 const pq = (Array.isArray(block) ? block[0] : block) as PaymentsPractise;
@@ -144,5 +144,14 @@ describe("cyber m6 payments: honest about the checks", () => {
     const w = buildWorld(pq, { firmName: "Marlow Fenwick LLP", learnerName: "Hannah", contactName: "Priya Nair" });
     const head = w.pdfs[pq.requests[4].file!][0].blocks[0];
     expect(head.t === "letterhead" && head.logo).toMatch(/^data:image\/svg\+xml/);
+  });
+});
+
+describe("requestMark", () => {
+  it("ticks a right decision and crosses a wrong one", () => {
+    expect(requestMark(true, true, false)).toBe("done");
+    expect(requestMark(false, true, true)).toBe("done miss");
+    expect(requestMark(false, false, true)).toBe("now");
+    expect(requestMark(false, false, false)).toBe("");
   });
 });
