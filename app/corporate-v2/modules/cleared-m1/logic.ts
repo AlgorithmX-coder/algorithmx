@@ -127,6 +127,32 @@ export function allTouched(kinds: SwitchKind[], touched: Partial<Record<SwitchKi
   return kinds.every((k) => touched[k]);
 }
 
+/* How many switches are still to flip, for the hint at the top. */
+export function leftToFlip(kinds: SwitchKind[], touched: Partial<Record<SwitchKind, true>>): number {
+  return kinds.filter((k) => !touched[k]).length;
+}
+
+/* UAT 12-24 rows 50 and 51: the training card is headed with the
+ * switch's name in the learner's tool, as the tool's settings show it. */
+export const TRAINING_LABEL: Record<Tool, string> = {
+  copilot: "Training on conversation activity",
+  chatgpt: "Improve the model for everyone",
+  claude: "Help improve Claude",
+  gemini: "Help train generative AI models",
+};
+
+export function switchTitle(tool: Tool, kind: SwitchKind, label: string): string {
+  return kind === "training" ? TRAINING_LABEL[tool] : label;
+}
+
+/* On a work account ChatGPT, Copilot and Claude have no training switch
+ * (the company's contract covers it); Gemini keeps its switch on the
+ * Gemini History page on every account. UAT 12-24 row 48: a learner who
+ * switches to work first is told to go back to the personal account. */
+export function trainingHiddenAtWork(tool: Tool): boolean {
+  return tool !== "gemini";
+}
+
 /* ---------------- sort ---------------- */
 
 /* The live player's feedback heading (ClearedPlayer.tsx line 1431). */

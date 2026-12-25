@@ -284,6 +284,12 @@
 .cvp-outro-list li { display: flex; gap: 9px; align-items: flex-start; }
 .cvp-outro-list b { display: block; font-size: 13.5px; color: var(--cv2-ink); }
 .cvp-outro-list small { display: block; font-size: 13px; line-height: 1.4; color: var(--cv2-muted); }
+/* AI Cleared, course complete: the certificate card, as on the course page */
+.cvp-cert { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 12px; background: #fff; text-decoration: none; box-shadow: 0 0 0 1px rgba(14, 122, 69, 0.4), 0 10px 30px rgba(14, 122, 69, 0.14); }
+.cvp-cert-stamp { font: 700 10.5px var(--cv2-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; background: var(--cv2-ok); border-radius: 6px; padding: 5px 9px; white-space: nowrap; }
+.cvp-cert-text { flex: 1 1 240px; font-size: 15px; line-height: 1.45; color: var(--cv2-ink); }
+.cvp-cert-go { padding: 8px 14px; border-radius: 8px; background: var(--cv2-ok); color: #fff; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.cvp-cert:hover .cvp-cert-go, .cvp-cert:focus-visible .cvp-cert-go { text-decoration: underline; }
 /* AI Cleared final assessment, not passed: what to go back over */
 .cvp-review { margin-top: 6px; border: 1px solid var(--cv2-line); border-top: 3px solid var(--cv2-warn); border-radius: 10px; background: #fbfbfc; padding: 14px 16px; display: grid; gap: 10px; }
 .cvp-review-h { margin: 0; font: 600 18px var(--cv2-display); color: var(--cv2-ink); }

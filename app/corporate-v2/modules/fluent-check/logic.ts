@@ -52,6 +52,17 @@ export function spotHint(picked: number[], errorIndex: number): string {
   return s.done ? `${FLUENT_LABEL[s.verdict ?? "notyet"]} on this check.` : picked.length === 1 ? "One more try." : "Two tries.";
 }
 
+/** AI Cleared (UAT 24 Dec, row 28): after a first pick that is not the
+ * mistake, the coach says so and why, instead of only crossing the line
+ * out. Null once the check is done, or before any pick. `miss` is the
+ * practice's own reason; without one, a general line. */
+export const SPOT_MISS_DEFAULT = "That line is fine. Check the reply against the source again, then click the line that is wrong.";
+export function spotMiss(picked: number[], errorIndex: number, miss?: string): { title: string; body: string } | null {
+  const s = spotState(picked, errorIndex);
+  if (s.done || picked.length === 0) return null;
+  return { title: "Not that one. One more try.", body: miss ?? SPOT_MISS_DEFAULT };
+}
+
 /** The verdict box's tone, in the live player's colours (FluentPieces:
  * fluent ok, nearly warn, not yet crit). */
 export const VERDICT_TONE: Record<FluentVerdict, "ok" | "warn" | "crit"> = { fluent: "ok", nearly: "warn", notyet: "crit" };

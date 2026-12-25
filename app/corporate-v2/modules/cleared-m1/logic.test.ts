@@ -3,7 +3,8 @@ import { MODULE_1 } from "@/app/ai-cleared/manifests/module1";
 import { FLUENT_MODULE_2 } from "@/app/ai-fluent/manifests/module2";
 import type { LearnScreen, SortPractise } from "@/app/ai-cleared/engine/types";
 import { TOOL_LABEL, type Tool } from "@/app/ai-cleared/engine/types";
-import { STEPS, WHERE, WHERE_ICON, allTouched, isOn, isToolSwitches, showPlan, sortHeading, sortTone, switchKind } from "./logic";
+import { STEPS, TRAINING_LABEL, WHERE, WHERE_ICON, allTouched, isOn, isToolSwitches, leftToFlip, showPlan, sortHeading, sortTone, switchKind, switchTitle, trainingHiddenAtWork } from "./logic";
+import { GENERIC_FIRM, fill } from "@/app/ai-cleared/engine/types";
 
 const toggles = MODULE_1.learn.find((l) => l.kind === "toggles") as Extract<LearnScreen, { kind: "toggles" }>;
 const sort = MODULE_1.tracks.general!.practise as SortPractise;
@@ -76,5 +77,41 @@ describe("cleared M1 sort", () => {
     expect(sortHeading("consumer-paid", "consumer-free")).toBe("It is consumer, free.");
     expect(sortTone("enterprise", "enterprise")).toBe("ok");
     expect(sortTone("enterprise", "consumer-free")).toBe("warn");
+  });
+});
+
+describe("cleared M1 toggles, UAT 12-24 rows 46, 48, 50 and 51", () => {
+  it("counts the switches still to flip", () => {
+    expect(leftToFlip(["training", "temporary", "account"], {})).toBe(3);
+    expect(leftToFlip(["training", "temporary", "account"], { temporary: true })).toBe(2);
+    expect(leftToFlip(["training", "temporary", "account"], { training: true, temporary: true, account: true })).toBe(0);
+  });
+
+  it("heads the training card with the switch's name in each tool", () => {
+    expect(switchTitle("copilot", "training", toggles.toggles[0].label)).toBe("Training on conversation activity");
+    expect(switchTitle("claude", "training", toggles.toggles[0].label)).toBe("Help improve Claude");
+    expect(switchTitle("chatgpt", "training", toggles.toggles[0].label)).toBe("Improve the model for everyone");
+    expect(switchTitle("claude", "temporary", "Temporary chat")).toBe("Temporary chat");
+  });
+
+  it("names the training switch as each tool's where-line does", () => {
+    for (const tool of ["copilot", "claude"] as Tool[]) expect(WHERE[tool].training).toContain(TRAINING_LABEL[tool]);
+    expect(STEPS.chatgpt.training).toContain(TRAINING_LABEL.chatgpt);
+  });
+
+  it("knows the work account hides the training switch, except in Gemini", () => {
+    expect(trainingHiddenAtWork("chatgpt")).toBe(true);
+    expect(trainingHiddenAtWork("copilot")).toBe(true);
+    expect(trainingHiddenAtWork("claude")).toBe(true);
+    expect(trainingHiddenAtWork("gemini")).toBe(false);
+  });
+
+  it("tells Copilot learners the new Copilot app does not train, and keeps the general words for others", () => {
+    const g = toggles.toggles[0];
+    const read = (s: string, tool: Tool) => fill(s, { firm: GENERIC_FIRM, tool });
+    expect(read(g.on, "copilot")).toContain("new Copilot app, out since 18 August 2026, does not train");
+    expect(read(g.off, "copilot")).toContain("The new Copilot app does not use your prompts to train");
+    expect(read(g.on, "chatgpt")).toBe("On: what you type may be used to train the next version of the model. Anything a client told you is now part of a training set you cannot recall.");
+    expect(read(g.off, "claude")).not.toContain("Copilot");
   });
 });

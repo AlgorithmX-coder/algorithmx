@@ -24,6 +24,8 @@ import {
   sourcesVerdict,
   spotHeading,
   spotHint,
+  spotMiss,
+  SPOT_MISS_DEFAULT,
   spotState,
   wordBlocksOf,
 } from "./logic";
@@ -217,5 +219,15 @@ describe("spotSteps (UAT 12-14 point 24)", () => {
     expect(pane[0]).toContain("Copilot pane");
     expect(pane[0]).toContain('"Aged debtors, month end" is beside it');
     expect(pane[1]).toContain("with the sheet");
+  });
+});
+
+describe("spot: a first pick that is not the mistake (AI Cleared, UAT 24 Dec row 28)", () => {
+  it("says not that one, with the practice's reason, until the check is done", () => {
+    expect(spotMiss([], 2)).toBeNull();
+    expect(spotMiss([0], 2, "It matches.")).toEqual({ title: "Not that one. One more try.", body: "It matches." });
+    expect(spotMiss([0], 2)?.body).toBe(SPOT_MISS_DEFAULT);
+    expect(spotMiss([2], 2)).toBeNull();
+    expect(spotMiss([0, 1], 2)).toBeNull();
   });
 });

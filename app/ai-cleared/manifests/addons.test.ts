@@ -274,6 +274,18 @@ describe("AI Cleared add-ons: whose account the practice shows", () => {
   });
 });
 
+describe("AI Cleared add-ons: feedback that survives shuffling (UAT 24 Dec, row 42)", () => {
+  it("never points at an answer by its place, since the options are shuffled", () => {
+    for (const a of addons) {
+      if (!a.shuffleOptions) continue;
+      for (const q of a.tracks.general!.prove) {
+        if (q.kind !== "choose" || q.fixedOrder) continue;
+        expect(q.why, `${a.title}: ${q.stem}`).not.toMatch(/\b(the|only the) (first|second|third)\b/i);
+      }
+    }
+  });
+});
+
 describe("AI Cleared add-ons: step 2 says what to click (UAT 24 Dec, rows 40, 41 and 43)", () => {
   it("the add-ons whose mistake is not a mismatch say what the line is", () => {
     const want: Record<number, RegExp> = {

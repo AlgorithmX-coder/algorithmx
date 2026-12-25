@@ -9,7 +9,7 @@
  *                     from the menu and reads the page
  *   the draft         the learner's tool on their own paid account
  *   the note-taker    a Teams client call with the bot in the participants
- *   the quarter total personal ChatGPT, free account
+ *   the quarter total personal ChatGPT, paid account (as the draft's)
  *   the phone photo   the ChatGPT app on the iPhone, centre stage
  *   the public FAQ    the learner's tool on a free account
  *   and the desk's own fifth incident (finance: the bank line in the work
@@ -235,15 +235,16 @@ export default function TriagePractice({ practise, manifest, track, firm, firmNa
   } else if (s === "draft") {
     /* "{{tool}} on your own account": the learner's tool, personal and
      * paid for, where the skill of Module 3 keeps everything from work out. */
-    windowEl = toolWindow({ id: tool, tier: "consumer-paid", who: learnerName, messages: asked(desk.clearPrompt, desk.clearReply) });
+    windowEl = toolWindow({ id: tool, tier: "consumer-paid", who: learnerName, messages: asked(GUESS.draftAsk, GUESS.draftReply), recents: GUESS.personalRecents });
   } else if (s === "bank") {
     windowEl = toolWindow({ id: tool, tier: "enterprise", who: learnerName, messages: asked(desk.bankPrompt, desk.bankReply) });
   } else if (s === "total") {
-    windowEl = toolWindow({ id: "chatgpt", tier: "consumer-free", who: learnerName, messages: asked(GUESS.chartAsk(desk.quarterFigure), null), recents: GUESS.personalRecents });
+    /* the same personal account as the draft: paid (UAT 24 Dec, row 35) */
+    windowEl = toolWindow({ id: "chatgpt", tier: "consumer-paid", who: learnerName, messages: asked(GUESS.chartAsk, GUESS.chartReply), recents: GUESS.personalRecents });
   } else if (s === "faq") {
-    windowEl = toolWindow({ id: tool, tier: "consumer-free", who: learnerName, messages: asked(GUESS.faqAsk, null), recents: GUESS.personalRecents });
+    windowEl = toolWindow({ id: tool, tier: "consumer-free", who: learnerName, messages: asked(GUESS.faqAsk, GUESS.faqReply), recents: GUESS.personalRecents });
   } else if (s === "reference") {
-    windowEl = toolWindow({ id: tool, tier: "consumer-free", who: learnerName, messages: asked(desk.referencePrompt, null), recents: GUESS.personalRecents });
+    windowEl = toolWindow({ id: tool, tier: "consumer-free", who: learnerName, messages: asked(desk.referencePrompt, GUESS.referenceReply), recents: GUESS.personalRecents });
   } else if (s === "bundle") {
     windowEl = toolWindow({ id: tool, tier: "consumer-free", who: GUESS.trainee, messages: [], attachment: GUESS.bundleFile(desk.matter), draft: GUESS.bundleAsk, recents: GUESS.personalRecents });
   } else if (s === "notetaker") {
@@ -280,7 +281,7 @@ export default function TriagePractice({ practise, manifest, track, firm, firmNa
           time={GUESS.clock.time}
           messages={[
             { id: `u${at}`, role: "user", text: GUESS.readOut, photo: GUESS.letterPhoto },
-            { id: `a${at}`, role: "assistant", text: "", pending: true },
+            { id: `a${at}`, role: "assistant", text: GUESS.readOutReply(learnerName, desk.client.name) },
           ]}
           draft={st.draft ?? ""}
           onDraftChange={(v) => patch({ draft: v })}
