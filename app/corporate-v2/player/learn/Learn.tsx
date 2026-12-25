@@ -117,7 +117,18 @@ export function Card({ c, t, layout, n }: { c: LearnCard; t: (s: string) => stri
           <h2 className="cvp-card-title">{t(c.title)}</h2>
           {c.tag && <span className="cvp-card-tag">{t(c.tag)}</span>}
         </div>
-        <p className="cvp-card-body">{t(c.body)}</p>
+        {c.rows ? (
+          <div className="cvp-card-rows">
+            {c.rows.map((r) => (
+              <p key={r.label} className="cvp-card-row">
+                <b>{t(r.label)}</b>
+                {t(r.text)}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <p className="cvp-card-body">{t(c.body)}</p>
+        )}
       </div>
       {(c.summary || c.detail || c.link || c.sources) && (
         <div className="cvp-card-more">

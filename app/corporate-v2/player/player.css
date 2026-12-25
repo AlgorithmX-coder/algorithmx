@@ -77,6 +77,10 @@
 .cvp-card-n { flex: none; align-self: center; width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--cv2-accent); color: #fff; font: 700 11.5px/1 var(--cv2-mono); }
 .cvp-card-tag { font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in srgb, var(--tint) 82%, var(--cv2-ink)); background: color-mix(in srgb, var(--tint) 8%, #fff); border: 1px solid color-mix(in srgb, var(--tint) 35%, transparent); border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
 .cvp-card-body { margin: 0; font-size: 14px; font-weight: 500; color: var(--cv2-ink); }
+/* labelled lines in place of the body (the vendor cards, UAT 12-24 row 49) */
+.cvp-card-rows { display: flex; flex-direction: column; gap: 8px; }
+.cvp-card-row { margin: 0; font-size: 14px; font-weight: 500; color: var(--cv2-ink); }
+.cvp-card-row b { display: block; margin-bottom: 1px; font-weight: 700; }
 .cvp-card-more { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cvp-card-detail { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--cv2-body); }
 /* A long card's hand-written "In short" line (UAT 12-22): the detail's gist
