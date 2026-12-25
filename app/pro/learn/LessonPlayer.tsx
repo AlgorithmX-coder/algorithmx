@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { T } from "./tokens";
 import InlineVisual from "./learnVisuals";
 import TutorChat, { looksBulleted } from "./TutorChat";
+import AskTutor from "./AskTutor";
+import { askTutorStage, topicTeaching } from "./askTutorContext";
 import LessonNotes from "./LessonNotes";
 import LessonTestMe from "./LessonTestMe";
 import GuidedTour, { useFirstVisitTour } from "./GuidedTour";
@@ -661,6 +663,12 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
     return parts.join("\n\n").slice(0, 9900);
   }, [lesson]);
 
+  /* "Ask the tutor" on the Learn, See and Try screens: the same tutor, given
+     this topic's teaching without the explain-back model answer, and where
+     in the topic the learner is. (Check has the tutor under Explain it back.) */
+  const askTeaching = useMemo(() => topicTeaching(lesson), [lesson]);
+  const askStage = askTutorStage(lesson, phase, learnIdx);
+
   const btn = (label: string, onClick: () => void, opts?: { disabled?: boolean; ghost?: boolean }) => (
     <button onClick={onClick} disabled={opts?.disabled}
       style={{
@@ -858,6 +866,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
               )}
             </div>
             <div className="pro-head-actions">
+              {askStage && <AskTutor key={lesson.id} lesson={{ title: lesson.title, teaching: askTeaching }} stage={askStage} />}
               {saved && saved.ids !== null && isSaveableTopicId(lesson.id) && (
                 <SaveTopicButton saved={saved.isSaved(lesson.id)} onToggle={() => saved.toggle(lesson.id)} />
               )}
