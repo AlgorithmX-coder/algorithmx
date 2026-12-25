@@ -745,8 +745,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               ? "The next module is waiting on the course page."
               : "The next module opens on your course page when it is released."
       : undefined;
-    /* AI Cleared, course complete: the certificate is ready, on the existing
-     * certificate screen (the same link as the course page). */
+    /* Course complete (AI Cleared, AI Fluent, Cyber Awareness): the
+     * certificate is ready, on the course's existing certificate screen
+     * (the same link as the course page). */
     const certReady = certificateReady({ passed, courseDone, addon, course, certificate: courseDef.certificate });
     /* AI Cleared final assessment, not passed: the questions that were wrong,
      * the right answer to each and the module each one came from. */
