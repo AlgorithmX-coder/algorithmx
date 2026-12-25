@@ -119,7 +119,7 @@ export function Card({ c, t, layout }: { c: LearnCard; t: (s: string) => string;
         </div>
         <p className="cvp-card-body">{t(c.body)}</p>
       </div>
-      {(c.summary || c.detail || c.link || sources?.length) && (
+      {(c.summary || c.detail || c.link || !!sources?.length) && (
         <div className="cvp-card-more">
           {c.summary && (
             <p className="cvp-card-sum">
