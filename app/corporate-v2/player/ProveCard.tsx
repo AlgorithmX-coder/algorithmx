@@ -50,6 +50,7 @@ export default function ProveCard({
   names,
   t,
   label,
+  whyInCoach,
 }: {
   q: ProveItem;
   picked: string | null;
@@ -58,6 +59,9 @@ export default function ProveCard({
   t: (s: string) => string;
   /* the answers' group name, for a screen reader: "Item 2" */
   label: string;
+  /* AI Cleared (UAT 12-24): the reason goes in the coach beside the
+   * verdict, where the eye already is, not under the answers. */
+  whyInCoach?: boolean;
 }) {
   const opts = proveOptions(q, picked, names, t);
   const verdict = proveVerdict(q, picked, names);
@@ -97,14 +101,16 @@ export default function ProveCard({
           ))}
         </div>
         {/* the live region is always there, so the reason is read out as it lands */}
-        <div className="cvp-why-slot" role="status" aria-live="polite">
-          {verdict && (
-            <div className={`cvp-why cv2-fb ${verdict.tone}`}>
-              <b className="h">{verdict.title}</b>
-              <p className="cvp-fb-p">{t(q.why)}</p>
-            </div>
-          )}
-        </div>
+        {!whyInCoach && (
+          <div className="cvp-why-slot" role="status" aria-live="polite">
+            {verdict && (
+              <div className={`cvp-why cv2-fb ${verdict.tone}`}>
+                <b className="h">{verdict.title}</b>
+                <p className="cvp-fb-p">{t(q.why)}</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );

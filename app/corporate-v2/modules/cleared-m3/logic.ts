@@ -77,3 +77,75 @@ export function factsIn(text: string, facts: string[]): string[] {
     return new RegExp(`(^|[^a-z0-9])${esc}($|[^a-z0-9])`).test(t);
   });
 }
+
+/* ---- the order the ways of asking are shown in (UAT 12-24) ----
+ * Authored, the better way was B in five requests of six, so a learner
+ * could pick B without reading. Each learner gets their own order, the same
+ * every visit (seeded from who they are and which practice it is), and the
+ * better way is spread across the letters: over the requests each letter
+ * holds it as evenly as the count allows. Picks are still stored and marked
+ * by the authored index; only the letters on screen move. */
+
+/* FNV-1a, 32-bit: a stable number from a string. */
+function hashOf(s: string): number {
+  let h = 0x811c9dc5;
+  for (let k = 0; k < s.length; k++) {
+    h ^= s.charCodeAt(k);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/* mulberry32: a small seeded generator, 0 <= x < 1. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffled<T>(xs: T[], rnd: () => number): T[] {
+  const out = xs.slice();
+  for (let k = out.length - 1; k > 0; k--) {
+    const j = Math.floor(rnd() * (k + 1));
+    [out[k], out[j]] = [out[j], out[k]];
+  }
+  return out;
+}
+
+/** For each request, the authored option indices in the order they are
+ * shown. The better way lands on each letter in turn (0, 1, 2, 0, 1, 2 for
+ * six requests of three), shuffled by the seed; the others fill the rest in
+ * a seeded order. */
+export function optionOrders(requests: Pick<ReframeRequest, "options" | "answer">[], seed: string): number[][] {
+  const rnd = seeded(hashOf(seed));
+  const width = Math.max(1, ...requests.map((r) => r.options.length));
+  const slots = shuffled(
+    requests.map((_, k) => k % width),
+    rnd,
+  );
+  return requests.map((r, k) => {
+    const n = r.options.length;
+    const at = slots[k] % n;
+    const rest = shuffled(
+      r.options.map((_, o) => o).filter((o) => o !== r.answer),
+      rnd,
+    );
+    rest.splice(at, 0, r.answer);
+    return rest;
+  });
+}
+
+/** The letter an authored option shows under, given the request's order. */
+export function letterOf(order: number[], option: number): string {
+  return OPTION_LETTERS[Math.max(0, order.indexOf(option))];
+}
+
+/** The question over the ways of asking, without the line before it. */
+export function pickQuestion(req: ReframeRequest): string {
+  return pickLine(req).replace(/^.*?not sent\.\s*/, "");
+}

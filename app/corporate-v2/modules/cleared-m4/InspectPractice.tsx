@@ -201,7 +201,9 @@ export default function InspectPractice({ practise, firmName, learnerName, tool,
         {practise.sources.map((s, i) => {
           const n = i + 1;
           const done = srcPick !== null;
-          const state = done ? (s.real ? "ok" : "bad") : "";
+          /* a real source picked as the invented one is the learner's miss:
+           * not green, so it never reads as right (UAT 12-24) */
+          const state = done ? (!s.real ? "bad" : i === srcPick ? "miss" : "ok") : "";
           const hint = !linked.includes(n) ? "Not linked in the reply" : opened.includes(n) ? "Opened" : "Open it from the reply";
           return (
             <li key={i}>

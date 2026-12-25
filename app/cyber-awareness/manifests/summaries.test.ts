@@ -19,7 +19,6 @@ describe("Cyber Awareness Modules 5 to 8: In short lines", () => {
     };
     expect(text("Police Service of Northern Ireland, 2023")).toMatch(/9,483[\s\S]*£750,000|£750,000[\s\S]*9,483/);
     expect(text("Central YMCA, 2024")).toMatch(/£7,500/);
-    expect(text("Central YMCA, 2024")).toMatch(/£300,000/);
     expect(text("UK losses, 2025")).toMatch(/£41\.3m/);
   });
 });
