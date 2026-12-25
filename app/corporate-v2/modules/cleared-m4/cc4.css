@@ -31,7 +31,8 @@ button.cc4-src:disabled { cursor: default; }
 .cc4-src .n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #eef0f3; font: 600 11px var(--cv2-mono); color: var(--cv2-muted); }
 .cc4-src b { display: block; font-weight: 600; line-height: 1.35; }
 .cc4-src small { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--cv2-body); }
-.cc4-src small.hint { color: var(--cv2-faint); }
+/* UAT 12-24 row 3: what to do next reads in the accent, not faint grey */
+.cc4-src small.hint { color: var(--cv2-accent-dark); font-weight: 600; }
 .cc4-src[data-state="ok"] { border-color: rgba(14, 122, 69, 0.35); background: var(--cv2-ok-soft); }
 .cc4-src[data-state="ok"] .n { background: var(--cv2-ok); color: #fff; }
 .cc4-src[data-state="bad"] { border-color: rgba(166, 58, 8, 0.35); background: var(--cv2-crit-soft); }
@@ -45,7 +46,7 @@ button.cc4-src:disabled { cursor: default; }
 .cc4-quote span { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cv2-faint); margin-bottom: 4px; }
 .cc4-quote[data-tone="crit"] { border-left-color: var(--cv2-crit); }
 .cc4-btn { align-self: flex-start; }
-.cc4-hint { margin: 0; font-size: 12px; color: var(--cv2-faint); }
+.cc4-hint { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--cv2-accent-dark); }
 .cc4-done { padding: 12px 14px; border-radius: 10px; background: var(--cv2-ok-soft); border: 1px solid rgba(14, 122, 69, 0.25); font-size: 13px; color: var(--cv2-ink); }
 .cc4-done b.h { display: block; font: 600 15px var(--cv2-display); color: var(--cv2-ok); margin-bottom: 6px; }
 .cc4-done ul { margin: 0; padding-left: 18px; list-style: disc; }

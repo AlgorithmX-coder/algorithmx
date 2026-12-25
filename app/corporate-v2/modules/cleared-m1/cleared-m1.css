@@ -37,7 +37,8 @@
 .cc1-sw-where { display: flex; align-items: center; gap: 6px; }
 .cc1-sw-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--cv2-line); background: var(--cv2-desk); color: var(--cv2-ink); }
 .cc1-sw-ic svg { display: block; width: 15px; height: 15px; stroke-width: 1.6; }
-.cc1-sw-steps { margin: 5px 0 0; font-size: 12px; line-height: 1.45; color: var(--cv2-muted); }
+/* UAT 12-24 row 3: the steps to the control are instructions, so dark */
+.cc1-sw-steps { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--cv2-ink); }
 .cc1-sw-show { display: inline; padding: 0 !important; border: none; background: none; font: inherit; font-weight: 600; color: var(--cv2-accent) !important; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .cc1-sw-show:hover { color: var(--cv2-ink) !important; }
 .cc1-sw[data-point="1"] { border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14); }
