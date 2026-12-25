@@ -286,9 +286,9 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
   passMark: 4,
   shuffleOptions: true,
   dock: [
-    { label: "Before you press Send", lines: ["Read the whole name and address. Is External expected?", "A group? Bcc, or the firm's mailing tool.", "Open the attachment: right version, no hidden tabs."] },
+    { label: "Before you press Send", lines: ["Read the whole name and address. Is External expected?", "A group? Bcc, or your company's mailing tool.", "Open the attachment: right version, no hidden tabs."] },
     { label: "Sharing a link", lines: ["Named people, not anyone with the link.", "View only unless they need to edit. Set an end date."] },
-    { label: "Gone to the wrong place?", lines: ["Tell {{firm.contact}} straight away: what went, to whom, and when.", "The firm may have only 72 hours to report it."] },
+    { label: "Gone to the wrong place?", lines: ["Tell {{firm.contact}} straight away: what went, to whom, and when.", "Your company may have only 72 hours to report it."] },
   ],
   learn: [
     {

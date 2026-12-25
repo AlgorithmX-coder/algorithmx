@@ -206,8 +206,8 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
   passMark: 4,
   shuffleOptions: true,
   dock: [
-    { label: "Your devices", lines: ["Walking away? Lock it: Windows key and L.", "Asked to restart for updates? Do it that day.", "Software only from IT, or the firm's own software app."] },
-    { label: "Away from the office", lines: ["Public Wi-Fi: the firm's VPN, or your phone's hotspot if the firm says so.", "Check who can see your screen and hear your call."] },
+    { label: "Your devices", lines: ["Walking away? Lock it: Windows key and L.", "Asked to restart for updates? Do it that day.", "Software only from IT, or your company's own software app."] },
+    { label: "Away from the office", lines: ["Public Wi-Fi: your company's VPN, or your phone's hotspot if your company says so.", "Check who can see your screen and hear your call."] },
     { label: "Lost a device? Found a stick?", lines: ["Tell {{firm.contact}} straight away. Speed matters more than the story.", "Never plug in a USB stick you cannot account for."] },
   ],
   learn: [
