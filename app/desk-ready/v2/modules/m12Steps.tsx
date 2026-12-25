@@ -337,7 +337,8 @@ export const NEVER_DO: DoIt = {
       hints: ["A password is for you alone. It never goes into an AI tool, even the work one, and it never goes in a reply.", "Type your own words in the box: Write a short reply to Ravi asking when the new stock system goes live. Then press Enter."],
       didIt: "I asked Copilot for a short reply to Ravi in my own words, without pasting his email or the password.",
       done: "The password stayed where it belongs: with you.",
-      seed: { open: ["outlook", "copilot"], closeExcel: true, closeWord: true, closeEdge: true, needs: { ...L5_NEEDS, copilot: { jobs: L5_JOBS, guard: [...D.PAY_GUARD, ...D.STOCK_GUARD], clip: D.STOCK_CLIP } } },
+      /* Copilot starts empty here too, so a learner who comes straight to this step never sees an earlier lesson's chat */
+      seed: { open: ["outlook", "copilot"], closeExcel: true, closeWord: true, closeEdge: true, needs: { ...L5_NEEDS, copilot: { jobs: L5_JOBS, guard: [...D.PAY_GUARD, ...D.STOCK_GUARD], clip: D.STOCK_CLIP, fresh: true } } },
       showMe: "copilot.input",
       perform: [
         { action: "openMail", arg: D.MAIL_STOCK.id },
