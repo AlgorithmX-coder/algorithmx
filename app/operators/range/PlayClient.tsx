@@ -30,8 +30,12 @@ import { dropOpsResume } from "@/app/lib/opsPortfolio.actions";
 export default function PlayClient({
   module: moduleNo,
   legacy,
+  tourAccount,
 }: {
   module: number;
+  /** An opaque tag for the signed-in account (made on the server), so the
+   *  first-visit tour of the module screen is remembered on this device. */
+  tourAccount?: string | null;
   /** The old per-learner save (OpsResume: the beat only), read by the server
    *  route. Used once, when the account has no ResumePoint for this module. */
   legacy?: { beat: string; callsign: string | null } | null;
@@ -105,6 +109,7 @@ export default function PlayClient({
       <LiveEngagement
         mod={def}
         store={store}
+        tourAccount={tourAccount}
         onSave={(s, label) => rp.save(s, label)}
         onFinish={() => {
           void rp.clear();
