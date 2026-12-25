@@ -325,7 +325,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
           tint: "crit",
           body: "Prompt after prompt, then one tap.",
           summary: "A bought password, a prompt flood, a fake IT message: then one approval.",
-          detail: "Uber said the attacker likely bought a contractor's password on the dark web, then kept trying to log in. Each try sent an approval request, until the contractor accepted one. The hacker later claimed he had also messaged him on WhatsApp, posing as Uber IT.",
+          detail: "Uber said the attacker likely bought a contractor's password, then kept trying to log in until the contractor approved a request. The hacker later claimed he also messaged him, posing as Uber IT.",
           sources: [SOURCES.uber, SOURCES.techcrunch],
         },
         {

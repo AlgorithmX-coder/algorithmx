@@ -281,7 +281,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           title: "In plain words",
           tag: "What it is",
           tint: "I",
-          body: "A criminal gets into, or imitates, an email account between your company and the money, then asks for a payment to go somewhere new.",
+          body: "A criminal gets into, or imitates, a mailbox in the payment chain, then asks for a payment to go somewhere new.",
           detail: "The NCSC calls it business payment fraud, or business email compromise (BEC): criminals pose as a regular contact and send a fake invoice, or ask for a payment to a different bank account. Nothing harmful lands on your computer. The message is the attack.",
           sources: [SOURCES.ncscBpf],
         },
@@ -291,7 +291,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           tint: "crit",
           body: "£41.3m lost to invoice and mandate scams in a single year.",
           summary: "2,305 cases; 68% from business accounts; CEO fraud costliest per case.",
-          detail: "UK Finance's Annual Fraud Report 2026 counts 2,305 invoice and mandate scam cases in 2025: criminals posing as a supplier or a solicitor and claiming the bank details have changed. Of the £41.3m lost, 68% (£28m) came from business accounts. CEO fraud had the highest average loss of any scam type: just over £28,000 a case.",
+          detail: "UK Finance's Annual Fraud Report 2026 counts 2,305 invoice and mandate scam cases in 2025: criminals posing as a supplier or a solicitor with changed bank details. Of the £41.3m lost, 68% came from business accounts. CEO fraud had the highest average loss: just over £28,000 a case.",
           sources: [SOURCES.ukf2026],
         },
         {
