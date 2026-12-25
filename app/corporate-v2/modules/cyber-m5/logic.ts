@@ -105,10 +105,10 @@ export function hiddenTabIn(found: string): string | null {
   return m ? m[1].trim() : null;
 }
 
-/** Names in a "Shared with" line: "Ana Ruiz, Tom Kerr and Lena Ward, all inside the firm". */
+/** Names in a "Shared with" line: "Ana Ruiz, Tom Kerr and Lena Ward, all inside your company" (older wording: "the firm"). */
 export function namesIn(v: string): string[] {
   return v
-    .replace(/,\s*all inside the firm\s*$/i, "")
+    .replace(/,\s*all inside (?:your company|the firm)\s*$/i, "")
     .split(/,\s*|\s+and\s+/)
     .map((s) => s.trim())
     .filter(Boolean);

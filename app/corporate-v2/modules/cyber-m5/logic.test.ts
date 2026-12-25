@@ -85,6 +85,7 @@ describe("reading the manifest's values", () => {
     expect(tabsIn("Tate project costs.xlsx · tabs: Summary, Costs")).toEqual(["Summary", "Costs"]);
     expect(tabsIn("Tate costs for client.xlsx · tabs: Summary, Costs, copied into a new file")).toEqual(["Summary", "Costs"]);
     expect(hiddenTabIn("A third tab is hidden: Staff rates, with the name")).toBe("Staff rates");
+    expect(namesIn("Ana Ruiz, Tom Kerr and Lena Ward, all inside your company")).toEqual(["Ana Ruiz", "Tom Kerr", "Lena Ward"]);
     expect(namesIn("Ana Ruiz, Tom Kerr and Lena Ward, all inside the firm")).toEqual(["Ana Ruiz", "Tom Kerr", "Lena Ward"]);
     expect(audienceIn("Anyone with the link")).toBe("anyone");
     expect(audienceIn("Only Jo Marsh, after she signs in")).toBe("only-added");

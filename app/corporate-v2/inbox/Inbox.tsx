@@ -269,7 +269,7 @@ export default function Inbox({ onDone, exitHref, learnerName, actions, overlay 
         <>
           <p className="ibc-done">
             {p.call === "phish"
-              ? `You reported it${m.app === "outlook" && reported[m.i] === "junk" ? " as junk. For a phish, Report phishing sends it to the people who protect the firm" : ""}.`
+              ? `You reported it${m.app === "outlook" && reported[m.i] === "junk" ? " as junk. For a phish, Report phishing sends it to the people who protect your company" : ""}.`
               : "You marked it fine."}
           </p>
           {m.phish && <Tells m={m} pick={p} onTell={() => {}} />}

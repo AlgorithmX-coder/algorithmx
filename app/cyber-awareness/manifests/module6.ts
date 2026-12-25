@@ -37,7 +37,7 @@ const BLOCK: TrackBlock = {
   practise: {
     kind: "payments",
     task: "This week you are covering payments at {{firm.name}} while Ola in Finance is on leave. Six requests reach your desk. Open each one, take the checks you need, then decide: Pay, Hold and verify, or Report.",
-    scene: "The firm's process: new or changed bank details are checked by phone on the number in the supplier record, then approved by a second person. Some of these requests are genuine, and every decision shows why.",
+    scene: "Your company's process: new or changed bank details are checked by phone on the number in the supplier record, then approved by a second person. Some of these requests are genuine, and every decision shows why.",
     decisions: [
       { id: "pay", label: "Pay", desc: "Release the payment" },
       { id: "hold", label: "Hold and verify", desc: "Stop it until it is checked" },
@@ -79,14 +79,14 @@ const BLOCK: TrackBlock = {
         amount: "£24,500.00",
         bank: "Sort code 00-00-00 · Account 0000 6618 (example details)",
         checks: [
-          { action: "Check the address", found: "The name is your managing director's. The address behind it is not the firm's: securemail-direct.example, a mail service anyone can sign up to. Replies would go there too.", result: "mismatch" },
-          { action: "Look up Quillmere Advisory in the supplier record", found: "No supplier of that name. Paying them means setting up a new payee, which the firm's process says needs checks and a second person first.", result: "mismatch" },
-          { action: "Call Helen on the number in the firm's directory", found: "Helen answers between meetings. She has asked nobody for a payment, has never heard of Quillmere, and asks you to tell {{firm.contact}}.", result: "mismatch" },
+          { action: "Check the address", found: "The name is your managing director's. The address behind it is not your company's: securemail-direct.example, a mail service anyone can sign up to. Replies would go there too.", result: "mismatch" },
+          { action: "Look up Quillmere Advisory in the supplier record", found: "No supplier of that name. Paying them means setting up a new payee, which your company's process says needs checks and a second person first.", result: "mismatch" },
+          { action: "Call Helen on the number in your company's directory", found: "Helen answers between meetings. She has asked nobody for a payment, has never heard of Quillmere, and asks you to tell {{firm.contact}}.", result: "mismatch" },
         ],
         accept: ["report", "hold"],
         outcomes: {
           pay: "£24,500 goes to an account the criminals control, and the real Helen finds out from the bank statement. Tell your bank and {{firm.contact}} at once: the faster it is reported, the better the chance of getting some back.",
-          hold: "Nothing goes out, which is the main thing. The call to Helen's real number shows it is fraud, so report it too: others at the firm may have had the same email.",
+          hold: "Nothing goes out, which is the main thing. The call to Helen's real number shows it is fraud, so report it too: others at your company may have had the same email.",
           report: "Nothing goes out, and {{firm.contact}} can block the sender, warn everyone else and check that nobody else has paid.",
         },
         why: "Urgency, authority and secrecy together. \"Keep this between us\" and \"no calls\" are there to stop exactly the check that catches it. A request to skip the process is the tell, whoever it seems to come from. Check with the person on a number you already hold.",
@@ -111,7 +111,7 @@ const BLOCK: TrackBlock = {
         outcomes: {
           pay: "£1,180 goes to Brightwell's new account, which was checked the right way before anyone paid it.",
           hold: "No harm in being careful, but the change was already checked on the number on file and approved by a second person. Holding it again only delays a supplier who did everything right.",
-          report: "There is nothing to report. Bank details do change for real reasons; what matters is that this change was checked on a number the firm already held.",
+          report: "There is nothing to report. Bank details do change for real reasons; what matters is that this change was checked on a number your company already held.",
         },
         why: "Changed bank details are not always fraud: suppliers do move banks. This change was handled the right way, with a call to the number already on the record, never the one in the email, and a second person signing it off. With that done, pay.",
       },
@@ -174,8 +174,8 @@ const BLOCK: TrackBlock = {
         payee: "Gift cards, codes sent by text",
         amount: "£400.00",
         checks: [
-          { action: "Check the number", found: "07700 900236 is not the mobile on Laura's entry in the firm's directory, which ends 900712. It is not in your contacts either.", result: "mismatch" },
-          { action: "Check how the firm buys client gifts", found: "Client gifts are ordered by the office manager on the firm's card, with a receipt. Nobody at the firm pays anyone in gift card codes.", result: "mismatch" },
+          { action: "Check the number", found: "07700 900236 is not the mobile on Laura's entry in your company's directory, which ends 900712. It is not in your contacts either.", result: "mismatch" },
+          { action: "Check how your company buys client gifts", found: "Client gifts are ordered by the office manager on your company's card, with a receipt. Nobody at your company pays anyone in gift card codes.", result: "mismatch" },
           { action: "Call Laura on the directory number", found: "Laura picks up between meetings. She sent nothing, and asks you to tell {{firm.contact}} so others can be warned.", result: "mismatch" },
         ],
         accept: ["report", "hold"],
@@ -184,7 +184,7 @@ const BLOCK: TrackBlock = {
           hold: "Nothing is bought. The call to Laura's real number shows it is a scam, so report it too: colleagues may have had the same text.",
           report: "Nothing is bought, and {{firm.contact}} can warn everyone who might get the same text.",
         },
-        why: "Gift card codes are as good as cash and almost impossible to trace or get back, which is why criminals ask for them. A new number, no calls, and a way of paying the firm never uses: Module 1's pressure buttons, aimed at the firm's money. Check on the number you already hold.",
+        why: "Gift card codes are as good as cash and almost impossible to trace or get back, which is why criminals ask for them. A new number, no calls, and a way of paying your company never uses: Module 1's pressure buttons, aimed at your company's money. Check on the number you already hold.",
       },
     ],
   },
@@ -209,7 +209,7 @@ const BLOCK: TrackBlock = {
         "Ask who stands in as second approver, and wait for that sign-off.",
       ],
       answer: 2,
-      why: "Dual approval only protects the firm if it happens every time, and \"just this once\" is the phrase attackers rely on. A call to check it is really her does not replace the second person, and a sign-off after the money has gone checks nothing. A real finance director can wait for the stand-in the process names; a genuine payment survives the process.",
+      why: "Dual approval only protects your company if it happens every time, and \"just this once\" is the phrase attackers rely on. A call to check it is really her does not replace the second person, and a sign-off after the money has gone checks nothing. A real finance director can wait for the stand-in the process names; a genuine payment survives the process.",
     },
     {
       kind: "choose",
@@ -231,7 +231,7 @@ const BLOCK: TrackBlock = {
         "Update the record, as he knows the contract and the invoice number.",
       ],
       answer: 1,
-      why: "Calling back only helps if the number is one you already hold: a number the caller gives you reaches the caller. Invoice numbers are easy to find in a stolen email. Use the number on the supplier record, then let the firm's process, with a second person, make the change.",
+      why: "Calling back only helps if the number is one you already hold: a number the caller gives you reaches the caller. Invoice numbers are easy to find in a stolen email. Use the number on the supplier record, then let your company's process, with a second person, make the change.",
     },
     {
       kind: "choose",
@@ -242,7 +242,7 @@ const BLOCK: TrackBlock = {
         "Check with her in person, or on her known number, before changing it.",
       ],
       answer: 2,
-      why: "Payroll diversion is the same trick aimed at salaries: change the account, and her pay goes to a criminal. Her real account proves little if it has been taken over, and a reply may be answered by whoever is in it. Check face to face or on a number you already hold before the change, not after: once payroll runs, her pay has gone. Then follow the firm's process for the change.",
+      why: "Payroll diversion is the same trick aimed at salaries: change the account, and her pay goes to a criminal. Her real account proves little if it has been taken over, and a reply may be answered by whoever is in it. Check face to face or on a number you already hold before the change, not after: once payroll runs, her pay has gone. Then follow your company's process for the change.",
     },
   ],
 };
@@ -265,7 +265,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
     {
       kind: "intro",
       eyebrow: "Module 6 of 8 · about 15 minutes",
-      heading: "One email can send the firm's money to a criminal.",
+      heading: "One email can send your company's money to a criminal.",
       lead: "Business email compromise is the quiet attack: nothing to install or click, just a convincing request to pay. It is for everyone, not only Finance. This module covers the shapes the request takes, the one check that beats them all, and what to do if money has already gone.",
       note: "The figures and cases come from published reports, linked on each card. Every person, firm, supplier, bank detail and address in the practice is invented.",
       cta: "Show me how it works",
@@ -375,8 +375,8 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
         steps: [
           "Pause. New or changed bank details, or a new payee, is the trigger, whoever it seems to come from.",
           "Do not use the phone number, email or link in the request. A reply goes to whoever sent it.",
-          "Call on a number you already hold: the supplier record, an earlier invoice, the firm's directory.",
-          "Then the firm's process: a second person approves the change, and the payment goes the usual way.",
+          "Call on a number you already hold: the supplier record, an earlier invoice, your company's directory.",
+          "Then your company's process: a second person approves the change, and the payment goes the usual way.",
         ],
       },
       revealLabel: "Show the check",

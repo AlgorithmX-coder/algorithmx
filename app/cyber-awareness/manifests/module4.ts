@@ -68,7 +68,7 @@ const BLOCK: TrackBlock = {
             label: "Your phone, face down",
             seen: "Locked with a PIN. Its hotspot is on, and your laptop is connected through it instead of the café Wi-Fi, as {{firm.name}}'s rules for working away from the office ask.",
             risk: false,
-            why: "The NCSC's advice is to avoid unknown public hotspots for work and use your phone's own mobile connection, shared with the laptop, or a VPN. The phone is locked, so nobody can pick it up and use it. Always go by your own firm's rules on this.",
+            why: "The NCSC's advice is to avoid unknown public hotspots for work and use your phone's own mobile connection, shared with the laptop, or a VPN. The phone is locked, so nobody can pick it up and use it. Always go by your own company's rules on this.",
           },
           {
             x: 88,
@@ -83,7 +83,7 @@ const BLOCK: TrackBlock = {
       {
         label: "Your screen",
         art: "laptop",
-        alt: "Your laptop screen at 14:12: a news page in the browser covered by a pop-up, a download under way, a chat message, the firm's software app, a restart reminder, and the taskbar with a VPN shield by the clock.",
+        alt: "Your laptop screen at 14:12: a news page in the browser covered by a pop-up, a download under way, a chat message, your company's software app, a restart reminder, and the taskbar with a VPN shield by the clock.",
         spots: [
           {
             x: 54,
@@ -112,7 +112,7 @@ const BLOCK: TrackBlock = {
           {
             x: 93,
             y: 41,
-            label: "The firm's software app",
+            label: "Your company's software app",
             seen: "{{firm.name}}'s own software app, where IT puts the tools you are allowed to install. It says one update is ready: a new version of the chat app.",
             risk: false,
             why: "This is the right place to get software at work: IT has approved it and keeps it updated. An update offered here comes from IT, not from a website. Install it when you can.",
@@ -143,7 +143,7 @@ const BLOCK: TrackBlock = {
       stem: "An email from a supplier you use has an invoice attached. When you open it, a bar says macros have been disabled and asks you to enable content to see the figures. What do you do next?",
       options: [
         "Close it without enabling anything, and send it to IT to check.",
-        "Enable the content, since the supplier is one the firm works with.",
+        "Enable the content, since the supplier is one your company works with.",
         "Enable it, then ask IT to scan the laptop straight away to be safe.",
       ],
       answer: 0,
@@ -162,25 +162,25 @@ const BLOCK: TrackBlock = {
     },
     {
       kind: "choose",
-      stem: "At a hotel for a client meeting, you need to send a draft tonight. The hotel Wi-Fi asks only for your room number, and the firm's VPN will not connect on it. What do you do next?",
+      stem: "At a hotel for a client meeting, you need to send a draft tonight. The hotel Wi-Fi asks only for your room number, and your company's VPN will not connect on it. What do you do next?",
       options: [
         "Send it on the hotel Wi-Fi, and tell IT in the morning that you had to.",
         "Send it from your personal email instead, which needs no VPN at all.",
-        "Use your phone's hotspot if the firm allows it, or else ask IT for help.",
+        "Use your phone's hotspot if your company allows it, or else ask IT for help.",
       ],
       answer: 2,
-      why: "Anyone else staying can join the same hotel Wi-Fi, and you cannot easily tell who runs it. The NCSC's advice is to use your phone's mobile connection or a VPN for work, not a public hotspot; telling IT the next day cannot undo what was sent. Sending client work from a personal account takes it outside the firm's protection altogether. If neither works, the draft can wait for IT.",
+      why: "Anyone else staying can join the same hotel Wi-Fi, and you cannot easily tell who runs it. The NCSC's advice is to use your phone's mobile connection or a VPN for work, not a public hotspot; telling IT the next day cannot undo what was sent. Sending client work from a personal account takes it outside your company's protection altogether. If neither works, the draft can wait for IT.",
     },
     {
       kind: "choose",
       stem: "You would like to read work email on your own tablet at weekends. The email app on it lets you add your work account in two minutes. What do you do next?",
       options: [
         "Add it yourself now, as the app is official, and tell IT afterwards.",
-        "Check the firm's rules on personal devices, and ask IT before adding it.",
+        "Check your company's rules on personal devices, and ask IT before adding it.",
         "Set up a rule that forwards your work email to your personal address.",
       ],
       answer: 1,
-      why: "Work data on a personal device is still the firm's data, and many firms have rules for it: a PIN, updates, a way to remove work data if the tablet is lost. Cyber Essentials counts personal devices that reach work email as part of the firm's systems. Ask {{firm.contact}} first, not afterwards, when work data is already on the tablet. Forwarding work email to a personal address moves client data out of the firm altogether.",
+      why: "Work data on a personal device is still your company's data, and many firms have rules for it: a PIN, updates, a way to remove work data if the tablet is lost. Cyber Essentials counts personal devices that reach work email as part of your company's systems. Ask {{firm.contact}} first, not afterwards, when work data is already on the tablet. Forwarding work email to a personal address moves client data out of your company altogether.",
     },
     {
       kind: "choose",
@@ -356,14 +356,14 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
         {
           title: "Only approved software",
           tint: "ok",
-          body: "Everything you install at work comes through IT, or the firm's own software app.",
+          body: "Everything you install at work comes through IT, or your company's own software app.",
           detail: "IT checks software before approving it, keeps it updated, and knows it is there if something goes wrong. If you need a tool you do not have, ask {{firm.contact}}: there is often an approved one that already does the job.",
         },
         {
           title: "Personal devices and work data",
           tint: "warn",
-          body: "Work email on your own phone or tablet brings that device under the firm's rules.",
-          detail: "Cyber Essentials counts personal devices that reach work email or files as part of the firm's systems, so they need the same protection. Every company sets its own rules here. Not sure what yours are? Ask {{firm.contact}} before you add a work account.",
+          body: "Work email on your own phone or tablet brings that device under your company's rules.",
+          detail: "Cyber Essentials counts personal devices that reach work email or files as part of your company's systems, so they need the same protection. Every company sets its own rules here. Not sure what yours are? Ask {{firm.contact}} before you add a work account.",
           sources: [SOURCES.cyberEssentials],
         },
       ],
@@ -378,7 +378,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
         {
           title: "Home Wi-Fi",
           tint: "I",
-          body: "Your router at home is now part of how you reach the firm.",
+          body: "Your router at home is now part of how you reach your company.",
           detail: "The NCSC's advice is to change the router's default password to a strong one (three random words, from Module 3, works well) and to check it uses WPA2 encryption or newer. If you are not sure how, your internet provider's help pages will say.",
           sources: [SOURCES.ncscConnecting],
         },
