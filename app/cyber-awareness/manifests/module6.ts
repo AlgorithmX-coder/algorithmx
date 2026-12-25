@@ -310,6 +310,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
       lead: "The story changes; the ask does not. Every one of these ends with money going to an account the criminal controls.",
       reveal: true,
       columns: 2,
+      parts: 3,
       cards: [
         {
           title: "“We've changed banks”",
@@ -388,6 +389,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
       heading: "Four habits that stop it. Tap each.",
       reveal: true,
       columns: 1,
+      parts: 2,
       cards: [
         {
           title: "Call a number you already hold",

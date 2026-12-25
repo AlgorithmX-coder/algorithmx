@@ -373,7 +373,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           tint: "crit",
           body: "Emails to people on an HIV support programme, sent with CC instead of Bcc.",
           summary: "264 addresses shown, 166 people identifiable: a £7,500 fine and a reprimand.",
-          detail: "The ICO reports that emails to people on a programme for those living with HIV went out with CC, not Bcc, showing all 264 addresses to every recipient. 166 people could be identified, or potentially identified. The ICO says getting Bcc wrong is one of the top breaches reported to it every year.",
+          detail: "The ICO reports that emails to people on a programme for those living with HIV went out with CC, not Bcc, showing all 264 addresses to every recipient. 166 people could be identified, or potentially identified. The ICO fined it £7,500. The ICO says getting Bcc wrong is one of the top breaches reported to it every year.",
           sources: [SOURCES.ymca, SOURCES.ymcaNews],
         },
       ],

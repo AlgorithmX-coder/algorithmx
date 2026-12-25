@@ -179,6 +179,7 @@ export const AWARENESS_MODULE_1: ModuleManifest = {
       lead: "A UK survey, then two large firms where, as reported, a person was the way in.",
       reveal: true,
       columns: 1,
+      parts: 2,
       cards: [
         {
           title: "UK businesses, 2025",

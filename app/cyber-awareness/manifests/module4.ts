@@ -337,6 +337,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
       heading: "Locked, up to date, and only what IT approved. Tap each.",
       reveal: true,
       columns: 2,
+      parts: 2,
       cards: [
         {
           title: "Lock your screen",

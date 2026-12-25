@@ -451,6 +451,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
       lead: "Most of what goes wrong can still be fixed, by the right person, if they hear about it in time.",
       reveal: true,
       columns: 1,
+      parts: 3,
       cards: [
         {
           title: "Money moves fast",

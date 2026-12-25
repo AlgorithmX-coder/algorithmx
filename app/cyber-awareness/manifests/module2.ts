@@ -278,6 +278,7 @@ export const AWARENESS_MODULE_2: ModuleManifest = {
       lead: "A mass phish goes to thousands of people. A spear-phish is written for one, using things anyone can look up.",
       reveal: true,
       columns: 2,
+      parts: 2,
       cards: [
         { title: "LinkedIn", tag: "Your profile", tint: "C", body: "Your job title, your manager, your new role, the event you just went to.", detail: "Enough to write as your manager, a recruiter or someone you met last week. A post about starting a new job is a favourite: new starters do not yet know how things are normally done, or who is who." },
         { title: "The firm's website", tag: "Team pages", tint: "C", body: "Who works where, the partners' names, your clients, your office address.", detail: "That is how a fake email can name your real colleague and a real client in its first line, and sound like someone who knows the firm." },

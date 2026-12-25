@@ -466,6 +466,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
       heading: "Six things that are now cheap to fake. Tap each.",
       reveal: true,
       columns: 2,
+      parts: 3,
       cards: [
         {
           title: "Cloned voices",
@@ -535,7 +536,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
           tint: "ok",
           body: "One personal question ended a call in the chief executive's copied voice.",
           summary: "An odd number, a mechanical voice, one question: the call ended.",
-          detail: "Bloomberg reported in July 2024 that a Ferrari executive got WhatsApp messages, then a call in a convincing copy of chief executive Benedetto Vigna's voice, about a confidential deal. Hearing a slightly mechanical tone, the executive asked which book Vigna had recommended days before, and the call ended abruptly.",
+          detail: "Bloomberg reported in July 2024 that a Ferrari executive got WhatsApp messages from an unfamiliar number and photo, then a call in a convincing copy of chief executive Benedetto Vigna's voice, about a confidential deal. Hearing a slightly mechanical tone, the executive asked which book Vigna had recommended days before, and the call ended abruptly.",
           sources: [SOURCES.fortuneFerrari],
         },
         {
@@ -577,6 +578,7 @@ export const AWARENESS_MODULE_7: ModuleManifest = {
       heading: "Five checks that beat any fake. Tap each.",
       reveal: true,
       columns: 1,
+      parts: 3,
       cards: [
         {
           title: "Call back on a number you already hold",

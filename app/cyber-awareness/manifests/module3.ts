@@ -275,6 +275,7 @@ export const AWARENESS_MODULE_3: ModuleManifest = {
       lead: "Multi-factor authentication (MFA), also called 2-step verification or 2SV, asks for something more than your password. The NCSC calls it one of the most effective ways to protect your accounts: it helps keep criminals out even if they know your password.",
       reveal: true,
       columns: 2,
+      parts: 2,
       cards: [
         {
           title: "An app prompt",
