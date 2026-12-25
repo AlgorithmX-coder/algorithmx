@@ -170,6 +170,7 @@ describe("isPrivateTextRoute", () => {
       "/api/ai-fluent/grade",
       "/api/pro/tutor",
       "/api/pro/summarise",
+      "/api/cyber-awareness/summarise",
       "/api/ops/eval",
     ]) {
       expect(isPrivateTextRoute(route)).toBe(true);

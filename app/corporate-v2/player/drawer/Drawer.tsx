@@ -23,6 +23,7 @@ export default function Drawer({
   footer,
   name,
   modal = true,
+  initialFocus = "field",
 }: {
   /* The dialog's name, shown as its title. */
   label: string;
@@ -35,10 +36,15 @@ export default function Drawer({
   /* data-drawer, for the stylesheet and tests. */
   name?: string;
   modal?: boolean;
+  /* Where focus goes on open: the first field (the default), or the close
+   * button, so opening it from elsewhere (Summarise to notes) does not
+   * raise a phone's keyboard. Read once, on open. */
+  initialFocus?: "field" | "close";
 }) {
   const ref = useRef<HTMLElement>(null);
   const titleId = useId();
   const closeRef = useRef(onClose);
+  const focusTo = useRef(initialFocus);
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
@@ -47,7 +53,7 @@ export default function Drawer({
     const box = ref.current;
     const back = returnFocus?.current ?? null;
     /* the first field if there is one, otherwise the close button */
-    const first = box?.querySelector<HTMLElement>("[data-autofocus]") ?? box?.querySelector<HTMLElement>(".cvp-dr-x");
+    const first = (focusTo.current === "field" ? box?.querySelector<HTMLElement>("[data-autofocus]") : null) ?? box?.querySelector<HTMLElement>(".cvp-dr-x");
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (!box) return;

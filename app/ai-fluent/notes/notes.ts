@@ -8,7 +8,11 @@ export const MAX_NOTE_BODY = 4000;
 export const MAX_NOTE_TITLE = 200;
 export const MAX_NOTES = 200;
 
-export type NoteSource = "card" | "typed";
+/* card: saved from a Learn screen or key card; typed: written by the
+ * learner; summary: made by "Summarise to notes" from a highlight
+ * (Cyber Awareness, hasAiSummary). */
+export const NOTE_SOURCES = ["card", "typed", "summary"] as const;
+export type NoteSource = (typeof NOTE_SOURCES)[number];
 
 export interface NoteRow {
   id: string;
@@ -43,6 +47,13 @@ export function savesEveryLearnScreen(course: string): boolean {
   return course === "cyber-awareness";
 }
 export const NOTES_EMPTY_LEARN = "Nothing saved yet. Write a note, or press Save to my notes on any Learn screen.";
+/* "Summarise to notes" (UAT 12-25): highlight lesson text on a Learn
+ * screen and the model turns it into a short note, saved like any other.
+ * Cyber Awareness only; AI Cleared and AI Fluent are unchanged. */
+export function hasAiSummary(course: string): boolean {
+  return course === "cyber-awareness";
+}
+export const SUMMARY_HINT = "Highlight any text in a lesson, then choose Summarise to notes.";
 /* The notes API for a course: AI Fluent's address as before, the others
  * name their course. */
 export function notesUrl(course: NotesCourse): string {
@@ -75,7 +86,7 @@ export function toNoteRow(n: { id: string; module: number | null; title: string 
     module: n.module,
     title: n.title,
     body: n.body,
-    source: n.source === "card" || n.source === "typed" ? n.source : null,
+    source: (NOTE_SOURCES as readonly string[]).includes(n.source ?? "") ? (n.source as NoteSource) : null,
     createdAt: n.createdAt.toISOString(),
     updatedAt: n.updatedAt.toISOString(),
   };
