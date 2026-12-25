@@ -15,6 +15,9 @@ import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import ModuleBackdrop from "./ModuleBackdrop";
 import { KeepScope, useFrameLabel, useKeep, useKeepActive } from "./keep";
 import { PHASE_LABEL } from "./opsResume";
+import Link from "next/link";
+import StageBar from "./StageBar";
+import { moduleBeats, stageBar } from "./stages";
 
 export type LessonBlock = { h: string; body: string };
 export type ExampleLine = { t: string; leak?: boolean };
@@ -240,11 +243,6 @@ export function withGlossary(text: string, glossary: GlossaryEntry[] | undefined
 }
 
 type Phase = "intro" | "brief" | "lesson" | "authorize" | "act" | "drills" | "challenge" | "defend" | "report";
-const BASE_BEATS: { id: Phase; label: string }[] = [
-  { id: "intro", label: "Industry" },
-  { id: "brief", label: "Brief" }, { id: "lesson", label: "Lesson" }, { id: "authorize", label: "Scope" },
-  { id: "act", label: "Capture" }, { id: "drills", label: "Drills" }, { id: "challenge", label: "Challenge" }, { id: "defend", label: "Defend" }, { id: "report", label: "Report" },
-];
 
 // Each curriculum phase is a distinct "console world" (owner: make each module
 // feel like a different level). The world sets the header identity + the accent
@@ -321,8 +319,8 @@ export default function Engagement({
   useFrameLabel(phase === "lesson" ? `${PHASE_LABEL.lesson}, ${lessonWhere}` : phase === "defend" ? `${PHASE_LABEL.defend}, ${defendWhere}` : PHASE_LABEL[phase]);
   const [hint, setHint] = useKeep("hint", false);
   const [mapOpen, setMapOpen] = useKeep("mapOpen", false);
-  const BEATS = BASE_BEATS.filter((b) => (b.id !== "intro" || !!mod.industry) && (b.id !== "drills" || !!mod.Consolidation) && (b.id !== "challenge" || !!mod.Capstone));
-  const idx = BEATS.findIndex((b) => b.id === phase);
+  // The stages this module runs (stages.ts), named in the header bar.
+  const stages = stageBar(moduleBeats(mod), phase);
   const world = worldOf(mod.moduleNo);
   const soc = mod.moduleNo >= 12 && mod.moduleNo <= 14;
   // Themed brief + scope cards, brighter body text, and a "view as map" plan in the
@@ -361,6 +359,7 @@ export default function Engagement({
             <span style={{ display: "flex", alignItems: "center", gap: 10, color: C.mute }}>
               <span style={{ color: world.accent, display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden style={{ width: 6, height: 6, borderRadius: "50%", background: world.accent, animation: "cn-led 1.6s infinite", display: "inline-block" }} />Monitoring</span>
               <span>· {callsign || "-"}</span>
+              {onExit && <PortfolioLink accent={world.accent} />}
             </span>
           </div>
         ) : (
@@ -369,14 +368,13 @@ export default function Engagement({
               <span style={{ color: world.accent }}>{world.bar}</span>
               <span style={{ color: C.mute }}>· M{String(mod.moduleNo).padStart(2, "0")} · <span style={{ color: C.soft }}>{mod.title}</span></span>
             </div>
-            <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>operator <span style={{ color: world.accent }}>{callsign || "-"}</span></div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>operator <span style={{ color: world.accent }}>{callsign || "-"}</span></div>
+              {onExit && <PortfolioLink accent={world.accent} />}
+            </div>
           </div>
         )}
-        <div style={{ display: "flex", gap: 6, marginBottom: 22 }}>
-          {BEATS.map((b, i) => (
-            <div key={b.id} title={b.label} style={{ flex: 1, height: 3, borderRadius: 2, background: i <= idx ? world.accent : "rgba(255,255,255,.08)", boxShadow: i === idx ? `0 0 8px ${world.accent}` : "none", transition: "background .3s" }} />
-          ))}
-        </div>
+        <StageBar model={stages} accent={world.accent} ink={C.ink} soft={C.soft} font={MONO} />
         {/* INDUSTRY INTRO */}
         {phase === "intro" && mod.industry && (
           <IntroPage mod={mod} world={world} onContinue={() => setPhase("brief")} />
@@ -744,6 +742,18 @@ function CheckBox({ check, onPass }: { check: Check; onPass: () => void }) {
 }
 
 /* ---------- report / reward ---------- */
+/* Back to the Cyber Ops home from any beat. Only in the live module (where
+ * there is a portfolio, and onExit is given): every move is already saved to
+ * the account as it happens, and the last one is sent as the page is left, so
+ * "Carry on where you left off" brings the learner back to the same place. */
+function PortfolioLink({ accent }: { accent: string }) {
+  return (
+    <Link href="/operators/portfolio" className="co-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 7, border: `1px solid ${accent}66`, background: "rgba(13,15,22,0.6)", color: C.ink, fontFamily: MONO, fontSize: 11, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", textDecoration: "none", whiteSpace: "nowrap" }}>
+      <span aria-hidden style={{ color: accent }}>←</span>Portfolio
+    </Link>
+  );
+}
+
 function Report({ mod, callsign, onExit, liveRank, filing }: { mod: ModuleDef; callsign: string; onExit?: () => void; liveRank?: { rank: string; label: string; fraction: number } | null; filing?: "saving" | "saved" | "failed" }) {
   const [share, setShare] = useState(false);
   const f = mod.finding;
