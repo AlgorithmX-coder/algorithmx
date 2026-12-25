@@ -153,6 +153,11 @@ export interface LearnCard {
   /* The published reports a real case is drawn from, listed under the
    * detail once it is open. Each opens in a new tab. */
   sources?: { label: string; href: string }[];
+  /* Labelled lines the v2 player shows in place of the body, each on
+   * its own line under a bold label (the vendor cards' Consumer and
+   * Enterprise, UAT 12-24 row 49). The body still carries the same words
+   * for the notes and the screen-split weight. */
+  rows?: { label: string; text: string }[];
 }
 
 export type LearnScreen =
@@ -213,10 +218,16 @@ export type LearnScreen =
       source?: "firm.approved" | "firm.askFirst" | "firm.banned" | "firm.rules" | "vendors.terms";
       reveal?: boolean;
       columns?: 1 | 2;
+      /* The v2 player only: the fewest screens these cards take. The word
+       * budget still splits further; never more screens than cards. */
+      parts?: number;
       note?: string;
       /* The pages the note quotes, linked under it. A rule card that is
        * ours carries no outside link; the note that quotes a body does. */
       noteSources?: { label: string; href: string }[];
+      /* A picture above the cards, with numbered callouts that match the
+       * cards in order (the cards are numbered too). */
+      figure?: ApprovalFigure;
     }
   | {
       /* Switches the learner flips to see the consequence. Gates on every
@@ -1841,3 +1852,14 @@ export function resolveSituation(s: Situation, firm: FirmView): { answer: Situat
 
 /* Where a learner is inside a module. Persisted as ModuleProgress. */
 export type Phase = "learn" | "practise" | "prove" | "done";
+
+/** An approval card drawn as the practice's approval card is drawn, for a
+ * Learn cards screen (AI Cleared Module 5, UAT 12-24). Callout 1 is the
+ * action, the last callout is who asked; a row's `callout` numbers the
+ * rows in between. */
+export interface ApprovalFigure {
+  kind: "approvalCard";
+  action: string;
+  rows: { label: string; value: string; callout?: number }[];
+  source: string;
+}

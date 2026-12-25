@@ -46,8 +46,10 @@ describe("AI Fluent 104, Check it", () => {
     expect(text).toContain("12 January 2026");
     expect(text).toContain("arose from a use of Microsoft Copilot");
     expect(story.lead).toBe("What the published record says so far.");
-    /* never that AI caused the outcome, and no named person */
-    expect(text).not.toMatch(/AI caused|caused the ban|Maccabi|chief constable|retired/i);
+    /* never that AI caused the outcome, and no named person. This is about the
+       wording on the cards: the address of a source link is the publisher's, so it is left out. */
+    const wording = strings(story).filter((x) => !/^https?:\/\//.test(x)).join("\n");
+    expect(wording).not.toMatch(/AI caused|caused the ban|Maccabi|chief constable|retired/i);
     const hrefs = story.cards!.flatMap((c) => (c.sources ?? []).map((s) => s.href));
     expect(hrefs).toContain("https://data.parliament.uk/DepositedPapers/Files/DEP2026-0017/Letter_from_HMICFRS_to_Home_Sec_re_WMP.pdf");
     expect(hrefs).toContain("https://www.theregister.com/2026/01/19/copper_chief_cops_it_after/");

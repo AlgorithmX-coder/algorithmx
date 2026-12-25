@@ -28,6 +28,7 @@ import {
 import { FLUENT_LABEL, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
 import { buildScreens, practiseSub, startOf, type V2Screen } from "./screens";
 import { scoreProve, stableProve } from "./prove";
+import { finalReview } from "./finalReview";
 import ProveCard, { proveOptions, proveVerdict } from "./ProveCard";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
@@ -383,7 +384,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       <AiRulesBlock panel={aiRules} names={names} extra={manifest.quickRef ? t(manifest.quickRef) : undefined} selfEmployed={manifest.selfEmployed} />
     </>
   );
-  /* Prove items: no quick reference on Cyber Awareness (quickRef.ts) */
+  /* Prove items: no quick reference on Cyber Awareness or AI Cleared (quickRef.ts) */
   const proveRules = quickRefInProve(course) ? rules : undefined;
 
   /* Notes: AI Fluent, and Cyber Awareness (UAT 12-22; notes.ts hasNotes) */
@@ -738,6 +739,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* AI Cleared, course complete: the certificate is ready, on the existing
      * certificate screen (the same link as the course page). */
     const certReady = certificateReady({ passed, courseDone, addon, course, certificate: courseDef.certificate });
+    /* AI Cleared final assessment, not passed: the questions that were wrong,
+     * the right answer to each and the module each one came from. */
+    const review = !passed && isFinal && course === "ai-cleared" ? finalReview(proveSet, proveAnswers, manifest.n, names, t) : null;
     where = `${modPre}Result`;
     left = (
       <article className="cvp-page" data-result={passed ? "pass" : "fail"}>
@@ -752,6 +756,33 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               <span className="cvp-cert-text">Your {courseDef.name} certificate is ready, with your name, the day you finished and its own serial number.</span>
               <span className="cvp-cert-go">Download your certificate</span>
             </Link>
+          )}
+          {review && review.missed.length > 0 && (
+            <section className="cvp-review" aria-label="What to go back over">
+              <h2 className="cvp-review-h">What to go back over</h2>
+              <p className="cvp-review-lead">{review.modules.length === 1 ? "Go back over this module, then retake:" : "Go back over these modules, then retake:"}</p>
+              <ul className="cvp-review-mods">
+                {review.modules.map((m) => (
+                  <li key={m.n}>
+                    <Link href={`${courseDef.base}/m/${m.n}`}>Module {m.place}: {m.title}</Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="cvp-label">{review.missed.length === 1 ? "The question you got wrong" : `The ${review.missed.length} questions you got wrong`}</div>
+              <ol className="cvp-review-list">
+                {review.missed.map((m, i) => (
+                  <li key={i}>
+                    <span className="cvp-n">{i + 1}</span>
+                    <span>
+                      {m.scenario && <small className="cvp-review-scn">{m.scenario}</small>}
+                      <b>{m.stem}</b>
+                      <small className="cvp-review-ans">The answer: {m.answer}</small>
+                      <small className="cvp-review-from">From Module {m.back.place}: {m.back.title}</small>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
           {outro && (
             <section className="cvp-outro" aria-label={t(courseDone ? outro.done : outro.pending)}>
