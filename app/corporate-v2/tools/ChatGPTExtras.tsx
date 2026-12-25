@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import type { ToolCitation, ToolMessage, ToolProps, ToolSettingsOpen } from "./types";
 import { D } from "./drawn";
 import { CONNECT_NOTE, CiteChip, SIGN_OUT_NOTE, SimSelect, Switch, UPGRADE_NOTE, citeLookup, faviconFor, opensText, signedInEmail, useDismiss, type Sim } from "./extras";
@@ -16,6 +16,22 @@ import "./chatgpt-x.css";
 
 export function GptAccountMenu({ p, sim, close, openSettings }: { p: ToolProps; sim: Sim; close: () => void; openSettings: (tab?: GptTab) => void }) {
   const ref = useDismiss(true, close);
+  /* UAT 12-24 row 47: in a short window the menu ran off the top of the
+   * rail with no way to reach its first rows. It keeps to the room above
+   * the account row and scrolls inside. */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const rail = el?.closest(".gpt-rail");
+    const anchor = el?.parentElement;
+    if (!el || !rail || !anchor) return;
+    const fit = () => {
+      const room = anchor.getBoundingClientRect().top - rail.getBoundingClientRect().top - 8;
+      el.style.maxHeight = room > 0 ? `${Math.floor(room)}px` : "";
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [ref]);
   const note = (t: string) => { sim.say(t); close(); };
   const tier = p.tier ?? "enterprise";
   const work = tier === "enterprise";
