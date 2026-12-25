@@ -6,6 +6,7 @@ import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
 import { earlierNoteTitles } from "@/app/ai-fluent/library/earlierCourse";
 import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp } from "@/app/corporate-v2/tools";
 import type { CourseMapEntry } from "@/app/ai-cleared/engine/ClearedPlayer";
@@ -27,6 +28,7 @@ import {
 import { FLUENT_LABEL, type FluentVerdict } from "@/app/ai-fluent/engine/grading";
 import { buildScreens, practiseSub, startOf, type V2Screen } from "./screens";
 import { scoreProve, stableProve } from "./prove";
+import { finalReview } from "./finalReview";
 import ProveCard, { proveOptions, proveVerdict } from "./ProveCard";
 import { bestOfFluent, bestOfVerdict, mergeScreenBodies, postSaved, PROGRESS_URL, screenBody, type AttemptBody, type ScreenBody } from "./progress";
 import { drawProveRefs, proveToRestore, restoreProve, resumeIndex, resumeUnit, type CorpSnapshot, type ProveRef, type ResumeFrom } from "./resume";
@@ -731,6 +733,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
               ? "The next module is waiting on the course page."
               : "The next module opens on your course page when it is released."
       : undefined;
+    /* AI Cleared final assessment, not passed: the questions that were wrong,
+     * the right answer to each and the module each one came from. */
+    const review = !passed && isFinal && course === "ai-cleared" ? finalReview(proveSet, proveAnswers, manifest.n, names, t) : null;
     where = `${modPre}Result`;
     left = (
       <article className="cvp-page" data-result={passed ? "pass" : "fail"}>
@@ -739,6 +744,33 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           <div className="cvp-eyebrow">{modPre}{manifest.title}</div>
           <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal && !addon ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
           <p className="cvp-lead">{lead}</p>
+          {review && review.missed.length > 0 && (
+            <section className="cvp-review" aria-label="What to go back over">
+              <h2 className="cvp-review-h">What to go back over</h2>
+              <p className="cvp-review-lead">{review.modules.length === 1 ? "Go back over this module, then retake:" : "Go back over these modules, then retake:"}</p>
+              <ul className="cvp-review-mods">
+                {review.modules.map((m) => (
+                  <li key={m.n}>
+                    <Link href={`${courseDef.base}/m/${m.n}`}>Module {m.place}: {m.title}</Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="cvp-label">{review.missed.length === 1 ? "The question you got wrong" : `The ${review.missed.length} questions you got wrong`}</div>
+              <ol className="cvp-review-list">
+                {review.missed.map((m, i) => (
+                  <li key={i}>
+                    <span className="cvp-n">{i + 1}</span>
+                    <span>
+                      {m.scenario && <small className="cvp-review-scn">{m.scenario}</small>}
+                      <b>{m.stem}</b>
+                      <small className="cvp-review-ans">The answer: {m.answer}</small>
+                      <small className="cvp-review-from">From Module {m.back.place}: {m.back.title}</small>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           {outro && (
             <section className="cvp-outro" aria-label={t(courseDone ? outro.done : outro.pending)}>
               <h2 className="cvp-outro-h">{t(courseDone ? outro.done : outro.pending)}</h2>

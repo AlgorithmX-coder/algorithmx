@@ -272,6 +272,21 @@
 .cvp-outro-list li { display: flex; gap: 9px; align-items: flex-start; }
 .cvp-outro-list b { display: block; font-size: 13.5px; color: var(--cv2-ink); }
 .cvp-outro-list small { display: block; font-size: 13px; line-height: 1.4; color: var(--cv2-muted); }
+/* AI Cleared final assessment, not passed: what to go back over */
+.cvp-review { margin-top: 6px; border: 1px solid var(--cv2-line); border-top: 3px solid var(--cv2-warn); border-radius: 10px; background: #fbfbfc; padding: 14px 16px; display: grid; gap: 10px; }
+.cvp-review-h { margin: 0; font: 600 18px var(--cv2-display); color: var(--cv2-ink); }
+.cvp-review-lead { margin: 0; font-size: 14px; color: var(--cv2-body); }
+.cvp-review-mods { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cvp-review-mods a { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--cv2-warn); background: var(--cv2-warn-soft); color: var(--cv2-warn); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.cvp-review-mods a:hover, .cvp-review-mods a:focus-visible { text-decoration: underline; }
+.cvp-review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cvp-review-list li { display: flex; gap: 9px; align-items: flex-start; }
+.cvp-review-list b { display: block; font-size: 14px; line-height: 1.45; color: var(--cv2-ink); }
+.cvp-review-list small { display: block; font-size: 13px; line-height: 1.45; }
+.cvp-review-scn { color: var(--cv2-muted); }
+.cvp-review-ans { color: var(--cv2-ink); }
+.cvp-review-from { color: var(--cv2-warn); font-weight: 600; }
+.cv2[data-look="cleared"] .cvp-review { background: rgba(255, 255, 255, 0.9); box-shadow: 0 6px 18px rgba(16, 40, 56, 0.05); }
 .cvp-meter-label { margin-top: 10px; }
 .cvp-meter { height: 6px; border-radius: 3px; background: var(--cv2-line); overflow: hidden; max-width: 420px; }
 .cvp-meter i { display: block; height: 100%; background: var(--cv2-grad); }
