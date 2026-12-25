@@ -37,6 +37,9 @@ button.cc4-src:disabled { cursor: default; }
 .cc4-src[data-state="bad"] { border-color: rgba(166, 58, 8, 0.35); background: var(--cv2-crit-soft); }
 .cc4-src[data-state="bad"] .n { background: var(--cv2-crit); color: #fff; }
 .cc4-src[data-state="picked"] { border-color: var(--cv2-warn); }
+.cc4-src[data-state="miss"] { border-color: var(--cv2-warn); background: var(--cv2-warn-soft); }
+.cc4-src[data-state="miss"] .n { background: var(--cv2-warn); color: #fff; }
+.cc4-src[data-state="miss"] .cc4-open { color: var(--cv2-warn); }
 .cc4-tag { display: inline-block; font: 600 9.5px var(--cv2-mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; margin-right: 4px; vertical-align: 1px; }
 .cc4-tag[data-real="1"] { background: #d5eedf; color: var(--cv2-ok); }
 .cc4-tag[data-real="0"] { background: #f7d6c8; color: var(--cv2-crit); }
