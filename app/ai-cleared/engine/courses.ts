@@ -73,6 +73,11 @@ export interface CourseDef {
    * on Cyber Awareness: every desk plays the same module (everyDesk), so
    * its home shows the reporting route instead and no desk change. */
   deskPractice: boolean;
+  /* Whether the v2 player shows a small Theory / Interactive label in the
+   * coach on each screen (app/corporate-v2/player/screenKind.ts). Opt-in:
+   * on for AI Fluent only; absent means no label and the screen draws as
+   * it always has. */
+  screenLabels?: boolean;
 }
 
 export const COURSES: Record<CourseSlug, CourseDef> = {
@@ -109,6 +114,7 @@ export const COURSES: Record<CourseSlug, CourseDef> = {
     blurb: "getting real work out of AI tools: prompting that works, the five workflows, verification as a habit, and a real task on your own desk; you keep a personal prompt playbook; every module you finish goes on your training record, and the finished course earns a certificate",
     certificate: true,
     deskPractice: true,
+    screenLabels: true,
   },
   "cyber-awareness": {
     slug: "cyber-awareness",

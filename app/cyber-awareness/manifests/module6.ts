@@ -257,8 +257,8 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
   passMark: 4,
   shuffleOptions: true,
   dock: [
-    { label: "Before you pay", lines: ["New or changed bank details? Call a number you already hold, never one in the request.", "The firm's process every time: a second person, the usual route."] },
-    { label: "Stop signs", lines: ["Secrecy plus urgency.", "A new payee, a new account, or a way of paying the firm never uses.", "A request to skip the process, from anyone."] },
+    { label: "Before you pay", lines: ["New or changed bank details? Call a number you already hold, never one in the request.", "Your company's process every time: a second person, the usual route."] },
+    { label: "Stop signs", lines: ["Secrecy plus urgency.", "A new payee, a new account, or a way of paying your company never uses.", "A request to skip the process, from anyone."] },
     { label: "Paid already?", lines: ["Tell your bank and {{firm.contact}} straight away. Minutes matter.", "Nobody is blamed for reporting."] },
   ],
   learn: [

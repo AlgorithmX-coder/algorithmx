@@ -418,7 +418,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
   dock: [
     { label: "Something gone wrong?", lines: ["Tell {{firm.contact}} straight away, by phone or in person.", "Nobody is blamed for reporting, even a false alarm."] },
     { label: "What to include", lines: ["What happened, and when.", "What you clicked, typed, sent or paid.", "Which device or account. Never a password."] },
-    { label: "Outside the firm", lines: ["Scam emails: report@phishing.gov.uk", "Scam texts: forward to 7726", "Fraud: Report Fraud, 0300 123 2040 (in Scotland, Police Scotland on 101)"] },
+    { label: "Outside your company", lines: ["Scam emails: report@phishing.gov.uk", "Scam texts: forward to 7726", "Fraud: Report Fraud, 0300 123 2040 (in Scotland, Police Scotland on 101)"] },
   ],
   outro: {
     done: "You have finished Cyber Awareness.",

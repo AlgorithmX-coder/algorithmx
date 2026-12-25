@@ -81,4 +81,11 @@ describe("cleared M5 triage: the screens match the incidents (UAT 24 Dec, rows 3
   it("incident 1 names the system the screen shows", () => {
     for (const d of DESKS) expect(triageOf(d).incidents[0].body).toMatch(/invoice system/);
   });
+  it("incident 1's reason names the same system, not client pages", () => {
+    for (const d of DESKS) {
+      const inc = triageOf(d).incidents[0];
+      expect(inc.why).toMatch(/invoice system/);
+      expect(`${inc.body} ${inc.why}`).not.toMatch(/client/i);
+    }
+  });
 });
