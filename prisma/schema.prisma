@@ -65,6 +65,7 @@ model User {
   courseCertificates  CourseCertificate[]
   courseUnitCompletions CourseUnitCompletion[]
   learningDays        LearningDay[]
+  proSavedTopics      ProSavedTopic[]
 }
 
 model Account {
@@ -1386,4 +1387,19 @@ model LearningDay {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, course, learner, day])
+}
+
+/// A Cyber Pro topic the learner saved to come back to (app/lib/proSavedTopics.ts).
+/// One row per account per topic; the topic id is checked against the course
+/// (app/pro/learn/savedTopics.ts) and an account keeps at most 50.
+model ProSavedTopic {
+  id        String   @id @default(cuid())
+  userId    String
+  /// A Cyber Pro topic id such as "m5t3" (Module 3 uses "w1t1".."w1t5").
+  topicId   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
 }

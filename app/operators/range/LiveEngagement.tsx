@@ -47,8 +47,11 @@ export default function LiveEngagement({
   store,
   onSave,
   onFinish,
+  tourAccount,
 }: {
   mod: ModuleDef;
+  /** The signed-in account's opaque tag, for the first-visit tour of the module screen. */
+  tourAccount?: string | null;
   /** The module's kept values: restored from the save, or empty for a fresh start. */
   store: KeepStore;
   onSave: (snapshot: StoredOpsSnapshot, label: string) => void;
@@ -133,6 +136,7 @@ export default function LiveEngagement({
         onExit={() => router.push("/operators/portfolio")}
         liveRank={liveRank}
         filing={filing}
+        tourAccount={tourAccount}
       />
       {/* All twenty modules finished on the account (the server's records):
           the certificate, offered on the report screen. */}

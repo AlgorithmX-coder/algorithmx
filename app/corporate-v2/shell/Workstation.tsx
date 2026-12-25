@@ -122,9 +122,13 @@ export function Coach({
   hint,
   back,
   next,
+  label,
 }: {
   eyebrow: string;
   title: string;
+  /** A small label after the eyebrow (the player's Theory / Interactive chip,
+   * on courses that opt in). Absent: the eyebrow is drawn exactly as before. */
+  label?: ReactNode;
   /** The one thing to do on the screen, in the learner's words. */
   task?: ReactNode;
   /** Steps to tick, the shape of a good prompt and a hint, drawn inside the
@@ -160,7 +164,7 @@ export function Coach({
   return (
     <aside className="cv2-coach" aria-label="Your coach">
       <div className="cv2-coach-scroll">
-        <div className="cv2-eyebrow">{eyebrow}</div>
+        <div className="cv2-eyebrow">{eyebrow}{label}</div>
         <h1 className="cv2-title">{title}</h1>
         {guide ? (
           <DoThis task={task} guide={guide} />
