@@ -70,13 +70,12 @@ describe("AI Cleared Module 7, Meetings, voices and fakes", () => {
 });
 
 describe("Module 7 review fixes", () => {
-  it("asks everyone before the transcript starts, and the minutes say so", () => {
+  it("starts the transcript once it is on, after everyone agreed, and the minutes say so", () => {
     const lines = OPS_MEETING.transcript!.map((l) => l.line);
-    const asked = lines.findIndex((l) => /is everyone fine with me turning on the transcript/i.test(l));
-    const started = lines.findIndex((l) => /It is on now/.test(l));
-    expect(asked).toBe(0);
-    expect(started).toBeGreaterThan(asked);
-    expect(lines.slice(0, started).join(" ")).not.toMatch(/I have started/);
+    /* UAT 24 Dec, row 27: nothing said before it was turned on is in it */
+    expect(lines[0]).toMatch(/^It is on now\b/);
+    expect(lines[0]).toMatch(/agreeing/);
+    expect(lines.join(" ")).not.toMatch(/is everyone fine with me turning on/i);
     expect(MINUTES.sentences[0]).toMatch(/asked first/);
   });
 

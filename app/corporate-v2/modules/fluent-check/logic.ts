@@ -52,6 +52,17 @@ export function spotHint(picked: number[], errorIndex: number): string {
   return s.done ? `${FLUENT_LABEL[s.verdict ?? "notyet"]} on this check.` : picked.length === 1 ? "One more try." : "Two tries.";
 }
 
+/** AI Cleared (UAT 24 Dec, row 28): after a first pick that is not the
+ * mistake, the coach says so and why, instead of only crossing the line
+ * out. Null once the check is done, or before any pick. `miss` is the
+ * practice's own reason; without one, a general line. */
+export const SPOT_MISS_DEFAULT = "That line is fine. Check the reply against the source again, then click the line that is wrong.";
+export function spotMiss(picked: number[], errorIndex: number, miss?: string): { title: string; body: string } | null {
+  const s = spotState(picked, errorIndex);
+  if (s.done || picked.length === 0) return null;
+  return { title: "Not that one. One more try.", body: miss ?? SPOT_MISS_DEFAULT };
+}
+
 /** The verdict box's tone, in the live player's colours (FluentPieces:
  * fluent ok, nearly warn, not yet crit). */
 export const VERDICT_TONE: Record<FluentVerdict, "ok" | "warn" | "crit"> = { fluent: "ok", nearly: "warn", notyet: "crit" };
@@ -104,15 +115,15 @@ const SOURCE_WORD: Record<MaterialApp, string> = { excel: "sheet", outlook: "ema
  * behind it on the taskbar; with the reply in the app's own Copilot pane,
  * the source is beside it. The title is in quotes so it reads as a
  * title on every desk. */
-export function spotSteps(title: string, app: MaterialApp, inPane: boolean): string[] {
+export function spotSteps(title: string, app: MaterialApp, inPane: boolean, find = "the line that does not match"): string[] {
   if (inPane)
     return [
       `The reply is in the Copilot pane; "${title}" is beside it.`,
-      `Compare the reply line by line with the ${SOURCE_WORD[app]}, then click the line that does not match.`,
+      `Compare the reply line by line with the ${SOURCE_WORD[app]}, then click ${find}.`,
     ];
   return [
     `Open "${title}": click the ${APP_NAME[app]} icon on the taskbar at the bottom.`,
-    `Compare it line by line with the reply (the Edge icon takes you back), then click the line that does not match.`,
+    `Compare it line by line with the reply (the Edge icon takes you back), then click ${find}.`,
   ];
 }
 

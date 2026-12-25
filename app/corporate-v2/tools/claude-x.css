@@ -114,6 +114,19 @@ button.cld-h:hover { color: var(--cld-ink); }
 .cld[data-narrow] .cld-setp-tab { flex: none; }
 .cld[data-narrow] .cld-setp-row { gap: 14px; }
 
+/* UAT 12-24 row 51: the same when the settings page itself is narrow
+ * (a laptop window with the rail open), not only the whole tool. */
+.cld-setp { container-type: inline-size; }
+@container (max-width: 620px) {
+  .cld-setp-in { padding: 18px 16px 28px; }
+  .cld-setp-top { margin-bottom: 14px; }
+  .cld-setp-top h1 { font-size: 24px; line-height: 30px; }
+  .cld-setp-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cld-setp-nav { flex-direction: row; flex-wrap: wrap; gap: 2px 4px; padding-bottom: 8px; border-bottom: 1px solid var(--cld-line); }
+  .cld-setp-tab { flex: none; }
+  .cld-setp-row { gap: 14px; }
+}
+
 /* The account menu with the rail closed (as it starts on a phone): it
  * opens at the rail's open width beside the narrow rail, rather than
  * squeezed into it. */

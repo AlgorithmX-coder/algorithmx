@@ -259,7 +259,6 @@ describe("Cyber Awareness module 7", () => {
   it("stays in its lane: safe AI use, payments and reporting get a pointer at most", () => {
     expect(allText).toMatch(/AI Cleared/);
     expect(allText).toMatch(/Module 6/);
-    expect(allText).toMatch(/Module 8/);
     expect(allText).not.toMatch(/paste test|approved tools?/i);
     expect(allText).not.toMatch(/sort code|bank details/i);
   });

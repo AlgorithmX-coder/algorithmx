@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CORE_MODULES, FINISH_MODULE } from "@/app/ai-fluent/library/catalogue";
 import { readFileSync } from "node:fs";
-import { COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
+import { certificateReady, COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
 
 /* The result screen says "That completes the course" only on the pass
  * that completed it; a replay after completion says the module is on the
@@ -79,5 +79,27 @@ describe("a passed module the learner has unticked", () => {
     expect(src).toContain("libraryCompletion(passedModules ?? courseMap.filter((m) => m.done).map((m) => m.n), manifest.n, passed)");
     const page = readFileSync("app/corporate-v2/live/modulePage.tsx", "utf8");
     expect(page).toContain("passedModules={enrolment.modules.filter((m) => m.completedAt).map((m) => m.module)}");
+  });
+});
+
+describe("certificateReady", () => {
+  const done = { passed: true, courseDone: true, addon: false, course: "ai-cleared", certificate: true };
+  it("offers the AI Cleared certificate once the course is complete", () => {
+    expect(certificateReady(done)).toBe(true);
+  });
+  it("never on a fail, before the course is complete, on an add-on, or with certificates off", () => {
+    expect(certificateReady({ ...done, passed: false })).toBe(false);
+    expect(certificateReady({ ...done, courseDone: false })).toBe(false);
+    expect(certificateReady({ ...done, addon: true })).toBe(false);
+    expect(certificateReady({ ...done, certificate: false })).toBe(false);
+  });
+  it("leaves the other courses as they are", () => {
+    expect(certificateReady({ ...done, course: "ai-fluent" })).toBe(false);
+    expect(certificateReady({ ...done, course: "cyber-awareness" })).toBe(false);
+  });
+  it("links to the existing certificate screen", () => {
+    const src = readFileSync("app/corporate-v2/player/Player.tsx", "utf8");
+    expect(src).toMatch(/href=\{`\$\{courseDef\.base\}\/certificate`\}/);
+    expect(src).toMatch(/Download your certificate/);
   });
 });

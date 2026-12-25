@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { getProgressionState, getRank, RANKS } from "@/app/lib/progression";
 import { CyberIconOrEmoji } from "@/app/components/CyberIcon";
 import AnimatedCounter from "@/app/components/AnimatedCounter";
@@ -22,6 +22,8 @@ export interface LessonHUDProps {
   muted?: boolean;
   /** Optional per-week accent (hex) that tints the bar edge/glow + progress. */
   accent?: string;
+  /** The way back to the mission map (LessonHomeButton), at the right end. */
+  homeSlot?: ReactNode;
 }
 
 /** "#ff3cb4" → "255, 60, 180" (for rgba tints). Falls back to cyan. */
@@ -44,6 +46,7 @@ export default function LessonHUD({
   onMuteToggle,
   muted = false,
   accent,
+  homeSlot,
 }: LessonHUDProps) {
   const accRGB = hexToRgb(accent);
   const [totalXP, setTotalXP] = useState<number>(0);
@@ -97,7 +100,7 @@ export default function LessonHUD({
     >
       {/* LEFT group — flex:1 so the centre title sits at the true middle of the
           whole bar (owner 2026-09-09), balanced against the flex:1 right group. */}
-      <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 18, minWidth: 0 }}>
+      <div className="hud-left" style={{ flex: 1, display: "flex", alignItems: "center", gap: 18, minWidth: 0 }}>
       {/* Characters - Adam + Layla overlapping avatars */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
         <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
@@ -243,6 +246,7 @@ export default function LessonHUD({
       {/* Lesson progress — centre column (fixed-ish width, centred between the
           two flex:1 side groups so it lands in the true middle of the bar). */}
       <div
+        className="hud-centre"
         style={{
           flexShrink: 0,
           maxWidth: "min(48vw, 560px)",
@@ -331,7 +335,7 @@ export default function LessonHUD({
       </div>
 
       {/* RIGHT group — flex:1 balances the left group so the centre is true. */}
-      <div style={{ flex: 1, display: "flex", justifyContent: "flex-end", alignItems: "center" }}>
+      <div className="hud-right" style={{ flex: 1, display: "flex", justifyContent: "flex-end", alignItems: "center" }}>
       {/* Lesson XP + mute */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
         <div
@@ -384,6 +388,7 @@ export default function LessonHUD({
             </svg>
           </button>
         )}
+        {homeSlot}
       </div>
       </div>
 
@@ -414,6 +419,12 @@ export default function LessonHUD({
           /* The title row is centred in its column, and a centred flex item
              keeps its full natural width; cap it so the title can shrink. */
           .hud-title-row { max-width: 100% !important; }
+          /* The way back to the mission map sits beside the XP: keep both
+             side groups at their full width and let only the centre column
+             give way, so the title truncates instead of running into the
+             avatars or the XP counter. */
+          .hud-left, .hud-right { min-width: max-content !important; }
+          .hud-centre { flex-shrink: 1 !important; }
         }
       `}</style>
     </div>

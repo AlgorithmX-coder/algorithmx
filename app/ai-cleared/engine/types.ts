@@ -153,6 +153,11 @@ export interface LearnCard {
   /* The published reports a real case is drawn from, listed under the
    * detail once it is open. Each opens in a new tab. */
   sources?: { label: string; href: string }[];
+  /* Labelled lines the v2 player shows in place of the body, each on
+   * its own line under a bold label (the vendor cards' Consumer and
+   * Enterprise, UAT 12-24 row 49). The body still carries the same words
+   * for the notes and the screen-split weight. */
+  rows?: { label: string; text: string }[];
 }
 
 export type LearnScreen =
@@ -213,6 +218,9 @@ export type LearnScreen =
       source?: "firm.approved" | "firm.askFirst" | "firm.banned" | "firm.rules" | "vendors.terms";
       reveal?: boolean;
       columns?: 1 | 2;
+      /* The v2 player only: the fewest screens these cards take. The word
+       * budget still splits further; never more screens than cards. */
+      parts?: number;
       note?: string;
       /* The pages the note quotes, linked under it. A rule card that is
        * ours carries no outside link; the note that quotes a body does. */
@@ -608,6 +616,18 @@ export interface SpotPractise {
    * taskbar shows this time on the material's own day: the meeting's day
    * for a meeting recap. Default: the real time and date. */
   clock?: string;
+  /* The organisation whose account and documents the screen shows, when the
+   * scene belongs somewhere else than the learner's practice company (a
+   * school, a care company). Default: the course's practice company. */
+  firm?: string;
+  /* AI Cleared: why a line the learner clicked is not the mistake, shown
+   * with "Not that one" after a first wrong pick (UAT 24 Dec, row 28).
+   * Default: a general line (fluent-check/logic.ts, spotMiss). */
+  miss?: string;
+  /* What to click, in the Do-this box's step 2, when it is not "the line
+   * that does not match" (the add-ons whose mistake is not a mismatch,
+   * UAT 24 Dec, rows 40, 41 and 43). Starts "the line that ...". */
+  find?: string;
 }
 
 /* A reply that cites sources; the learner marks the invented one. */
@@ -1768,6 +1788,14 @@ export function chooseForTool(text: string, tool: Tool): string {
     out = out.slice(0, start) + pick + out.slice(end);
   }
   return out;
+}
+
+/* A source only a Copilot learner sees: its label fills to nothing for
+ * any other tool, and a card leaves out a source whose label is empty (v2
+ * player, learn/Learn.tsx). For a maker's page that names Copilot, under
+ * words that name the learner's own tool otherwise (UAT 12-24). */
+export function forCopilot<S extends { label: string }>(s: S): S {
+  return { ...s, label: `${CHOICE}${s.label}|}}` };
 }
 
 /* Where an Office-app practice happens, for {{where.word}} and the rest:

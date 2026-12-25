@@ -21,7 +21,7 @@ const COLUMNS = [
 ];
 
 const SHARED_INCIDENTS: Incident[] = [
-  { title: "The extension", body: "You notice a “summarise this page” extension has been installed on your browser for a month. You use the case system in that browser every day.", answer: "today", why: "A service nobody chose has had a month of client pages. That is a same-day report, and it protects you: you found it, you reported it." },
+  { title: "The extension", body: "You notice a “summarise this page” extension has been installed on your browser for a month. You use the invoice system in that browser every day.", answer: "today", why: "A service nobody chose has had a month of client pages. That is a same-day report, and it protects you: you found it, you reported it." },
   { title: "The draft", body: "You used {{tool}} on your own account to draft a letter, with gaps for the client's name and the amount, and filled them in yourself in Outlook.", answer: "none", why: "Gaps in the prompt, real details added by you afterwards. On a personal account that is the skill working: nothing from work went in." },
   { title: "The note-taker", body: "A colleague has been letting a free AI note-taker join client calls to write the minutes. Nobody asked the clients.", answer: "today", why: "A third party has recordings of client calls with no contract and no consent. Same day, and it is the colleague's report to make with your help, not yours to sit on." },
   { title: "The quarter total", body: "Last month you pasted the department's real quarter figures into ChatGPT on your personal account to make a chart. No client, no names.", answer: "manager", why: "Work figures in a personal account, but no client and no names, so not urgent. The chart only needed the layout: invented numbers would have made the same chart. Mention it to your manager this week and fix the habit." },
@@ -241,7 +241,7 @@ export const MODULE_5: ModuleManifest = {
       more: "Show step {n}",
       items: [
         { title: "Stop. Do not send anything else.", body: "Close the chat. Do not paste more to “fix” it and do not ask the tool to forget it." },
-        { title: "Do not delete and hope.", body: "Deleting the chat removes it from your view, not from the vendor. And a deleted chat with no report is the one thing the register cannot forgive." },
+        { title: "Do not delete and hope.", body: "Deleting the chat removes it from your view, not from the vendor. And deleting the chat and not telling anyone makes it worse." },
         { title: "Tell {{firm.contact}} today.", body: "What went in, which tool and account, and when. Early is containable. That is the whole point of the same-day rule." },
         { title: "Write down what, where, when.", body: "One paragraph, while you remember. Your company may need it for a regulator or a client, and it shows you acted properly." },
       ],
