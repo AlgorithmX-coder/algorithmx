@@ -1,0 +1,39 @@
+import type { LessonManifest, LessonPhase } from "./types";
+
+/* What "Ask the tutor" sends with a question: the topic's teaching, and where
+ * in the topic the learner is. Pure, so it is tested on its own
+ * (askTutor.test.ts).
+ *
+ * The teaching is the topic's Learn ideas, its key terms, its real cases in
+ * brief and its lab's steps: what is already on the learner's screen. It
+ * leaves out the quick checks and the explain-back model answer, so the tutor
+ * explains the topic and is never handed the checks to pass on. Nothing about
+ * the learner is in it. Kept under the tutor route's 10,000 character limit. */
+
+export const TEACHING_LIMIT = 9900;
+
+export function topicTeaching(lesson: LessonManifest): string {
+  const parts: string[] = lesson.learn.map((c) => {
+    const bits = [c.heading, c.body.join(" ")];
+    if (c.examples?.length) bits.push(`Examples: ${c.examples.join("; ")}`);
+    if (c.analogy) bits.push(`Analogy: ${c.analogy.plain} (the real term is ${c.analogy.realTerm}).`);
+    return bits.join("\n");
+  });
+  if (lesson.glossary?.length) parts.push(`Key terms: ${lesson.glossary.map((g) => `${g.term} = ${g.definition}`).join("; ")}`);
+  if (lesson.cases.length) {
+    parts.push(`Real cases in this topic: ${lesson.cases.map((c) => `${c.org} (${c.year}): ${c.headline}. The missed measure: ${c.theMissedMeasure}`).join(" | ")}`);
+  }
+  parts.push(`The hands-on lab, "${lesson.lab.title}": ${lesson.lab.prompts.join(" ")}`);
+  return parts.join("\n\n").slice(0, TEACHING_LIMIT);
+}
+
+/** Where the learner is, in a few words, or null on a screen without the button. */
+export function askTutorStage(lesson: LessonManifest, phase: LessonPhase, learnIdx: number): string | null {
+  if (phase === "learn") {
+    const card = lesson.learn[learnIdx];
+    return card ? `Learn, idea ${learnIdx + 1} of ${lesson.learn.length}: ${card.heading}`.slice(0, 300) : "Learn";
+  }
+  if (phase === "see") return "See: the real cases";
+  if (phase === "try") return `Try, the hands-on lab: ${lesson.lab.title}`.slice(0, 300);
+  return null;
+}
