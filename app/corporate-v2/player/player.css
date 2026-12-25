@@ -195,7 +195,8 @@
 .cv2-rules > p + .cvp-airules { margin-top: 12px; padding-top: 4px; border-top: 1px dashed var(--cv2-line); }
 .cvp-airules-h b { font: 600 13.5px var(--cv2-display); color: var(--cv2-ink); }
 .cvp-airules .cvp-classes { margin-top: 10px; }
-.cvp-again { align-self: flex-start; }
+/* keeps its full height when the coach scrolls, as Next does (UAT 12-24) */
+.cvp-again { align-self: flex-start; flex-shrink: 0; }
 
 /* ---- Prove, layout B (UAT 12-14) ----
  * The question card, the answers straight under it and the reason beneath
