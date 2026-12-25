@@ -55,6 +55,8 @@ import { useNotes } from "@/app/ai-fluent/notes/useNotes";
 import { learnScreenText, learnScreenTitle } from "@/app/ai-fluent/notes/cardText";
 import KeyCardDrawer from "./keycard/KeyCardDrawer";
 import { keyCardShown, type KeyCardSet } from "./keycard/keyCards";
+import { screenLabelFor } from "./screenKind";
+import { ScreenKindChip } from "./ScreenKindChip";
 import "./player.css";
 
 /* The v2 course player. Reads the same manifests as the live player
@@ -496,6 +498,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   let left: ReactNode = null;
   let coach: ReactNode = null;
   let where = modLabel ?? manifest.title;
+  /* Theory or Interactive beside the coach's eyebrow, on a course that opts in
+     (AI Fluent); undefined everywhere else, so those coaches draw as before. */
+  const kind = screenLabelFor(courseDef, screen);
+  const kindLabel = kind ? <ScreenKindChip kind={kind} /> : undefined;
 
   if (screen.kind === "learn") {
     const L = manifest.learn[screen.i];
@@ -510,6 +516,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     coach = (
       <Coach
         eyebrow={`${modPre}Learn`}
+        label={kindLabel}
         title={v.coachTitle ?? manifest.title}
         verdict={v.verdict}
         rules={rules}
@@ -583,6 +590,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     coach = (
       <Coach
         eyebrow={c?.eyebrow ?? `Practise · ${practiseSub(pr)}`}
+        label={kindLabel}
         title={c?.title ?? manifest.title}
         task={c?.task}
         guide={c?.guide}
@@ -600,7 +608,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* the draw lands straight after mount */
     where = `${modPre}${isFinal ? "Final assessment" : "Prove"}`;
     left = <article className="cvp-page" aria-busy="true" />;
-    coach = <Coach eyebrow={isFinal ? "Final assessment" : "Prove"} title={manifest.title} rules={proveRules} />;
+    coach = <Coach eyebrow={isFinal ? "Final assessment" : "Prove"} label={kindLabel} title={manifest.title} rules={proveRules} />;
   } else if (screen.kind === "prove") {
     const q = proveSet[screen.i];
     const picked = proveAnswers[screen.i];
@@ -641,6 +649,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     coach = (
       <Coach
         eyebrow={eyebrow}
+        label={kindLabel}
         title={`Item ${screen.i + 1} of ${proveSet.length}`}
         verdict={
           verdict
