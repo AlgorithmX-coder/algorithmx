@@ -254,3 +254,47 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* Learn's still approval card with numbered callouts (ApprovalFigure.tsx).
+ * The pins sit in the margin to the left of the card, each on the part it
+ * names, with a short line into the card. */
+.cc6-fig {
+  margin: 4px 0 16px;
+  padding-left: 52px;
+  display: flex;
+}
+.cc6-fig .cc6-fig-card {
+  max-height: none;
+  overflow: visible;
+  box-shadow: 0 8px 24px rgba(16, 22, 34, 0.12);
+}
+.cc6-fig-part {
+  position: relative;
+}
+.cc6-fig-pin {
+  position: absolute;
+  left: -52px;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cv2-accent, #0f6cbd);
+  color: #fff;
+  font: 700 12px/1 "Segoe UI", system-ui, sans-serif;
+}
+.cc6-fig-pin::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 11px;
+  width: 22px;
+  border-top: 2px solid var(--cv2-accent, #0f6cbd);
+}
+.cc6-fig header .cc6-fig-pin {
+  top: 12px;
+}
+.cc6-fig .cc6-btn {
+  cursor: default;
+}
