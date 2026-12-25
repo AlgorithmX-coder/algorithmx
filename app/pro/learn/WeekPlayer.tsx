@@ -23,6 +23,8 @@ import {
   type TopicSave,
 } from "./proSave";
 import type { WeekManifest } from "./types";
+import { useSavedTopics } from "./useSavedTopics";
+import { deepLinkTopic } from "./savedTopics";
 
 /* A week is a group of topics. This shell shows the week "map" (the five
  * topics, their status, and what each covers), then hands one topic at a
@@ -192,6 +194,16 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
   const [resumedTopic, setResumedTopic] = useState<number | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const posted = useRef<Set<string>>(new Set());
+  /* The topics the learner saved to come back to, for the Save stars. */
+  const saved = useSavedTopics();
+  /* A link straight to one topic (?topic=m5t3, from Saved topics on the
+   * course home): which topic of this module, or null for none. Read once in
+   * the browser (undefined on the server, where the module only shows its
+   * loading frame), so nothing opens before it is known. */
+  const [linkTopic] = useState<number | null | undefined>(() => {
+    if (typeof window === "undefined") return undefined;
+    try { return deepLinkTopic(week.topics.map((t) => t.id), window.location.search); } catch { return null; }
+  });
 
   // Finished topics from the account, after copying any old browser-only ones,
   // plus any finished here that the account has not confirmed yet (they are
@@ -231,8 +243,9 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
     [week.topics, serverDone, pending],
   );
   const shouldAsk = isModuleStarted(pending) && !isModuleFinished(week, pendingDone);
+  const linkPending = linkTopic === undefined || (linkTopic !== null && !decided);
   const gate: "loading" | "ask" | "open" =
-    rpStatus !== "ready" || serverDone === null ? "loading" : !decided && shouldAsk ? "ask" : "open";
+    rpStatus !== "ready" || serverDone === null || linkPending ? "loading" : !decided && shouldAsk ? "ask" : "open";
 
   // A finished (or never really started) module keeps no save.
   useEffect(() => {
@@ -278,6 +291,25 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
   // Catch-up for changes that do not come from a click (the finished topics
   // arriving, the gate opening): always the newest place, never an older one.
   useEffect(() => { persist(saveRef.current); }, [gate, save, serverDone, persist]);
+
+  /* Opened by a link to one topic: go straight into it, keeping every answer
+   * already saved for this module (the same as carrying on, at that topic),
+   * and take the topic off the address so a reload is an ordinary visit. */
+  useEffect(() => {
+    if (decided || typeof linkTopic !== "number" || rpStatus !== "ready" || serverDone === null) return;
+    const opened = { ...(pending ?? emptyModuleSave()), at: linkTopic };
+    // The ref first: the topic reports its place as it mounts, and that must build on this save.
+    saveRef.current = opened;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opened once, when both saves have arrived; the same steps as Carry on
+    setSave(opened);
+    setResumedTopic(null);
+    setDecided(true);
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("topic");
+      window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    } catch { /* the address keeps the topic; harmless */ }
+  }, [decided, linkTopic, rpStatus, serverDone, pending]);
 
   const setActive = useCallback((i: number | null) => {
     setResumedTopic(null);
@@ -376,8 +408,9 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
         }}
         onExit={() => setActive(null)}
         tourAccount={account}
+        saved={saved}
         /* the contents list: every topic of the module, any of which can be opened, as on the module page */
-        contents={week.topics.map((t) => ({ title: t.title, done: doneIds.includes(t.id), started: startedIds.includes(t.id) }))}
+        contents={week.topics.map((t) => ({ id: t.id, title: t.title, done: doneIds.includes(t.id), started: startedIds.includes(t.id) }))}
         onOpenTopic={setActive}
       />
     );
