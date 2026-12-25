@@ -21,7 +21,10 @@
 .cc1-sw[data-on="1"] .cc1-sw-state { color: var(--cv2-accent); background: var(--cv2-accent-soft); }
 .cc1-sw-where { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--cv2-faint); }
 .cc1-sw-says { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--cv2-body); }
-.cc1-sw-hint { margin: 0; font-size: 12.5px; color: var(--cv2-muted); }
+/* UAT 12-24 row 46: the gate reads first, bold and in the accent */
+.cc1-sw-hint { margin: 0 0 2px; padding: 7px 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--cv2-accent-dark); background: var(--cv2-accent-soft); }
+/* UAT 12-24 row 48: on the work account the training switch is not there */
+.cc1-sw-back { margin: 6px 0 0; padding: 6px 9px; border-radius: 6px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--cv2-ink); background: var(--cv2-warn-soft); border-left: 3px solid var(--cv2-warn); }
 
 /* ---- sort: the three tiers, in the coach ---- */
 .cc1-bins .cc1-bin { display: flex; flex-direction: column; gap: 1px; }
