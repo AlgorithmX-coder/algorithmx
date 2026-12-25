@@ -19,7 +19,7 @@ import type { PracticeProps } from "@/app/corporate-v2/player/practice/types";
 import { BrowserFrame, TOOLS } from "@/app/corporate-v2/shell/Workstation";
 import { ToolApp, type ToolMessage } from "@/app/corporate-v2/tools";
 import { TB_ICON, WinDesk, type TaskbarApp } from "@/app/corporate-v2/surfaces/windows/WinDesk";
-import { CHOICE_LABEL, TONE, canPass, cardSteps, choiceOf, firstTry, runState, verdictTitle, type Picks } from "./logic";
+import { CHOICE_LABEL, TONE, canPass, cardSteps, choiceOf, firstTry, locked, runState, verdictTitle, type Picks } from "./logic";
 
 const CLOCK = { time: "10:42", date: "Tue" };
 
@@ -38,7 +38,7 @@ export default function ApprovalsPractice({ practise, manifest, firmName, learne
   const ready = canPass(practise, picks, passed);
 
   const choose = (id: ApprovalChoiceId) => {
-    if (at === null || (chosen && !wrong)) return;
+    if (at === null || !step || locked(step, pick)) return;
     if (firstPicks.current[at] === undefined) firstPicks.current[at] = id;
     setPicks((p) => ({ ...p, [at]: id }));
   };
@@ -171,7 +171,7 @@ export default function ApprovalsPractice({ practise, manifest, firmName, learne
             </dl>
             <div className="cc6-btns">
               {card.choices.map((c) => (
-                <button key={c.id} type="button" className="cc6-btn" data-id={c.id} data-picked={pick === c.id || undefined} data-grade={pick === c.id ? c.grade : undefined} disabled={!!chosen && !wrong} onClick={() => choose(c.id)}>
+                <button key={c.id} type="button" className="cc6-btn" data-id={c.id} data-picked={pick === c.id || undefined} data-grade={pick === c.id ? c.grade : undefined} disabled={!!step && locked(step, pick)} onClick={() => choose(c.id)}>
                   {CHOICE_LABEL[c.id]}
                 </button>
               ))}

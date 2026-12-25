@@ -243,6 +243,10 @@ export function Compose({
             ))}
           </div>
         )}
+        {h.onBody ? (
+          /* An editable body: the learner types or pastes into it. */
+          <textarea className="olx-c-body olx-c-edit" aria-label="Message body" value={draft.body.join("\n")} onChange={(e) => h.onBody?.(e.target.value)} autoFocus />
+        ) : (
         <div className="olx-c-body" role="textbox" aria-multiline="true" aria-label="Message body">
           {copilot && draft.body.every((p) => !p.trim())
             ? null
@@ -252,6 +256,7 @@ export function Compose({
                 </p>
               ))}
         </div>
+        )}
         {copilot?.draft ? (
           <DraftWithCopilot d={copilot.draft} h={copilot.handlers} />
         ) : copilot && copilot.helpMeWrite !== false && draft.body.every((p) => !p.trim()) ? (

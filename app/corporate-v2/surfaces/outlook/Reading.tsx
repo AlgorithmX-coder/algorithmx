@@ -9,7 +9,7 @@
  * the caller and opens nothing. More actions (...) carries Report, as the
  * approved inbox Outlook's does. Works for Inbox and Sent Items alike. */
 
-import { useEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from "react";
 import { AttachmentChip, Av } from "./bits";
 import { ContactCard } from "./ContactCard";
 import { SummarizeButton, SummaryCard } from "./Copilot";
@@ -33,6 +33,7 @@ export function Reading({
   onLink,
   onStatus,
   copilot,
+  onReply,
 }: {
   m: MailItem;
   /** Everyone whose card can open, by address (sender and recipients). */
@@ -54,7 +55,21 @@ export function Reading({
   /** O2: Summarize beside the subject and Summary by Copilot over the
    * message. Only when the tool is Copilot. */
   copilot?: Pick<OutlookCopilot, "summary" | "onSummarize" | "onSummaryClose" | "onCite" | "onSummaryFeedback">;
+  /** Reply (false) or Reply all (true) was pressed. Without it the buttons
+   * are drawn and do nothing, as before. */
+  onReply?: (all: boolean) => void;
 }) {
+  /* A reply button: a real button when the caller answers it. */
+  const act = (all: boolean, cls: string, title: string | undefined, kids: ReactNode) =>
+    onReply ? (
+      <button type="button" className={cls} title={title} onClick={() => onReply(all)}>
+        {kids}
+      </button>
+    ) : (
+      <span className={cls} title={title}>
+        {kids}
+      </span>
+    );
   const [card, setCard] = useState<CardState>(initialCard);
   const [tip, setTip] = useState<{ href: string; x: number; y: number } | null>(null);
   const pane = useRef<HTMLDivElement>(null);
@@ -212,12 +227,8 @@ export function Reading({
               <span className="ibo-ibtn" title="React">
                 <Fx n="emoji_20_regular" s={20} />
               </span>
-              <span className="ibo-ibtn ibo-t-purple" title="Reply">
-                <Fx n="arrow_reply_20_regular" s={20} />
-              </span>
-              <span className="ibo-ibtn ibo-t-purple" title="Reply all">
-                <Fx n="arrow_reply_all_20_regular" s={20} />
-              </span>
+              {act(false, "ibo-ibtn ibo-t-purple", "Reply", <Fx n="arrow_reply_20_regular" s={20} />)}
+              {act(true, "ibo-ibtn ibo-t-purple", "Reply all", <Fx n="arrow_reply_all_20_regular" s={20} />)}
               <span className="ibo-ibtn ibo-t-blue" title="Forward">
                 <Fx n="arrow_forward_20_regular" s={20} />
               </span>
@@ -242,18 +253,28 @@ export function Reading({
           {m.body.map((p, i) => (typeof p === "string" ? <p key={i}>{p}</p> : linkPara(p, i)))}
         </div>
         <div className="ibo-card-foot">
-          <span className="ibo-btn">
-            <span className="ibo-t-purple">
-              <Fx n="arrow_reply_20_regular" s={16} />
-            </span>
-            Reply
-          </span>
-          <span className="ibo-btn">
-            <span className="ibo-t-purple">
-              <Fx n="arrow_reply_all_20_regular" s={16} />
-            </span>
-            Reply all
-          </span>
+          {act(
+            false,
+            "ibo-btn",
+            undefined,
+            <>
+              <span className="ibo-t-purple">
+                <Fx n="arrow_reply_20_regular" s={16} />
+              </span>
+              Reply
+            </>,
+          )}
+          {act(
+            true,
+            "ibo-btn",
+            undefined,
+            <>
+              <span className="ibo-t-purple">
+                <Fx n="arrow_reply_all_20_regular" s={16} />
+              </span>
+              Reply all
+            </>,
+          )}
           <span className="ibo-btn">
             <span className="ibo-t-blue">
               <Fx n="arrow_forward_20_regular" s={16} />
