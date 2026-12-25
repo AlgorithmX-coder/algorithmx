@@ -153,12 +153,23 @@ export const MODULE_6: ModuleManifest = {
         { title: "What goes with it", tint: "C", body: "The files, the text, the amounts. Is anything there you did not mean to send?" },
         { title: "Who asked", tint: "R", body: "Your request, or something the tool read? A step you did not ask for came from somewhere." },
       ],
+      /* GUESS: an invented example, not one of the practice's cards. */
+      figure: {
+        kind: "approvalCard",
+        action: "Send an email",
+        rows: [
+          { label: "To", value: "k.marsden@fernway-print.example", callout: 2 },
+          { label: "Subject", value: "Signed print order" },
+          { label: "Attach", value: "Print order.pdf", callout: 3 },
+        ],
+        source: "Your request",
+      },
       note: "If you cannot tell what a card means, deny it. A denied step costs little: you can always do it yourself later.",
     },
     {
       kind: "cards",
       eyebrow: "Learn · always allow",
-      heading: "Why Always allow lasts",
+      heading: "What happens when you press “Always allow”",
       lead: "Allow once covers this one step. Always allow covers every step like it, in this job and the next, until you change it.",
       cards: [
         { title: "Allow once", tint: "ok", body: "The tool may take this step, now. Next time, it asks again." },
