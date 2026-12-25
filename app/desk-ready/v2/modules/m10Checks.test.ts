@@ -12,6 +12,7 @@ import type { ScreenWin } from "../win11/screen";
 import * as D from "./m10Data";
 import { M10_DO, M10_SIM_STEPS } from "./m10Steps";
 import { numberSlip, returnReason } from "./m10Checks";
+import { cellAt, sheetOf } from "./xlChecks";
 import { NOW, kit, type Kit } from "./xlTestKit";
 import type { SendPreview } from "../win11/types";
 
@@ -238,6 +239,29 @@ describe("Lesson 3: hours, holiday and expenses", () => {
     over.type("G7", "=SUM(G2:G6)");
     over.save();
     expectPass(judge("m10-admin-over", over));
+  });
+  it("UAT 25 Dec: double-clicking G2's fill handle stops at G6, above the Total", () => {
+    const k = fill(ts(), "F", "=(D2-C2)*24-E2/60");
+    k.type("G2", "=MAX(0,F2-7.5)");
+    k.click("G2");
+    k.ctl.excel.fillDouble(k.xl());
+    const g = (a: string) => cellAt(sheetOf(k.ctx().book!(D.TIMESHEET), D.TS_SHEET), a);
+    expect(g("G6")?.formula).toBe("=MAX(0,F6-7.5)");
+    expect(g("G7")?.formula).toBe("=SUM(G2:G6)");
+    expect(g("G7")?.value).toBeCloseTo(2.5);
+    k.save();
+    expectPass(judge("m10-admin-over", k));
+  });
+  it("UAT 25 Dec: with nothing to undo (after leaving and coming back), the Total-row slip never says Ctrl+Z", () => {
+    const over = fill(ts(), "F", "=(D2-C2)*24-E2/60");
+    over.type("G2", "=MAX(0,F2-7.5)");
+    over.click("G2");
+    over.ctl.excel.fillTo(over.xl(), { r0: 1, c0: 6, r1: 6, c1: 6 }, "drag");
+    const ctx = over.ctx();
+    const noUndo = { ...ctx, now: NOW, book: (p?: string) => { const b = ctx.book!(p); return b ? { ...b, canUndo: false } : b; } };
+    const r = step("m10-admin-over").check(noUndo);
+    expectFail(r, /G7 has been changed too/, /click G7 and type =SUM\(G2:G6\) back in/);
+    expect(text(r)).not.toMatch(/Ctrl\+Z/);
   });
   const leaveCtx = (reqs: Partial<LeaveRequest>[]): Partial<StepCtx> => ({ web: { ...emptyWeb(), balance: D.HOL_BALANCE, teamLeave: D.TEAM_LEAVE, leave: reqs.map((r, i) => ({ id: `HOL-${i}`, from: D.HOL_FROM, to: D.HOL_TO, days: 3, note: "", status: "pending", sentAt: 1, ...r })) } as WebState });
   it("holiday: three free days pass; a clash, too many days, or one left live are refused", () => {
