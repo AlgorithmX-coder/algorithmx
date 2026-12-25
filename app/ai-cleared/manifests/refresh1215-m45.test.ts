@@ -122,3 +122,13 @@ describe("house rules for the refreshed modules", () => {
     }
   });
 });
+
+describe("an open folder is reported straight away (UAT 12-24 row 19)", () => {
+  it("the final assessment's folder question says tell IT straight away", () => {
+    const q = MODULE_5.final!.bank.find((i) => i.kind === "choose" && i.from === 4 && /a folder you did not know you could open/.test(i.scenario ?? ""));
+    expect(q?.why).toContain("tell IT straight away");
+  });
+  it("no module says to report it the same week", () => {
+    for (const m of MODULE_LIST) expect(JSON.stringify(getModule(m.n))).not.toMatch(/same[- ]week/i);
+  });
+});
