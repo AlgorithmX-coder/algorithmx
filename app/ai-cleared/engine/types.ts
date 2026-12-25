@@ -620,6 +620,10 @@ export interface SpotPractise {
    * with "Not that one" after a first wrong pick (UAT 24 Dec, row 28).
    * Default: a general line (fluent-check/logic.ts, spotMiss). */
   miss?: string;
+  /* What to click, in the Do-this box's step 2, when it is not "the line
+   * that does not match" (the add-ons whose mistake is not a mismatch,
+   * UAT 24 Dec, rows 40, 41 and 43). Starts "the line that ...". */
+  find?: string;
 }
 
 /* A reply that cites sources; the learner marks the invented one. */

@@ -115,15 +115,15 @@ const SOURCE_WORD: Record<MaterialApp, string> = { excel: "sheet", outlook: "ema
  * behind it on the taskbar; with the reply in the app's own Copilot pane,
  * the source is beside it. The title is in quotes so it reads as a
  * title on every desk. */
-export function spotSteps(title: string, app: MaterialApp, inPane: boolean): string[] {
+export function spotSteps(title: string, app: MaterialApp, inPane: boolean, find = "the line that does not match"): string[] {
   if (inPane)
     return [
       `The reply is in the Copilot pane; "${title}" is beside it.`,
-      `Compare the reply line by line with the ${SOURCE_WORD[app]}, then click the line that does not match.`,
+      `Compare the reply line by line with the ${SOURCE_WORD[app]}, then click ${find}.`,
     ];
   return [
     `Open "${title}": click the ${APP_NAME[app]} icon on the taskbar at the bottom.`,
-    `Compare it line by line with the reply (the Edge icon takes you back), then click the line that does not match.`,
+    `Compare it line by line with the reply (the Edge icon takes you back), then click ${find}.`,
   ];
 }
 
