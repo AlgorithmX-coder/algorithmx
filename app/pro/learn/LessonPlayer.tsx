@@ -12,6 +12,9 @@ import { KindChip, STAGE_KIND } from "./stageKinds";
 import { CodeBlock, TerminalBlock } from "./TerminalPanel";
 import { moduleOfTopic } from "./quizPool";
 import type { TopicSave, TutorMsg } from "./proSave";
+import SaveTopicButton from "./SaveTopicButton";
+import { isSaveableTopicId } from "./savedTopics";
+import type { SavedTopicsState } from "./useSavedTopics";
 import {
   FIVE_CONTROLS,
   type CaseCard,
@@ -98,9 +101,16 @@ function TickDot({ state }: { state: "done" | "current" | "upcoming" }) {
  * and its Learn ideas named by their headings. Stages and ideas the learner
  * has reached are links; the rest are shown dimmer. The same list is the
  * desktop rail and the phone's Contents sheet. */
-export type ContentsTopic = { title: string; done: boolean; started: boolean };
+export type ContentsTopic = { title: string; done: boolean; started: boolean; /** the topic id, for its Save star */ id?: string };
 
-function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, onTopic, headingId }: {
+/* The Save star for one row of the contents, when the saved list is known. */
+function RowStar({ t, save }: { t: ContentsTopic; save?: SavedTopicsState }) {
+  if (!save || save.ids === null || !t.id || !isSaveableTopicId(t.id)) return null;
+  const id = t.id;
+  return <SaveTopicButton variant="icon" title={t.title} saved={save.isSaved(id)} onToggle={() => save.toggle(id)} />;
+}
+
+function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, onTopic, headingId, save }: {
   topics: ContentsTopic[];
   current: number;
   phase: LessonPhase;
@@ -110,6 +120,8 @@ function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, o
   onIdea: (k: number) => void;
   onTopic?: (i: number) => void;
   headingId?: string;
+  /** The learner's saved topics: each topic row carries its Save star. */
+  save?: SavedTopicsState;
 }) {
   const idx = STAGE_ORDER.indexOf(phase as StageKey);
   return (
@@ -125,18 +137,22 @@ function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, o
               </>
             );
             return (
-              <li key={i}>
+              <li key={i} className="pro-toc-item">
                 {onTopic
                   ? <button type="button" className="pro-toc-row" onClick={() => onTopic(i)}>{inner}</button>
                   : <span className="pro-toc-row">{inner}</span>}
+                <RowStar t={t} save={save} />
               </li>
             );
           }
           return (
             <li key={i} className="pro-toc-open" aria-current="true">
-              <span className="pro-toc-row" data-open="">
-                <TickDot state={t.done ? "done" : "current"} />
-                <span className="pro-toc-t"><span className="pro-toc-n">{i + 1}</span>{t.title}</span>
+              <span className="pro-toc-item">
+                <span className="pro-toc-row" data-open="">
+                  <TickDot state={t.done ? "done" : "current"} />
+                  <span className="pro-toc-t"><span className="pro-toc-n">{i + 1}</span>{t.title}</span>
+                </span>
+                <RowStar t={t} save={save} />
               </span>
               <ol className="pro-toc-stages">
                 {STAGES.map((s, si) => {
@@ -522,7 +538,7 @@ function renderGlossaryOnly(text: string, glossary: GlossaryEntry[] | undefined,
 /* When a lesson runs as one topic inside a week, the player takes a few
  * extra props: a topic counter for the header, and callbacks to finish
  * the topic (advance the week) or jump back to the week overview. */
-export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplete, onExit, initial, onSave, resumed, contents, onOpenTopic, tourAccount }: {
+export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplete, onExit, initial, onSave, resumed, contents, onOpenTopic, tourAccount, saved }: {
   lesson: LessonManifest;
   topicIndex?: number; // 0-based position within the week
   topicCount?: number; // total topics in the week
@@ -541,6 +557,8 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
   onOpenTopic?: (i: number) => void;
   /** The signed-in account's tag, for remembering the first-visit tour on this device. */
   tourAccount?: string | null;
+  /** The learner's saved topics (useSavedTopics), for the Save star on this topic and in the contents. */
+  saved?: SavedTopicsState;
 }) {
   const embedded = typeof topicIndex === "number" && typeof topicCount === "number";
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -670,6 +688,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
       onIdea={(k) => { setPhase("learn"); setLearnIdx(k); after?.(); }}
       onTopic={onOpenTopic ? (i) => { after?.(); onOpenTopic(i); } : undefined}
       headingId={headingId}
+      save={saved}
     />
   );
 
@@ -839,6 +858,9 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
               )}
             </div>
             <div className="pro-head-actions">
+              {saved && saved.ids !== null && isSaveableTopicId(lesson.id) && (
+                <SaveTopicButton saved={saved.isSaved(lesson.id)} onToggle={() => saved.toggle(lesson.id)} />
+              )}
               {inLesson && (
                 <button ref={contentsBtn} type="button" className="pro-head-btn pro-contents-btn" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
                   <ListIcon />Contents
@@ -871,6 +893,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
               </div>
             )}
           </header>
+          <div role="status" aria-live="polite">{saved?.message && <p className="pro-save-msg">{saved.message}</p>}</div>
 
           {/* INTRO */}
           {phase === "intro" && (

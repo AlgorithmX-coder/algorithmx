@@ -13,6 +13,7 @@ import GuidedTour, { useFirstVisitTour } from "./learn/GuidedTour";
 import { HOME_TOUR } from "./learn/tours";
 import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
 import type { WeeklyStreak as Streak } from "@/app/lib/weeklyStreak";
+import SavedTopics from "./SavedTopics";
 
 /* The Cyber Pro course hub: every module, grouped into the four acts, with a
  * clear route into the ones that are built.
@@ -109,8 +110,10 @@ function Pill({ status }: { status: Status }) {
 
 /* streak: the learner's weekly streak, read on the server by page.tsx from
  * the days they finished a topic (app/lib/learningDays.ts). Null when it
- * could not be read, and then nothing is shown. */
-export default function CourseHub({ streak = null }: { streak?: Streak | null }) {
+ * could not be read, and then nothing is shown.
+ * saved: the topics they saved to come back to (app/lib/proSavedTopics.ts),
+ * newest first; null when they could not be read, and then nothing is shown. */
+export default function CourseHub({ streak = null, saved = null }: { streak?: Streak | null; saved?: readonly string[] | null }) {
   const allMods = ACTS.flatMap((a) => a.modules);
   const built = allMods.filter((m) => m.href).length;
 
@@ -257,6 +260,8 @@ export default function CourseHub({ streak = null }: { streak?: Streak | null })
             </div>
           </aside>
         </section>
+
+        <SavedTopics initial={saved} moduleTitle={(n) => allMods.find((m) => m.n === n)?.title} />
 
         {/* Quick-nav: the four acts at a glance, each jumping to its section. */}
         <nav className="hb6-actnav" aria-label="The four acts" data-reveal>
