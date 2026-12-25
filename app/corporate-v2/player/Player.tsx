@@ -186,6 +186,20 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const [learnCoach, setLearnCoach] = useState<LearnCoach | null>(null);
   const [bestVerdict, setBestVerdict] = useState<Verdict | undefined>(undefined);
   const [bestFluent, setBestFluent] = useState<FluentVerdict | undefined>(undefined);
+  /* "Summarise to notes" (Cyber Awareness, UAT 12-25; notes.ts
+   * hasAiSummary): lesson text highlighted on a Learn screen becomes a
+   * short note. It fills in live in the Notes drawer, then is saved like
+   * any other note on this module. Only the highlighted Learn text is
+   * sent; a dev preview sends nothing. */
+  const aiSummary = hasAiSummary(course);
+  const learnRoot = useRef<HTMLDivElement>(null);
+  const [summary, setSummary] = useState<{ title: string; body: string; module: number; state: "writing" | "unsaved" } | null>(null);
+  /* the calm word under the drawer's hint: the highlight was kept, or the preview */
+  const [summaryNotice, setSummaryNotice] = useState("");
+  /* what the polite status says: working, saved, or the notice */
+  const [summaryStatus, setSummaryStatus] = useState("");
+  /* opened by the pill: focus goes to the drawer's close button, not the write box */
+  const [notesFocus, setNotesFocus] = useState<"field" | "close">("field");
   /* AI Fluent's Notes (UAT 12-14): a drawer beside the screen, on Learn,
    * Practise and the result, never on Prove (saved key cards are not read
    * during the assessment). Not modal; the screen underneath is never
@@ -207,20 +221,16 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   useEffect(() => () => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
   }, []);
-  /* "Summarise to notes" (Cyber Awareness, UAT 12-25; notes.ts
-   * hasAiSummary): lesson text highlighted on a Learn screen becomes a
-   * short note. It fills in live in the Notes drawer, then is saved like
-   * any other note on this module. Only the highlighted Learn text is
-   * sent; a dev preview sends nothing. */
-  const aiSummary = hasAiSummary(course);
-  const learnRoot = useRef<HTMLDivElement>(null);
-  const [summary, setSummary] = useState<{ title: string; body: string; module: number; state: "writing" | "unsaved" } | null>(null);
-  /* the calm word under the drawer's hint: the highlight was kept, or the preview */
-  const [summaryNotice, setSummaryNotice] = useState("");
-  /* what the polite status says: working, saved, or the notice */
-  const [summaryStatus, setSummaryStatus] = useState("");
-  /* opened by the pill: focus goes to the drawer's close button, not the write box */
-  const [notesFocus, setNotesFocus] = useState<"field" | "close">("field");
+  /* Key cards saved in this visit, and the ones on their way: before the
+   * list has loaded these say "Saved"; once it has, the list decides (a
+   * deleted note can be saved again). */
+  const [savedHere, setSavedHere] = useState<ReadonlySet<string>>(() => new Set());
+  const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set());
+  /* The Key card drawer opens over the screen without moving it: the
+   * practice underneath keeps its typed text and its sends. */
+  const [cardOpen, setCardOpen] = useState(false);
+  const cardBtn = useRef<HTMLButtonElement>(null);
+  const closeCard = useCallback(() => setCardOpen(false), []);
   const { create: createNote } = notes;
   const saveSummary = useCallback(
     async (s: { title: string; body: string; module: number }, notice: string | null) => {
@@ -240,13 +250,13 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const summarise = useCallback(
     async (text: string, title: string) => {
       if (summary?.state === "writing") return;
-      const module = manifest.n;
+      const mod = manifest.n;
       setCardOpen(false);
       setNotesFocus("close");
       setNotesOpen(true);
       setSummaryNotice("");
       setSummaryStatus(SUMMARY_WORKING);
-      setSummary({ title, body: "", module, state: "writing" });
+      setSummary({ title, body: "", module: mod, state: "writing" });
       const { body, notice } = await summariseHighlight({
         title,
         text,
@@ -254,21 +264,11 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         onText: (soFar) => setSummary((s) => (s && s.state === "writing" ? { ...s, body: soFar } : s)),
       });
       setSummaryNotice(notice ?? "");
-      setSummary({ title, body, module, state: "writing" });
-      await saveSummary({ title, body, module }, notice);
+      setSummary({ title, body, module: mod, state: "writing" });
+      await saveSummary({ title, body, module: mod }, notice);
     },
     [summary, manifest.n, live, saveSummary],
   );
-  /* Key cards saved in this visit, and the ones on their way: before the
-   * list has loaded these say "Saved"; once it has, the list decides (a
-   * deleted note can be saved again). */
-  const [savedHere, setSavedHere] = useState<ReadonlySet<string>>(() => new Set());
-  const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set());
-  /* The Key card drawer opens over the screen without moving it: the
-   * practice underneath keeps its typed text and its sends. */
-  const [cardOpen, setCardOpen] = useState(false);
-  const cardBtn = useRef<HTMLButtonElement>(null);
-  const closeCard = useCallback(() => setCardOpen(false), []);
   /* the list is read once, so a card saved on an earlier visit shows Saved */
   const { load: loadNotes } = notes;
   const wantsList = live && ((course === "ai-fluent" && keyCards.length > 0) || savesEveryLearnScreen(course));
