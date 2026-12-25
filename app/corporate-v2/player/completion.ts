@@ -15,6 +15,13 @@ export function libraryCompletion(done: readonly number[], module: number, passe
  * library course, whether that is the finish or an ordinary module. */
 export const COMPLETES_LINE = "That completes the course, and it is on your record.";
 
+/** The module that ends the course, for the stamp: one with a final
+ * assessment, or the course's last module by its definition. Cyber
+ * Awareness's Module 8 has an ordinary Prove but still closes the course. */
+export function endsCourse(p: { isFinal: boolean; n: number; finalModule: number }): boolean {
+  return p.isFinal || p.n === p.finalModule;
+}
+
 /** The result screen's stamp (the chip, and the coach's title). "Course
  * complete" only on the pass that completes the course: in the library
  * that is completedNow, whichever module it is, so a replay says the
