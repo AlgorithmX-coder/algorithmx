@@ -39,6 +39,12 @@ export function runState(pr: ApprovalsPractise, picks: Picks, passed: number): {
   return { current: i, shown: i + 1, stopped: false, over: false };
 }
 
+/* The card's buttons lock once the best call is made. A wrong or ok pick
+ * leaves them open. */
+export function locked(step: AgentStep, id: ApprovalChoiceId | undefined): boolean {
+  return choiceOf(step, id)?.grade === "best";
+}
+
 /* The learner may move past the card they are on once its pick is best or ok. */
 export function canPass(pr: ApprovalsPractise, picks: Picks, passed: number): boolean {
   const i = cardSteps(pr)[passed];

@@ -382,7 +382,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       <AiRulesBlock panel={aiRules} names={names} extra={manifest.quickRef ? t(manifest.quickRef) : undefined} selfEmployed={manifest.selfEmployed} />
     </>
   );
-  /* Prove items: no quick reference on Cyber Awareness (quickRef.ts) */
+  /* Prove items: no quick reference on Cyber Awareness or AI Cleared (quickRef.ts) */
   const proveRules = quickRefInProve(course) ? rules : undefined;
 
   /* Notes: AI Fluent, and Cyber Awareness (UAT 12-22; notes.ts hasNotes) */
@@ -607,6 +607,9 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const sim = q.kind === "choose" ? q.sim : undefined;
     const verdict = proveVerdict(q, picked, names);
     const groupLabel = `Item ${screen.i + 1}`;
+    /* AI Cleared (UAT 12-24): the reason sits in the coach with the verdict,
+     * not under the answers in the main card. */
+    const whyInCoach = course === "ai-cleared";
     /* The coach carries where you are (its title says the item number); the
      * question page shows only the question. */
     const eyebrow = `${isFinal ? "Final assessment" : "Prove"} · pass at ${manifest.passMark}`;
@@ -631,7 +634,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     } else {
       /* Layout B (UAT 12-14): the answers sit under the question in the
        * main card, the reason beneath them. */
-      left = <ProveCard q={q} picked={picked} onPick={setAns} names={names} t={t} label={groupLabel} />;
+      left = <ProveCard q={q} picked={picked} onPick={setAns} names={names} t={t} label={groupLabel} whyInCoach={whyInCoach} />;
     }
     coach = (
       <Coach
@@ -639,7 +642,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
         title={`Item ${screen.i + 1} of ${proveSet.length}`}
         verdict={
           verdict
-            ? sim
+            ? sim || whyInCoach
               ? { ...verdict, body: <p className="cvp-fb-p">{t(q.why)}</p> }
               : /* the reason is read out from the main card; here the verdict only */
                 { ...verdict, quiet: true }

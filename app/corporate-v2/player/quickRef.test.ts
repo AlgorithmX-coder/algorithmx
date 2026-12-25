@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { quickRefInProve } from "./quickRef";
 
-/* UAT 12-22 (Cyber Awareness, Modules 5, 6 and 8): the Quick reference,
- * open beside a Prove question, gave the answer away. */
+/* UAT 12-22 (Cyber Awareness, Modules 5, 6 and 8) and UAT 12-24 (AI
+ * Cleared, every module): the Quick reference, open beside a Prove
+ * question, gave the answer away. */
 
 const src = readFileSync(join(process.cwd(), "app/corporate-v2/player/Player.tsx"), "utf8");
 
@@ -13,8 +14,11 @@ describe("the quick reference during Prove", () => {
     expect(quickRefInProve("cyber-awareness")).toBe(false);
   });
 
-  it("stays on AI Cleared and AI Fluent, as before", () => {
-    expect(quickRefInProve("ai-cleared")).toBe(true);
+  it("is hidden on AI Cleared", () => {
+    expect(quickRefInProve("ai-cleared")).toBe(false);
+  });
+
+  it("stays on AI Fluent, as before", () => {
     expect(quickRefInProve("ai-fluent")).toBe(true);
   });
 

@@ -18,3 +18,6 @@
 .cc3-then b { display: block; font: 600 10px var(--cv2-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv2-accent); }
 .cc3-then p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--cv2-body); }
 .cc3-kept { margin-top: 6px; }
+/* The question over the ways of asking reads as the question, in ink, not
+ * as small grey print (UAT 12-24). */
+.cc3-q { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 700; color: var(--cv2-ink); }
