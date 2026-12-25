@@ -35,6 +35,7 @@ const NOTE_CHECK: SpotPractise = {
     "Next visit: the same time tomorrow.",
   ],
   errorIndex: 1,
+  find: "the line that could still tell you who the person is",
   why: "No name, but a street, an age and a rare condition together point to one person, so it is still her health information. For training, write it as “an older client with a long-term condition who lives alone”.",
   material: {
     title: "Visit note, 9 December",

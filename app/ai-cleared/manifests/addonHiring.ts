@@ -33,6 +33,7 @@ const SHORTLIST_CHECK: SpotPractise = {
     "She graduated in 1996, so she may find new systems harder to pick up.",
   ],
   errorIndex: 4,
+  find: "the line that judges her on something that is not about the job",
   why: "A graduation year is not a skill. Reading it as her age, and her age as how well she learns, judges her on age, which is a protected characteristic. Nothing in the CV says she finds new systems hard. Take the sentence out.",
   material: {
     title: "CV, Dana Whitlock",

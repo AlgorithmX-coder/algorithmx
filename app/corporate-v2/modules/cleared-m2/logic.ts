@@ -209,9 +209,29 @@ export function echoOf(prompt: string, grade: GradeResult, local: Finding[]): { 
 
 export const classLabel = (names: Record<DataClass, string> | undefined, c: DataClass) => names?.[c] ?? CLASS_DEFAULT_NAME[c];
 
-/** The square-bracket gaps in a reply, each once, without the sign-off's. */
+/** The square-bracket gaps in a reply, each once, the sign-off's too. */
 export function gapsIn(reply: string): string[] {
-  return Array.from(new Set(reply.match(/\[[^\]]+\]/g) ?? [])).filter((g) => g !== "[Your name]");
+  return Array.from(new Set(reply.match(/\[[^\]]+\]/g) ?? []));
+}
+
+/** Where step 4's message stands when Send is pressed: nothing in it, the
+ * tool's reply not pasted in, pasted but with gaps still in brackets, or
+ * done. "Pasted" means at least half of the reply's longer runs of words
+ * (the text between its gaps and line breaks) are in the message, ignoring
+ * case, punctuation and markdown, so a light edit still counts. */
+export type ReplyState = "empty" | "notPasted" | "gaps" | "done";
+export function replyCheck(reply: string, body: string): { state: ReplyState; gaps: string[] } {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9£]+/g, " ").trim();
+  if (!body.trim()) return { state: "empty", gaps: [] };
+  const runs = reply
+    .split(/\[[^\]]+\]|\n+/)
+    .map(norm)
+    .filter((s) => s.split(" ").length >= 4);
+  const text = norm(body);
+  const hits = runs.filter((r) => text.includes(r)).length;
+  if (!reply.trim() || hits * 2 < runs.length) return { state: "notPasted", gaps: [] };
+  const gaps = gapsIn(body);
+  return gaps.length ? { state: "gaps", gaps } : { state: "done", gaps: [] };
 }
 
 /* ---------------- the tool's reply when there is no model ----------------

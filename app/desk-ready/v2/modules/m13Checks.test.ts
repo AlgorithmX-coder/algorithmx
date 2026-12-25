@@ -377,6 +377,38 @@ describe("UAT 18 Dec: the interview", () => {
   });
 });
 
+/* ── UAT 24 Dec: more replies to choose from, on every question ── */
+
+describe("UAT 24 Dec: four answers to every interview question", () => {
+  const reason = (r: CheckResult) => (r.status === "fail" ? r.reason : `(${r.status})`);
+  INTERVIEW_QS.forEach((q, n) => {
+    it(`${q.id}: four different answers; each weaker one is refused with its own reason, and the strongest passes`, () => {
+      const answer = C.answerStep(n);
+      expect(q.more).toHaveLength(2);
+      expect(new Set([q.strong, q.weak, ...q.more.map((m) => m.line)]).size).toBe(4);
+      expect(new Set([q.weakWhy, ...q.more.map((m) => m.why)]).size).toBe(3);
+      expectPass(answer(evCtx([spoke(q.strong)])));
+      expect(reason(answer(evCtx([spoke(q.weak)])))).toBe(q.weakWhy);
+      for (const m of q.more) {
+        expect(reason(answer(evCtx([spoke(m.line)])))).toBe(m.why);
+        expectPass(answer(evCtx([spoke(m.line), spoke(q.strong)])));
+        expect(reason(answer(evCtx([spoke(q.strong), spoke(m.line)])))).toBe(m.why);
+      }
+    });
+  });
+  it("the reasons say why plainly, with no em-dash and no firm", () => {
+    for (const q of INTERVIEW_QS) for (const s of [q.weakWhy, ...q.more.flatMap((m) => [m.line, m.reply, m.why])]) expect(s).not.toMatch(/\u2014|\bfirm\b/i);
+  });
+  it("the first two questions' new replies each fail for their own reason", () => {
+    const [cust, busy] = [C.answerStep(0), C.answerStep(1)];
+    expectFail(cust(evCtx([spoke(INTERVIEW_QS[0].more[0].line)])), /blames someone else/);
+    expectFail(cust(evCtx([spoke(INTERVIEW_QS[0].more[1].line)])), /how it ended/);
+    expectFail(busy(evCtx([spoke(INTERVIEW_QS[1].weak)])), /Everyone says they're organised/);
+    expectFail(busy(evCtx([spoke(INTERVIEW_QS[1].more[0].line)])), /That's about Excel/);
+    expectFail(busy(evCtx([spoke(INTERVIEW_QS[1].more[1].line)])), /rush from job to job/);
+  });
+});
+
 /* ── Hold-open rollout 21 Dec: a wrong thank-you is kept back, not sent ── */
 
 describe("Lesson 5: Send keeps a wrong thank-you back, draft open", () => {

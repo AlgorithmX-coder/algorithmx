@@ -4,7 +4,7 @@ import { courseDone } from "../engine/completion";
 import { DEFAULT_FIRM, practisesOf, resolveTrack } from "../engine/types";
 import { countsToCourse } from "@/app/lib/courseModules";
 import { buildScreens } from "@/app/corporate-v2/player/screens";
-import { spotState } from "@/app/corporate-v2/modules/fluent-check/logic";
+import { appOf, spotState, spotSteps } from "@/app/corporate-v2/modules/fluent-check/logic";
 
 /* The optional add-ons (BUILD-SPEC section 11): picked by task, about 7
  * minutes, the account rule and two or three traps, one short practice,
@@ -259,6 +259,25 @@ describe("AI Cleared add-ons: feedback that survives shuffling (UAT 24 Dec, row 
       for (const q of a.tracks.general!.prove) {
         if (q.kind !== "choose" || q.fixedOrder) continue;
         expect(q.why, `${a.title}: ${q.stem}`).not.toMatch(/\b(the|only the) (first|second|third)\b/i);
+      }
+    }
+  });
+});
+
+describe("AI Cleared add-ons: step 2 says what to click (UAT 24 Dec, rows 40, 41 and 43)", () => {
+  it("the add-ons whose mistake is not a mismatch say what the line is", () => {
+    const want: Record<number, RegExp> = {
+      22: /click the line that could still tell you who the person is\.$/,
+      24: /click the line that judges her on something that is not about the job\.$/,
+      25: /click the line that is not for every family\.$/,
+    };
+    for (const [n, re] of Object.entries(want)) {
+      const pr = practisesOf(getModule(Number(n))!.tracks.general!)[0];
+      if (pr.kind !== "spot" || !pr.material) throw new Error("spot with material");
+      for (const inPane of [false, true]) {
+        const steps = spotSteps(pr.material.title, appOf(pr.material), inPane, pr.find);
+        expect(steps[1]).toMatch(re);
+        expect(steps[1]).not.toMatch(/does not match/);
       }
     }
   });

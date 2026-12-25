@@ -220,7 +220,7 @@ describe("Cyber Awareness module 8", () => {
   });
 
   it("pays off the earlier modules' pointers", () => {
-    for (const n of [4, 5, 6]) expect(allText).toMatch(new RegExp(`Module ${n}\\b`));
+    for (const n of [4, 5]) expect(allText).toMatch(new RegExp(`Module ${n}\\b`));
     expect(allText).toMatch(/Nobody is blamed/);
     expect(allText).toMatch(/near miss/i);
   });

@@ -103,7 +103,7 @@ export default function SpotPractice({ practise, index, manifest, track, firmNam
     task: fill(practise.task),
     /* UAT 12-14 point 24: how to check, as two plain steps in place of
      * "... is open in Word. Switch with the taskbar." */
-    guide: doc && app && !s.done ? { id: `spot:${manifest.n}:${index}:${inPane ? "pane" : "edge"}`, steps: spotSteps(doc.title, app, inPane) } : null,
+    guide: doc && app && !s.done ? { id: `spot:${manifest.n}:${index}:${inPane ? "pane" : "edge"}`, steps: spotSteps(doc.title, app, inPane, practise.find ? fill(practise.find) : undefined) } : null,
     children: (
       <>
         {picked.length > 0 && (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionLines, currentAsk, fullTranscript, leavingEarly, lineMs, newRun, react, startPart, tick, CAPTION_MS, NUDGE_AFTER, type MeetingRun } from "./tmMeeting";
+import { captionLines, currentAsk, fullTranscript, leavingEarly, lineMs, newRun, react, startPart, talkOptions, tick, CAPTION_MS, NUDGE_AFTER, type MeetingRun, type Want } from "./tmMeeting";
 import { HARLOW_SCRIPT, INTERVIEW_QS, INTERVIEW_SCRIPT, MONDAY_PART, MONDAY_SCRIPT, SCRIPTS } from "./scripts";
 import { MAIL_PEOPLE as P } from "../seed";
 
@@ -90,6 +90,44 @@ describe("the Harlow meeting script", () => {
     expect(lines).toMatch(/bay C/);
     expect(lines).toMatch(/payment system by \w+day \d+ \w+/);
     expect(lines).toMatch(/delivery rota/);
+  });
+});
+
+describe("every interview question offers four answers (UAT 24 Dec)", () => {
+  const asks = INTERVIEW_QS.map((q) => SCRIPTS[INTERVIEW_SCRIPT].parts.interview.find((c) => c.ask?.id === q.id)!.ask!);
+
+  it("shows all four, the stronger one where `strongAt` puts it, so it moves from question to question", () => {
+    const at = asks.map((a, n) => {
+      const opts = talkOptions(a.want as Extract<Want, { kind: "speak" }>);
+      const q = INTERVIEW_QS[n];
+      expect(opts).toHaveLength(4);
+      expect(new Set(opts)).toEqual(new Set([q.strong, q.weak, ...q.more.map((m) => m.line)]));
+      expect(opts.indexOf(q.strong)).toBe(q.strongAt);
+      return opts.indexOf(q.strong);
+    });
+    expect(new Set(at).size).toBe(INTERVIEW_QS.length);
+  });
+
+  it("puts the stronger answer first when no place is given, and never past the end", () => {
+    expect(talkOptions({ line: "s" })).toEqual(["s"]);
+    expect(talkOptions({ line: "s", weaker: { line: "w" } })).toEqual(["s", "w"]);
+    expect(talkOptions({ line: "s", weaker: { line: "w", at: 9, more: [{ line: "m" }] } })).toEqual(["w", "m", "s"]);
+  });
+
+  it("each weaker answer gets Neil's own reply and he waits; the strongest moves on", () => {
+    INTERVIEW_QS.forEach((q) => {
+      const cue = SCRIPTS[INTERVIEW_SCRIPT].parts.interview.findIndex((c) => c.ask?.id === q.id);
+      const at: MeetingRun = { ...newRun("m13-ev-interview", "Interview", INTERVIEW_SCRIPT), stage: "in", camera: true, mic: true, joinedAt: T0, part: "interview", cue, cueAt: T0, entered: true };
+      expect(currentAsk(at, SCRIPTS)?.id).toBe(q.id);
+      for (const m of [{ line: q.weak, reply: q.reply }, ...q.more]) {
+        const r = react(at, { kind: "speak", muted: false, line: m.line }, T0 + 1000, SCRIPTS);
+        expect(r.said.slice(-2).map((x) => x.text)).toEqual([m.line, m.reply]);
+        expect(currentAsk(tick(r, T0 + 5000, SCRIPTS), SCRIPTS)?.id).toBe(q.id);
+      }
+      const ok = react(at, { kind: "speak", muted: false, line: q.strong }, T0 + 1000, SCRIPTS);
+      expect(ok.said[ok.said.length - 1].text).toBe(q.strong);
+      expect(currentAsk(tick(ok, T0 + 60_000, SCRIPTS), SCRIPTS)?.id).not.toBe(q.id);
+    });
   });
 });
 
