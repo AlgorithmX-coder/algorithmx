@@ -77,12 +77,22 @@ export function pwPrint(pw: string): string {
   return h.toString(16).padStart(8, "0");
 }
 
-/** The HR site's own rules: what it refuses outright (a real site's minimum). */
+/** The HR site's own rules: what it refuses outright (a real site's minimum,
+ *  and one word used over and over, which the lesson refuses too, so the site
+ *  never says "Password changed" while the lesson says it is too weak). */
 export function siteRefuses(pw: string, confirm: string): string | null {
   if (!pw) return "Enter a new password.";
   if (pw.length < 8) return "Your password must be at least 8 characters.";
   if (pw !== confirm) return "The passwords don't match. Type the new one again in both boxes.";
+  if (repeatsAWord(pw)) return "Your new password uses the same word more than once, which makes it easy to guess. Use three different words.";
   return null;
+}
+
+/** The same word more than once, leaving fewer than three different words:
+ *  "apple apple apple", "AppleApplePear" (the lesson's own rule, pwReason). */
+export function repeatsAWord(pw: string): boolean {
+  const distinct = distinctWordsIn(pw);
+  return wordsIn(pw) > distinct && distinct < 3;
 }
 
 /* ---------- the sign-in request on the phone ---------- */
