@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { libraryModuleLabel } from "./moduleLabel";
 import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
 import { earlierNoteTitles } from "@/app/ai-fluent/library/earlierCourse";
-import { certificateReady, COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
+import { certificateReady, COMPLETES_LINE, endsCourse, libraryCompletion, resultStamp } from "./completion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BrowserFrame, Coach, TOOLS, Workstation } from "@/app/corporate-v2/shell/Workstation";
@@ -696,8 +696,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     /* The live player stamps "Course complete" on the final module even when
      * other modules are still open; here it says so only when it is true. In
      * the library it is the pass that completes the course, whichever module
-     * that is; a replay after it says the module is done. */
-    const stamp = resultStamp({ passed, library, completedNow, isFinal, courseDone, addon, doneWord });
+     * that is; a replay after it says the module is done. The course's
+     * last module counts as its final even without a final assessment
+     * (Cyber Awareness Module 8). */
+    const stamp = resultStamp({ passed, library, completedNow, isFinal: endsCourse({ isFinal, n: manifest.n, finalModule: courseDef.finalModule }), courseDone, addon, doneWord });
     const lead = passed
       ? addon
         ? `You answered ${correct} of ${proveSet.length} correctly. Add-ons are optional, and they do not count towards your certificate.`

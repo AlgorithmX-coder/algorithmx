@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { CORE_MODULES, FINISH_MODULE } from "@/app/ai-fluent/library/catalogue";
 import { readFileSync } from "node:fs";
-import { certificateReady, COMPLETES_LINE, libraryCompletion, resultStamp } from "./completion";
+import { COURSES } from "@/app/ai-cleared/engine/courses";
+import { getModule } from "@/app/ai-cleared/manifests";
+import { getFluentModule } from "@/app/ai-fluent/manifests";
+import { certificateReady, COMPLETES_LINE, endsCourse, libraryCompletion, resultStamp } from "./completion";
 
 /* The result screen says "That completes the course" only on the pass
  * that completed it; a replay after completion says the module is on the
@@ -48,6 +51,27 @@ describe("the result screen's wording", () => {
     expect(resultStamp({ ...other, isFinal: false, courseDone: true })).toBe("Module done");
     expect(resultStamp({ ...other, doneWord: "cleared" })).toBe("Module cleared");
     expect(resultStamp({ ...other, passed: false, doneWord: "cleared" })).toBe("Not yet cleared");
+  });
+
+  it("Cyber Awareness: its last module counts as the final, so the course-complete pass says so", () => {
+    const aw = COURSES["cyber-awareness"];
+    const other = { ...base, library: false };
+    expect(endsCourse({ isFinal: false, n: aw.finalModule, finalModule: aw.finalModule })).toBe(true);
+    expect(resultStamp({ ...other, isFinal: endsCourse({ isFinal: false, n: 8, finalModule: aw.finalModule }), courseDone: true })).toBe("Course complete");
+    /* Module 8 with other modules still open, and any earlier module */
+    expect(resultStamp({ ...other, isFinal: endsCourse({ isFinal: false, n: 8, finalModule: aw.finalModule }), courseDone: false })).toBe("Module done");
+    expect(endsCourse({ isFinal: false, n: 7, finalModule: aw.finalModule })).toBe(false);
+  });
+
+  it("AI Cleared and AI Fluent keep their finals: the course's final module is the one with the final assessment", () => {
+    expect(getModule(COURSES["ai-cleared"].finalModule)?.final).toBeTruthy();
+    expect(getFluentModule(COURSES["ai-fluent"].finalModule)?.final).toBeTruthy();
+    expect(endsCourse({ isFinal: true, n: 401, finalModule: 9 })).toBe(true);
+  });
+
+  it("the stamp goes through endsCourse", () => {
+    const src = readFileSync("app/corporate-v2/player/Player.tsx", "utf8");
+    expect(src).toContain("isFinal: endsCourse({ isFinal, n: manifest.n, finalModule: courseDef.finalModule })");
   });
 
   it("one sentence on both paths, said only on the completing pass", () => {
