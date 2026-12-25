@@ -4,6 +4,7 @@ import type { SimStep } from "../shell/types";
 import { EXCEL_ACTIONS } from "../win11/excel/perform";
 import { MAIL_ACTIONS } from "../win11/outlook/perform";
 import { COPILOT_ACTIONS, codeIn } from "../win11/copilot/perform";
+import { emptyCopilot, ensureCopilot, type CopilotState } from "../win11/copilot/cpState";
 import { COUNT_RIGHT, COUNT_WRONG, NOTES_TEXT, SUMIF_FORMULA, deliveryDays } from "../win11/copilot/jobs";
 import type { ScreenWin } from "../win11/screen";
 import * as D from "./m12Data";
@@ -431,5 +432,12 @@ describe("UAT 24 Dec: Module 12", () => {
     expect(s3.seed).toBeTruthy();
     expect(s3.seed?.needs?.copilot?.clip).toBeUndefined();
     expect(kit(s3.seed).get().clip).toBeNull();
+  });
+
+  it("L5 step 2 starts with an empty Copilot, even straight after Lesson 4", () => {
+    const needs = step("m12-never-password").seed?.needs?.copilot;
+    expect(needs?.fresh).toBe(true);
+    const l4: CopilotState = { ...emptyCopilot(), chats: [{ id: "c1", title: "Summarise this returns policy", at: NOW, msgs: [] }] };
+    expect(ensureCopilot(l4, needs).chats).toEqual([]);
   });
 });
