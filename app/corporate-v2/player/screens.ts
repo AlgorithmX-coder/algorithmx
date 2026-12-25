@@ -120,11 +120,14 @@ export function screenWeight(L: LearnScreen, firm: FirmView): number {
   return (L.lead?.length ?? 0) + cardsFor(L, firm).reduce((n, c) => n + cardWeight(c), 0);
 }
 
-/* How many screens one Learn screen becomes. */
+/* How many screens one Learn screen becomes. A cards screen can ask for
+ * at least `parts` screens, where the word budget alone lets it overflow
+ * a laptop screen. */
 export function partsOf(L: LearnScreen, firm: FirmView): number {
   const n = itemCount(L, firm);
   if (!n) return 1;
-  return Math.min(n, Math.max(partsFor(n), Math.ceil(screenWeight(L, firm) / CARD_BUDGET)));
+  const asked = L.kind === "cards" ? (L.parts ?? 0) : 0;
+  return Math.min(n, Math.max(partsFor(n), Math.ceil(screenWeight(L, firm) / CARD_BUDGET), asked));
 }
 
 /* How many screens the live player gives one practice. Copied from the

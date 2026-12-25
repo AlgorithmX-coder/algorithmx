@@ -213,6 +213,9 @@ export type LearnScreen =
       source?: "firm.approved" | "firm.askFirst" | "firm.banned" | "firm.rules" | "vendors.terms";
       reveal?: boolean;
       columns?: 1 | 2;
+      /* The v2 player only: the fewest screens these cards take. The word
+       * budget still splits further; never more screens than cards. */
+      parts?: number;
       note?: string;
       /* The pages the note quotes, linked under it. A rule card that is
        * ours carries no outside link; the note that quotes a body does. */
