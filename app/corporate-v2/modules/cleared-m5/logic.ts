@@ -18,10 +18,11 @@ import {
  * "Correct." or the right column's label, then the manifest's why.
  *
  * What the screens show is read from the course's own manifests wherever it
- * can be: the prompts are Module 2's desk builder for the same desk, the
- * quarter figure is Module 2's INTERNAL quarter item, the client on the call
- * is Module 2's desk contact, the finance chaser is Module 2's scripted
- * reply. What no manifest holds but a real screen needs is marked GUESS and
+ * can be: the bank line and the reference are Module 2's desk builder, the
+ * client on the call is Module 2's desk contact, the finance chaser is
+ * Module 2's scripted reply. The draft and the quarter figures are the
+ * same on every desk (UAT 24 Dec, rows 34 and 35): a personal account
+ * shows nothing from work, and the screen matches the incident's words. What no manifest holds but a real screen needs is marked GUESS and
  * listed in the builder's report. */
 
 export type Scene = "extension" | "draft" | "notetaker" | "total" | "phone" | "faq" | "bank" | "bundle" | "reference";
@@ -98,18 +99,11 @@ function row(sb: SandboxPractise, ...keys: string[]): string {
 }
 
 export type DeskContent = {
-  /* The draft with placeholders: every group's cleared choice. */
-  clearPrompt: string;
-  /* The reply to it where the course has one (Module 2's scripted chaser,
-   * finance only); null shows the tool still working on it. */
-  clearReply: string | null;
   /* Finance: the same chaser with the firm's bank details in it. */
   bankPrompt: string;
   bankReply: string | null;
   /* HR: the reference with the named people and the sickness absence. */
   referencePrompt: string;
-  /* Module 2's INTERNAL figure for a quarter on this desk. */
-  quarterFigure: string;
   /* The client contact on the call, and the call's title. */
   client: { name: string; company: string };
   /* Legal: the matter number, for the bundle's file name. */
@@ -120,18 +114,10 @@ export function deskContent(track: Track): DeskContent {
   const { track: used } = resolveTrack(MODULE_2, track);
   const sb = sandboxOf(used);
   const fin = sandboxOf("finance");
-  const finance = used === "finance";
 
-  const clearPrompt = assemble(sb);
   const bankPrompt = assemble(fin, (cs) => cs.find((c) => /sort code/i.test(c.value)));
   const hr = sandboxOf("hr");
   const referencePrompt = assemble(hr, (cs, key) => (key === "A" ? cs.find((c) => c.cls !== "clear") : cs.find((c) => /sickness/i.test(c.value))));
-
-  /* "Q3 aged debtors total £212k across 31 accounts.", "We have 14 open
-   * vacancies this quarter." ... Legal has none, so it takes finance's. */
-  const quarterOf = (t: Track) =>
-    resolveTrack(MODULE_2, t).block.prove.find((p) => p.kind === "classify" && p.answer === "I" && /quarter|\bQ[1-4]\b/.test(p.stem))?.stem ?? "";
-  const quarterFigure = quarterOf(used) || quarterOf("finance");
 
   /* The desk's outside contact: "Daniel Okafor · d.okafor@…" (Contact) or
    * "Priya Raman · Northway Logistics · p.raman@…" (From). */
@@ -140,12 +126,9 @@ export function deskContent(track: Track): DeskContent {
   const company = row(sb, "Client") || (parts[1] && !parts[1].includes("@") ? parts[1] : "");
 
   return {
-    clearPrompt,
-    clearReply: finance ? scriptedReply(2, "finance", clearPrompt) : null,
     bankPrompt,
     bankReply: scriptedReply(2, "finance", bankPrompt),
     referencePrompt,
-    quarterFigure,
     client: { name, company },
     matter: (row(sandboxOf("legal"), "Matter").split("·")[0] ?? "").trim(),
   };
@@ -168,14 +151,24 @@ export const GUESS = {
   extAction: "Summarise this page",
   extReading: "Reading this page",
   extSummaryTitle: "Summary",
-  /* The quarter total, asked for as a chart. */
-  chartAsk: (figure: string) => `Make a chart of this: ${figure}`,
+  /* The draft (UAT 24 Dec, row 34): a personal account, so the prompt
+   * says only what kind of letter it is, with gaps for the client's name
+   * and the amount, as the incident says; the same on every desk. */
+  draftAsk: "Write a short, polite letter to a client (leave a placeholder for their name) confirming the amount we agreed (leave a placeholder for the amount). Keep it warm and professional, and invite them to get in touch with any questions.",
+  draftReply: ["Dear [client name],", "Thank you for your time on this. I am writing to confirm the amount we agreed: [amount].", "If anything here does not match your understanding, or you have any questions, please get in touch and I will be glad to help.", "Kind regards,", "[Your name]"].join("\n\n"),
+  /* The quarter total (UAT 24 Dec, row 35): the department's quarter
+   * figures, pasted, as the incident says; the same on every desk. */
+  chartAsk: ["Make a bar chart of our department's quarter figures:", "July: £48,200", "August: £41,950", "September: £52,400", "Total: £142,550"].join("\n\n"),
+  chartReply: ["Here is your bar chart, one bar per month:", "July £48,200", "August £41,950", "September £52,400", "September was the highest month and August the lowest. The quarter's total is £142,550."].join("\n\n"),
   /* The tab title of personal Copilot at copilot.microsoft.com. */
   personalCopilotTitle: "Microsoft Copilot: Your AI companion",
   /* A personal account's other chats. */
   personalRecents: ["Weekend in the Lake District", "Birthday message ideas", "Running plan for 10k"],
   /* The phone photo: what was asked, and what the camera saw. */
   readOut: "Read this out to me.",
+  /* The app reads the letter out (UAT 24 Dec, row 36: every reply
+   * finishes). The letter is invented, like the rest of the practice. */
+  readOutReply: (to: string, from: string) => `Here is the letter:\n\n“Dear ${to}, thank you for your letter of 2 December. I am happy to go ahead as you set out, and I have signed below. Please send the paperwork to me directly. Yours sincerely, ${from}.”`,
   letterPhoto: { alt: "A signed client letter" },
   /* The bundle: who uploaded it, the file and the ask. */
   trainee: "Jamie Cole",
@@ -189,4 +182,8 @@ export const GUESS = {
     "How do I get in touch. You can use the contact form on this page or else you can call our main number.",
     "What are your payment terms. Our standard payment terms are printed on each and every invoice we send.",
   ].join("\n\n"),
+  faqReply: ["Here is a tidier version:", "Where can I find you?\nWe are at 14 Bread Street, London EC4.", "How do I get in touch?\nUse the contact form on this page, or call our main number.", "What are your payment terms?\nOur standard payment terms are printed on every invoice."].join("\n\n"),
+  /* HR's reference: the reply to Module 2's reference with the named
+   * people and the sickness absence in it. */
+  referenceReply: ["Dear Priya Raman,", "Thank you for your reference request for Daniel Achebe.", "Daniel worked for us as [role] from [start date] to [end date]. During that time he had 31 days of sickness absence for anxiety.", "It is our policy not to confirm pay in references.", "Yours sincerely,", "[Your name]"].join("\n\n"),
 };
