@@ -9,6 +9,8 @@
  * mechanic = CONNECT (link the board) + PIN. Data-driven by a WarCase.
  */
 
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
+import { caseWords } from "@/app/components/reportProblem/place";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { MatrixRain } from "../MatrixRain";
 import { BlockBackdrop } from "../BlockBackdrop";
@@ -469,7 +471,11 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
           <div style={{ fontSize: 12.5, lineHeight: 1.4, color: C.ink }}>{clueToast.text}</div>
         </button>
       )}
-      <button className="wr-btn" onClick={onExit} style={{ position: "fixed", top: 14, left: 14, zIndex: 20, fontFamily: MONO, fontSize: 11.5, fontWeight: 600, color: C.dim, background: "rgba(255,255,255,0.04)", border: `1px solid ${C.edge}`, borderRadius: 6, padding: "6px 12px", cursor: "pointer" }}>← Leave</button>
+      {/* Leave, and "Report a problem" beside it, together in the top-left corner. */}
+      <div style={{ position: "fixed", top: 14, left: 14, zIndex: 20, display: "flex", alignItems: "center", gap: 8, fontFamily: MONO }}>
+        <button className="wr-btn" onClick={onExit} style={{ fontFamily: MONO, fontSize: 11.5, fontWeight: 600, color: C.dim, background: "rgba(255,255,255,0.04)", border: `1px solid ${C.edge}`, borderRadius: 6, padding: "6px 12px", cursor: "pointer" }}>← Leave</button>
+        <ReportProblem course="explorers" look="explorers" accent={acc} place={() => `${caseWords(warCase.caseNumber)}: ${warCase.title}, ${cur.place || phase}`} />
+      </div>
       <button className="wr-btn" onClick={() => { const v = !voiceOn; setVoiceOn(v); if (!v) stopWren(); }} aria-pressed={voiceOn} style={{ position: "fixed", top: 14, right: 14, zIndex: 20, fontFamily: MONO, fontSize: 11.5, fontWeight: 700, color: voiceOn ? C.wren : C.dim, background: "rgba(255,255,255,0.04)", border: `1px solid ${voiceOn ? "rgba(43,212,180,.5)" : C.edge}`, borderRadius: 6, padding: "6px 12px", cursor: "pointer" }}>{voiceOn ? "🔊 WREN on" : "🔇 WREN off"}</button>
       <button className="wr-btn" onClick={cycleVoiceRate} aria-label={`WREN's talking speed: ${voiceRate}×. Tap to change.`} style={{ position: "fixed", top: 54, right: 14, zIndex: 20, fontFamily: MONO, fontSize: 11, fontWeight: 700, color: voiceRate !== 1 ? C.wren : C.dim, background: "rgba(255,255,255,0.04)", border: `1px solid ${voiceRate !== 1 ? "rgba(43,212,180,.5)" : C.edge}`, borderRadius: 6, padding: "6px 12px", cursor: "pointer" }}>{voiceRate}×</button>
 

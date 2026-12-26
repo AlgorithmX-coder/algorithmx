@@ -15,6 +15,7 @@ import { ALL_MODULES } from "../../syllabus";
 import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { JOBS, PASS_MARK, finalSeed, lessonHref, type LessonRef } from "./finalData";
 import { markAll, type JobMark } from "./finalChecks";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { FINAL_PC, FKEY, addEvent, attemptOf, clearMorning, clockOf, finalOffice, keepBest, loadBest, loadEvents, loadRun, newRun, saveBest, saveEvents, saveRun, type Attempt, type Run } from "./finalScore";
 
 /* The final task, "Monday morning at the desk". No steps: Daniel's email
@@ -140,6 +141,9 @@ export default function FinalTask() {
           <span className="dr2f-top-name">The final task: Monday morning at the desk</span>
         </div>
         {ready && run.phase === "work" && <span className="dr2f-top-try">Attempt {run.attempt}</span>}
+        <span style={{ marginLeft: ready && run.phase === "work" ? 0 : "auto", flex: "none" }}>
+          <ReportProblem course="desk-ready" look="desk" place={() => `The final task, ${ready ? (run.phase === "work" ? `attempt ${run.attempt}` : run.phase === "score" ? "the scorecard" : "the start") : "opening"}`} />
+        </span>
       </header>
       {ready && run.phase === "brief" && <Start run={run} best={best} onStart={begin} />}
       {ready && run.phase === "work" && mount > 0 && <Work key={`${run.attempt}-${mount}`} run={run} first={seedFirst} update={update} onFinish={onFinish} />}

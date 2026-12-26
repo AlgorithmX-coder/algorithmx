@@ -5204,6 +5204,7 @@ function LessonPlayerInner({ userName, moduleId, childName }: { userName: string
             currentScreen={screen}
             totalScreens={19}
             xpEarned={lessonXp}
+            report={{ place: () => `Week ${CURRENT_WEEK}, screen ${screen + 1} of 19 (first lesson player)` }}
           />
 
           {/* Inventory bar - earn-tracking strip below the HUD. The

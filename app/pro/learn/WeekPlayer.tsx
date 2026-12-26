@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./tokens";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import LessonPlayer from "./LessonPlayer";
 import { useResumePoint } from "@/app/lib/useResumePoint";
 import { fetchProgressWithRetry, importLegacyDone } from "./legacyDone";
@@ -460,10 +461,13 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
             <span style={{ fontFamily: T.display, fontWeight: 700, fontSize: 16, letterSpacing: "0.07em", color: T.ink }}>CYBER PRO</span>
             <span style={{ fontFamily: T.mono, fontSize: 11, color: T.muted }}>{week.weekLabel}</span>
           </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <ReportProblem course="pro" look="pro" accent={T.primary} place={() => `${week.weekLabel}: ${week.title}, the list of topics`} />
           <a href="/pro/course" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: T.mono, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", color: T.muted, textDecoration: "none" }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
             All modules
           </a>
+          </div>
         </header>
 
         <main style={{ marginTop: 34 }}>
