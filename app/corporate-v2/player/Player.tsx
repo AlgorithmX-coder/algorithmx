@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { libraryModuleLabel } from "./moduleLabel";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { libraryModule, moduleNotes } from "@/app/ai-fluent/library/catalogue";
 import { earlierNoteTitles } from "@/app/ai-fluent/library/earlierCourse";
 import { certificateReady, COMPLETES_LINE, endsCourse, libraryCompletion, resultStamp } from "./completion";
@@ -947,7 +948,12 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       exitHref={exit}
       coach={coach}
       resizable
-      actions={actions}
+      actions={
+        <>
+          {actions}
+          <ReportProblem course={course} look="workplace" buttonClass="cv2-topbtn" place={() => `${manifest.title}: ${where} (screen ${cur + 1} of ${screens.length})`} />
+        </>
+      }
       overlay={overlay}
     >
       <div className="cvp-screen" key={cur} ref={aiSummary ? learnRoot : undefined}>

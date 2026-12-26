@@ -5,6 +5,7 @@ import { getProgressionState, getRank, RANKS } from "@/app/lib/progression";
 import { CyberIconOrEmoji } from "@/app/components/CyberIcon";
 import AnimatedCounter from "@/app/components/AnimatedCounter";
 import type { CaseMeta } from "@/app/lib/caseTitles";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 
 export interface LessonHUDProps {
   /** Optional - legacy single-character name (unused now, both heroes are shown). */
@@ -24,6 +25,9 @@ export interface LessonHUDProps {
   accent?: string;
   /** The way back to the mission map (LessonHomeButton), at the right end. */
   homeSlot?: ReactNode;
+  /** "Report a problem" beside the sound button; `place` names the screen
+   * when the child sends. `lifted` keeps it above the narration guard. */
+  report?: { place: () => string; lifted?: boolean } | null;
 }
 
 /** "#ff3cb4" → "255, 60, 180" (for rgba tints). Falls back to cyan. */
@@ -47,6 +51,7 @@ export default function LessonHUD({
   muted = false,
   accent,
   homeSlot,
+  report,
 }: LessonHUDProps) {
   const accRGB = hexToRgb(accent);
   const [totalXP, setTotalXP] = useState<number>(0);
@@ -352,6 +357,7 @@ export default function LessonHUD({
         >
           <AnimatedCounter value={xpEarned} prefix="+" suffix=" XP" />
         </div>
+        {report && <ReportProblem course="heroes" look="heroes" accent={accent} compact="always" lifted={report.lifted} place={report.place} />}
         {onMuteToggle && (
           <button
             type="button"

@@ -16,6 +16,7 @@ import { moduleOfTopic } from "./quizPool";
 import type { TopicSave, TutorMsg } from "./proSave";
 import SaveTopicButton from "./SaveTopicButton";
 import { isSaveableTopicId } from "./savedTopics";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import type { SavedTopicsState } from "./useSavedTopics";
 import {
   FIVE_CONTROLS,
@@ -875,6 +876,13 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
                   <ListIcon />Contents
                 </button>
               )}
+              <ReportProblem
+                course="pro"
+                look="pro"
+                buttonClass="pro-head-btn"
+                accent={T.primary}
+                place={() => `${lesson.weekLabel}${embedded ? `, topic ${(topicIndex as number) + 1} of ${topicCount}` : ""}${lesson.title ? ` (${lesson.title})` : ""}, ${phase}${phase === "learn" ? ` ${learnIdx + 1} of ${lesson.learn.length}` : ""}`}
+              />
               {/* a full page load: the place is already saved on every change
                   (onSave runs in a layout effect), and the shared save sends it
                   once more as the page hides */}

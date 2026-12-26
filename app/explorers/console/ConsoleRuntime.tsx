@@ -8,6 +8,8 @@
  * a genuinely different game. Data-driven by a ConsoleCase (see console/case11.ts).
  */
 
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
+import { caseWords } from "@/app/components/reportProblem/place";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { HubStarfield, HubEnergy } from "./HubField";
 import { playWren, primeAudio, setVoiceRate, stopWren, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "../engine/audio";
@@ -442,7 +444,11 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
       </button>
       </QaOnly>
       <CaseJournal entries={journal} accent={acc} caseTitle={consoleCase.title} />
-      <button className="cn-btn" onClick={onExit} style={{ position: "fixed", top: 14, left: 14, zIndex: 20, fontFamily: MONO, fontSize: 11.5, fontWeight: 600, color: C.dim, background: "rgba(0,0,0,0.5)", border: `1px solid ${C.edge}`, borderRadius: R.btn, padding: "6px 12px", cursor: "pointer" }}>&lt; Leave</button>
+      {/* Leave, and "Report a problem" beside it, together in the top-left corner. */}
+      <div style={{ position: "fixed", top: 14, left: 14, zIndex: 20, display: "flex", alignItems: "center", gap: 8, fontFamily: MONO }}>
+        <button className="cn-btn" onClick={onExit} style={{ fontFamily: MONO, fontSize: 11.5, fontWeight: 600, color: C.dim, background: "rgba(0,0,0,0.5)", border: `1px solid ${C.edge}`, borderRadius: R.btn, padding: "6px 12px", cursor: "pointer" }}>&lt; Leave</button>
+        <ReportProblem course="explorers" look="explorers" accent={acc} place={() => `${caseWords(consoleCase.caseNumber)}: ${consoleCase.title}, ${cur.place || phase}`} />
+      </div>
       <button className="cn-btn" onClick={() => { const v = !voiceOn; setVoiceOn(v); if (!v) stopWren(); }} aria-pressed={voiceOn} style={{ position: "fixed", top: 14, right: 14, zIndex: 20, fontFamily: MONO, fontSize: 11.5, fontWeight: 700, color: voiceOn ? C.wren : C.dim, background: "rgba(0,0,0,0.5)", border: `1px solid ${voiceOn ? "rgba(43,212,180,.5)" : C.edge}`, borderRadius: R.btn, padding: "6px 12px", cursor: "pointer" }}>{voiceOn ? "🔊 WREN on" : "🔇 WREN off"}</button>
       <button className="cn-btn" onClick={cycleVoiceRate} aria-label={`WREN's talking speed: ${voiceRate}×. Tap to change.`} style={{ position: "fixed", top: 54, right: 14, zIndex: 20, fontFamily: MONO, fontSize: 11, fontWeight: 700, color: voiceRate !== 1 ? C.wren : C.dim, background: "rgba(0,0,0,0.5)", border: `1px solid ${voiceRate !== 1 ? "rgba(43,212,180,.5)" : C.edge}`, borderRadius: R.btn, padding: "6px 12px", cursor: "pointer" }}>{voiceRate}×</button>
 
