@@ -404,6 +404,18 @@ export default async function ClassPage({
                       read as a broken product rather than as a different
                       shape of course. */}
                   {klass.tracksWeeks && <ClassStrip pupil={p} weeksCount={klass.weeksCount} />}
+                  {/* Cyber Pro's optional module Extensions this learner has
+                      finished. They never count in the topics above or the
+                      certificate, so they are shown on their own. */}
+                  {p.pro && p.pro.extensions.length > 0 && (
+                    <span className="sp-chips" data-pro-ext="" aria-label="Optional extensions finished">
+                      {p.pro.extensions.map((n) => (
+                        <span key={n} className="sp-chip" data-kind="ext" title={`Finished the optional Module ${n} Extension`}>
+                          Module {n} extension done
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   <small>
                     {klass.tracksWeeks && p.currentWeek !== null ? `Week ${p.currentWeek}` : ""}
                     {p.lastSeen ? `${klass.tracksWeeks && p.currentWeek !== null ? " · " : ""}last worked ${WHEN(p.lastSeen)}` : ""}

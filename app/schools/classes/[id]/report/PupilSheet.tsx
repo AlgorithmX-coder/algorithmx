@@ -85,6 +85,10 @@ export default function PupilSheet({
               <b>{pupil.pro?.modules ?? 0}</b>
               <span>modules started</span>
             </div>
+            <div className="num">
+              <b>{pupil.pro?.extensions.length ?? 0}</b>
+              <span>{pupil.pro?.extensions.length ? `optional extensions finished (Module ${pupil.pro.extensions.join(", ")})` : "optional extensions finished"}</span>
+            </div>
           </>
         ) : (
           <>
@@ -138,7 +142,7 @@ export default function PupilSheet({
 
       <div className="notes">
         {isPro ? (
-          <p>Cyber Pro is taught in topics rather than weeks, so this report counts topics finished and modules started.</p>
+          <p>Cyber Pro is taught in topics rather than weeks, so this report counts topics finished and modules started. Extensions are the optional challenge after a module; they are not counted in topics or towards the certificate.</p>
         ) : (
           <p>
             A week counts as finished when the {w.person} completes its last activity. The furthest

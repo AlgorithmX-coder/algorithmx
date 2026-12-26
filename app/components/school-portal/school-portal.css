@@ -144,6 +144,8 @@
 .sp-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--line2); font: 600 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--body); white-space: nowrap; }
 .sp-chip[data-kind="ended"] { color: var(--faint); background: #eef1f5; }
 .sp-chip[data-kind="trial"] { color: #7a3a0f; background: #fff4e2; border-color: rgba(184, 115, 10, 0.45); }
+.sp-chip[data-kind="ext"] { min-height: 26px; padding: 0 10px; font-size: 10px; color: #0b4d2d; background: #eefaf3; border-color: rgba(14, 122, 69, 0.3); }
+.sp-row .where .sp-chips { margin-top: 2px; }
 /* what a page offers, opposite its title */
 .sp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 /* one of a few views of the same thing */

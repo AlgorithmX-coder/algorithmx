@@ -1,0 +1,767 @@
+"use client";
+
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import "./extension.css";
+import StuckHelp from "./StuckHelp";
+import AskTutor from "./AskTutor";
+import { KindChip } from "./stageKinds";
+import { extensionStage, extensionTeaching } from "./askTutorContext";
+import { fetchProgressWithRetry, importLegacyDone } from "./legacyDone";
+import { proDoneSync } from "./topicDoneSync";
+import { moduleTopicIds, PRO_MODULE_COUNT } from "./proCourse";
+import { unitForModuleN } from "./proSave";
+import { downloadOnePagerPdf } from "./extensionPdf";
+import { useResumePoint } from "@/app/lib/useResumePoint";
+import { extensionFor, moduleHref } from "../extensions";
+import type { ControlKind, ExtensionManifest, ExtensionTask } from "../extensions/types";
+
+type Of<K extends ExtensionTask["kind"]> = Extract<ExtensionTask, { kind: K }>;
+type RateTask = Of<"rate">;
+type RegisterTask = Of<"register">;
+type TreatTask = Of<"treat">;
+type ChainTask = Of<"chain">;
+type WriteTask = Of<"write">;
+import {
+  buildOnePager,
+  emptyAnswer,
+  emptyExtensionSave,
+  extensionResumeLabel,
+  isExtensionFinished,
+  levelFor,
+  markChain,
+  markRate,
+  markRegister,
+  markTreat,
+  markWrite,
+  parseExtensionSave,
+  riskSentence,
+  type ChainAnswer,
+  type ExtensionSave,
+  type RateAnswer,
+  type RegisterAnswer,
+  type TreatAnswer,
+  type WriteAnswer,
+} from "../extensions/marking";
+
+/* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
+ * five tasks opened in order (each checked by extensions/marking.ts, each
+ * with the "Stuck?" help and "Ask the tutor"), then the one-pager built from
+ * the learner's own answers, which they can download as a PDF or print.
+ *
+ * It opens once its module is finished (the same finished topics the module
+ * page reads: the account, plus any still on their way to it) and never
+ * blocks the next module. The place is saved to the account as they go
+ * (ResumePoint course "pro", unit "module-NN-ext") and kept after finishing,
+ * so the one-pager can be opened again. Finishing is recorded through
+ * /api/pro/extension, never as a topic: readiness and the certificate do not
+ * move. Styles: extension.css, prefix pxt. */
+
+const ArrowR = ({ s = 16 }: { s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+const ArrowL = ({ s = 13 }: { s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>;
+const Tick = ({ s = 14 }: { s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>;
+
+const KIND_WORD: Record<ControlKind, string> = { preventive: "Preventive", detective: "Detective", corrective: "Corrective" };
+const KINDS: ControlKind[] = ["preventive", "detective", "corrective"];
+
+function band(x: number, y: number): "low" | "mid" | "high" {
+  const { score } = levelFor({ x, y });
+  return score >= 6 ? "high" : score >= 3 ? "mid" : "low";
+}
+
+/* ---------- task bodies ---------- */
+
+function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: RateAnswer; set: (a: RateAnswer) => void; locked: boolean; checked: boolean }) {
+  const res = checked ? markRate(task, ans) : null;
+  return (
+    <div className="pxt-lab" data-locked={locked ? "" : undefined}>
+      <p className="pxt-lk">Impact if each is lost &middot; low, medium or high</p>
+      <table className="pxt-rate">
+        <thead>
+          <tr>
+            <th scope="col">Asset</th>
+            {task.cols.map((c) => <th key={c.id} scope="col"><span className="pxt-colfull">{c.label}</span><span className="pxt-colshort" aria-hidden="true">{c.short}</span></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {task.rows.map((r) => {
+            const row = res?.rows[r.id];
+            return (
+              <Fragment key={r.id}>
+                <tr>
+                  <th scope="row" style={{ textAlign: "left", textTransform: "none", letterSpacing: 0, fontFamily: "inherit" }}>
+                    <span className="pxt-rate-name">{r.label}</span>
+                    {r.detail && <span className="pxt-rate-detail">{r.detail}</span>}
+                  </th>
+                  {task.cols.map((c) => {
+                    const v = ans[r.id]?.[c.id] ?? null;
+                    return (
+                      <td key={c.id}>
+                        <span className="pxt-rate-cl" aria-hidden="true">{c.label}</span>
+                        <div className="pxt-seg" role="group" aria-label={`${r.label}: ${c.label}`} data-mark={row ? row.cells[c.id] : undefined}>
+                          {task.scale.map((s, si) => (
+                            <button key={s} type="button" disabled={locked} aria-pressed={v === si} aria-label={s} title={s}
+                              onClick={() => set({ ...ans, [r.id]: { ...ans[r.id], [c.id]: si } })}>{s[0]}</button>
+                          ))}
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+                {row && (
+                  <tr>
+                    <td colSpan={task.cols.length + 1} style={{ textAlign: "left" }}>
+                      <p className="pxt-fb" data-mark={row.mark}>
+                        {row.mark === "right" ? "Spot on. " : row.mark === "near" ? "Close enough. " : row.problem === "dominant" ? "The pillar that matters most here should be High." : row.problem === "flat" ? "If everything is High, nothing stands out. Which pillar matters most?" : "At least one rating is unset or two steps out."}
+                        {row.mark !== "off" && <span>{r.why}</span>}
+                      </p>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="pxt-small" style={{ margin: "6px 0 0" }}>L = low, M = medium, H = high. One step either way counts as close enough.</p>
+    </div>
+  );
+}
+
+function RegisterBody({ task, ans, set, locked, checked }: { task: RegisterTask; ans: RegisterAnswer; set: (a: RegisterAnswer) => void; locked: boolean; checked: boolean }) {
+  const res = checked ? markRegister(task, ans) : null;
+  const [picked, setPicked] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const place = (id: string, p: { x: number; y: number } | null) => { set({ ...ans, place: { ...ans.place, [id]: p } }); setPicked(null); };
+  const chipText = (id: string) => {
+    const it = task.items.find((i) => i.id === id)!;
+    const picks = ans.picks[id];
+    const composed = task.slots.every((s) => picks?.[s.id]);
+    return composed ? riskSentence(task, id, picks) : `${it.lead}...`;
+  };
+  const chip = (id: string) => {
+    const it = task.items.find((i) => i.id === id)!;
+    const mark = res ? (res.items[id].place === "none" ? undefined : !res.items[id].topExact ? "off" : res.items[id].place) : undefined;
+    return (
+      <button key={id} type="button" className="pxt-chip" draggable={!locked} disabled={locked}
+        data-picked={picked === id ? "" : undefined} data-mark={mark}
+        aria-pressed={picked === id}
+        aria-label={`${it.code}: ${chipText(id)}${picked === id ? " (picked up: now choose a square)" : ""}`}
+        onClick={() => {
+          /* With another risk picked up, a tap on a risk already in a square
+             drops the picked one into that square too. */
+          const at = ans.place[id];
+          if (picked && picked !== id && at) { place(picked, at); return; }
+          setPicked((p) => (p === id ? null : id));
+        }}
+        onDragStart={(e) => { e.dataTransfer.setData("text/plain", id); e.dataTransfer.effectAllowed = "move"; setPicked(id); }}
+        onDragEnd={() => setOver(null)}>
+        <b>{it.code}</b><span className="pxt-chip-full">{chipText(id)}</span><span className="pxt-chip-short" aria-hidden="true">{it.lead}</span>
+      </button>
+    );
+  };
+  const unplaced = task.items.filter((i) => !ans.place[i.id]).map((i) => i.id);
+  const onDrop = (e: React.DragEvent, p: { x: number; y: number } | null) => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData("text/plain") || picked;
+    setOver(null);
+    if (id && task.items.some((i) => i.id === id)) place(id, p);
+  };
+
+  return (
+    <>
+      <div className="pxt-lab" data-locked={locked ? "" : undefined}>
+        <p className="pxt-lk">Write each risk &middot; threat + weakness + asset</p>
+        <div className="pxt-compose">
+          {task.items.map((it) => {
+            const r = res?.items[it.id];
+            return (
+              <div key={it.id} className="pxt-risk" data-mark={r ? (r.composed ? "right" : "off") : undefined}>
+                <div className="pxt-risk-h"><span className="pxt-code">{it.code}</span>Threat: {it.lead}</div>
+                <div className="pxt-selects">
+                  {task.slots.map((s) => (
+                    <label key={s.id}>
+                      {s.label}
+                      <select value={ans.picks[it.id]?.[s.id] ?? ""} disabled={locked} data-mark={r ? (r.slots[s.id] ? "right" : "off") : undefined}
+                        onChange={(e) => set({ ...ans, picks: { ...ans.picks, [it.id]: { ...ans.picks[it.id], [s.id]: e.target.value || null } } })}>
+                        <option value="">Choose...</option>
+                        {s.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                {task.slots.every((s) => ans.picks[it.id]?.[s.id]) && <p className="pxt-sentence">{riskSentence(task, it.id, ans.picks[it.id])}</p>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="pxt-lab" data-locked={locked ? "" : undefined}>
+        <p className="pxt-lk">Risk grid &middot; drag each risk into a square, or tap a risk then a square</p>
+        <div className="pxt-rg">
+          {[2, 1, 0].map((y) => (
+            <Fragment key={y}>
+              <span className="pxt-rg-yl">{task.grid.y[y]}{y === 2 ? " impact" : ""}</span>
+              {[0, 1, 2].map((x) => {
+                const key = `${x}-${y}`;
+                const here = task.items.filter((i) => ans.place[i.id]?.x === x && ans.place[i.id]?.y === y).map((i) => i.id);
+                return (
+                  <div key={key} className="pxt-cell" data-band={band(x, y)} data-target={picked && !locked ? "" : undefined} data-over={over === key ? "" : undefined}
+                    onDragOver={(e) => { if (locked) return; e.preventDefault(); setOver(key); }}
+                    onDragLeave={() => setOver((o) => (o === key ? null : o))}
+                    onDrop={(e) => { if (!locked) onDrop(e, { x, y }); }}>
+                    <button type="button" className="pxt-drop" disabled={locked || !picked} tabIndex={picked ? 0 : -1}
+                      aria-label={`Place in ${task.grid.x[x]}, ${task.grid.y[y]} impact`}
+                      onClick={() => { if (picked) place(picked, { x, y }); }} />
+                    {here.map(chip)}
+                    {picked && !locked && here.length === 0 && <span className="pxt-drop-hint" aria-hidden="true">place here</span>}
+                  </div>
+                );
+              })}
+            </Fragment>
+          ))}
+          <span />
+          {task.grid.x.map((l) => <span key={l} className="pxt-rg-xl">{l}</span>)}
+        </div>
+        <div className="pxt-axis">{task.grid.xAxis} &rarr;</div>
+        <div className="pxt-tray" aria-label="Risks not yet on the grid"
+          onDragOver={(e) => { if (!locked) e.preventDefault(); }}
+          onDrop={(e) => { if (!locked) onDrop(e, null); }}>
+          {unplaced.map(chip)}
+          {unplaced.length === 0 && !locked && (
+            picked
+              ? <button type="button" className="pxt-link" style={{ marginTop: 0 }} onClick={() => place(picked, null)}>Take it off the grid</button>
+              : <span className="pxt-tray-empty">All four are on the grid. Tap one to move it.</span>
+          )}
+        </div>
+      </div>
+
+      {res && (
+        <div className="pxt-lab">
+          <p className="pxt-lk">Your register, checked</p>
+          {task.items.map((it) => {
+            const r = res.items[it.id];
+            const ok = r.composed && (r.place === "right" || r.place === "near") && r.topExact;
+            return (
+              <p key={it.id} className="pxt-fb" data-mark={ok ? (r.place === "right" ? "right" : "near") : "off"}>
+                <b className="pxt-code" style={{ marginRight: 6 }}>{it.code}</b>
+                {!r.composed ? "That weakness or asset does not fit this threat. Check the site notes."
+                  : r.place === "none" ? "Not on the grid yet."
+                  : r.place === "off" ? "More than one square out. Ask how easy it is to reach, and what it reaches."
+                  : !r.topExact ? "This is your top risk, so it needs its exact square: the easiest to reach and the worst if it happens."
+                  : r.place === "right" ? "Spot on. " : "Near: one square out, which counts. "}
+                {ok && <span>{it.why}</span>}
+              </p>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
+function TreatBody({ task, reg, regAns, ans, set, locked, checked }: { task: TreatTask; reg: RegisterTask | null; regAns: RegisterAnswer | null; ans: TreatAnswer; set: (a: TreatAnswer) => void; locked: boolean; checked: boolean }) {
+  const res = checked ? markTreat(task, ans) : null;
+  return (
+    <div className="pxt-treat">
+      {task.items.map((it) => {
+        const a = ans[it.id] ?? { treatment: null, ticked: [], tags: {} };
+        const ri = reg?.items.find((x) => x.id === it.id);
+        const r = res?.items[it.id];
+        const setItem = (next: Partial<typeof a>) => set({ ...ans, [it.id]: { ...a, ...next } });
+        const layers = it.controls.filter((c) => a.ticked.includes(c.id) && a.tags[c.id]).length;
+        return (
+          <div key={it.id} className="pxt-lab" data-locked={locked ? "" : undefined} style={{ marginTop: 0 }}>
+            <div className="pxt-risk-h" style={{ marginBottom: 10 }}>
+              <span className="pxt-code">{ri?.code}</span>
+              <span>{reg && ri ? riskSentence(reg, ri.id, regAns?.picks[ri.id]) : it.id}</span>
+            </div>
+            <div className="pxt-seg" role="group" aria-label={`Treatment for ${ri?.code ?? it.id}`} data-mark={r ? (r.treatment ? "right" : "off") : undefined}>
+              {task.treatments.map((t) => (
+                <button key={t.id} type="button" disabled={locked} aria-pressed={a.treatment === t.id} style={{ padding: "7px 12px" }}
+                  onClick={() => setItem({ treatment: t.id })}>{t.label}</button>
+              ))}
+            </div>
+            <ul className="pxt-controls" aria-label="Controls">
+              {it.controls.map((c) => {
+                const on = a.ticked.includes(c.id);
+                const bad = r && (r.misfits.includes(c.id) || r.wrongTags.includes(c.id) || r.untagged.includes(c.id));
+                return (
+                  <li key={c.id} className="pxt-control" data-on={on ? "" : undefined} data-mark={bad ? "off" : undefined}>
+                    <label>
+                      <input type="checkbox" checked={on} disabled={locked}
+                        onChange={(e) => {
+                          const ticked = e.target.checked ? [...a.ticked, c.id] : a.ticked.filter((x) => x !== c.id);
+                          const tags = { ...a.tags };
+                          if (!e.target.checked) delete tags[c.id];
+                          setItem({ ticked, tags });
+                        }} />
+                      <span>{c.label}</span>
+                    </label>
+                    {on && (
+                      <div className="pxt-seg" role="group" aria-label={`What kind of control: ${c.label}`}>
+                        {KINDS.map((k) => (
+                          <button key={k} type="button" disabled={locked} aria-pressed={a.tags[c.id] === k}
+                            onClick={() => setItem({ tags: { ...a.tags, [c.id]: k } })}>{KIND_WORD[k]}</button>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="pxt-layers" data-ok={layers >= it.minLayers ? "" : undefined}>
+              {layers} {layers === 1 ? "layer" : "layers"} chosen &middot; {it.minLayers === 1 ? "at least 1 needed" : `at least ${it.minLayers} needed: defence in depth`}
+            </div>
+            {r && (
+              <div style={{ marginTop: 8 }}>
+                {!r.treatment && a.treatment && <p className="pxt-fb" data-mark="off">{it.notes?.[a.treatment] ?? task.treatments.find((t) => t.id === a.treatment)?.note}</p>}
+                {!a.treatment && <p className="pxt-fb" data-mark="off">Pick a treatment.</p>}
+                {r.misfits.map((id) => <p key={id} className="pxt-fb" data-mark="off">{it.controls.find((c) => c.id === id)?.note}</p>)}
+                {r.wrongTags.length > 0 && <p className="pxt-fb" data-mark="off">Check the tag on: {r.wrongTags.map((id) => it.controls.find((c) => c.id === id)?.label).join("; ")}. Does it stop the attack, spot it, or fix things afterwards?</p>}
+                {r.untagged.length > 0 && <p className="pxt-fb" data-mark="off">Tag every control you ticked.</p>}
+                {a.ticked.length === 0 && <p className="pxt-fb" data-mark="off">Tick at least one control.</p>}
+                {!r.enough && r.misfits.length === 0 && r.wrongTags.length === 0 && r.untagged.length === 0 && a.ticked.length > 0 && <p className="pxt-fb" data-mark="off">This risk needs at least {it.minLayers} layers, so one failing control does not leave it open.</p>}
+                {r.ok && <p className="pxt-fb" data-mark="right">Good. <span>{a.treatment && (it.notes?.[a.treatment] ?? task.treatments.find((t) => t.id === a.treatment)?.note)}</span></p>}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ChainBody({ task, ans, set, locked, checked }: { task: ChainTask; ans: ChainAnswer; set: (a: ChainAnswer) => void; locked: boolean; checked: boolean }) {
+  const res = checked ? markChain(task, ans) : null;
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= ans.order.length) return;
+    const order = [...ans.order];
+    [order[i], order[j]] = [order[j], order[i]];
+    set({ ...ans, order });
+  };
+  return (
+    <>
+      <div className="pxt-lab" data-locked={locked ? "" : undefined}>
+        <p className="pxt-lk">The easiest attack path &middot; first step at the top</p>
+        <ol className="pxt-order">
+          {ans.order.map((id, i) => {
+            const s = task.steps.find((x) => x.id === id);
+            return (
+              <li key={id} className="pxt-step" data-mark={res ? (res.positions[i] ? "right" : "off") : undefined}>
+                <span className="pxt-step-n">{i + 1}</span>
+                <span className="pxt-step-t">{s?.label}</span>
+                {!locked && (
+                  <span className="pxt-move">
+                    <button type="button" aria-label={`Move up: ${s?.label}`} disabled={i === 0} onClick={() => move(i, -1)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg></button>
+                    <button type="button" aria-label={`Move down: ${s?.label}`} disabled={i === ans.order.length - 1} onClick={() => move(i, 1)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {res && !res.orderOk && <p className="pxt-fb" data-mark="off">Not quite: the steps marked red are in the wrong place.</p>}
+      </div>
+      <div className="pxt-lab" data-locked={locked ? "" : undefined}>
+        <p className="pxt-q">{task.pick.question}</p>
+        <div className="pxt-picks" role="group" aria-label={task.pick.question}>
+          {task.pick.options.map((o) => {
+            const mine = ans.pick === o.id;
+            return (
+              <button key={o.id} type="button" className="pxt-pick" disabled={locked} aria-pressed={mine}
+                data-mark={res && mine ? (o.id === task.pick.answer ? "right" : "off") : undefined}
+                onClick={() => set({ ...ans, pick: o.id })}>{o.label}</button>
+            );
+          })}
+        </div>
+        {res && ans.pick && <p className="pxt-fb" data-mark={res.pickOk ? "right" : "off"}><span>{task.pick.options.find((o) => o.id === ans.pick)?.reason}</span></p>}
+      </div>
+    </>
+  );
+}
+
+function WriteBody({ task, ans, set, passed }: { task: WriteTask; ans: WriteAnswer; set: (a: WriteAnswer) => void; passed: boolean }) {
+  const res = markWrite(task, ans);
+  return (
+    <div className="pxt-lab pxt-write">
+      <p style={{ fontSize: 15.5, color: "var(--body)", lineHeight: 1.6, margin: "0 0 10px" }}>{task.prompt}</p>
+      <label htmlFor={`pxt-w-${task.id}`} className="sr-only">Your opening</label>
+      <textarea id={`pxt-w-${task.id}`} value={ans.text} rows={4} maxLength={1200} placeholder={task.placeholder}
+        onChange={(e) => set({ ...ans, text: e.target.value })} />
+      <div className="pxt-count" data-ok={res.longEnough && res.paragraph ? "" : undefined}>
+        {res.words} {res.words === 1 ? "word" : "words"} &middot; {!res.paragraph ? "write it as sentences, not a list" : res.longEnough ? "ready to compare" : `at least ${task.minWords} to compare`}
+      </div>
+      {(ans.compared || passed) && (
+        <>
+          <div className="pxt-model">
+            <div className="pxt-model-k">The model answer</div>
+            <p>{task.model}</p>
+          </div>
+          <ul className="pxt-checks" aria-label="How yours compares">
+            {task.checks.map((c) => (
+              <li key={c.id} data-met={res.checks[c.id] ? "" : undefined}><i aria-hidden="true">{res.checks[c.id] ? "\u2713" : "\u2022"}</i><span>{c.label}{res.checks[c.id] ? "" : ": worth adding"}</span></li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ---------- the player ---------- */
+
+type Gate = "loading" | "locked" | "open";
+
+export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: number; doneOnAccount: boolean }) {
+  const ext = extensionFor(moduleN) as ExtensionManifest;
+  const rp = useResumePoint<ExtensionSave>("pro", ext.unit);
+  const [save, setSave] = useState<ExtensionSave>(emptyExtensionSave);
+  const [loaded, setLoaded] = useState(false);
+  const [moduleDone, setModuleDone] = useState<boolean | null>(null);
+  const [recorded, setRecorded] = useState<"no" | "saving" | "yes" | "failed">(doneOnAccount ? "yes" : "no");
+  /* Tasks whose Check has been pressed since they were last changed, so feedback shows. */
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  /* Once finished, a task can be opened again to look back at it. */
+  const [review, setReview] = useState<number | null>(null);
+  const taskRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const doneRef = useRef<HTMLElement | null>(null);
+
+  // Is the module finished? The same finished topics as the module page: the
+  // account's, plus any finished here that are still on their way to it.
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      await importLegacyDone();
+      const progress = await fetchProgressWithRetry();
+      if (!live) return;
+      const sync = proDoneSync();
+      if (progress) sync.setAccount(progress.account);
+      const have = new Set([...(progress?.done ?? []), ...sync.pending(unitForModuleN(moduleN))]);
+      setModuleDone(moduleTopicIds(moduleN).every((id) => have.has(id)));
+    })();
+    return () => { live = false; };
+  }, [moduleN]);
+
+  // The saved place, once known.
+  useEffect(() => {
+    if (rp.status !== "ready" || loaded) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once, when the account save has arrived
+    setSave(rp.point ? parseExtensionSave(ext, rp.point.state) : emptyExtensionSave());
+    setLoaded(true);
+  }, [rp.status, rp.point, loaded, ext]);
+
+  const gate: Gate = !loaded || moduleDone === null ? "loading" : moduleDone || doneOnAccount ? "open" : "locked";
+
+  const saveRef = useRef(save);
+  useLayoutEffect(() => { saveRef.current = save; });
+  const commit = useCallback((next: ExtensionSave) => {
+    saveRef.current = next;
+    setSave(next);
+    rp.save(next, extensionResumeLabel(ext, next));
+  }, [rp, ext]);
+
+  const finished = isExtensionFinished(ext, save.passed);
+
+  // Record the finish on the account, once, retrying a failed write.
+  const posting = useRef(false);
+  const record = useCallback(async () => {
+    if (posting.current) return;
+    posting.current = true;
+    setRecorded("saving");
+    for (let i = 0; i < 3; i++) {
+      try {
+        const res = await fetch("/api/pro/extension", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ module: moduleN }) });
+        if (res.ok) { setRecorded("yes"); posting.current = false; return; }
+        if (res.status === 400 || res.status === 401 || res.status === 403) break;
+      } catch { /* try again */ }
+      await new Promise((r) => setTimeout(r, 900 * (i + 1)));
+    }
+    setRecorded("failed");
+    posting.current = false;
+  }, [moduleN]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sends the finish to the account once all tasks are passed
+    if (finished && gate === "open" && recorded === "no") void record();
+  }, [finished, gate, recorded, record]);
+
+  const answerFor = <A,>(task: ExtensionTask): A => (save.answers[task.id] as A | undefined) ?? (emptyAnswer(task) as A);
+  const setAnswer = (task: ExtensionTask, a: unknown) => {
+    setChecked((c) => (c[task.id] ? { ...c, [task.id]: false } : c));
+    commit({ ...saveRef.current, answers: { ...saveRef.current.answers, [task.id]: a } });
+  };
+
+  const scrollTo = (el: HTMLElement | null) => {
+    if (!el) return;
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  };
+
+  const check = (task: ExtensionTask, idx: number) => {
+    const a = save.answers[task.id] ?? emptyAnswer(task);
+    let ok = false;
+    if (task.kind === "rate") ok = markRate(task, a as RateAnswer).ok;
+    else if (task.kind === "register") ok = markRegister(task, a as RegisterAnswer).ok;
+    else if (task.kind === "treat") ok = markTreat(task, a as TreatAnswer).ok;
+    else if (task.kind === "chain") ok = markChain(task, a as ChainAnswer).ok;
+    else {
+      const w = { ...(a as WriteAnswer), compared: true };
+      commit({ ...saveRef.current, answers: { ...saveRef.current.answers, [task.id]: w }, passed: [...new Set([...saveRef.current.passed, task.id])] });
+      setChecked((c) => ({ ...c, [task.id]: true }));
+      if (isExtensionFinished(ext, [...save.passed, task.id])) scrollTo(doneRef.current);
+      return;
+    }
+    setChecked((c) => ({ ...c, [task.id]: true }));
+    if (ok) commit({ ...saveRef.current, passed: [...new Set([...saveRef.current.passed, task.id])], open: idx });
+  };
+
+  const openTask = (idx: number) => {
+    if (isExtensionFinished(ext, saveRef.current.passed)) { setReview((r) => (r === idx ? null : idx)); return; }
+    commit({ ...saveRef.current, open: idx });
+    scrollTo(taskRefs.current[ext.tasks[idx].id] ?? null);
+  };
+
+  const restart = () => {
+    setChecked({});
+    setConfirmRestart(false);
+    setReview(null);
+    commit(emptyExtensionSave());
+    window.scrollTo(0, 0);
+  };
+
+  const teaching = useMemo(() => extensionTeaching(ext), [ext]);
+  const sheet = useMemo(() => buildOnePager(ext, save.answers), [ext, save.answers]);
+  const next = moduleN < PRO_MODULE_COUNT ? moduleN + 1 : null;
+  const back = moduleHref(moduleN);
+  const passedCount = ext.tasks.filter((t) => save.passed.includes(t.id)).length;
+  /* The first task not yet passed is the furthest the learner can open. */
+  const frontier = ext.tasks.findIndex((t) => !save.passed.includes(t.id));
+  const reach = frontier === -1 ? ext.tasks.length - 1 : frontier;
+  const openIdx = finished ? review ?? -1 : Math.min(save.open, reach);
+
+  const header = (
+    <header className="pxt-head">
+      <div className="pxt-brand"><b>CYBER PRO</b><span>Module {moduleN} &middot; Extension</span></div>
+      <a className="pxt-back" href={back}><ArrowL />Back to Module {moduleN}</a>
+    </header>
+  );
+
+  if (gate === "loading") return <div className="pxt" aria-busy="true" />;
+
+  if (gate === "locked") {
+    return (
+      <div className="pxt">
+        <div className="pxt-shell">
+          {header}
+          <div className="pxt-lock" data-ext="locked">
+            <div className="pxt-eyebrow" style={{ margin: 0 }}><i />Extension &middot; optional</div>
+            <h1>{ext.title}</h1>
+            <p>This opens when you finish all {moduleTopicIds(moduleN).length} topics of Module {moduleN}. It puts everything from the module to work on one real-feeling job, and it is yours to keep.</p>
+            <a className="pxt-btn" href={back}>Go to Module {moduleN} <ArrowR /></a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pxt">
+      <div className="pxt-shell">
+        {header}
+
+        <div className="pxt-eyebrow"><i />Extension &middot; optional &middot; after Module {moduleN}</div>
+        <h1 className="pxt-h1">{ext.title}</h1>
+        <p className="pxt-intro">{ext.intro}</p>
+        <div className="pxt-meta">
+          <span><b>{ext.tasks.length} tasks</b></span><span className="pxt-sep" />
+          <span><b>~{ext.minutes} min</b></span><span className="pxt-sep" />
+          <KindChip kind="interactive" /><span className="pxt-opt">Optional</span><span className="pxt-sep pxt-sep-wide" />
+          <span>Not counted in readiness or the certificate</span>
+        </div>
+
+        <div className="pxt-grid">
+          <main>
+            <div className="pxt-brief">
+              <span className="pxt-av" aria-hidden="true">{ext.brief.initials}</span>
+              <div>
+                <div className="pxt-brief-k">The brief &middot; {ext.brief.from.toLowerCase()}</div>
+                <p>{ext.brief.quote}</p>
+                <p className="s">{ext.brief.note}</p>
+              </div>
+            </div>
+
+            <ol className="pxt-tasks">
+              {ext.tasks.map((t, i) => {
+                const passed = save.passed.includes(t.id);
+                const isOpen = i === openIdx;
+                const state = isOpen ? "open" : passed ? "done" : "todo";
+                const canOpen = finished ? true : !isOpen && i <= reach;
+                const locked = passed && t.kind !== "write";
+                const isChecked = !!checked[t.id] || passed;
+                const reg = t.kind === "treat" ? (ext.tasks.find((x) => x.id === t.from && x.kind === "register") as RegisterTask | undefined) ?? null : null;
+                const headInner = (
+                  <>
+                    <span className="pxt-dot">{passed ? <Tick /> : i + 1}</span>
+                    <span className="pxt-task-t">{i + 1} &middot; {t.title}</span>
+                    <span className="pxt-task-mn">~{t.minutes} min{passed ? " \u00b7 done" : ""}</span>
+                  </>
+                );
+                const res = isOpen && checked[t.id] && !passed ? false : null;
+                return (
+                  <li key={t.id} ref={(el) => { taskRefs.current[t.id] = el; }} className="pxt-task" data-state={state} data-task={t.id}>
+                    {canOpen ? <button type="button" className="pxt-task-h" onClick={() => openTask(i)} aria-label={`${passed ? "Review" : "Open"} task ${i + 1}: ${t.title}`}>{headInner}</button> : <div className="pxt-task-h">{headInner}</div>}
+                    <p className="pxt-task-p">{t.summary}</p>
+                    {isOpen && (
+                      <div className="pxt-body">
+                        {t.kind === "rate" && <RateBody task={t} ans={answerFor<RateAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
+                        {t.kind === "register" && <RegisterBody task={t} ans={answerFor<RegisterAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
+                        {t.kind === "treat" && <TreatBody task={t} reg={reg} regAns={reg ? answerFor<RegisterAnswer>(reg) : null} ans={answerFor<TreatAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
+                        {t.kind === "chain" && <ChainBody task={t} ans={answerFor<ChainAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
+                        {t.kind === "write" && <WriteBody task={t} ans={answerFor<WriteAnswer>(t)} set={(a) => setAnswer(t, a)} passed={passed} />}
+
+                        {res === false && (
+                          <div className="pxt-result" role="status">
+                            <div className="pxt-result-k">Not yet</div>
+                            Look at the lines marked above, change what you need, then check again. &ldquo;Stuck?&rdquo; below helps one step at a time.
+                          </div>
+                        )}
+                        {passed && !finished && i < ext.tasks.length - 1 && (
+                          <div className="pxt-result" data-ok="" role="status">
+                            <div className="pxt-result-k">Task {i + 1} done</div>
+                            {i + 1 < ext.tasks.length && <>Next: {ext.tasks[i + 1].title}.</>}
+                          </div>
+                        )}
+
+                        <div className="pxt-row">
+                          {!passed ? (
+                            <>
+                              <button type="button" className="pxt-btn" data-check={t.id}
+                                disabled={t.kind === "write" ? !(markWrite(t, answerFor<WriteAnswer>(t)).longEnough && markWrite(t, answerFor<WriteAnswer>(t)).paragraph) : false}
+                                onClick={() => check(t, i)}>
+                                {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : "Check my answer"} <ArrowR />
+                              </button>
+                              <span className="pxt-row-n">{progressLine(t, save.answers[t.id])}</span>
+                            </>
+                          ) : !finished && i < ext.tasks.length - 1 ? (
+                            <button type="button" className="pxt-btn" data-next="" onClick={() => openTask(i + 1)}>On to task {i + 2} <ArrowR /></button>
+                          ) : null}
+                        </div>
+
+                        {!passed && (
+                          <div className="pxt-help">
+                            <StuckHelp key={t.id} text={t.stuck} answer={t.stuck.answer} />
+                            <div className="pxt-help-row">
+                              <AskTutor lesson={{ title: `${ext.title} (Module ${moduleN} Extension)`, teaching }} stage={extensionStage(ext, i)} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </main>
+
+          <aside className="pxt-side" aria-label="Site notes and your progress">
+            <details className="pxt-notes" open>
+              <summary><span>{ext.notes.file}</span><span>{ext.notes.place}</span></summary>
+              <ul>
+                {ext.notes.items.map((n) => <li key={n.lead}><b>{n.lead}</b>{n.text.startsWith(":") ? "" : " "}{n.text}</li>)}
+              </ul>
+            </details>
+            <div className="pxt-card">
+              <div className="pxt-card-k">Your progress</div>
+              <div className="pxt-track" role="progressbar" aria-valuenow={passedCount} aria-valuemin={0} aria-valuemax={ext.tasks.length} aria-label="Tasks done"><i style={{ width: `${(passedCount / ext.tasks.length) * 100}%` }} /></div>
+              <p>{finished ? `All ${ext.tasks.length} tasks done.` : `Task ${Math.min(passedCount + 1, ext.tasks.length)} of ${ext.tasks.length}.`} Your place is saved as you go, so you can stop and pick up next time.</p>
+              {(passedCount > 0 || Object.keys(save.answers).length > 0) && (
+                !confirmRestart
+                  ? <button type="button" className="pxt-link" onClick={() => setConfirmRestart(true)}>Start this extension again</button>
+                  : <p style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>Clear your answers?
+                      <button type="button" className="pxt-link" style={{ marginTop: 0, color: "var(--red)" }} onClick={restart}>Yes, start again</button>
+                      <button type="button" className="pxt-link" style={{ marginTop: 0 }} onClick={() => setConfirmRestart(false)}>Cancel</button>
+                    </p>
+              )}
+            </div>
+            <div className="pxt-card">
+              <div className="pxt-card-k">Stuck? works the same as the labs</div>
+              <p>A nudge, then a stronger hint, then the worked answer with a one-line reason. Using them never blocks you finishing.</p>
+            </div>
+          </aside>
+        </div>
+
+        {finished && (
+          <section className="pxt-done" ref={doneRef} aria-labelledby="pxt-done-h" data-ext-done="">
+            <div className="pxt-done-k">Extension complete</div>
+            <h2 id="pxt-done-h">A one-page risk summary, written by you</h2>
+            <p>All {ext.tasks.length} tasks checked and your opening written. The page below is built from your own answers, ready to download or print. {ext.doneLine}</p>
+            <div className="pxt-sheet" data-sheet="">
+              <div>
+                <h3>{sheet.title}</h3>
+                <div className="pxt-sheet-s">{sheet.subtitle}</div>
+                <table>
+                  <thead><tr><th scope="col">Risk</th><th scope="col">Level</th><th scope="col">First action</th></tr></thead>
+                  <tbody>
+                    {sheet.rows.map((r) => (
+                      <tr key={r.code}><td>{r.risk}</td><td><span className="pxt-lvl" data-lvl={r.level}>{r.level}</span></td><td>{r.action}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <div className="pxt-ex"><b>Your opening (compared with the model)</b>{sheet.opening}</div>
+                <ol>{sheet.notes.map((n) => <li key={n}>{n}</li>)}</ol>
+              </div>
+            </div>
+            <div className="pxt-done-row">
+              <button type="button" className="pxt-btn" data-download="" disabled={pdfBusy}
+                onClick={async () => {
+                  setPdfBusy(true);
+                  try {
+                    await downloadOnePagerPdf(sheet, {
+                      kicker: `Cyber Pro \u00b7 Module ${moduleN} Extension`,
+                      footer: `A practice exercise from Cyber Pro by AlgorithmX. ${ext.notes.place} is made up for the exercise.`,
+                      fileName: ext.deliverable.fileName,
+                      preparedOn: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+                    });
+                  } finally { setPdfBusy(false); }
+                }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16" /></svg>
+                {pdfBusy ? "Making your PDF" : "Download my one-pager"}
+              </button>
+              <button type="button" className="pxt-ghost" onClick={() => window.print()}>Print</button>
+              <a className="pxt-ghost" href={back}>Back to Module {moduleN}</a>
+              {next && <a className="pxt-ghost" href={moduleHref(next)}>Go to Module {next} <ArrowR s={14} /></a>}
+            </div>
+            <p className="pxt-small" style={{ margin: "10px 0 0" }} role="status">
+              {recorded === "yes" ? "Your course home now shows \u201cExtension done\u201d on Module " + moduleN + "."
+                : recorded === "failed" ? <>Your finish has not reached your account yet. <button type="button" className="pxt-link" style={{ marginTop: 0 }} onClick={() => void record()}>Try again</button></>
+                : "Saving your finish to your account."}
+            </p>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The short line beside a task's Check button. */
+function progressLine(task: ExtensionTask, raw: unknown): string {
+  const a = (raw ?? emptyAnswer(task)) as never;
+  if (task.kind === "rate") {
+    const ans = a as RateAnswer;
+    const set = task.rows.reduce((n, r) => n + task.cols.filter((c) => ans[r.id]?.[c.id] != null).length, 0);
+    return `${set} of ${task.rows.length * task.cols.length} rated.`;
+  }
+  if (task.kind === "register") {
+    const ans = a as RegisterAnswer;
+    const placed = task.items.filter((i) => ans.place[i.id]).length;
+    return `${placed} of ${task.items.length} placed. Close enough counts: one square out is marked "near".`;
+  }
+  if (task.kind === "treat") return "Your top two risks each need more than one layer.";
+  if (task.kind === "chain") return "Order the steps, then pick the control.";
+  return "Then compare it with the model answer.";
+}

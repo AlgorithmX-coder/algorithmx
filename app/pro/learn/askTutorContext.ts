@@ -1,4 +1,5 @@
 import type { LessonManifest, LessonPhase } from "./types";
+import type { ExtensionManifest } from "../extensions/types";
 
 /* What "Ask the tutor" sends with a question: the topic's teaching, and where
  * in the topic the learner is. Pure, so it is tested on its own
@@ -36,4 +37,24 @@ export function askTutorStage(lesson: LessonManifest, phase: LessonPhase, learnI
   if (phase === "see") return "See: the real cases";
   if (phase === "try") return `Try, the hands-on lab: ${lesson.lab.title}`.slice(0, 300);
   return null;
+}
+
+/* For a module Extension: the brief, the site notes and what each task asks,
+ * which is what is already on the learner's screen. It leaves out every
+ * answer (the marking data, the "Stuck?" worked answers and the model
+ * opening), so the tutor explains and is never handed the answers. */
+export function extensionTeaching(ext: ExtensionManifest): string {
+  const parts: string[] = [
+    `A practice exercise after Module ${ext.module}: "${ext.title}". ${ext.intro}`,
+    `The brief (${ext.brief.from.toLowerCase()}): ${ext.brief.quote} ${ext.brief.note}`,
+    `The site notes: ${ext.notes.items.map((n) => `${n.lead}${n.text.startsWith(":") ? "" : " "}${n.text}`).join(" ")}`,
+    ...ext.tasks.map((t, i) => `Task ${i + 1}, ${t.title}: ${t.summary}`),
+  ];
+  return parts.join("\n\n").slice(0, TEACHING_LIMIT);
+}
+
+/** Where in the extension the learner is. */
+export function extensionStage(ext: ExtensionManifest, taskIdx: number): string {
+  const t = ext.tasks[taskIdx];
+  return (t ? `Extension task ${taskIdx + 1} of ${ext.tasks.length}: ${t.title}` : "Extension").slice(0, 300);
 }

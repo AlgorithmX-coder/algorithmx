@@ -3,6 +3,7 @@ import { courseName } from "@/app/lib/schoolPlaces";
 import { classWhere, type ClassScope } from "@/app/lib/classScope";
 import { fullName } from "@/app/lib/pupilName";
 import { isProCourseFinished } from "@/app/pro/learn/proCourse";
+import { extensionsDoneByUser } from "@/app/lib/proExtensions";
 
 /**
  * How a class is getting on.
@@ -73,7 +74,15 @@ export interface PupilProgress {
    * certificate uses, so a teacher is offered a certificate exactly when
    * there is one.
    */
-  pro?: { topics: number; modules: number; finished: boolean };
+  pro?: {
+    topics: number;
+    modules: number;
+    finished: boolean;
+    /** The module numbers whose optional Extension this learner has
+     *  finished, lowest first. Shown to centre staff only: an extension
+     *  never counts in topics, modules or the certificate. */
+    extensions: number[];
+  };
 }
 
 export interface ClassProgress {
@@ -139,8 +148,12 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
   /* Cyber Pro's own progress, for an organisation running it as a group.
      Topics completed and modules touched, per learner. */
   const proByUser = new Map<string, { topics: number; modules: Set<string>; ids: Set<string>; last: Date | null }>();
+  /* The optional module Extensions each learner has finished, for the same
+     learners (already scoped to this organisation's class above). */
+  let extByUser = new Map<string, number[]>();
   if (isPro) {
     const userIds = klass.pupils.map((p) => p.user.id);
+    extByUser = await extensionsDoneByUser(userIds);
     const proRows = userIds.length
       ? await prisma.proProgress.findMany({
           where: { userId: { in: userIds } },
@@ -217,7 +230,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
       currentWeek,
       lastSeen: isPro ? minePro?.last ?? null : lastSeen,
       ...(isPro
-        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false } }
+        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false, extensions: extByUser.get(p.user.id) ?? [] } }
         : {}),
     };
   });

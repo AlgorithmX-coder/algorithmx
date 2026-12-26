@@ -1,0 +1,155 @@
+import type { StuckText } from "../learn/StuckHelp";
+
+/* Content contract for a Cyber Pro module Extension.
+ *
+ * An Extension is one optional, harder, hands-on challenge per module, on the
+ * same topic as that module (owner, 2026-12-26). It opens once its module is
+ * finished, never blocks the next module, and never counts towards readiness
+ * or the certificate: finishing one is recorded under its own key
+ * (CourseUnitCompletion, course "pro-ext"), never in ProProgress.
+ *
+ * Each module's extension is ONE data file in this folder (module01.ts ...),
+ * registered in index.ts. The player (app/pro/learn/ExtensionPlayer.tsx) and
+ * the marking rules (marking.ts) are shared, so a new extension never touches
+ * engine code. These files live outside app/pro/lessons on purpose: the
+ * content stamps hash only the lessons, so editing an extension never sends a
+ * learner part-way through a module back to its first screen. */
+
+/* ---- task kinds (each reusable by any module) ---- */
+
+/** Rate each row against each column on a short scale (for example the C, I
+ *  and A impact of four assets, low / medium / high). One step out is close
+ *  enough; the row's dominant column(s) must be at the top of the scale. */
+export interface RateTask {
+  kind: "rate";
+  rows: { id: string; label: string; detail?: string; why: string }[];
+  cols: { id: string; label: string; short: string }[];
+  /** Lowest first, for example ["Low", "Medium", "High"]. */
+  scale: string[];
+  /** The expected index on `scale`, per row then column. */
+  answer: Record<string, Record<string, number>>;
+  /** The column(s) that matter most for each row: must be rated at the top. */
+  dominant: Record<string, string[]>;
+}
+
+export interface SlotOption { id: string; label: string; /** How it reads inside the risk sentence. */ phrase: string }
+
+/** Compose items from given parts (pick a weakness and an asset for each
+ *  threat), then place each on a likelihood / impact grid. One square out is
+ *  "near" and counts; the `top` item must be in its exact square. */
+export interface RegisterTask {
+  kind: "register";
+  slots: { id: string; label: string; options: SlotOption[] }[];
+  /** The sentence each item reads as, with {lead} and {slotId} filled in. */
+  sentence: string;
+  items: {
+    id: string;
+    code: string;
+    lead: string;
+    /** Accepted option ids per slot. */
+    accept: Record<string, string[]>;
+    /** The expected square: x = likelihood index, y = impact index (0 = lowest). */
+    place: { x: number; y: number };
+    top?: boolean;
+    why: string;
+  }[];
+  grid: { x: string[]; y: string[]; xAxis: string; yAxis: string };
+}
+
+export type ControlKind = "preventive" | "detective" | "corrective";
+
+/** For each item of a register task: pick a treatment, tick the controls that
+ *  fit and tag each one preventive, detective or corrective. */
+export interface TreatTask {
+  kind: "treat";
+  /** The register task whose items are treated (their codes and sentences show here). */
+  from: string;
+  treatments: { id: string; label: string; note: string }[];
+  items: {
+    id: string;
+    accept: string[];
+    /** Overrides a treatment's general note for this item. */
+    notes?: Record<string, string>;
+    minLayers: number;
+    controls: {
+      id: string;
+      label: string;
+      kind: ControlKind;
+      fits: boolean;
+      /** Why it does not fit (fits: false), shown when it is ticked. */
+      note?: string;
+      /** The shorter wording used as the "first action" on the one-pager. */
+      action?: string;
+    }[];
+  }[];
+}
+
+/** Put steps in order, then switch sides and pick the one control that breaks the chain. */
+export interface ChainTask {
+  kind: "chain";
+  /** The correct order. The player starts them in `start` order. */
+  steps: { id: string; label: string }[];
+  start: string[];
+  pick: { question: string; options: { id: string; label: string; reason: string }[]; answer: string };
+}
+
+/** Write a short piece in your own words, then compare it with a model answer. */
+export interface WriteTask {
+  kind: "write";
+  prompt: string;
+  placeholder: string;
+  minWords: number;
+  model: string;
+  /** Self-check lines shown with the model answer; met when the learner's text
+   *  contains any of the words (lower case). */
+  checks: { id: string; label: string; anyOf: string[] }[];
+}
+
+export type TaskBody = RateTask | RegisterTask | TreatTask | ChainTask | WriteTask;
+
+export type ExtensionTask = TaskBody & {
+  id: string;
+  title: string;
+  minutes: number;
+  /** One or two lines under the title. */
+  summary: string;
+  /** The Pro "Stuck?" control: nudge, stronger hint, then the worked answer. */
+  stuck: StuckText & { answer: string[] };
+};
+
+/* ---- the extension ---- */
+
+export interface ExtensionManifest {
+  /** The module it belongs to (its number never changes). */
+  module: number;
+  /** The ResumePoint unit for the part-way save: "module-01-ext". */
+  unit: string;
+  title: string;
+  /** The dashed row on the module page. */
+  rowTitle: string;
+  rowSummary: string;
+  minutes: number;
+  intro: string;
+  brief: { from: string; initials: string; quote: string; note: string };
+  notes: { file: string; place: string; items: { lead: string; text: string }[] };
+  tasks: ExtensionTask[];
+  /** The one-pager built from the learner's answers. */
+  deliverable: {
+    title: string;
+    subtitle: string;
+    /** File name for the PDF, without ".pdf". */
+    fileName: string;
+    /** The register task the table is built from, and the treat task its first actions come from. */
+    register: string;
+    treat: string;
+    /** The write task whose text is the opening. */
+    opening: string;
+    /** The write-task check that means "names the same top risk as the model". */
+    topCheck: string;
+    /** The line about that check on the one-pager, met or not. */
+    topNote: { met: string; missed: string };
+    notes: string[];
+  };
+  /** What finishing unlocks, in a line (the portfolio link). */
+  doneLine: string;
+}
