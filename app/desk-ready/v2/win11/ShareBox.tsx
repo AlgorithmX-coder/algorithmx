@@ -6,13 +6,15 @@
  * the list of who has access with a role on each, "File link settings"
  * with Change, "Other sharing links", Copy link and Close. */
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import "./share.css";
 import { useSim } from "./ctx";
 import { ORG_NAME, ROLE_LABEL, currentVersion, isInternal, linkWords, personByAddress, placeOf, sharingOf, suggestPeople, type AccessRow, type Role } from "./cloud";
 import { extOf, formatSize, getNode, type FsNode } from "./fs";
 import { fmtDate } from "./controller";
 import { NodeGlyph } from "./icons";
+import { placeMenu } from "./menuPlace";
 import { previewRows } from "./excel/file";
 import { docPlainText, readDoc, readPdf } from "./word/file";
 
@@ -147,6 +149,69 @@ function RoleMenu({ value, onPick, onRemove, sim }: { value: Role; onPick: (r: R
   );
 }
 
+/* The Share box scrolls (overflow: auto), so a menu drawn inside it was
+ * clipped by its edges and could hang off its left side. Menus are drawn in
+ * a layer over the whole screen instead, placed under the control that
+ * opened them: left-aligned where it fits, right-aligned where it would pass
+ * the box, kept inside the box sideways and above the taskbar. */
+const ShareLayer = createContext<HTMLDivElement | null>(null);
+
+function Floating({ children }: { children: ReactNode }) {
+  const layer = useContext(ShareLayer);
+  const mark = useRef<HTMLSpanElement>(null);
+  const float = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const m = mark.current;
+    const f = float.current;
+    const anchor = m?.previousElementSibling as HTMLElement | null | undefined;
+    const box = m?.closest<HTMLElement>(".sh-box");
+    if (!layer || !f || !anchor || !box) return;
+    const place = () => {
+      const lr = layer.getBoundingClientRect();
+      const k = lr.width / (layer.offsetWidth || 1) || 1;
+      const a = anchor.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      const x = (v: number) => (v - lr.left) / k;
+      const y = (v: number) => (v - lr.top) / k;
+      const bar = layer.parentElement?.querySelector<HTMLElement>(".w11-taskbar");
+      const { left, top } = placeMenu({
+        anchor: { left: x(a.left), right: x(a.right), top: y(a.top), bottom: y(a.bottom) },
+        box: { left: x(b.left), right: x(b.right) },
+        w: f.offsetWidth,
+        h: f.offsetHeight,
+        screenW: layer.offsetWidth,
+        floor: bar ? bar.offsetTop : layer.offsetHeight,
+      });
+      f.style.left = `${left}px`;
+      f.style.top = `${top}px`;
+      f.dataset.placed = "true";
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(box);
+    ro.observe(f);
+    box.addEventListener("scroll", place);
+    window.addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      box.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+    };
+  }, [layer]);
+  return (
+    <>
+      <span ref={mark} style={{ display: "none" }} />
+      {layer &&
+        createPortal(
+          <div className="sh-float" ref={float}>
+            {children}
+          </div>,
+          layer,
+        )}
+    </>
+  );
+}
+
 function Suggestions({ query, exclude, index, onPick }: { query: string; exclude: string[]; index: number; onPick: (address: string) => void }) {
   const list = suggestPeople(query, exclude);
   if (!query.trim()) return null;
@@ -216,7 +281,11 @@ function PeopleBox({ autoFocus }: { autoFocus?: boolean }) {
             <button className="sh-rolebtn" data-sim="share.add.role" aria-haspopup="menu" onClick={(e) => (e.stopPropagation(), c.setMenu("addRole"))}>
               {ROLE_ICON[x.role]()} {ROLE_LABEL[x.role]} {S.chev()}
             </button>
-            {x.menu === "addRole" && <RoleMenu value={x.role} onPick={(r) => c.setRole(r)} sim="share.add.role" />}
+            {x.menu === "addRole" && (
+              <Floating>
+                <RoleMenu value={x.role} onPick={(r) => c.setRole(r)} sim="share.add.role" />
+              </Floating>
+            )}
           </span>
         )}
       </div>
@@ -250,7 +319,11 @@ function AccessRows({ node, full }: { node: FsNode; full?: boolean }) {
             <button className="sh-rolebtn" aria-haspopup="menu" data-sim={`share.person.${r.name}.role`} onClick={(e) => (e.stopPropagation(), c.setMenu(menuKey))}>
               {ROLE_ICON[r.role as Role]()} {ROLE_LABEL[r.role as Role]} {S.chev()}
             </button>
-            {x.menu === menuKey && <RoleMenu value={r.role as Role} onPick={(k) => c.setGrantRole(r.address!, k)} onRemove={() => c.removeAccess(r.address!)} sim={`share.person.${r.name}.role`} />}
+            {x.menu === menuKey && (
+              <Floating>
+                <RoleMenu value={r.role as Role} onPick={(k) => c.setGrantRole(r.address!, k)} onRemove={() => c.removeAccess(r.address!)} sim={`share.person.${r.name}.role`} />
+              </Floating>
+            )}
           </span>
         ) : (
           <span className="sh-row-role sh-muted" title="Everyone on the team can open files in its library.">
@@ -281,6 +354,7 @@ function LinkSettings({ node }: { node: FsNode }) {
           Change
         </button>
         {x.menu === "scope" && (
+          <Floating>
           <div className="sh-menu sh-scope" role="menu" data-sim="share.scope.menu" onClick={(e) => e.stopPropagation()}>
             <button className="sh-mi" disabled data-sim="share.scope.anyone" title="Northfield Supplies has turned these off.">
               <span className="sh-mi-tick" />
@@ -321,6 +395,7 @@ function LinkSettings({ node }: { node: FsNode }) {
               </>
             )}
           </div>
+          </Floating>
         )}
       </div>
     </>
@@ -351,6 +426,7 @@ function OtherLinks({ node }: { node: FsNode }) {
                   {S.more()}
                 </button>
                 {x.menu === key && (
+                  <Floating>
                   <div className="sh-menu" role="menu" onClick={(e) => e.stopPropagation()}>
                     {(["edit", "view"] as const).map((r) => (
                       <button key={r} className="sh-mi" role="menuitemradio" aria-checked={l.role === r} data-sim={`share.link.role.${r}`} onClick={() => c.setLinkRole(l.id, r)}>
@@ -371,6 +447,7 @@ function OtherLinks({ node }: { node: FsNode }) {
                       </span>
                     </button>
                   </div>
+                  </Floating>
                 )}
               </span>
             </div>
@@ -385,12 +462,13 @@ export function ShareBox() {
   const { ctl, s } = useSim();
   const c = ctl.cloud;
   const x = s.shareBox;
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   if (!x) return null;
   const node = getNode(s.fs, x.nodeId);
   if (!node) return null;
   const place = placeOf(s.fs, node.id);
   return (
-    <>
+    <ShareLayer.Provider value={layer}>
       <div className="w11-modal-back sh-back" onPointerDown={(e) => (e.stopPropagation(), c.setMenu(null))} />
       <div
         className="sh-box"
@@ -472,6 +550,7 @@ export function ShareBox() {
                   {S.more()}
                 </button>
                 {x.menu === "linkRole" && (
+                  <Floating>
                   <div className="sh-menu sh-menu-right" role="menu" onClick={(e) => e.stopPropagation()}>
                     <button className="sh-mi" data-sim="share.manageAccess" onClick={() => c.openAccess()}>
                       <span className="sh-mi-tick" />
@@ -482,6 +561,7 @@ export function ShareBox() {
                       </span>
                     </button>
                   </div>
+                  </Floating>
                 )}
               </span>
               <button className="sh-icon" aria-label="Close" data-sim="share.close" onClick={() => c.closeShare()}>
@@ -515,7 +595,8 @@ export function ShareBox() {
           </>
         )}
       </div>
-    </>
+      <div className="sh-layer" ref={setLayer} />
+    </ShareLayer.Provider>
   );
 }
 
