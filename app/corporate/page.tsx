@@ -16,7 +16,7 @@ import { stripeConfigured } from "@/app/lib/stripe";
  * form) are unchanged; everything visual lives in ./holo. The
  * previous composition (CorporateLanding, HeroVideo) is kept on disk.
  */
-const OG_ALT = "Attacks change daily. We have your firm covered. Cyber Secured by AlgorithmX: AI Cleared, AI Fluent and Cyber Awareness for every member of staff.";
+const OG_ALT = "Attacks change daily. Train your staff to stop them. Cyber Secured by AlgorithmX: AI Cleared, AI Fluent and Cyber Awareness for every member of staff.";
 
 export const metadata: Metadata = {
   title: "Cyber Secured by AlgorithmX | AI and cyber training for every member of staff",

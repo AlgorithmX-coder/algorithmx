@@ -400,7 +400,7 @@ export const AXC = {
   },
   how: {
     id: "how",
-    eyebrow: "// Running in your firm the same day",
+    eyebrow: "// Running in your company the same day",
     headline: "Four steps. Live the same day.",
     headlineParts: {
       plain: "Four steps. ",
@@ -518,12 +518,12 @@ export const AXC = {
         name: "Team",
         seats: "Fewer than 50 seats",
         price: "£99",
-        note: "Live in your firm the same day.",
+        note: "Live across your company the same day.",
         accent: "#0a7085",
         buyHref: "/corporate/buy"
       },
       {
-        name: "Firm",
+        name: "Company",
         seats: "50 seats or more",
         price: "£85",
         note: "Our best price per seat, and a named onboarding call.",
@@ -533,7 +533,7 @@ export const AXC = {
     ],
     priceLines: [
       "Team: Fewer than 50 seats, £99 per person, per year, plus VAT",
-      "Firm: 50 seats or more, £85 per person, per year, plus VAT"
+      "Company: 50 seats or more, £85 per person, per year, plus VAT"
     ],
     packCta: {
       label: "Get in touch",
@@ -563,10 +563,10 @@ export const AXC = {
   faq: {
     id: "questions",
     eyebrow: "// Before you ask",
-    headline: "Questions firms ask.",
+    headline: "Questions companies ask.",
     headlineParts: {
       plain: "Questions ",
-      gradient: "firms ask."
+      gradient: "companies ask."
     },
     items: [
       {
@@ -591,7 +591,7 @@ export const AXC = {
       },
       {
         q: "Does our data go into the courses?",
-        a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. For your firm we hold its name and its seats, and that is all."
+        a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. For your company we hold its name and its seats, and that is all."
       },
       {
         q: "Does it make us compliant?",
@@ -599,17 +599,17 @@ export const AXC = {
       },
       {
         q: "How is it licensed?",
-        a: "One seat per person, per year, and every seat opens all three courses. Fewer than fifty seats is £99 a seat; fifty or more is £85 a seat; VAT is added on top. Larger firms can group people by team on the register; please get in touch to find out about the onboarding process."
+        a: "One seat per person, per year, and every seat opens all three courses. Fewer than fifty seats is £99 a seat; fifty or more is £85 a seat; VAT is added on top. Larger companies can group people by team on the register; please get in touch to find out about the onboarding process."
       }
     ]
   },
   enquiry: {
     id: "enquiry",
     eyebrow: "// Get in touch",
-    headline: "Thinking of securing your firm?",
+    headline: "Thinking of securing your company?",
     headlineParts: {
       plain: "Thinking of ",
-      gradient: "securing your firm?"
+      gradient: "securing your company?"
     },
     lede: "Tell us your headcount. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.",
     emailLine: {
@@ -647,7 +647,7 @@ export const AXC = {
         },
         {
           id: "corp-company",
-          label: "Firm or company",
+          label: "Company",
           type: "text",
           autoComplete: "organization",
           required: true
@@ -715,7 +715,7 @@ export const AXC = {
       validation: [
         "Please tell us your name.",
         "Please enter a valid work email address.",
-        "Please tell us the name of your firm."
+        "Please tell us the name of your company."
       ],
       genericError: "Something went wrong. Please try again.",
       success: {

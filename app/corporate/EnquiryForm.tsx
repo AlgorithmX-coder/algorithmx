@@ -100,7 +100,7 @@ export default function EnquiryForm() {
     if (state === "loading" || state === "success") return;
     if (f.name.trim().length < 2) return fail("Please tell us your name.");
     if (!EMAIL_RE.test(f.email)) return fail("Please enter a valid work email address.");
-    if (f.company.trim().length < 2) return fail("Please tell us the name of your firm.");
+    if (f.company.trim().length < 2) return fail("Please tell us the name of your company.");
     setState("loading");
     setError("");
     try {
@@ -163,7 +163,7 @@ export default function EnquiryForm() {
           <input id="corp-email" type="email" style={field} value={f.email} onChange={(e) => set("email", e.target.value)} onFocus={focus} onBlur={blur} autoComplete="email" required />
         </div>
         <div>
-          <label htmlFor="corp-company" style={label}>Firm or company</label>
+          <label htmlFor="corp-company" style={label}>Company</label>
           <input id="corp-company" style={field} value={f.company} onChange={(e) => set("company", e.target.value)} onFocus={focus} onBlur={blur} autoComplete="organization" required />
         </div>
         <div>
