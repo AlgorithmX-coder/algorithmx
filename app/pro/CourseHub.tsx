@@ -14,6 +14,8 @@ import { HOME_TOUR } from "./learn/tours";
 import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
 import type { WeeklyStreak as Streak } from "@/app/lib/weeklyStreak";
 import SavedTopics from "./SavedTopics";
+import { extensionFor, extensionHref } from "./extensions";
+import "./extension-strip.css";
 
 /* The Cyber Pro course hub: every module, grouped into the four acts, with a
  * clear route into the ones that are built.
@@ -112,8 +114,11 @@ function Pill({ status }: { status: Status }) {
  * the days they finished a topic (app/lib/learningDays.ts). Null when it
  * could not be read, and then nothing is shown.
  * saved: the topics they saved to come back to (app/lib/proSavedTopics.ts),
- * newest first; null when they could not be read, and then nothing is shown. */
-export default function CourseHub({ streak = null, saved = null }: { streak?: Streak | null; saved?: readonly string[] | null }) {
+ * newest first; null when they could not be read, and then nothing is shown.
+ * extensionsDone: the modules whose optional Extension they have finished
+ * (app/lib/proExtensions.ts); null when it could not be read. An extension
+ * never counts in readiness: that stays finished topics out of 106. */
+export default function CourseHub({ streak = null, saved = null, extensionsDone = null }: { streak?: Streak | null; saved?: readonly string[] | null; extensionsDone?: readonly number[] | null }) {
   const allMods = ACTS.flatMap((a) => a.modules);
   const built = allMods.filter((m) => m.href).length;
 
@@ -304,6 +309,43 @@ export default function CourseHub({ streak = null, saved = null }: { streak?: St
                     </div>
                   </>
                 );
+                /* A module with an Extension: the card can no longer be one
+                   link (the strip at its foot is a link of its own), so the
+                   title carries the card's link, stretched over the card. */
+                const ext = m.href ? extensionFor(m.n) : null;
+                if (ext && m.href) {
+                  const extDone = extensionsDone?.includes(m.n) ?? false;
+                  const extState = extDone ? "done" : isDone ? "ready" : "after";
+                  return (
+                    <div key={m.n} className="hb6-mod hb6-mod-x" data-state={state}>
+                      <div className="hb6-mod-top">
+                        <span className="hb6-mod-n" aria-hidden="true">{m.n}</span>
+                        <h3 className="hb6-mod-title"><a className="hb6-mod-link" href={m.href} aria-label={isDone ? `${m.title} (completed, open to review)` : undefined}>{m.title}</a></h3>
+                        {isDone ? <span className="hb6-pill done"><Tick /> Done</span> : isCurrent && ids.length > 1 ? <span className="hb6-pill now">Topic {Math.min(curDone + 1, ids.length)} of {ids.length}</span> : <Pill status={m.status} />}
+                      </div>
+                      <p className="hb6-mod-blurb">{m.blurb}</p>
+                      <div className="hb6-mod-foot">
+                        <span className="hb6-mod-tag">{m.tag}</span>
+                        <span className="hb6-mod-go" aria-hidden="true">{isDone ? "Review" : isCurrent ? "Continue" : "Start module"} <Arrow s={13} /></span>
+                      </div>
+                      {extState === "after" ? (
+                        <div className="hb6-ext" data-ext="after">
+                          <span className="k">Extension</span>
+                          <span className="d">Opens when you finish Module {m.n}</span>
+                          <span className="go">~{ext.minutes} min</span>
+                        </div>
+                      ) : (
+                        <a className="hb6-ext" data-ext={extState} href={extensionHref(m.n)}>
+                          <span className="k">Extension</span>
+                          {extState === "done"
+                            ? <span className="d"><span className="ok"><Tick /> Extension done</span> &middot; {ext.title}</span>
+                            : <span className="d"><b>{ext.title}</b> &middot; optional &middot; ~{ext.minutes} min</span>}
+                          <span className="go">{extState === "done" ? "Review" : "Open"} <Arrow s={13} /></span>
+                        </a>
+                      )}
+                    </div>
+                  );
+                }
                 return m.href
                   ? <a key={m.n} className="hb6-mod" data-state={state} href={m.href} aria-label={isDone ? `${m.title} (completed, open to review)` : undefined}>{inner}</a>
                   : <div key={m.n} className="hb6-mod soon" data-state={state}>{inner}</div>;

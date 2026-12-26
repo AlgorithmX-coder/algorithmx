@@ -36,6 +36,7 @@ export const DYNAMIC_ROUTES: Record<string, string | null> = {
   "/lesson/[week]": null,
   "/operators/extension/[module]": null,
   "/operators/play/[module]": null,
+  "/pro/extension/[module]": null,
   "/purchase/[slug]": null,
   "/schools/classes/[id]": "/schools/classes/class",
   "/schools/classes/[id]/cards": "/schools/classes/class/cards",

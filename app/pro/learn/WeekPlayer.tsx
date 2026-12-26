@@ -8,7 +8,7 @@ import { useResumePoint } from "@/app/lib/useResumePoint";
 import { fetchProgressWithRetry, importLegacyDone } from "./legacyDone";
 import { proDoneSync } from "./topicDoneSync";
 import ProCertificateCta from "./ProCertificateCta";
-import { KindCounts } from "./stageKinds";
+import { KindChip, KindCounts } from "./stageKinds";
 import {
   emptyModuleSave,
   fitSave,
@@ -26,6 +26,8 @@ import {
 import type { WeekManifest } from "./types";
 import { useSavedTopics } from "./useSavedTopics";
 import { deepLinkTopic } from "./savedTopics";
+import { extensionFor, extensionHref, moduleHref, moduleNumberForId } from "../extensions";
+import { PRO_MODULE_COUNT } from "./proCourse";
 
 /* A week is a group of topics. This shell shows the week "map" (the five
  * topics, their status, and what each covers), then hands one topic at a
@@ -197,6 +199,20 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
   const posted = useRef<Set<string>>(new Set());
   /* The topics the learner saved to come back to, for the Save stars. */
   const saved = useSavedTopics();
+  /* This module's optional Extension, if it has one, and whether the learner
+   * has finished it (app/pro/extensions; never counted in readiness). */
+  const moduleN = moduleNumberForId(week.id);
+  const ext = moduleN ? extensionFor(moduleN) : null;
+  const [extDone, setExtDone] = useState(false);
+  useEffect(() => {
+    if (!ext) return;
+    let live = true;
+    fetch("/api/pro/extension")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { done?: number[] | null } | null) => { if (live && d?.done) setExtDone(d.done.includes(ext.module)); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [ext]);
   /* A link straight to one topic (?topic=m5t3, from Saved topics on the
    * course home): which topic of this module, or null for none. Read once in
    * the browser (undefined on the server, where the module only shows its
@@ -451,6 +467,23 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
         .pro-week-cta { display: inline-flex; align-items: center; gap: 10px; font-family: ${T.display}; font-size: 16px; font-weight: 700; color: #fff; background: linear-gradient(135deg, ${T.primary}, ${T.cyan}); border: none; border-radius: 12px; padding: 15px 28px; cursor: pointer; box-shadow: 0 8px 26px rgba(139,109,255,0.34); transition: transform 160ms ease, box-shadow 160ms ease; }
         .pro-week-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(139,109,255,0.44); }
         .pro-week-done { background: ${T.greenSoft}; border: 1px solid ${T.green}66; border-radius: 14px; padding: 18px 20px; margin-bottom: 22px; }
+        /* the optional Extension: a dashed sixth row after the topics, and the choice once the module is finished */
+        .pro-topic-x { border: 1.5px dashed ${T.amber}99; background: linear-gradient(120deg, ${T.amberSoft}, ${T.panel} 60%); text-decoration: none; color: inherit; }
+        a.pro-topic-x:hover { border-color: ${T.amber}; background: linear-gradient(120deg, rgba(255,180,84,0.16), ${T.bgRaise} 60%); }
+        div.pro-topic-x { cursor: default; }
+        .pro-x-dot { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: ${T.amberSoft}; border: 1px solid ${T.amber}; color: ${T.amber}; font-family: ${T.mono}; font-size: 17px; font-weight: 700; }
+        .pro-x-dot[data-done] { background: ${T.greenSoft}; border-color: ${T.green}; color: ${T.green}; }
+        .pro-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 18px; }
+        .pro-choice-card { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 15px 16px; background: ${T.panel}; border: 1px solid ${T.edge}; }
+        .pro-choice-card[data-kind="ext"] { border: 1.5px dashed ${T.amber}99; background: linear-gradient(120deg, ${T.amberSoft}, ${T.panel} 70%); }
+        .pro-choice-k { font-family: ${T.mono}; font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: ${T.cyan}; }
+        .pro-choice-card[data-kind="ext"] .pro-choice-k { color: ${T.amber}; }
+        .pro-choice-t { font-family: ${T.display}; font-size: 17px; font-weight: 700; color: ${T.ink}; line-height: 1.25; }
+        .pro-choice-p { font-size: 13.5px; color: ${T.muted}; line-height: 1.5; margin: 0; flex: 1; }
+        .pro-choice-go { align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; font-family: ${T.display}; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 10px; padding: 10px 18px; }
+        .pro-choice-go[data-kind="next"] { color: #fff; background: linear-gradient(135deg, ${T.primary}, ${T.cyan}); }
+        .pro-choice-go[data-kind="ext"] { color: ${T.bg}; background: ${T.amber}; }
+        @media (max-width: 640px) { .pro-choice { grid-template-columns: 1fr; } }
         @media (prefers-reduced-motion: reduce) { .pro-topic, .pro-week-cta { transition: none; } .pro-week-cta:hover { transform: none; } }
         @media (max-width: 520px) { .pro-week-h1 { font-size: 30px; } }
       `}</style>
@@ -537,6 +570,31 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
               </ul>
               <div style={{ height: 16 }} />
               <ProCertificateCta justDone={doneIds} />
+              {ext && moduleN && (
+                <div data-pro-choice="">
+                  <div style={{ fontFamily: T.mono, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: T.green, marginBottom: 8 }}>What next? Your choice</div>
+                  <div className="pro-choice">
+                    <div className="pro-choice-card" data-kind="next">
+                      <span className="pro-choice-k">Keep going</span>
+                      <span className="pro-choice-t">{moduleN < PRO_MODULE_COUNT ? "Move on to the next module" : "Back to the course"}</span>
+                      <p className="pro-choice-p">{moduleN < PRO_MODULE_COUNT ? `Module ${moduleN + 1} is ready when you are. The extension stays here to come back to.` : "Every module is on your course home, ready to review."}</p>
+                      <a className="pro-choice-go" data-kind="next" href={moduleN < PRO_MODULE_COUNT ? moduleHref(moduleN + 1) : "/pro/course"}>
+                        {moduleN < PRO_MODULE_COUNT ? `Start Module ${moduleN + 1}` : "All modules"}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                      </a>
+                    </div>
+                    <div className="pro-choice-card" data-kind="ext">
+                      <span className="pro-choice-k">{extDone ? "Extension done" : `Optional \u00b7 ~${ext.minutes} min`}</span>
+                      <span className="pro-choice-t">Solidify everything you&rsquo;ve learnt</span>
+                      <p className="pro-choice-p"><b style={{ color: T.ink }}>{ext.title}.</b> {ext.rowSummary} Not counted in readiness or the certificate.</p>
+                      <a className="pro-choice-go" data-kind="ext" href={extensionHref(moduleN)}>
+                        {extDone ? "Review the extension" : "Open the extension"}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <a href="/pro/course" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: T.display, fontSize: 14, fontWeight: 700, color: "#fff", textDecoration: "none", background: `linear-gradient(135deg, ${T.primary}, ${T.cyan})`, borderRadius: 10, padding: "11px 22px" }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
@@ -582,6 +640,35 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
                 </li>
               );
             })}
+            {ext && moduleN && (() => {
+              const inner = (
+                <>
+                  <span className="pro-x-dot" data-done={extDone ? "" : undefined} aria-hidden>{extDone ? "\u2713" : "+"}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+                      <span className="pro-topic-title">{ext.rowTitle}</span>
+                      <span className="pro-topic-status" style={{ color: extDone ? T.green : T.amber, background: extDone ? T.greenSoft : T.amberSoft }}>{extDone ? "Done" : "Optional"}</span>
+                    </div>
+                    <div className="pro-topic-sub">{ext.rowSummary}{allDone ? "" : ` Opens when you finish all ${week.topics.length} topics.`}</div>
+                    <div className="pro-topic-meta">
+                      <span>~{ext.minutes} min</span>
+                      <span className="pro-week-sep" />
+                      <span>{ext.tasks.length} tasks</span>
+                      <span className="pro-week-sep" />
+                      <span>1 deliverable</span>
+                    </div>
+                    <div style={{ marginTop: 9 }}><KindChip kind="interactive" /></div>
+                  </div>
+                </>
+              );
+              return (
+                <li key="extension" data-pro-ext="">
+                  {allDone || extDone
+                    ? <a className="pro-topic pro-topic-x" href={extensionHref(moduleN)}>{inner}</a>
+                    : <div className="pro-topic pro-topic-x" aria-disabled="true">{inner}</div>}
+                </li>
+              );
+            })()}
           </ol>
 
           <div style={{ marginTop: 28, display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>

@@ -1,0 +1,40 @@
+import type { ExtensionManifest } from "./types";
+import module01 from "./module01";
+
+/* Every Cyber Pro module Extension, by module number. Adding the next one is
+ * one data file (module02.ts ...) and one line here: the course home strip,
+ * the module page row, the module-finished choice, the route
+ * /pro/extension/<n>, the save, the completion record and the staff view all
+ * read from this list.
+ *
+ * Pure data (no React, no Prisma), so the client player, the server route
+ * and the school progress view can all import it. */
+
+const ALL: readonly ExtensionManifest[] = [module01];
+
+export const EXTENSIONS: ReadonlyMap<number, ExtensionManifest> = new Map(ALL.map((e) => [e.module, e]));
+
+/** The record key for a finished extension: CourseUnitCompletion.course. Never
+ *  ProProgress, so readiness and the certificate cannot move. */
+export const PRO_EXT_COURSE = "pro-ext";
+
+export function extensionFor(moduleN: number): ExtensionManifest | null {
+  return EXTENSIONS.get(moduleN) ?? null;
+}
+
+export function extensionHref(moduleN: number): string {
+  return `/pro/extension/${moduleN}`;
+}
+
+/** The module number for a module manifest id: "module-04" is 4, and
+ *  "week-01" is Module 3 (its content predates the module numbering). */
+export function moduleNumberForId(id: string): number | null {
+  if (id === "week-01") return 3;
+  const m = /^module-(\d{2})$/.exec(id);
+  return m ? Number(m[1]) : null;
+}
+
+/** Where a module lives: /pro/moduleNN, or the Code Lab for Module 18. */
+export function moduleHref(n: number): string {
+  return n === 18 ? "/pro/code" : `/pro/module${String(n).padStart(2, "0")}`;
+}

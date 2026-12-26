@@ -408,9 +408,10 @@ export default async function ClassPage({
                     {klass.tracksWeeks && p.currentWeek !== null ? `Week ${p.currentWeek}` : ""}
                     {p.lastSeen ? `${klass.tracksWeeks && p.currentWeek !== null ? " · " : ""}last worked ${WHEN(p.lastSeen)}` : ""}
                   </small>
-                  {/* Cyber Ops: the optional Extensions this one finished,
-                      extra practice after a module, shown beside the weeks
-                      and never counted in them. */}
+                  {/* The optional Extensions this one finished, for Cyber Ops
+                      and Cyber Pro alike: extra practice after a module,
+                      shown on its own line and never counted in the weeks,
+                      topics or certificate. */}
                   {p.extensions && klass.extensionModules.length > 0 && (
                     <small className="sp-ext" data-none={p.extensions.length === 0 ? "" : undefined}>
                       <b>Extensions</b>

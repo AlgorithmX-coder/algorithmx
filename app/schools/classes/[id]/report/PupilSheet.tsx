@@ -41,6 +41,10 @@ export default function PupilSheet({
   notes?: ReactNode;
 }) {
   const isPro = !klass.tracksWeeks;
+  /* The optional module Extensions, said the same way for Cyber Ops and
+     Cyber Pro as on the class page and the class report. */
+  const exts = klass.extensionModules.length > 0;
+  const extsDone = pupil.extensions ?? [];
   const heroes = klass.courseSlug === "cyber-heroes";
   const certificate = heroes ? CERTS.find((m) => pupil.weeksComplete >= m.week)?.title ?? null : null;
   const started = isPro ? (pupil.pro?.topics ?? 0) > 0 : pupil.currentWeek !== null;
@@ -117,6 +121,13 @@ export default function PupilSheet({
         </p>
       )}
 
+      {exts && (
+        <p className="cert" data-ext="">
+          <b>Extensions finished:</b>{" "}
+          {extsDone.length > 0 ? extsDone.map((m) => `Module ${m} extension`).join(", ") : "none yet, they are optional"}
+        </p>
+      )}
+
       {!isPro && (
         <>
           <h2>Week by week</h2>
@@ -143,6 +154,13 @@ export default function PupilSheet({
           <p>
             A week counts as finished when the {w.person} completes its last activity. The furthest
             week is the highest one they have opened, finished or not.
+          </p>
+        )}
+        {exts && (
+          <p>
+            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
+            is finished. They are extra practice and never count towards
+            {isPro ? " topics finished, readiness or the certificate" : " weeks finished or the certificate"}.
           </p>
         )}
         <p>

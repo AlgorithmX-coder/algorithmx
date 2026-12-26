@@ -5,6 +5,8 @@ import { fullName } from "@/app/lib/pupilName";
 import { isProCourseFinished } from "@/app/pro/learn/proCourse";
 import { extensionsDoneByPupil } from "@/app/lib/opsExtensions";
 import { EXTENSION_MODULES } from "@/app/operators/range/extensions";
+import { extensionsDoneByUser } from "@/app/lib/proExtensions";
+import { EXTENSIONS as PRO_EXTENSIONS } from "@/app/pro/extensions";
 
 /**
  * How a class is getting on.
@@ -80,10 +82,10 @@ export interface PupilProgress {
    */
   pro?: { topics: number; modules: number; finished: boolean };
   /**
-   * Cyber Ops only: the modules whose optional Extension this pupil has
-   * finished, lowest first. Extensions are extra practice after a module and
-   * never count towards the weeks, the rank or the certificate, so they are
-   * shown beside the week figures, never added to them.
+   * Cyber Ops and Cyber Pro: the modules whose optional Extension this pupil
+   * has finished, lowest first. Extensions are extra practice after a module
+   * and never count towards the weeks, topics, rank, readiness or the
+   * certificate, so they are shown beside those figures, never added to them.
    */
   extensions?: number[];
 }
@@ -104,8 +106,8 @@ export interface ClassProgress {
    * drawn for a Pro group they would all be empty for ever.
    */
   tracksWeeks: boolean;
-  /** Cyber Ops: the modules that have an Extension, so the screen can say
-   *  who finished which. Empty for every other course. */
+  /** Cyber Ops and Cyber Pro: the modules that have an Extension, so the
+   *  screen can say who finished which. Empty for every other course. */
   extensionModules: number[];
   pupils: PupilProgress[];
   /** Set once the year has been ended. The page goes read-only: an
@@ -154,8 +156,12 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
   /* Cyber Pro's own progress, for an organisation running it as a group.
      Topics completed and modules touched, per learner. */
   const proByUser = new Map<string, { topics: number; modules: Set<string>; ids: Set<string>; last: Date | null }>();
+  /* The optional module Extensions each learner has finished, for the same
+     learners (already scoped to this organisation's class above). */
+  let extByUser = new Map<string, number[]>();
   if (isPro) {
     const userIds = klass.pupils.map((p) => p.user.id);
+    extByUser = await extensionsDoneByUser(userIds);
     const proRows = userIds.length
       ? await prisma.proProgress.findMany({
           where: { userId: { in: userIds } },
@@ -240,7 +246,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
       currentWeek,
       lastSeen: isPro ? minePro?.last ?? null : lastSeen,
       ...(isPro
-        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false } }
+        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false }, extensions: extByUser.get(p.user.id) ?? [] }
         : {}),
       ...(isOps ? { extensions: (extByPupil.get(p.id) ?? []).map((e) => e.unit) } : {}),
     };
@@ -276,7 +282,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
     courseSlug: klass.product.slug,
     weeksCount,
     tracksWeeks: !isPro,
-    extensionModules: isOps ? [...EXTENSION_MODULES] : [],
+    extensionModules: isOps ? [...EXTENSION_MODULES] : isPro ? [...PRO_EXTENSIONS.keys()].sort((a, b) => a - b) : [],
     pupils,
     notStarted: pupils.filter((p) => !started(p)).length,
     inProgress: pupils.filter((p) => started(p) && !finishedAll(p)).length,
