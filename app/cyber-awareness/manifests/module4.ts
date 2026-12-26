@@ -60,7 +60,7 @@ const BLOCK: TrackBlock = {
             label: "A USB stick by your cup",
             seen: "You found it in the car park this morning. Its paper tag says Payroll 2026. You were going to plug it in to see whose it is, so you can give it back.",
             risk: true,
-            why: "A stick nobody can account for is one of the oldest ways to get malware into a firm, and a tempting label is the bait: curiosity, from Module 1. The NCSC warns that one infected stick can do harm across a whole organisation. Do not plug it in anywhere, at work or at home. Hand it to {{firm.contact}}, who can deal with it safely.",
+            why: "A stick nobody can account for is one of the oldest ways to get malware into your company, and a tempting label is the bait: curiosity, from Module 1. The NCSC warns that one infected stick can do harm across a whole organisation. Do not plug it in anywhere, at work or at home. Hand it to {{firm.contact}}, who can deal with it safely.",
           },
           {
             x: 74,
@@ -180,7 +180,7 @@ const BLOCK: TrackBlock = {
         "Set up a rule that forwards your work email to your personal address.",
       ],
       answer: 1,
-      why: "Work data on a personal device is still your company's data, and many firms have rules for it: a PIN, updates, a way to remove work data if the tablet is lost. Cyber Essentials counts personal devices that reach work email as part of your company's systems. Ask {{firm.contact}} first, not afterwards, when work data is already on the tablet. Forwarding work email to a personal address moves client data out of your company altogether.",
+      why: "Work data on a personal device is still your company's data, and your company may have rules for it: a PIN, updates, a way to remove work data if the tablet is lost. Cyber Essentials counts personal devices that reach work email as part of your company's systems. Ask {{firm.contact}} first, not afterwards, when work data is already on the tablet. Forwarding work email to a personal address moves client data out of your company altogether.",
     },
     {
       kind: "choose",
@@ -216,7 +216,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
       eyebrow: "Module 4 of 8 · about 15 minutes",
       heading: "Malware needs a way in. Your devices are the doors.",
       lead: "Ransomware can stop a whole organisation in a morning, and it usually gets in through something ordinary: a file opened, a stick plugged in, an update put off. This module covers how malware gets in, how to keep your devices locked and up to date, and how to work safely away from the office.",
-      note: "The cases and figures come from published reports, linked on each card. Every person, firm and message in the practice is invented.",
+      note: "The cases and figures come from published reports, linked on each card. Every person, company and message in the practice is invented.",
       cta: "Show me what malware does",
     },
     {
@@ -235,7 +235,7 @@ export const AWARENESS_MODULE_4: ModuleManifest = {
         },
         {
           title: "Ransomware",
-          tag: "The one that stops a firm",
+          tag: "The one that stops your company",
           tint: "crit",
           body: "It locks up your files and systems, and the criminals demand money to give them back.",
           detail: "The NCSC describes ransomware as malware that locks you out of your computer or its data, with attackers threatening to publish the data unless paid. Paying is no guarantee of getting anything back, it says. For a business, that can mean no email, no files and no client systems.",

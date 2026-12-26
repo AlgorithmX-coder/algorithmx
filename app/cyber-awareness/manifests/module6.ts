@@ -267,7 +267,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
       eyebrow: "Module 6 of 8 · about 15 minutes",
       heading: "One email can send your company's money to a criminal.",
       lead: "Business email compromise is the quiet attack: nothing to install or click, just a convincing request to pay. It is for everyone, not only Finance. This module covers the shapes the request takes, the one check that beats them all, and what to do if money has already gone.",
-      note: "The figures and cases come from published reports, linked on each card. Every person, firm, supplier, bank detail and address in the practice is invented.",
+      note: "The figures and cases come from published reports, linked on each card. Every person, company, supplier, bank detail and address in the practice is invented.",
       cta: "Show me how it works",
     },
     {
@@ -343,7 +343,7 @@ export const AWARENESS_MODULE_6: ModuleManifest = {
           title: "Gift cards",
           tint: "warn",
           body: "\"Buy some gift cards for a client and text me the codes.\"",
-          detail: "Codes are as good as cash: spent in minutes and almost impossible to get back. A firm does not pay anyone in gift card codes. Module 1 showed the pressure behind requests like this.",
+          detail: "Codes are as good as cash: spent in minutes and almost impossible to get back. Your company does not pay anyone in gift card codes. Module 1 showed the pressure behind requests like this.",
         },
         {
           title: "Completion day",
