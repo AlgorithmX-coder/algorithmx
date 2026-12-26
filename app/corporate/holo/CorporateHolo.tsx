@@ -11,6 +11,7 @@ import AtmoField from "./AtmoField";
 import { AXC } from "./content";
 import { countUp, powerWires, reveal, spy } from "./fx";
 import "./corporate.css";
+import "./bold.css";
 
 /* The Hologram Office /corporate page (owner's pick from the twenty-design
  * landing lab round two, 2026-11-21, concept k01). The homepage's Hologram
@@ -129,7 +130,7 @@ export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?:
   const courseCta = checkoutLive ? CO.footCta.whenCheckoutLive : CO.footCta;
 
   return (
-    <div className="kv1" ref={rootRef}>
+    <div className="kv1 bold" ref={rootRef}>
       <div className="atmo" aria-hidden="true"><AtmoField /><div className="pool c" /><div className="pool v" /><div className="pool b" /></div>
       <Nav />
       <main>
