@@ -33,6 +33,7 @@ const PRIVATE_TEXT_ROUTES = [
   "/api/ai-fluent/grade",
   "/api/pro/tutor",
   "/api/pro/summarise",
+  "/api/cyber-awareness/summarise",
   "/api/ops/eval",
   "/api/desk/office",
 ];

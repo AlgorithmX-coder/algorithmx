@@ -56,3 +56,24 @@
   .fn-actions, .fn-write, .fn-toast { display: none !important; }
   .fn-note { border-color: #bbb; }
 }
+
+/* "Summarise to notes" (Cyber Awareness, SummarisePill.tsx, NotesPanel):
+ * the pill by a selection on a Learn screen, the note filling in as it
+ * streams, and the drawer hint. The player light look: accent ink, white
+ * panel, the shell line colour. */
+.fn-sum-at { position: fixed; z-index: 190; transform: translate(-50%, -100%); }
+.fn-sum-at[data-below="true"] { transform: translate(-50%, 0); }
+.fn-sum-pill { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px 0 12px; border: 1px solid var(--fn-accent, var(--cv2-accent, #0a7085)); border-radius: 999px; background: var(--cv2-accent, #0a7085); color: #fff; font: 600 13px var(--cv2-sans, inherit); white-space: nowrap; cursor: pointer; box-shadow: 0 8px 22px rgba(20, 22, 29, 0.18); animation: fn-sum-in 0.14s ease-out; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.fn-sum-pill:hover { background: var(--cv2-accent-dark, #075c6e); border-color: var(--cv2-accent-dark, #075c6e); }
+.fn-sum-pill:focus-visible { outline: 2px solid var(--cv2-ink, #14161d); outline-offset: 2px; }
+.fn-sum-pill svg { flex: none; }
+@keyframes fn-sum-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fn-sum-pill { animation: none; } }
+
+.fn-hint { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--fn-muted); }
+.fn-hint svg { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--fn-accent); }
+.fn-sum-notice { margin: 0; padding: 9px 12px; border-radius: 8px; background: var(--fn-accent-soft); color: var(--fn-ink); font-size: 13px; line-height: 1.5; }
+.fn-note[data-pending="writing"] .fn-note-body:empty::before { content: "Summarising"; color: var(--fn-muted); }
+@media print {
+  .fn-sum-at, .fn-hint, .fn-sum-notice { display: none !important; }
+}

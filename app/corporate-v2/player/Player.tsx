@@ -48,9 +48,11 @@ import FluentSpark from "@/app/components/course-marks/FluentSpark";
 import { GENERIC_AI_RULES_PANEL, type AiRulesPanel } from "@/app/lib/firmAiRules";
 import AiRulesBlock from "./AiRulesBlock";
 import Drawer, { DrawerButton } from "./drawer/Drawer";
-import NotesPanel from "@/app/ai-fluent/notes/NotesPanel";
+import NotesPanel, { type PendingSummary } from "@/app/ai-fluent/notes/NotesPanel";
 import SaveCardButton from "@/app/ai-fluent/notes/SaveCardButton";
-import { cardNoteSaved, hasNotes, NOTE_SAVED, NOTES_EMPTY_LEARN, savesEveryLearnScreen } from "@/app/ai-fluent/notes/notes";
+import SummarisePill from "@/app/ai-fluent/notes/SummarisePill";
+import { cardNoteSaved, hasAiSummary, hasNotes, NOTE_SAVED, NOTES_EMPTY_LEARN, savesEveryLearnScreen, SUMMARY_HINT } from "@/app/ai-fluent/notes/notes";
+import { SUMMARY_SAVED, SUMMARY_WORKING, summariseHighlight, summaryOffered } from "@/app/ai-fluent/notes/summarise";
 import { useNotes } from "@/app/ai-fluent/notes/useNotes";
 import { learnScreenText, learnScreenTitle } from "@/app/ai-fluent/notes/cardText";
 import KeyCardDrawer from "./keycard/KeyCardDrawer";
@@ -184,6 +186,20 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const [learnCoach, setLearnCoach] = useState<LearnCoach | null>(null);
   const [bestVerdict, setBestVerdict] = useState<Verdict | undefined>(undefined);
   const [bestFluent, setBestFluent] = useState<FluentVerdict | undefined>(undefined);
+  /* "Summarise to notes" (Cyber Awareness, UAT 12-25; notes.ts
+   * hasAiSummary): lesson text highlighted on a Learn screen becomes a
+   * short note. It fills in live in the Notes drawer, then is saved like
+   * any other note on this module. Only the highlighted Learn text is
+   * sent; a dev preview sends nothing. */
+  const aiSummary = hasAiSummary(course);
+  const learnRoot = useRef<HTMLDivElement>(null);
+  const [summary, setSummary] = useState<{ title: string; body: string; module: number; state: "writing" | "unsaved" } | null>(null);
+  /* the calm word under the drawer's hint: the highlight was kept, or the preview */
+  const [summaryNotice, setSummaryNotice] = useState("");
+  /* what the polite status says: working, saved, or the notice */
+  const [summaryStatus, setSummaryStatus] = useState("");
+  /* opened by the pill: focus goes to the drawer's close button, not the write box */
+  const [notesFocus, setNotesFocus] = useState<"field" | "close">("field");
   /* AI Fluent's Notes (UAT 12-14): a drawer beside the screen, on Learn,
    * Practise and the result, never on Prove (saved key cards are not read
    * during the assessment). Not modal; the screen underneath is never
@@ -191,7 +207,10 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const notes = useNotes(live, undefined, hasNotes(course) ? course : "ai-fluent");
   const [notesOpen, setNotesOpen] = useState(false);
   const notesBtn = useRef<HTMLButtonElement>(null);
-  const closeNotes = useCallback(() => setNotesOpen(false), []);
+  const closeNotes = useCallback(() => {
+    setNotesOpen(false);
+    setSummaryNotice("");
+  }, []);
   const [toast, setToast] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((s: string) => {
@@ -212,6 +231,44 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const [cardOpen, setCardOpen] = useState(false);
   const cardBtn = useRef<HTMLButtonElement>(null);
   const closeCard = useCallback(() => setCardOpen(false), []);
+  const { create: createNote } = notes;
+  const saveSummary = useCallback(
+    async (s: { title: string; body: string; module: number }, notice: string | null) => {
+      const { note } = await createNote({ title: s.title, body: s.body, module: s.module, source: "summary" });
+      if (note) {
+        setSummary(null);
+        setSummaryStatus(notice ?? SUMMARY_SAVED);
+        showToast(NOTE_SAVED);
+      } else {
+        /* never lose it: the note stays in the drawer with Save this note */
+        setSummary({ ...s, state: "unsaved" });
+        setSummaryStatus("");
+      }
+    },
+    [createNote, showToast],
+  );
+  const summarise = useCallback(
+    async (text: string, title: string) => {
+      if (summary?.state === "writing") return;
+      const mod = manifest.n;
+      setCardOpen(false);
+      setNotesFocus("close");
+      setNotesOpen(true);
+      setSummaryNotice("");
+      setSummaryStatus(SUMMARY_WORKING);
+      setSummary({ title, body: "", module: mod, state: "writing" });
+      const { body, notice } = await summariseHighlight({
+        title,
+        text,
+        live,
+        onText: (soFar) => setSummary((s) => (s && s.state === "writing" ? { ...s, body: soFar } : s)),
+      });
+      setSummaryNotice(notice ?? "");
+      setSummary({ title, body, module: mod, state: "writing" });
+      await saveSummary({ title, body, module: mod }, notice);
+    },
+    [summary, manifest.n, live, saveSummary],
+  );
   /* the list is read once, so a card saved on an earlier visit shows Saved */
   const { load: loadNotes } = notes;
   const wantsList = live && ((course === "ai-fluent" && keyCards.length > 0) || savesEveryLearnScreen(course));
@@ -399,6 +456,12 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   const cardShown = keyCards.length > 0 && keyCardShown(screen.phase);
   /* Notes: everywhere but Prove */
   const notesShown = fluentNotes && screen.phase !== "prove";
+  /* Summarise to notes: Learn screens only (summarise.ts summaryOffered) */
+  const summaryOn = summaryOffered(course, screen.kind);
+  const summaryTitle = summaryOn && screen.kind === "learn" ? learnScreenTitle(manifest.learn[screen.i], manifest.title) : "";
+  const pendingSummary: PendingSummary | null = summary
+    ? { title: summary.title, body: summary.body, state: summary.state, onRetry: () => void saveSummary({ title: summary.title, body: summary.body, module: summary.module }, null) }
+    : null;
 
   /* "Save to my notes" on a key card (UAT 12-14 point 21): the card's words
    * as the Learn screen shows them (the same t), titled as the card is.
@@ -457,6 +520,8 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             open={notesOpen}
             onClick={() => {
               setCardOpen(false);
+              setNotesFocus("field");
+              if (notesOpen) setSummaryNotice("");
               setNotesOpen((o) => !o);
             }}
             btnRef={notesBtn}
@@ -477,9 +542,28 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
           <KeyCardDrawer sets={keyCards} t={t} firm={firm} onClose={closeCard} returnFocus={cardBtn} saveButton={fluentNotes ? (L, set) => saveCardButton(L, set.n, set.title) : undefined} />
         )}
         {notesShown && notesOpen && (
-          <Drawer name="notes" label="Notes" eyebrow={courseDef.brand} modal={false} onClose={closeNotes} returnFocus={notesBtn}>
-            <NotesPanel store={notes} module={manifest.n} moduleTitles={moduleTitles} onSaved={() => showToast(NOTE_SAVED)} empty={savesEveryLearnScreen(course) ? NOTES_EMPTY_LEARN : undefined} />
+          <Drawer name="notes" label="Notes" eyebrow={courseDef.brand} modal={false} onClose={closeNotes} returnFocus={notesBtn} initialFocus={aiSummary ? notesFocus : undefined}>
+            {aiSummary ? (
+              <NotesPanel
+                store={notes}
+                module={manifest.n}
+                moduleTitles={moduleTitles}
+                onSaved={() => showToast(NOTE_SAVED)}
+                empty={savesEveryLearnScreen(course) ? NOTES_EMPTY_LEARN : undefined}
+                hint={summaryOn ? SUMMARY_HINT : undefined}
+                pending={pendingSummary}
+                notice={summaryNotice || undefined}
+              />
+            ) : (
+              <NotesPanel store={notes} module={manifest.n} moduleTitles={moduleTitles} onSaved={() => showToast(NOTE_SAVED)} empty={savesEveryLearnScreen(course) ? NOTES_EMPTY_LEARN : undefined} />
+            )}
           </Drawer>
+        )}
+        {summaryOn && <SummarisePill root={learnRoot} hidden={summary?.state === "writing"} onSummarise={(text) => void summarise(text, summaryTitle)} />}
+        {aiSummary && (
+          <div className="fn-sr" role="status" aria-live="polite">
+            {summaryStatus}
+          </div>
         )}
         {fluentNotes && (
           <div className="fn-toast" role="status" aria-live="polite">
@@ -866,7 +950,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       actions={actions}
       overlay={overlay}
     >
-      <div className="cvp-screen" key={cur}>
+      <div className="cvp-screen" key={cur} ref={aiSummary ? learnRoot : undefined}>
         {left}
       </div>
     </Workstation>
