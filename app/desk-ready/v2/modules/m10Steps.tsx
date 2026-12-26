@@ -289,6 +289,16 @@ export const MATCH_DO: DoIt = {
 /* ── 3. Timesheets, holidays and expenses ──────────────────────────── */
 
 const TS_START = out("Timesheet.xlsx", D.TS_BOOK);
+/* The timesheet as the overtime step starts it: as it came, with the hours
+ * in F2:F6. Do it for me puts it back to this first (keeping any right
+ * hours, however they were written), so whatever a learner left in it (a
+ * fill dragged on into the Total in G7) cannot stop it finishing. */
+const HOURS_ROWS = [2, 3, 4, 5, 6];
+const OVER_START: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(TS_START.sheets.find((s) => s.name === D.TS_SHEET)!.cells).map(([a, c]) => [a, c.raw])),
+  ...Object.fromEntries(HOURS_ROWS.map((r) => [`F${r}`, `=(D${r}-C${r})*24-E${r}/60`])),
+};
+const HOURS_OK = Object.fromEntries(HOURS_ROWS.map((r) => [`F${r}`, D.TS_HOURS[r]]));
 const EX_START = out("Expenses.xlsx", D.EX_BOOK);
 const RECEIPT_NEEDS: FileNeed[] = D.RECEIPT_DOCS.map(([path, doc]) => ({ path, content: writePaper(doc), modified: at(2026, 11, 27, 18, 5), fresh: true }));
 const L3_NEEDS: Needs = {
@@ -348,6 +358,7 @@ export const ADMIN_DO: DoIt = {
       done: "2.5 hours of overtime: half an hour on Monday and 2 on Wednesday.",
       showMe: "excel.col.G",
       perform: [
+        { action: "putBackCells", arg: { path: D.TIMESHEET, sheet: D.TS_SHEET, want: OVER_START, keep: HOURS_ROWS.map((r) => `G${r}`), ok: HOURS_OK } },
         { action: "typeCell", arg: { cell: "G2", text: "=MAX(0,F2-7.5)" } },
         { action: "fillHandle", arg: { from: "G2", to: "G6" } },
         { action: "excelSave" },

@@ -110,9 +110,15 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
     }
     return id;
   };
-  /** The window to write in: a popped-out message, or the main window. */
+  /** The window to write in: a popped-out message, or the main window.
+   *  The Outlook window in front comes first when it has a message open, so
+   *  a New mail started in the main window is the one written in, not a
+   *  draft the learner popped out earlier (UAT 26 Dec). */
   const composeWin = async (): Promise<string> => {
-    const pop = st().wm.wins.filter((w) => w.app === "outlook" && (st().apps[w.id] as OutlookState)?.role === "compose").sort((x, y) => y.z - x.z)[0];
+    const front = st().wm.focus;
+    const fw = front ? st().wm.wins.find((w) => w.id === front && w.app === "outlook" && !w.minimised) : undefined;
+    if (fw && ol(fw.id)?.compose) return fw.id;
+    const pop =st().wm.wins.filter((w) => w.app === "outlook" && (st().apps[w.id] as OutlookState)?.role === "compose").sort((x, y) => y.z - x.z)[0];
     if (pop) {
       if (st().wm.focus !== pop.id) ctl.focusWin(pop.id);
       return pop.id;
@@ -270,17 +276,39 @@ export async function performMail(action: string, arg: unknown, k: PerformKit) {
         m.updateCompose(w, { showBcc: true });
         await settle();
       }
+      const want = s("address").toLowerCase();
+      const chipsNow = () => ol(w).compose?.[field].map((r) => r.address.toLowerCase()) ?? [];
+      /* already there (the learner added them, or a go before this one did): nothing to type */
+      if (want && chipsNow().includes(want)) {
+        if (ol(w).compose?.input[field]) m.setInput(w, field, "");
+        return;
+      }
+      const before = new Set(chipsNow());
       await point(`outlook.compose.${field}`, `Typing in the ${field === "to" ? "To" : field === "cc" ? "Cc" : "Bcc"} box`);
       find(`outlook.compose.${field}`)?.focus({ preventScroll: true });
       await typeChars(text, (t) => m.setInput(w, field, t), 80);
       await sleep(400);
       if (via === "suggestion") {
         const c = ol(w).compose!;
-        const list = suggest(st().mail.contacts, c.input[field], [...c.to, ...c.cc, ...c.bcc].map((r) => r.address));
-        const pick = list.find((p) => p.address.toLowerCase() === (s("address") || "").toLowerCase()) ?? list[0];
+        /* the suggestions for what it typed, even if the box has lost what was in it */
+        const list = suggest(st().mail.contacts, text, [...c.to, ...c.cc, ...c.bcc].map((r) => r.address));
+        const pick = list.find((p) => p.address.toLowerCase() === want) ?? list[0];
         if (!pick) throw new Error(`No suggestion matches "${text}"`);
         await point(`outlook.compose.suggest.${pick.address}`, `Choosing ${pick.name}`);
-        m.addRecipient(w, field, pick, "suggestion");
+        m.addRecipient(w, field, pick, "suggestion", text);
+        /* The box turns what is typed in it into an address when it loses
+         * the keyboard. If that happened while the pointer moved (a click on
+         * the page, another window), the half-typed letters became an
+         * address of their own ("pri" beside Priya Shah, UAT 26 Dec): take
+         * them off again. */
+        const typed = text.toLowerCase();
+        for (const r of [...(ol(w).compose?.[field] ?? [])]) {
+          const a = r.address.toLowerCase();
+          if (before.has(a) || a === pick.address.toLowerCase() || !typed.startsWith(a)) continue;
+          await point(`outlook.compose.chip.${r.address}.remove`, `Removing ${r.name}`);
+          m.removeRecipient(w, field, r.address);
+        }
+        if (ol(w).compose?.input[field]) m.setInput(w, field, "");
       } else {
         setGhost((g) => (g ? { ...g, label: "Pressing Enter", press: true } : g));
         await sleep(400);
