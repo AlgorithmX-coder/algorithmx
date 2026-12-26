@@ -174,4 +174,7 @@ export type WorkbookView = WorkbookOut & {
   protectedView: boolean;
   selection: { sheet: string; ranges: string[]; active: string } | null;
   editing: { cell: string; text: string } | null;
+  /** Undo has something to take back (false for a file not open, and
+   *  after leaving the lesson and coming back, when Excel starts afresh). */
+  canUndo?: boolean;
 };

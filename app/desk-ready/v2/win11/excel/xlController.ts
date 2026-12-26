@@ -7,6 +7,7 @@ import { MAX_COLS, MAX_ROWS, addr, colName, inRange, isSingle, norm, parseRange,
 import { argumentAt, formulaProblem, functionsStarting, tokenize } from "./formula";
 import { csvOf, readWorkbook, writeWorkbook } from "./file";
 import { BOOKS } from "./books";
+import { fillDoubleEnd } from "./fillRange";
 import {
   CF_LOOKS,
   compute,
@@ -1034,15 +1035,9 @@ export function createExcelController(b: ExcelBase) {
     const x = xlOf(id);
     if (!x) return;
     const g = activeRange(x);
-    const side = (c: number) => {
-      if (c < 0 || !filled(x, g.r1 + 1, c)) return -1;
-      let r = g.r1 + 1;
-      while (filled(x, r + 1, c)) r++;
-      return r;
-    };
-    const end = Math.max(side(g.c0 - 1), side(g.c1 + 1));
-    if (end <= g.r1) return;
-    fillTo(id, { ...g, r1: end }, "doubleClick");
+    const r1 = fillDoubleEnd(g, (r, c) => filled(x, r, c));
+    if (r1 === null) return;
+    fillTo(id, { ...g, r1 }, "doubleClick");
   }
   function fillDir(id: string, dir: "down" | "right" | "up" | "left") {
     const x = xlOf(id);
@@ -2021,6 +2016,7 @@ export function createExcelController(b: ExcelBase) {
       protectedView: x.protectedView,
       selection: x.start ? null : { sheet: sheetName(x), ranges: sel.ranges.map(rangeText), active: addr(sel.active.r, sel.active.c) },
       editing: x.edit ? { cell: addr(x.edit.at.r, x.edit.at.c), text: x.edit.text } : null,
+      canUndo: x.undo.length > 0,
     };
   }
   /** By window id, by path (the open window, or the file read from disk), or the front Excel window. */

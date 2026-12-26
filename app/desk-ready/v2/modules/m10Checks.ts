@@ -386,12 +386,13 @@ export function colFillStep(spec: ColFillSpec) {
     const last = spec.rows[spec.rows.length - 1];
     const over = stray.filter((s) => s.addr.replace(/\d+/, "") === spec.col && Number(s.addr.replace(/[A-Z]+/, "")) > last);
     if (over.length) {
-      /* Undo is gone after a reload, so also say how to put each cell back by hand */
+      /* Undo is gone after a reload, so also say how to put each cell back by
+       * hand, and only offer Ctrl+Z while Excel has something to undo */
       const back = over.map((s) => {
         const was = cellAt(sheetOf(spec.start, spec.sheet), s.addr)?.raw;
         return was ? `click ${s.addr} and type ${was} back in` : `click ${s.addr} and press Delete`;
       });
-      return fail(`${andList(over.map((s) => s.addr))} ${over.length > 1 ? "have" : "has"} been changed too: ${over[0].addr === `${spec.col}${last + 1}` ? "that is the Total row, which adds the days up by itself" : "there is no day on that row"}. The days end at row ${last}, ${spec.lastWhat}. Press Ctrl+Z and fill down only as far as row ${last}, or ${andList(back)}.`);
+      return fail(`${andList(over.map((s) => s.addr))} ${over.length > 1 ? "have" : "has"} been changed too: ${over[0].addr === `${spec.col}${last + 1}` ? "that is the Total row, which adds the days up by itself" : "there is no day on that row"}. The days end at row ${last}, ${spec.lastWhat}. ${book.canUndo ? `Press Ctrl+Z and fill down only as far as row ${last}, or ${andList(back)}.` : `To put it right, ${andList(back)}.`}`);
     }
     if (stray.length && (edits.length || filled.length)) return fail(strayReason(book, spec.start, stray));
     const empty: number[] = [];
