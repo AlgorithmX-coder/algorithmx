@@ -207,7 +207,7 @@ export default function ReportSheet({
                   {heroes && <td className="dim" data-label="Certificate earned">{certificateFor(p.weeksComplete) ?? ""}</td>}
                   {exts && (
                     <td className="dim" data-label="Extensions finished">
-                      {p.extensions && p.extensions.length > 0 ? p.extensions.map((m) => `M${String(m).padStart(2, "0")}+`).join(", ") : "None yet"}
+                      {p.extensions && p.extensions.length > 0 ? p.extensions.map((m) => `Module ${m}`).join(", ") : "None yet"}
                     </td>
                   )}
                 </tr>
@@ -237,9 +237,10 @@ export default function ReportSheet({
         )}
         {exts && (
           <p>
-            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once the module
-            is finished (M01+ follows Module 1). They are extra practice: weeks finished and the
-            certificate count the modules alone.
+            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
+            is finished. They are extra practice: weeks finished and the certificate count the
+            modules alone. The Extensions finished column lists the modules whose extension each
+            pupil has finished.
           </p>
         )}
         {heroes && (
