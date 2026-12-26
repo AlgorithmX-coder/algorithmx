@@ -22,19 +22,12 @@ describe("Cyber Awareness Quick reference wording", () => {
 /* The same rule for every line the learner reads in the eight modules:
  * the learner's own employer is "your company". The kept uses below mean
  * some other business (a supplier, the wrong recipient's employer, the
- * companies in a news story) or businesses in general. */
+ * companies in a news story). */
 const OTHER_FIRMS: RegExp[] = [
   /two large firms/,
   /her firm's own portal/,
   /the parking firm's logo/,
-  /every person, firm\b/i,
-  /The one that stops a firm/,
-  /malware into a firm/,
-  /many firms have rules/,
-  /firms should set retention periods/,
-  /The ICO suggests firms turn auto-complete off/,
   /Pay this new firm today/,
-  /A firm does not pay anyone in gift card codes/,
   /\b(an)?other firm\b/,
 ];
 const lines = (v: unknown): string[] => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(lines) : []);

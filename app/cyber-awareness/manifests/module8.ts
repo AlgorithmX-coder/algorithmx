@@ -441,7 +441,7 @@ export const AWARENESS_MODULE_8: ModuleManifest = {
       eyebrow: "Module 8 of 8 · about 15 minutes",
       heading: "Something has gone wrong? The best time to say so is now.",
       lead: "Every module so far has ended the same way: tell {{firm.contact}} straight away, and nobody is blamed. This last one shows why that matters, what to report, how, and what to do while you wait. Then a day of things going wrong, and you write each report.",
-      note: "Figures and advice come from the published pages linked on each card. The national reporting services named here are real and given exactly; every person, firm and number in the practice is invented.",
+      note: "Figures and advice come from the published pages linked on each card. The national reporting services named here are real and given exactly; every person, company and number in the practice is invented.",
       cta: "Show me why minutes matter",
     },
     {

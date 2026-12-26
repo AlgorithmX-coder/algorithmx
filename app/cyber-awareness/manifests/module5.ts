@@ -65,7 +65,7 @@ const BLOCK: TrackBlock = {
         ],
         body: "Hi Sam, could you give this a quick look before I send it to the Lindells on Friday? Thanks.",
         fault: ["to"],
-        why: "Your mail app offered the last Sam you emailed, and he is outside your company: the External tag is the giveaway. A family's finances sent to a letting agent is a data breach. Read the whole name and address before you press Send, every time. The ICO suggests firms turn auto-complete off for exactly this reason.",
+        why: "Your mail app offered the last Sam you emailed, and he is outside your company: the External tag is the giveaway. A family's finances sent to a letting agent is a data breach. Read the whole name and address before you press Send, every time. The ICO suggests your company turns auto-complete off for exactly this reason.",
       },
       {
         kind: "email",
@@ -296,7 +296,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
       eyebrow: "Module 5 of 8 · about 15 minutes",
       heading: "A data breach can be one click on Send.",
       lead: "Not every breach needs a criminal. Plenty start with someone doing their job: an email to the wrong Sam, a link anyone can open. This module covers what counts as personal data, where it must never live, how to send and share it safely, and what to do the moment it goes wrong.",
-      note: "The cases come from the UK regulator's published reports, linked on each card. Every person, firm, client and address in the practice is invented. This is not legal advice: your company decides how the rules apply to your work.",
+      note: "The cases come from the UK regulator's published reports, linked on each card. Every person, company, client and address in the practice is invented. This is not legal advice: your company decides how the rules apply to your work.",
       cta: "Show me what counts",
     },
     {
@@ -508,7 +508,7 @@ export const AWARENESS_MODULE_5: ModuleManifest = {
           title: "Keep only what you need",
           tint: "I",
           body: "Data you no longer need is risk with nothing in return.",
-          detail: "The ICO's guidance is that personal data must not be kept for longer than it is needed, and that firms should set retention periods and review what they hold. Follow your company's retention rules, and do not keep your own copies just in case.",
+          detail: "The ICO's guidance is that personal data must not be kept for longer than it is needed, and that your company should set retention periods and review what it holds. Follow your company's retention rules, and do not keep your own copies just in case.",
           sources: [SOURCES.icoStorage],
         },
       ],
