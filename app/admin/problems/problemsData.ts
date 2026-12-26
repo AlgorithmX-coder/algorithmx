@@ -111,3 +111,14 @@ export async function listProblems(now = new Date()): Promise<ProblemRow[]> {
     };
   });
 }
+
+/** The four numbers over the list. */
+export function summarise(rows: ProblemRow[], now = Date.now()): { fresh: number; looking: number; thisWeek: number; repeated: number } {
+  const weekAgo = now - 7 * 86_400_000;
+  return {
+    fresh: rows.filter((r) => r.status === "NEW").length,
+    looking: rows.filter((r) => r.status === "LOOKING").length,
+    thisWeek: rows.filter((r) => new Date(r.createdAt).getTime() >= weekAgo).length,
+    repeated: new Set(rows.filter((r) => r.sameScreen > 1).map((r) => `${r.course}|${r.place}`)).size,
+  };
+}

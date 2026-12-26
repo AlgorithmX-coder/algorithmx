@@ -12,7 +12,7 @@ const h = vi.hoisted(() => {
     sends: [] as { to: string; subject: string; text?: string; html: string }[],
     sendFails: false,
     updates: [] as unknown[],
-    updateMany: vi.fn(async (_a: unknown) => ({ count: 1 })),
+    updateMany: vi.fn(async (args: unknown) => ({ count: args ? 1 : 0 })),
   };
 });
 

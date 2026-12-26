@@ -1,7 +1,7 @@
 import { staffPage } from "@/app/lib/staffPage";
 import { ProblemsIcon } from "../icons";
 import { Kpis } from "../bits";
-import { listProblems, REPEAT_WINDOW_DAYS } from "./problemsData";
+import { listProblems, summarise, REPEAT_WINDOW_DAYS } from "./problemsData";
 import ProblemsTable from "./ProblemsTable";
 
 /* /admin/problems: what learners reported with "Report a problem" on a
@@ -17,11 +17,7 @@ export default async function AdminProblemsPage({ searchParams }: { searchParams
   const [rows, sp] = await Promise.all([listProblems(), searchParams]);
   const openId = typeof sp.id === "string" ? sp.id : null;
 
-  const fresh = rows.filter((r) => r.status === "NEW").length;
-  const looking = rows.filter((r) => r.status === "LOOKING").length;
-  const weekAgo = Date.now() - 7 * 86_400_000;
-  const thisWeek = rows.filter((r) => new Date(r.createdAt).getTime() >= weekAgo).length;
-  const repeated = new Set(rows.filter((r) => r.sameScreen > 1).map((r) => `${r.course}|${r.place}`)).size;
+  const { fresh, looking, thisWeek, repeated } = summarise(rows);
 
   return (
     <div className="ad-page" data-section="problems">
