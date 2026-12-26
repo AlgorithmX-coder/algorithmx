@@ -64,6 +64,10 @@ export const RULES = {
   classLookupFailIp: { limit: 30, windowSec: 15 * 60 },
   /** Each public email-sending form, from one IP: 10 an hour. */
   publicFormIp: { limit: 10, windowSec: 60 * 60 },
+  /** "Report a problem" from one account: 5 an hour. */
+  problemReportHour: { limit: 5, windowSec: 60 * 60 },
+  /** "Report a problem" from one account: 20 a day. */
+  problemReportDay: { limit: 20, windowSec: 24 * 60 * 60 },
 } satisfies Record<string, Rule>;
 
 /** How long a pupil stays locked once they reach RULES.pupilFail. */

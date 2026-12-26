@@ -15,6 +15,8 @@
 
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
+import { caseWords } from "@/app/components/reportProblem/place";
 import { playWren, setVoiceRate, stopWren, useSignalAudio, useVoiceRate, useWrenSpeaking, VOICE_RATES } from "./audio";
 import { useArrowAdvance, useSkipToComplete, SkipButton, QaOnly, BackButton } from "./arrowAdvance";
 import { playBGM, stopBGM } from "@/app/lib/sounds";
@@ -67,6 +69,13 @@ import Unmask from "../mechanics/Unmask";
 const eventKey = (e: AwardEvent) => `${e.type}:${e.sourceKey}`;
 /** A screen reports where inside it the learner is, for the account save. */
 type OnSub = (s: Omit<MissionSub, "at">) => void;
+
+/** Plain words for a beat, for a problem report: "skill 2, fieldwork". */
+function beatWords(pos: BeatPos): string {
+  if (pos.beat === "cycle") return `skill ${pos.cycleIndex + 1}, ${pos.stage}`;
+  if (pos.beat === "incident") return `the incident, part ${pos.incidentPhase + 1}`;
+  return pos.beat;
+}
 
 function nextPos(pos: BeatPos, hasCatch = false, hasCheckpoint = true, lastCycle = 2): BeatPos {
   if (pos.beat === "transmission") return { beat: "briefing" };
@@ -567,6 +576,7 @@ export default function MissionRuntime({ manifest, save, devStartBeat, onExit, o
                 ← MISSIONS
               </button>
             )}
+            <ReportProblem course="explorers" look="explorers" accent={accent} compact="always" place={() => `${caseWords(manifest.caseNumber)}: ${manifest.title}, ${beatWords(pos)}`} />
             <span aria-hidden style={{ display: "inline-flex", gap: 5 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ff5f56" }} />
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ffbd2e" }} />

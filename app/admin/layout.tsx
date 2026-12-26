@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/app/lib/auth";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
+import { newReportCount } from "@/app/lib/problemReport.server";
 import BrandCube from "@/app/components/BrandCube";
 import AdminNav from "./AdminNav";
 import AdminCrumb from "./AdminCrumb";
@@ -52,6 +53,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const email = session.user.email ?? "";
   const initial = email.trim().charAt(0).toUpperCase() || "A";
+  /* The red number on Problems: reports nobody has looked at yet. */
+  const problems = await newReportCount();
 
   return (
     <div className="admin-ui">
@@ -61,7 +64,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <BrandCube size={30} />
             <Wordmark />
           </Link>
-          <AdminNav />
+          <AdminNav counts={{ problems }} />
           <div className="admin-account">
             <div className="admin-account-row">
               <span className="admin-avatar" aria-hidden="true">{initial}</span>

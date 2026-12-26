@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { T } from "../learn/tokens";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import CodePlayground, { type RunLine } from "../learn/CodePlayground";
 import SyntaxHelp, { type SyntaxGroup } from "../learn/SyntaxHelp";
 
@@ -218,6 +219,9 @@ export default function CodeLab() {
         <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 0 18px", borderBottom: `1px solid ${T.edge}` }}>
           <a href="/pro/course" style={{ fontFamily: T.mono, fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", color: T.muted, textDecoration: "none" }}>&larr; All modules</a>
           <span style={{ fontFamily: T.display, fontWeight: 700, fontSize: 16, letterSpacing: "0.07em", color: T.ink }}>CODE LAB</span>
+          <span style={{ marginLeft: "auto" }}>
+            <ReportProblem course="pro" look="pro" accent={T.primary} place={() => "Module 18, Code Lab"} />
+          </span>
         </header>
 
         <main style={{ marginTop: 34 }}>

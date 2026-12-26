@@ -66,6 +66,7 @@ model User {
   courseUnitCompletions CourseUnitCompletion[]
   learningDays        LearningDay[]
   proSavedTopics      ProSavedTopic[]
+  problemReports      ProblemReport[]
 }
 
 model Account {
@@ -310,6 +311,8 @@ model ChildProfile {
   /// moves up to Cyber Explorers holds two. The rows outlive this profile on
   /// purpose: see PlaceRedemption.
   places      PlaceRedemption[]
+  /// Problems reported while this child was the one learning.
+  problemReports ProblemReport[]
 
   @@index([userId])
   @@index([classId])
@@ -1402,4 +1405,64 @@ model ProSavedTopic {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, topicId])
+}
+
+/// What a learner chose when they pressed "Report a problem".
+enum ProblemKind {
+  NOT_WORKING
+  CANNOT_SEE_OR_HEAR
+  MISTAKE
+  STUCK
+  OTHER
+}
+
+/// Where staff have got to with a reported problem.
+enum ProblemStatus {
+  NEW
+  LOOKING
+  FIXED
+  NOT_A_PROBLEM
+}
+
+/// A problem a learner reported from a course screen (app/lib/problemReport.ts,
+/// POST /api/problem-report), read on the staff console at /admin/problems.
+/// Everything a report holds is listed here; nothing else from the request is
+/// kept. The account and child links go null when either is deleted, so the
+/// report stays as a record of the screen and loses who sent it.
+model ProblemReport {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  userId         String?
+  /// The child who was learning, on a children's course that has one.
+  childProfileId String?
+  /// "heroes" | "explorers" | "ops" | "pro" | "ai-cleared" | "ai-fluent" | "cyber-awareness" | "desk-ready".
+  course         String
+  /// Plain words for the screen: "Module 6, topic 2, Check".
+  place          String
+  /// The page's path plus only the query keys a course uses for position.
+  path           String
+  kind           ProblemKind
+  /// Adult courses only, trimmed, at most 500 characters.
+  note           String?
+  userAgent      String?
+  viewportW      Int?
+  viewportH      Int?
+  pixelRatio     Float?
+  language       String?
+  online         Boolean?
+  /// The deployed commit, when the host says which.
+  buildId        String?
+  status         ProblemStatus @default(NEW)
+  resolvedAt     DateTime?
+  staffNote      String?
+  /// When the alert email for this report went to support. Null when it was
+  /// held back (one per account per 10 minutes, one per screen per hour).
+  emailedAt      DateTime?
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  childProfile ChildProfile? @relation(fields: [childProfileId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([course, createdAt])
+  @@index([userId, createdAt])
 }
