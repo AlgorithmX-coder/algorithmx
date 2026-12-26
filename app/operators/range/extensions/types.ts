@@ -86,6 +86,17 @@ export interface ExtensionStage {
   parts: ExtensionPart[];
 }
 
+/** One reflection question, asked after the last stage and before the debrief.
+ *  It asks WHY about a call the learner just made in this extension, and ties
+ *  it back to one idea from the module. Four options, exactly one correct;
+ *  every option's reason is one line, shown when that option is picked. */
+export interface ReflectionQuestion {
+  q: string;
+  /** The module idea it ties back to, shown as "Module 1 idea: {idea}" ("Scope"). */
+  idea: string;
+  options: PickOption[];
+}
+
 export interface ExtensionDef {
   /** The module this extension belongs to (1-20). */
   moduleNo: number;
@@ -107,6 +118,10 @@ export interface ExtensionDef {
   /** The email or note the job starts from, kept beside the first stage. */
   source?: { from: string; body: string };
   stages: ExtensionStage[];
+  /** Five multiple-choice reflection questions on this job's judgement calls.
+   *  Finishing the extension needs all five answered (any number of tries);
+   *  the score is shown on the debrief and counts towards nothing. */
+  reflection: ReflectionQuestion[];
   debrief: {
     flag: string;
     summary: string;

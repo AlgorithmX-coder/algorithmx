@@ -30,7 +30,7 @@ export const EXT01: ExtensionDef = {
   stages: [
     {
       title: "Draft the scope",
-      minutes: 12,
+      minutes: 10,
       summary: "Turn Dan's email into a scope: what goes in, what stays out, what to ask, and the rules for the evenings.",
       goal: "Stage 1 · Draft the scope. Dan's email is friendly, but it is not a scope. Sort each item into the scope, out of it, or a question for Dan. Then set the ground rules and get it signed.",
       parts: [
@@ -122,7 +122,7 @@ export const EXT01: ExtensionDef = {
     },
     {
       title: "Audit the log",
-      minutes: 10,
+      minutes: 9,
       summary: "Check Kit's first evening against your scope. Flag every line that broke a rule, and name the rule.",
       goal: "Stage 2 · Audit the log. Your teammate Kit ran the first evening on Harbourline while you were on another job. Read Kit's activity log against the scope you just drafted. Flag every line that broke the rules, and say which rule it broke. Some lines are exactly right: leave those alone.",
       parts: [
@@ -241,6 +241,78 @@ export const EXT01: ExtensionDef = {
           ],
           solved: "That is a note Dan can act on, and trust.",
         },
+      ],
+    },
+  ],
+  reflection: [
+    {
+      q: 'Dan replied "Looks great, crack on tonight!" Why did you still wait for a signed scope before night one?',
+      idea: "Authorisation",
+      options: [
+        {
+          text: "Permission has to be written down and name the systems, the hours and the limits. A cheerful reply names none of them.",
+          correct: true,
+          reason: "Right. Written authorisation that says exactly what is allowed is what makes the testing lawful.",
+        },
+        { text: "Dan is the IT lead, but a test like this has to be agreed by Harbourline's board first.", reason: "Dan can sign for Harbourline's own systems. What was missing was a written scope, not a more senior name." },
+        { text: "Evening work needs its own out-of-hours form, and that has to go in before the scope.", reason: "There is no special evening form. The time window goes into the signed scope with everything else." },
+        { text: "It is polite to wait, but a clear yes in an email is enough permission on its own.", reason: "A vague email is not authorisation. If something goes wrong, nobody can show what was agreed." },
+      ],
+    },
+    {
+      q: "Dan's booking site links straight to pay.tillstone.range. Why did it still stay out of your scope?",
+      idea: "Scope",
+      options: [
+        {
+          text: "Only the owner of a system can give permission to test it, and Tillstone owns that checkout, not Harbourline.",
+          correct: true,
+          reason: "Right. Scope follows ownership. A link on Dan's page gives him no say over somebody else's system.",
+        },
+        { text: "Payment checkouts rarely have flaws worth reporting, so it would waste the evening.", reason: "Interest has nothing to do with it. What is in scope depends on who owns it and what was signed." },
+        { text: "Testing it would have been fine, as long as nothing on the page was changed.", reason: "Looking without changing is still testing. Without the owner's permission, even a gentle look is out of bounds." },
+        { text: "Dan did not ask for it by name, so it could not be added to the scope.", reason: "Naming it would not help. It is not Dan's to offer: only Tillstone could agree to it being tested." },
+      ],
+    },
+    {
+      q: "Kit proved the member-search flaw with one record and one screenshot, then exported 2,310 rows. Why was only the first one right?",
+      idea: "Least impact",
+      options: [
+        {
+          text: "One record proves the flaw. Every extra real record is harm to real people, with no extra proof.",
+          correct: true,
+          reason: "Right. Least impact: touch the smallest amount of real data that proves the point, then stop.",
+        },
+        { text: "The export was fine in itself; it only needed to be encrypted before it was stored.", reason: "Encrypting it does not undo taking it. Those details should never have left the system." },
+        { text: "A screenshot is always stronger evidence than a file, so the export proved less.", reason: "The format is not the issue. What matters is how much real data was touched to prove the flaw." },
+        { text: "A big export is only worth it on a large site, and Harbourline's member list is small.", reason: "Size is not the test on any site. One record proves the flaw; the rest is real people's details taken for nothing." },
+      ],
+    },
+    {
+      q: "Night two starts by reading the booking site's public pages, not by going straight back to the member-search flaw. Why?",
+      idea: "Method",
+      options: [
+        {
+          text: "The method goes recon, scanning, exploitation, post-exploitation, reporting: each step builds on the last and stays in scope.",
+          correct: true,
+          reason: "Right. Understand the target first, so later steps are deliberate and in scope, not guesses.",
+        },
+        { text: "Recon is a warm-up that fills the time until the 18:00 window opens properly.", reason: "Recon is real work: it maps what is in scope, and what is not, before anything is tried." },
+        { text: "The flaw was already proved on night one, so night two does not need to touch it.", reason: "Night two proves it properly with the test accounts. The order is about each step using what the last one found." },
+        { text: "Going straight to the flaw would be quicker, and either order gets the same result.", reason: "Speed is not the test. Skipping ahead is how a job drifts out of scope, as it did at 18:40." },
+      ],
+    },
+    {
+      q: "Nothing broke on Tillstone's site. Why did your note to Dan still own up to Kit's slip?",
+      idea: "Disclosure",
+      options: [
+        {
+          text: "The client needs to hear everything that affects them, including your own team's mistakes, so they can act on it.",
+          correct: true,
+          reason: "Right. Honest disclosure: Harbourline may need to tell Tillstone, and only you can give them that chance.",
+        },
+        { text: "If Dan spotted it later in the logs, it would look as though the team had hidden it.", reason: "Being caught is not the reason. You tell the client because it is theirs to know, logs or no logs." },
+        { text: "Owning up early wins the kind of trust that gets a job extended to more systems.", reason: "It might even cost the job. You disclose because the client needs it, not because it pays." },
+        { text: "Kit asked you to mention it, and a lead operator should back the team up.", reason: "Kit's wishes do not decide it. The lead operator owns what goes to the client, and the client needs the whole truth." },
       ],
     },
   ],

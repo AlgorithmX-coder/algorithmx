@@ -6,7 +6,7 @@
  * The house rule from the module: a check that is not right marks the wrong
  * picks, and says something is missing, but never reveals the full answer. */
 
-import type { BucketItem, BucketKey, ComposeSlot, LogLine, OrderCard, PickOption } from "./types";
+import type { BucketItem, BucketKey, ComposeSlot, LogLine, OrderCard, PickOption, ReflectionQuestion } from "./types";
 
 /** Picks keyed by item index (as a string, because the save is JSON). */
 export type IndexPicks<T> = Record<string, T>;
@@ -84,6 +84,23 @@ export function markCompose(slots: readonly ComposeSlot[], picks: IndexPicks<num
     return Number.isInteger(p) && !s.options[p]?.correct ? [i] : [];
   });
   return { allPicked, wrong, solved: allPicked && wrong.length === 0 };
+}
+
+/** The reflection. `tries` maps a question index to the option indexes picked,
+ *  in order. A question is answered once its correct option has been picked;
+ *  it was right first time when that was the only pick. */
+export function reflectionScore(questions: readonly ReflectionQuestion[], tries: IndexPicks<number[]>) {
+  let answered = 0;
+  let firstTry = 0;
+  questions.forEach((q, i) => {
+    const t = Array.isArray(tries[String(i)]) ? tries[String(i)] : [];
+    const right = q.options.findIndex((o) => o.correct);
+    const at = t.indexOf(right);
+    if (right < 0 || at < 0) return;
+    answered += 1;
+    if (at === 0) firstTry += 1;
+  });
+  return { total: questions.length, answered, firstTry, done: questions.length > 0 && answered === questions.length };
 }
 
 /** The right answers, for "stuck? reveal". */

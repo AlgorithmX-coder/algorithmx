@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder } from "./marking";
+import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, reflectionScore } from "./marking";
 import type { BucketItem, ComposeSlot, LogLine, OrderCard, PickOption } from "./types";
 
 /* The extension surfaces mark the module's way: wrong picks are marked,
@@ -121,5 +121,23 @@ describe("markCompose", () => {
     expect(markCompose(slots, { "0": 0, "1": 0 }).wrong).toEqual([0]);
     expect(markCompose(slots, { "0": 1, "1": 0 }).solved).toBe(true);
     expect(markCompose(slots, reveal.compose(slots)).solved).toBe(true);
+  });
+});
+
+describe("reflectionScore", () => {
+  const q = (right: number) => ({ q: "Why?", idea: "Scope", options: [0, 1, 2, 3].map((i) => ({ text: `o${i}`, correct: i === right, reason: "r" })) });
+  const qs = [q(0), q(2), q(3)];
+  it("counts nothing before any answer", () => {
+    expect(reflectionScore(qs, {})).toEqual({ total: 3, answered: 0, firstTry: 0, done: false });
+  });
+  it("counts a question answered once its right option is picked, first try only when it was the only pick", () => {
+    const s = reflectionScore(qs, { "0": [0], "1": [1, 3, 2], "2": [1] });
+    expect(s).toEqual({ total: 3, answered: 2, firstTry: 1, done: false });
+  });
+  it("is done when every question is answered, however many tries it took", () => {
+    expect(reflectionScore(qs, { "0": [3, 0], "1": [2], "2": [0, 1, 3] })).toEqual({ total: 3, answered: 3, firstTry: 1, done: true });
+  });
+  it("ignores junk in the saved tries", () => {
+    expect(reflectionScore(qs, { "0": "x" as unknown as number[], "5": [0] }).answered).toBe(0);
   });
 });

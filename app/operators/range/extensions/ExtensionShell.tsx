@@ -3,7 +3,8 @@
 /* The Extension play screen (owner-approved mockup ops-m1-extension.html, B).
  *
  * Brief -> the stages (each a run of parts, every part opening once the one
- * before it is solved) -> Debrief. Same look as the module: the Case File
+ * before it is solved) -> Reflection (five multiple-choice questions on the
+ * calls just made, any number of tries) -> Debrief. Same look as the module: the Case File
  * header with the world's accent, a stage bar, the dossier brief, stage
  * pills, a goal box, hints on every part, and the flag at the end; plus the
  * Extension's own amber marks and, on a wide screen, the stages overview
@@ -20,13 +21,17 @@ import "./extension.css";
 import { KeepScope, useFrameLabel, useKeep } from "../keep";
 import { worldOf } from "../Engagement";
 import { CURRICULUM } from "../curriculum";
-import { ExtensionPartView } from "./surfaces";
+import { ExtensionPartView, ReflectionResult, ReflectionRun } from "./surfaces";
 import { extensionCode } from "./index";
 import type { ExtensionDef } from "./types";
 
 export type ExtensionFiling = "saving" | "saved" | "failed";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** About how long the reflection and the debrief take, for the stages overview. */
+const REFLECT_MINUTES = 5;
+const DEBRIEF_MINUTES = 3;
 
 /** Bold the text up to the first full stop ("Stage 2 · Audit the log."), as the goal boxes do. */
 function Goal({ text }: { text: string }) {
@@ -79,14 +84,18 @@ function BriefText({ ext }: { ext: ExtensionDef }) {
   );
 }
 
+/** names: Brief, each stage, Reflect, Debrief. */
 function StageBar({ names, current }: { names: string[]; current: number }) {
   const n = names.length;
+  const stages = n - 3;
   const groups: { label: string; start: number; span: number }[] = [
     { label: "Brief", start: 0, span: 1 },
-    { label: "Hands-on", start: 1, span: n - 2 },
-    { label: "Wrap-up", start: n - 1, span: 1 },
+    { label: "Hands-on", start: 1, span: stages },
+    { label: "Wrap-up", start: n - 2, span: 2 },
   ];
-  const groupOf = (i: number) => (i === 0 ? 0 : i === n - 1 ? 2 : 1);
+  const groupOf = (i: number) => (i === 0 ? 0 : i >= n - 2 ? 2 : 1);
+  const summary =
+    current === 0 ? "The brief" : current === n - 1 ? "Debrief" : current === n - 2 ? "Reflection" : `Stage ${current} of ${stages} · ${names[current]}`;
   return (
     <div className="oxt-stg" style={{ ["--n" as string]: n }}>
       <div className="oxt-stg-groups" aria-hidden="true">
@@ -112,14 +121,15 @@ function StageBar({ names, current }: { names: string[]; current: number }) {
         })}
       </ol>
       <p className="oxt-stg-sum" aria-hidden="true">
-        {current === 0 ? "The brief" : current === n - 1 ? "Debrief" : `Stage ${current} of ${n - 2} · ${names[current]}`}
+        {summary}
       </p>
     </div>
   );
 }
 
 function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
-  const total = ext.stages.reduce((s, st) => s + st.minutes, 0);
+  const n = ext.stages.length;
+  const total = ext.stages.reduce((s, st) => s + st.minutes, 0) + REFLECT_MINUTES + DEBRIEF_MINUTES;
   return (
     <aside className="oxt-side" aria-label={`The ${ext.stages.length} stages`}>
       <h2>The {ext.stages.length === 4 ? "four" : ext.stages.length} stages</h2>
@@ -137,17 +147,27 @@ function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
           {i === 0 && ext.source && step <= 1 && <SourceNote ext={ext} where="side" />}
         </div>
       ))}
-      <div className="oxt-st" data-state={step >= ext.stages.length ? "current" : undefined}>
+      <div className="oxt-st" data-state={step > n ? "done" : step === n ? "current" : undefined}>
+        <div className="h">
+          <span className="n">{step > n ? "✓" : n + 1}</span>
+          <span className="t">Reflect</span>
+          <span className="m">~{REFLECT_MINUTES} min</span>
+        </div>
+        <p>
+          {ext.reflection.length} quick questions on the calls you just made, each tied to an idea from Module {ext.moduleNo}. Try again on any you miss.
+        </p>
+      </div>
+      <div className="oxt-st" data-state={step > n ? "current" : undefined}>
         <div className="h">
           <span className="n">✓</span>
           <span className="t">Debrief</span>
-          <span className="m">~5 min</span>
+          <span className="m">~{DEBRIEF_MINUTES} min</span>
         </div>
         <p>The flag, the mark on your portfolio, and three questions to talk through. Every stage has two hints, then a reveal, like the module itself.</p>
       </div>
       <div className="oxt-tot">
         <span>Total</span>
-        <b>about {total + 5} minutes</b>
+        <b>about {total} minutes</b>
       </div>
     </aside>
   );
@@ -203,11 +223,35 @@ function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: num
           <div className="oxt-cleared">
             <b>✓ Stage {si + 1} cleared</b>
             <button type="button" className="oxt-btn" onClick={onCleared}>
-              {last ? "Finish the job →" : `Next: ${ext.stages[si + 1].title} →`}
+              {last ? "Next: Reflection →" : `Next: ${ext.stages[si + 1].title} →`}
             </button>
           </div>
         )}
       </div>
+    </>
+  );
+}
+
+/** The reflection screen: a goal box, then the questions. */
+function Reflection({ ext, onDone }: { ext: ExtensionDef; onDone: () => void }) {
+  useFrameLabel("Reflection");
+  return (
+    <>
+      <div className="oxt-pills">
+        {ext.stages.map((s) => (
+          <span key={s.title} className="oxt-pill" data-state="done">
+            <b>✓</b>
+            {s.title}
+          </span>
+        ))}
+        <span className="oxt-pill" data-state="current">
+          <b>{ext.stages.length + 1}</b>Reflect
+        </span>
+      </div>
+      <Goal
+        text={`Reflection. The job is done. Before the debrief, ${ext.reflection.length} questions on the calls you just made, each tied to an idea from Module ${ext.moduleNo}. Pick an answer and read why; if it is not right, try another. This is just for you: it stays out of your rank and certificate.`}
+      />
+      <ReflectionRun questions={ext.reflection} moduleNo={ext.moduleNo} onDone={onDone} />
     </>
   );
 }
@@ -224,6 +268,9 @@ function Debrief({ ext, filing, onRetry, next }: { ext: ExtensionDef; filing?: E
         <span className="oxt-badge" data-state={filing ?? "saved"}>
           {filing === "saving" ? "Saving to your portfolio…" : filing === "failed" ? "Not saved to your portfolio yet" : `+ ${code} Extension cleared on your portfolio`}
         </span>
+        <KeepScope id="refl">
+          <ReflectionResult questions={ext.reflection} />
+        </KeepScope>
         {filing === "failed" && onRetry && (
           <button type="button" className="oxt-btn" data-tone="amber" onClick={onRetry}>
             Try saving again
@@ -267,7 +314,7 @@ export default function ExtensionShell({
   live?: boolean;
 }) {
   const world = worldOf(ext.moduleNo);
-  /* -1 is the brief; 0..n-1 the stages; n the debrief. */
+  /* -1 is the brief; 0..n-1 the stages; n the reflection; n + 1 the debrief. */
   const [step, setStep] = useKeep("step", -1);
   const n = ext.stages.length;
   useEffect(() => {
@@ -279,7 +326,7 @@ export default function ExtensionShell({
   }, [step]);
   useFrameLabel(step < 0 ? "the brief" : null);
 
-  const names = ["Brief", ...ext.stages.map((s) => s.title), "Debrief"];
+  const names = ["Brief", ...ext.stages.map((s) => s.title), "Reflect", "Debrief"];
   const nextModule = CURRICULUM.find((m) => m.no === ext.moduleNo + 1) ?? null;
   const nextLink = nextModule ? (
     <Link className="oxt-btn" data-tone="world" href={`/operators/play/${nextModule.no}`}>
@@ -337,6 +384,9 @@ export default function ExtensionShell({
                   <span>
                     hints <b>2 per part</b>
                   </span>
+                  <span>
+                    then <b>{ext.reflection.length} reflection questions</b>
+                  </span>
                 </div>
                 <div className="go">
                   <button type="button" className="oxt-btn" data-tone="world" onClick={() => setStep(0)}>
@@ -354,18 +404,24 @@ export default function ExtensionShell({
                 ext={ext}
                 si={step}
                 callsign={callsign}
-                onCleared={() => {
-                  if (step + 1 < n) setStep(step + 1);
-                  else {
-                    setStep(n);
-                    onFinish?.();
-                  }
+                onCleared={() => setStep(step + 1)}
+              />
+            </KeepScope>
+          )}
+
+          {step === n && (
+            <KeepScope id="refl">
+              <Reflection
+                ext={ext}
+                onDone={() => {
+                  setStep(n + 1);
+                  onFinish?.();
                 }}
               />
             </KeepScope>
           )}
 
-          {step >= n && <Debrief ext={ext} filing={filing} onRetry={onRetry} next={nextLink} />}
+          {step > n && <Debrief ext={ext} filing={filing} onRetry={onRetry} next={nextLink} />}
         </main>
         <Side ext={ext} step={step} />
       </div>

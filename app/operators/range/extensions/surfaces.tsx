@@ -12,8 +12,8 @@
 import { useMemo, type ReactNode } from "react";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
-import type { BucketKey, ExtensionPart, Hints as HintPair, PickOption } from "./types";
-import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, type IndexPicks } from "./marking";
+import type { BucketKey, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
+import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
 
 const BUCKETS: BucketKey[] = ["in", "out", "ask"];
 const LETTER = (i: number) => String.fromCharCode(65 + i);
@@ -187,7 +187,9 @@ function PickSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kin
   );
 }
 
-function Options({ options, order, wrong, solved, onPick }: { options: PickOption[]; order: number[]; wrong: number[]; solved: boolean; onPick: (i: number) => void }) {
+/** `pickedOnly`: once solved, give the reason for the right answer and the wrong
+ *  tries only (the reflection), rather than for every option (the stages). */
+function Options({ options, order, wrong, solved, onPick, pickedOnly = false }: { options: PickOption[]; order: number[]; wrong: number[]; solved: boolean; onPick: (i: number) => void; pickedOnly?: boolean }) {
   return (
     <div className="oxt-opts">
       {order.map((i, pos) => {
@@ -200,7 +202,7 @@ function Options({ options, order, wrong, solved, onPick }: { options: PickOptio
               <span className="k" aria-hidden="true">{solved && o.correct ? "✓" : isWrong ? "✗" : LETTER(pos)}</span>
               <span>{o.text}</span>
             </button>
-            {(solved || isWrong) && (
+            {((solved && (!pickedOnly || o.correct)) || isWrong) && (
               <div className="oxt-why" data-right={o.correct ? "" : undefined}>
                 <b>{o.correct ? "WHY THIS WORKS" : "WHY NOT"}</b>
                 {o.reason}
@@ -606,4 +608,82 @@ export function ExtensionPartView({ part, n, callsign, onSolved }: { part: Exten
     case "compose":
       return <ComposeSurface part={part} n={n} callsign={callsign} onSolved={onSolved} />;
   }
+}
+
+/* ---------- the reflection: five questions after the last stage ---------- */
+
+type Tries = IndexPicks<number[]>;
+
+function ReflectQuestion({ q, i, total, moduleNo, picks, onPick }: { q: ReflectionQuestion; i: number; total: number; moduleNo: number; picks: number[]; onPick: (opt: number) => void }) {
+  const order = useOrder(q.options.length, `order${i}`);
+  const right = q.options.findIndex((o) => o.correct);
+  const solved = picks.includes(right);
+  const wrong = picks.filter((p) => p !== right);
+  return (
+    <PartCard n={`${i + 1} of ${total}`} title={q.q} solved={solved}>
+      <p className="oxt-idea">
+        Module {moduleNo} idea · <b>{q.idea}</b>
+      </p>
+      <Options options={q.options} order={order} wrong={wrong} solved={solved} onPick={onPick} pickedOnly />
+      {!solved && wrong.length > 0 && (
+        <p className="oxt-msg" data-tone="warn" style={{ margin: "10px 0 0" }} role="status">
+          Not quite. Read why, then try another.
+        </p>
+      )}
+    </PartCard>
+  );
+}
+
+/** The reflection: each question opens once the one before is answered. A wrong
+ *  pick shows its reason and can be followed by another try, as many as it takes.
+ *  Kept under "tries" (question index to the options picked, in order), which
+ *  ReflectionResult reads for the debrief. Counts towards nothing. */
+export function ReflectionRun({ questions, moduleNo, onDone }: { questions: ReflectionQuestion[]; moduleNo: number; onDone: () => void }) {
+  const [tries, setTries] = useKeep<Tries>("tries", {});
+  const picksOf = (i: number) => (Array.isArray(tries[String(i)]) ? tries[String(i)] : []);
+  const answered = (i: number) => picksOf(i).includes(questions[i].options.findIndex((o) => o.correct));
+  const open = questions.findIndex((_, i) => !answered(i));
+  const shown = open < 0 ? questions.length : open + 1;
+  const score = reflectionScore(questions, tries);
+  return (
+    <div className="oxt-parts">
+      {questions.slice(0, shown).map((q, i) => (
+        <ReflectQuestion
+          key={i}
+          q={q}
+          i={i}
+          total={questions.length}
+          moduleNo={moduleNo}
+          picks={picksOf(i)}
+          onPick={(opt) => {
+            if (answered(i) || picksOf(i).includes(opt)) return;
+            setTries((t) => ({ ...t, [String(i)]: [...(Array.isArray(t[String(i)]) ? t[String(i)] : []), opt] }));
+          }}
+        />
+      ))}
+      {!score.done && shown < questions.length && <div className="oxt-wait">Question {shown + 1} opens when this one is answered.</div>}
+      {score.done && (
+        <div className="oxt-cleared">
+          <b>
+            ✓ Reflection done · {score.firstTry} of {score.total} right first time
+          </b>
+          <button type="button" className="oxt-btn" onClick={onDone}>
+            See the debrief →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The reflection's result for the debrief ("Reflection: 5 of 5 · 4 right first time"). */
+export function ReflectionResult({ questions }: { questions: ReflectionQuestion[] }) {
+  const [tries] = useKeep<Tries>("tries", {});
+  const s = reflectionScore(questions, tries);
+  if (s.answered === 0) return null;
+  return (
+    <span className="oxt-rscore">
+      Reflection: <b>{s.answered} of {s.total}</b> · <b>{s.firstTry}</b> right first time
+    </span>
+  );
 }

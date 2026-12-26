@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXTENSIONS, EXTENSION_MODULES, extensionFor } from "./index";
 import { CURRICULUM } from "../curriculum";
-import { markBuckets, markCompose, markLog, markOrder, reveal } from "./marking";
+import { markBuckets, markCompose, markLog, markOrder, reflectionScore, reveal } from "./marking";
 import type { ExtensionDef } from "./types";
 
 /* Every registered extension is playable to the end: each part has a right
@@ -52,6 +52,22 @@ describe.each(EXTENSION_MODULES.map((n) => [n, extensionFor(n) as ExtensionDef] 
     expect(t).not.toMatch(/£|\bprice\b/i);
   });
 
+  it("ends with a five-question reflection: four options each, exactly one right, every option explained", () => {
+    expect(ext.reflection).toHaveLength(5);
+    expect(new Set(ext.reflection.map((q) => q.q)).size).toBe(5);
+    for (const q of ext.reflection) {
+      expect(q.q.trim().length).toBeGreaterThan(0);
+      expect(q.idea.trim().length).toBeGreaterThan(0);
+      expect(q.options).toHaveLength(4);
+      expect(q.options.filter((o) => o.correct)).toHaveLength(1);
+      expect(new Set(q.options.map((o) => o.text)).size).toBe(4);
+      for (const o of q.options) expect(o.reason.trim().length).toBeGreaterThan(0);
+    }
+    // Answering every question with its right option finishes the reflection.
+    const right = Object.fromEntries(ext.reflection.map((q, i) => [String(i), [q.options.findIndex((o) => o.correct)]]));
+    expect(reflectionScore(ext.reflection, right)).toMatchObject({ done: true, firstTry: 5 });
+  });
+
   it("keeps three questions to talk through and a flag", () => {
     expect(ext.debrief.talk).toHaveLength(3);
     expect(ext.debrief.flag).toMatch(/^flag\{[a-z0-9_]+\}$/);
@@ -71,6 +87,9 @@ describe("Module 1 extension (The Kickoff Pack)", () => {
     const slips = log.lines.filter((l) => l.rule).map((l) => l.rule);
     expect(slips).toHaveLength(5);
     expect(new Set(slips).size).toBe(5);
+  });
+  it("ties each reflection question to a different Module 1 idea", () => {
+    expect(ext.reflection.map((q) => q.idea)).toEqual(["Authorisation", "Scope", "Least impact", "Method", "Disclosure"]);
   });
   it("keeps the owning-up slot about the teammate's slip", () => {
     const note = ext.stages[3].parts[0];

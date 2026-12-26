@@ -31,8 +31,8 @@ function readExt(state: unknown, stages: number): Record<string, unknown> | null
     const keep = JSON.parse((state as StoredExt).k) as unknown;
     if (!keep || typeof keep !== "object" || Array.isArray(keep)) return null;
     const step = (keep as { step?: unknown }).step;
-    // Only a place inside the stages is worth coming back to.
-    if (typeof step !== "number" || !Number.isInteger(step) || step < 0 || step >= stages) return null;
+    // Only a place inside the stages or the reflection is worth coming back to.
+    if (typeof step !== "number" || !Number.isInteger(step) || step < 0 || step > stages) return null;
     return keep as Record<string, unknown>;
   } catch {
     return null;
@@ -69,7 +69,7 @@ export default function ExtensionPlayClient({ moduleNo, callsign }: { moduleNo: 
   });
 
   // Save the place on every change, one save per tick (as LiveEngagement does).
-  // Not on the brief, and not once the job is finished.
+  // Not on the brief, and not once the job is finished (the debrief is step stages + 1).
   useEffect(() => {
     let pending = false;
     const flush = () => {
@@ -77,7 +77,7 @@ export default function ExtensionPlayClient({ moduleNo, callsign }: { moduleNo: 
       pending = false;
       const keep = store.snapshot();
       const step = keep.step;
-      if (typeof step !== "number" || step < 0 || step >= stages) return;
+      if (typeof step !== "number" || step < 0 || step > stages) return;
       saveRef.current({ x: 1, k: JSON.stringify(keep) } satisfies StoredExt, store.label());
     };
     const unsubscribe = store.subscribe(() => {
