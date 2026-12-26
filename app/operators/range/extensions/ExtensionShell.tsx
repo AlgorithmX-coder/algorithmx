@@ -23,6 +23,7 @@ import { worldOf } from "../Engagement";
 import { CURRICULUM } from "../curriculum";
 import { ExtensionPartView, ReflectionResult, ReflectionRun } from "./surfaces";
 import { extensionCode } from "./index";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import type { ExtensionDef } from "./types";
 
 export type ExtensionFiling = "saving" | "saved" | "failed";
@@ -327,6 +328,10 @@ export default function ExtensionShell({
   useFrameLabel(step < 0 ? "the brief" : null);
 
   const names = ["Brief", ...ext.stages.map((s) => s.title), "Reflect", "Debrief"];
+  /* Where a problem report says the learner was (read when they press Send). */
+  const where =
+    step < 0 ? "the brief" : step < n ? `stage ${step + 1} of ${n}, ${ext.stages[step].title}` : step === n ? "the reflection" : "the debrief";
+  const place = () => `Module ${ext.moduleNo} extension (${ext.title}), ${where}`;
   const nextModule = CURRICULUM.find((m) => m.no === ext.moduleNo + 1) ?? null;
   const nextLink = nextModule ? (
     <Link className="oxt-btn" data-tone="world" href={`/operators/play/${nextModule.no}`}>
@@ -350,6 +355,7 @@ export default function ExtensionShell({
               <span className="who">
                 operator <b>{callsign}</b>
               </span>
+              {live && <ReportProblem course="ops" look="ops" accent={world.accent} place={place} />}
               {live && (
                 <Link className="oxt-pf" href="/operators/portfolio">
                   <i aria-hidden="true">←</i>Portfolio
