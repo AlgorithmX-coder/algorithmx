@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { T } from "./tokens";
 import InlineVisual from "./learnVisuals";
 import TutorChat, { looksBulleted } from "./TutorChat";
@@ -81,21 +81,62 @@ function StageIcon({ kind, size = 22 }: { kind: StageKey; size?: number }) {
 
 /* --- the contents rail: status dots --- */
 function TickDot({ state }: { state: "done" | "current" | "upcoming" }) {
-  /* All three share the SAME border-box footprint (20x20 incl. border) so
-   * the ring diameters match down the column and the inner dot/tick sits
-   * dead-centre regardless of border width. */
-  const ring: React.CSSProperties = { width: 20, height: 20, boxSizing: "border-box", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, lineHeight: 0 };
+  /* All three share the SAME 21x21 border-box (an odd size, so the 1px
+   * guide line under it can run exactly through its middle). Borders are
+   * whole pixels and each inner mark leaves the same whole-pixel gap on
+   * every side (21 - 2 - 2 - 9 = 8, so 4 each side; 21 - 1 - 1 - 11 = 8),
+   * so nothing lands on a half pixel and blurs off-centre. */
+  const ring: React.CSSProperties = { width: 21, height: 21, boxSizing: "border-box", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, lineHeight: 0 };
   if (state === "done") {
     return (
-      <span style={{ ...ring, background: T.greenSoft, border: `1px solid ${T.green}` }}>
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={T.green} strokeWidth="3.5" aria-hidden><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className="pro-toc-dot" style={{ ...ring, background: T.greenSoft, border: `1px solid ${T.green}` }}>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={T.green} strokeWidth="3.5" aria-hidden style={{ display: "block" }}><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </span>
     );
   }
   if (state === "current") {
-    return <span style={{ ...ring, border: `2px solid ${T.cyan}`, background: T.cyanSoft }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: T.cyan }} /></span>;
+    return <span className="pro-toc-dot" style={{ ...ring, border: `2px solid ${T.cyan}`, background: T.cyanSoft }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: T.cyan }} /></span>;
   }
-  return <span style={{ ...ring, border: `1.5px solid ${T.edge}` }} />;
+  return <span className="pro-toc-dot" style={{ ...ring, border: `1px solid ${T.edge}` }} />;
+}
+
+/* The mark beside each Learn idea, drawn rather than typed (a typed "•"
+ * sits wherever the font puts it): a tick once read, an arrow for the one
+ * open now, a small dot for the rest. Each sits dead-centre in a 14x18 box,
+ * the height of one line of the idea's text. */
+function IdeaMark({ state }: { state: "seen" | "now" | "todo" }) {
+  return (
+    <span aria-hidden className="pro-toc-mark" data-m={state}>
+      {state === "seen" ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.8" /></svg>
+        : state === "now" ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6h8.5M7 3l3 3-3 3" /></svg>
+        : <span className="pro-toc-pip" />}
+    </span>
+  );
+}
+
+const Chevron = ({ open }: { open: boolean }) => (
+  <svg className="pro-toc-chev" data-open={open ? "" : undefined} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+);
+
+/* Whether the learner has folded the desktop contents panel away. Kept on
+ * this device (localStorage), so it stays folded from topic to topic; read
+ * through useSyncExternalStore so the server and the first paint agree. */
+const RAIL_KEY = "pro:contents:hidden";
+let railMemo = false;
+const railListeners = new Set<() => void>();
+function railSubscribe(cb: () => void) {
+  railListeners.add(cb);
+  const onStorage = (e: StorageEvent) => { if (e.key === RAIL_KEY) cb(); };
+  window.addEventListener("storage", onStorage);
+  return () => { railListeners.delete(cb); window.removeEventListener("storage", onStorage); };
+}
+function railHidden(): boolean {
+  try { return localStorage.getItem(RAIL_KEY) === "1"; } catch { return railMemo; }
+}
+function setRailHidden(v: boolean) {
+  railMemo = v;
+  try { if (v) localStorage.setItem(RAIL_KEY, "1"); else localStorage.removeItem(RAIL_KEY); } catch { /* private mode: kept in memory */ }
+  railListeners.forEach((l) => l());
 }
 
 /* --- the module's contents ---
@@ -113,7 +154,7 @@ function RowStar({ t, save }: { t: ContentsTopic; save?: SavedTopicsState }) {
   return <SaveTopicButton variant="icon" title={t.title} saved={save.isSaved(id)} onToggle={() => save.toggle(id)} />;
 }
 
-function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, onTopic, headingId, save }: {
+function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, onTopic, headingId, save, stagesOpen, onToggleStages }: {
   topics: ContentsTopic[];
   current: number;
   phase: LessonPhase;
@@ -125,6 +166,9 @@ function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, o
   headingId?: string;
   /** The learner's saved topics: each topic row carries its Save star. */
   save?: SavedTopicsState;
+  /** Whether the open topic's stages are shown; its row folds them away. */
+  stagesOpen: boolean;
+  onToggleStages: () => void;
 }) {
   const idx = STAGE_ORDER.indexOf(phase as StageKey);
   return (
@@ -151,13 +195,15 @@ function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, o
           return (
             <li key={i} className="pro-toc-open" aria-current="true">
               <span className="pro-toc-item">
-                <span className="pro-toc-row" data-open="">
+                <button type="button" className="pro-toc-row" data-open="" aria-expanded={stagesOpen} aria-controls={`${headingId ?? "pro-toc"}-stages`} onClick={onToggleStages}>
                   <TickDot state={t.done ? "done" : "current"} />
                   <span className="pro-toc-t"><span className="pro-toc-n">{i + 1}</span>{t.title}</span>
-                </span>
+                  <span className="sr-only">{stagesOpen ? ", hide its stages" : ", show its stages"}</span>
+                  <Chevron open={stagesOpen} />
+                </button>
                 <RowStar t={t} save={save} />
               </span>
-              <ol className="pro-toc-stages">
+              <ol className="pro-toc-stages" id={`${headingId ?? "pro-toc"}-stages`} hidden={!stagesOpen}>
                 {STAGES.map((s, si) => {
                   const state: "done" | "current" | "upcoming" = si < idx ? "done" : si === idx ? "current" : "upcoming";
                   const reached = si <= idx;
@@ -182,8 +228,8 @@ function ContentsList({ topics, current, phase, learnIdx, ideas, onGo, onIdea, o
                             return (
                               <li key={k}>
                                 {ideaReached
-                                  ? <button type="button" className="pro-toc-idea" data-now={now ? "" : undefined} aria-current={now ? "step" : undefined} onClick={() => onIdea(k)}><span aria-hidden className="pro-toc-mark">{seen ? "✓" : now ? "→" : "•"}</span>{h}</button>
-                                  : <span className="pro-toc-idea" data-dim=""><span aria-hidden className="pro-toc-mark">•</span>{h}</span>}
+                                  ? <button type="button" className="pro-toc-idea" data-now={now ? "" : undefined} aria-current={now ? "step" : undefined} onClick={() => onIdea(k)}><IdeaMark state={seen ? "seen" : now ? "now" : "todo"} />{h}</button>
+                                  : <span className="pro-toc-idea" data-dim=""><IdeaMark state="todo" />{h}</span>}
                               </li>
                             );
                           })}
@@ -641,6 +687,12 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
   );
   const inLesson = phase !== "intro" && phase !== "done";
   const tour = useFirstVisitTour("topic", tourAccount ?? null, phase === "learn" && !sheetOpen);
+  /* The desktop contents panel folds away to a slim button, and the open
+   * topic's stages fold under its row. The tour always shows both, since
+   * it points at them. */
+  const railFolded = useSyncExternalStore(railSubscribe, railHidden, () => false) && !tour.open;
+  const [stagesShut, setStagesShut] = useState(false);
+  const stagesOpen = !stagesShut || tour.open;
   /* Notes are kept per MODULE, so they build up across its five topics. The
    * topic id is like "m1t3" (or "w1t3" for module 3); strip the topic suffix. */
   const notebookKey = lesson.id.replace(/t\d+$/, "");
@@ -698,6 +750,8 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
       onTopic={onOpenTopic ? (i) => { after?.(); onOpenTopic(i); } : undefined}
       headingId={headingId}
       save={saved}
+      stagesOpen={stagesOpen}
+      onToggleStages={() => setStagesShut(stagesOpen)}
     />
   );
 
@@ -725,6 +779,8 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
         @media (min-width: 940px) {
           .pro-rail { display: block; width: 244px; flex-shrink: 0; }
           .pro-topbar { display: none; }
+          .pro-shell.with-rail.rail-folded { max-width: 870px; }
+          .rail-folded .pro-rail { width: 44px; }
         }
         /* the header's own links: Course home, at every width and stage */
         .pro-head-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
@@ -735,30 +791,49 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
 
         /* ---- the module's contents: rail (desktop) and sheet (phone) ---- */
         @media (min-width: 940px) { .pro-contents-btn { display: none !important; } }
-        .pro-toc-h { font-family: ${T.mono}; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: ${T.faint}; margin: 0 0 12px; }
+        .pro-toc-h { font-family: ${T.mono}; font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: ${T.faint}; margin: 0 0 12px; }
+        /* the desktop panel scrolls without a visible scrollbar; a soft fade
+           at the bottom edge shows there is more below */
+        .pro-rail-scroll { position: sticky; top: 22px; max-height: calc(100vh - 44px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 28px; box-sizing: border-box; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+        .pro-rail-scroll::-webkit-scrollbar { display: none; }
+        .pro-rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
+        .pro-rail-head .pro-toc-h { margin: 0; }
+        .pro-rail-fold, .pro-rail-open { display: inline-flex; align-items: center; gap: 5px; font-family: ${T.mono}; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; color: ${T.muted}; background: transparent; border: 1px solid ${T.edge}; border-radius: 7px; padding: 3px 8px 3px 6px; cursor: pointer; }
+        .pro-rail-fold:hover, .pro-rail-open:hover { color: ${T.ink}; border-color: ${T.primary}; }
+        .pro-rail-open { position: sticky; top: 22px; flex-direction: column; gap: 10px; width: 40px; padding: 12px 0; justify-content: center; }
+        .pro-rail-open-word { writing-mode: vertical-rl; letter-spacing: 0.2em; text-transform: uppercase; font-size: 10px; font-weight: 700; }
         .pro-toc ol { list-style: none; margin: 0; padding: 0; }
         .pro-toc-topics { display: flex; flex-direction: column; gap: 2px; }
-        .pro-toc-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: transparent; border: none; border-radius: 8px; padding: 7px 6px; margin: 0 -6px; font: inherit; color: ${T.body}; cursor: pointer; }
+        .pro-toc-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: transparent; border: none; border-radius: 8px; padding: 6px; margin: 0 -6px; font: inherit; color: ${T.body}; cursor: pointer; }
         button.pro-toc-row:hover { background: ${T.panelSoft}; }
-        .pro-toc-row[data-dim], .pro-toc-row[data-open] { cursor: default; }
-        .pro-toc-t { font-family: ${T.display}; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: ${T.ink}; }
+        .pro-toc-row[data-dim] { cursor: default; }
+        .pro-toc-chev { flex-shrink: 0; margin-left: auto; color: ${T.faint}; transform: rotate(-90deg); transition: transform 160ms ease; }
+        .pro-toc-chev[data-open] { transform: none; }
+        button.pro-toc-row:hover .pro-toc-chev { color: ${T.ink}; }
+        @media (prefers-reduced-motion: reduce) { .pro-toc-chev { transition: none; } }
+        .pro-toc-t { font-family: ${T.display}; font-size: 13.5px; font-weight: 700; line-height: 18px; color: ${T.ink}; }
         .pro-toc-row:not([data-open]) .pro-toc-t { font-weight: 600; color: ${T.body}; }
         .pro-toc-n { font-family: ${T.mono}; font-size: 11px; color: ${T.faint}; margin-right: 7px; }
         .pro-toc-open { padding-bottom: 6px; }
-        .pro-toc-stages { margin: 2px 0 4px 9px !important; padding-left: 13px !important; border-left: 1px solid ${T.edge}; display: flex; flex-direction: column; gap: 1px; }
+        /* the guide lines run through the middle of the 21px rings above
+           them: 10px in, 1px wide (pixels 10 to 11, centre 10.5) */
+        .pro-toc-stages { margin: 2px 0 4px 10px !important; padding-left: 12px !important; border-left: 1px solid ${T.edge}; display: flex; flex-direction: column; gap: 1px; }
+        .pro-toc-stages[hidden] { display: none; }
         .pro-toc-stage { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-        .pro-toc-stage b { font-family: ${T.display}; font-size: 13.5px; font-weight: 700; color: ${T.ink}; }
-        .pro-toc-stage small { font-size: 11.5px; color: ${T.faint}; }
+        .pro-toc-stage b { font-family: ${T.display}; font-size: 13.5px; line-height: 18px; font-weight: 700; color: ${T.ink}; }
+        .pro-toc-stage small { font-size: 11.5px; line-height: 16px; color: ${T.faint}; }
         .pro-toc-row[aria-current="step"] .pro-toc-stage small { color: ${T.cyan}; }
         .pro-toc-row[data-dim] .pro-toc-stage b { color: ${T.faint}; }
-        .pro-toc-ideas { margin: 0 0 4px 9px !important; padding-left: 15px !important; border-left: 1px solid ${T.edge}; display: flex; flex-direction: column; gap: 2px; }
-        .pro-toc-idea { display: flex; gap: 7px; width: 100%; text-align: left; background: transparent; border: none; padding: 4px 0; font-family: ${T.sans}; font-size: 12.5px; line-height: 1.4; color: ${T.muted}; cursor: pointer; }
+        .pro-toc-ideas { margin: 0 0 4px 10px !important; padding-left: 13px !important; border-left: 1px solid ${T.edge}; display: flex; flex-direction: column; gap: 2px; }
+        .pro-toc-idea { display: flex; gap: 7px; width: 100%; text-align: left; background: transparent; border: none; padding: 4px 0; font-family: ${T.sans}; font-size: 12.5px; line-height: 18px; color: ${T.muted}; cursor: pointer; }
         button.pro-toc-idea:hover { color: ${T.ink}; }
         .pro-toc-idea[data-now] { color: ${T.cyan}; font-weight: 700; }
         .pro-toc-idea[data-dim] { cursor: default; color: ${T.faint}; }
-        .pro-toc-mark { font-family: ${T.mono}; flex-shrink: 0; width: 12px; }
+        .pro-toc-mark { flex-shrink: 0; width: 14px; height: 18px; display: flex; align-items: center; justify-content: center; }
+        .pro-toc-mark svg { display: block; }
+        .pro-toc-pip { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
         .pro-toc-sheet { position: fixed; inset: 0; z-index: 70; background: rgba(4,3,10,0.66); display: flex; align-items: flex-end; }
-        .pro-toc-panel { width: 100%; max-height: 86vh; overflow-y: auto; box-sizing: border-box; background: ${T.panel}; border-top: 1px solid ${T.edge}; border-radius: 16px 16px 0 0; padding: 16px 20px 28px; box-shadow: 0 -16px 40px rgba(0,0,0,0.5); }
+        .pro-toc-panel { width: 100%; max-height: 86vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: ${T.edge} transparent; box-sizing: border-box; background: ${T.panel}; border-top: 1px solid ${T.edge}; border-radius: 16px 16px 0 0; padding: 16px 20px 28px; box-shadow: 0 -16px 40px rgba(0,0,0,0.5); }
         .pro-toc-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
         .pro-toc-sheet-head .pro-toc-h { margin: 0; }
 
@@ -829,13 +904,24 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
         @media (max-width: 520px) { .pro-h1 { font-size: 31px; } .pro-intro { padding-top: 24px; } }
       `}</style>
 
-      <div className={`pro-shell${inLesson ? " with-rail" : phase === "intro" ? " pro-shell--intro" : ""}`}>
+      <div className={`pro-shell${inLesson ? ` with-rail${railFolded ? " rail-folded" : ""}` : phase === "intro" ? " pro-shell--intro" : ""}`}>
         {inLesson && (
           <aside className="pro-rail">
-            <div style={{ position: "sticky", top: 22, maxHeight: "calc(100vh - 44px)", overflowY: "auto" }}>
-              <h2 id="pro-toc-rail-h" className="pro-toc-h">Contents</h2>
-              {contentsList("pro-toc-rail-h")}
-            </div>
+            {railFolded ? (
+              <button type="button" className="pro-rail-open" aria-expanded={false} aria-controls="pro-rail-panel" onClick={() => setRailHidden(false)}>
+                <ListIcon /><span className="pro-rail-open-word">Contents</span>
+              </button>
+            ) : (
+              <div className="pro-rail-scroll" id="pro-rail-panel">
+                <div className="pro-rail-head">
+                  <h2 id="pro-toc-rail-h" className="pro-toc-h">Contents</h2>
+                  <button type="button" className="pro-rail-fold" aria-expanded={true} aria-controls="pro-rail-panel" onClick={() => setRailHidden(true)}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 6l-6 6 6 6" /></svg>Hide
+                  </button>
+                </div>
+                {contentsList("pro-toc-rail-h")}
+              </div>
+            )}
           </aside>
         )}
         {sheetOpen && (
