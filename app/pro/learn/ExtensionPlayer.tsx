@@ -12,6 +12,7 @@ import { moduleTopicIds, PRO_MODULE_COUNT } from "./proCourse";
 import { unitForModuleN } from "./proSave";
 import { downloadOnePagerPdf } from "./extensionPdf";
 import { useResumePoint } from "@/app/lib/useResumePoint";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { extensionFor, moduleHref } from "../extensions";
 import type { ControlKind, ExtensionManifest, ExtensionTask } from "../extensions/types";
 
@@ -26,6 +27,7 @@ import {
   emptyAnswer,
   emptyExtensionSave,
   extensionResumeLabel,
+  isExtensionFinished,
   pickReflection,
   reflectionResult,
   tasksDone,
@@ -563,10 +565,24 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   const steps = ext.tasks.length + 1;
   const stepsDone = passedCount + (refl.done ? 1 : 0);
 
+  /* Plain words for "Report a problem": where the learner is, read when they send. */
+  const reportPlace = () => {
+    const at = `Module ${moduleN} extension (${ext.title})`;
+    if (gate !== "open") return `${at}, before Module ${moduleN} is finished`;
+    const now = saveRef.current;
+    if (isExtensionFinished(ext, now)) return `${at}, the finished one-page summary`;
+    if (tasksDone(ext, now.passed)) return `${at}, the reflection (${reflectionResult(ext, now.reflection).answered} of ${ext.reflection.length} answered)`;
+    const i = Math.min(now.open, ext.tasks.length - 1);
+    return `${at}, task ${i + 1} of ${ext.tasks.length}: ${ext.tasks[i].title}`;
+  };
+
   const header = (
     <header className="pxt-head">
       <div className="pxt-brand"><b>CYBER PRO</b><span>Module {moduleN} &middot; Extension</span></div>
-      <a className="pxt-back" href={back}><ArrowL />Back to Module {moduleN}</a>
+      <div className="pxt-head-r">
+        <ReportProblem course="pro" look="pro" accent="#8b6dff" place={reportPlace} />
+        <a className="pxt-back" href={back}><ArrowL />Back to Module {moduleN}</a>
+      </div>
     </header>
   );
 
