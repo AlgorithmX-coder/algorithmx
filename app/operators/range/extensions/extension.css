@@ -66,7 +66,7 @@
 .oxt-stg-seg { display: block; height: 3px; margin-top: 1.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); transition: background 0.3s; }
 .oxt-stg-item[data-state="done"] .oxt-stg-seg { background: var(--amber); }
 .oxt-stg-item[data-state="current"] .oxt-stg-seg { height: 6px; margin-top: 0; background: var(--amber); box-shadow: 0 0 9px var(--amber); }
-.oxt-stg-name { font-size: 10.5px; line-height: 1.35; color: var(--soft); overflow-wrap: anywhere; }
+.oxt-stg-name { font-size: 10.5px; line-height: 1.35; color: var(--soft); white-space: normal; overflow: visible; overflow-wrap: break-word; }
 .oxt-stg-item[data-state="current"] .oxt-stg-name { color: var(--ink); font-weight: 700; }
 .oxt-stg-item[data-state="done"] .oxt-stg-name i { color: var(--amber); font-style: normal; }
 .oxt-stg-sum { display: none; margin: 8px 0 0; font-size: 11px; letter-spacing: 0.06em; color: var(--soft); }
@@ -259,7 +259,7 @@
 .oxt-talk li { font-size: 13.5px; color: #cdd4e6; margin: 0 0 5px; line-height: 1.5; }
 .oxt-note { margin-top: 12px; padding: 11px 15px; border-radius: 11px; background: rgba(232, 163, 61, 0.12); border: 1px solid rgba(232, 163, 61, 0.4); font-family: var(--mono); font-size: 12.5px; line-height: 1.5; color: var(--ink); }
 
-/* right column: the four stages */
+/* right column: the job, step by step */
 .oxt-side { position: sticky; top: 24px; }
 .oxt-side h2 { font-family: var(--disp); font-size: 17px; color: #fff; margin: 0 0 4px; }
 .oxt-side .sub { font-family: var(--mono); font-size: 11px; color: var(--mute); margin-bottom: 14px; line-height: 1.5; }

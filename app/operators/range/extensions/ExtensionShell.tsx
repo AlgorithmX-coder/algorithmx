@@ -131,8 +131,8 @@ function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
   const n = ext.stages.length;
   const total = ext.stages.reduce((s, st) => s + st.minutes, 0) + REFLECT_MINUTES + DEBRIEF_MINUTES;
   return (
-    <aside className="oxt-side" aria-label={`The ${ext.stages.length} stages`}>
-      <h2>The {ext.stages.length === 4 ? "four" : ext.stages.length} stages</h2>
+    <aside className="oxt-side" aria-label="The job, step by step">
+      <h2>The job, step by step</h2>
       <div className="sub">
         Same topic as Module {ext.moduleNo}: {ext.topics}. Nothing new is taught; it is all applied harder.
       </div>
