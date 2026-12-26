@@ -177,7 +177,7 @@ export default function ReportSheet({
                   <td className="name">{named(p)}</td>
                   <td className="n" data-label="Topics finished">{p.pro?.topics ?? 0}</td>
                   <td className="n" data-label="Modules started">{p.pro?.modules ?? 0}</td>
-                  <td className="n" data-label="Extensions finished">{p.pro?.extensions.length ? p.pro.extensions.map((n) => `M${n}`).join(", ") : "None"}</td>
+                  <td className="n" data-label="Extensions finished">{p.pro?.extensions.length ? p.pro.extensions.map((n) => `Module ${n}`).join(", ") : "None"}</td>
                   <td className="n dim" data-label="Last worked on">{SHORT(p.lastSeen)}</td>
                 </tr>
               ))}
@@ -219,8 +219,8 @@ export default function ReportSheet({
         {isPro ? (
           <p>
             Cyber Pro is taught in topics rather than weeks, so this report counts topics finished
-            and modules started. Extensions are the optional challenge after a module (M1 is
-            Module 1&rsquo;s); they are not counted in topics or towards the certificate. It does not say who has finished the course: that needs the full
+            and modules started. An extension is an optional extra job at the end of a module, such as the
+            Module 1 extension. It is not counted in topics or towards the certificate. It does not say who has finished the course: that needs the full
             topic list for each module, which this report cannot read, and a number nobody can
             check is worse than no number.
           </p>

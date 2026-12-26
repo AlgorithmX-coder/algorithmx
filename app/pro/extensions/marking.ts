@@ -26,9 +26,14 @@ export interface ExtensionSave {
   answers: Record<string, unknown>;
   /** Tasks the learner has checked and passed, in any order. */
   passed: string[];
+  /** The reflection: for each question, the options picked, in order. The
+   *  last one is the right answer once the question is answered. */
+  reflection: ReflectionPicks;
 }
 
-export const emptyExtensionSave = (): ExtensionSave => ({ v: 1, open: 0, answers: {}, passed: [] });
+export type ReflectionPicks = Record<string, string[]>;
+
+export const emptyExtensionSave = (): ExtensionSave => ({ v: 1, open: 0, answers: {}, passed: [], reflection: {} });
 
 /** A stored save, read defensively: anything malformed is a fresh start. */
 export function parseExtensionSave(ext: ExtensionManifest, raw: unknown): ExtensionSave {
@@ -38,18 +43,83 @@ export function parseExtensionSave(ext: ExtensionManifest, raw: unknown): Extens
   const open = typeof s.open === "number" && Number.isInteger(s.open) && s.open >= 0 && s.open < ext.tasks.length ? s.open : 0;
   const answers = s.answers && typeof s.answers === "object" ? Object.fromEntries(Object.entries(s.answers).filter(([k]) => ids.has(k))) : {};
   const passed = Array.isArray(s.passed) ? s.passed.filter((p): p is string => typeof p === "string" && ids.has(p)) : [];
-  return { v: 1, open, answers, passed: [...new Set(passed)] };
+  return { v: 1, open, answers, passed: [...new Set(passed)], reflection: parseReflection(ext, s.reflection) };
+}
+
+/** Stored reflection picks, kept only where they name a real question and option. */
+function parseReflection(ext: ExtensionManifest, raw: unknown): ReflectionPicks {
+  if (!raw || typeof raw !== "object") return {};
+  const out: ReflectionPicks = {};
+  for (const q of ext.reflection) {
+    const picks = (raw as Record<string, unknown>)[q.id];
+    if (!Array.isArray(picks)) continue;
+    const valid = new Set(q.options.map((o) => o.id));
+    const kept: string[] = [];
+    for (const p of picks) {
+      if (typeof p !== "string" || !valid.has(p) || kept.includes(p)) continue;
+      kept.push(p);
+      if (p === q.answer) break;
+    }
+    if (kept.length) out[q.id] = kept;
+  }
+  return out;
 }
 
 /** "Task 2 of 5: Build the risk register", for the resume label. */
 export function extensionResumeLabel(ext: ExtensionManifest, save: ExtensionSave): string {
+  if (tasksDone(ext, save.passed)) {
+    const r = reflectionResult(ext, save.reflection);
+    return `${ext.title}, reflection: ${r.answered} of ${r.total} answered`;
+  }
   const t = ext.tasks[save.open] ?? ext.tasks[0];
   return `${ext.title}, task ${save.open + 1} of ${ext.tasks.length}: ${t.title}`;
 }
 
-/** Every task passed: the extension is finished. */
-export function isExtensionFinished(ext: ExtensionManifest, passed: readonly string[]): boolean {
+/** Every task passed (the reflection comes next). */
+export function tasksDone(ext: ExtensionManifest, passed: readonly string[]): boolean {
   return ext.tasks.every((t) => passed.includes(t.id));
+}
+
+/** Every task passed and every reflection question answered: the extension is finished. */
+export function isExtensionFinished(ext: ExtensionManifest, save: Pick<ExtensionSave, "passed" | "reflection">): boolean {
+  return tasksDone(ext, save.passed) && reflectionResult(ext, save.reflection).done;
+}
+
+/* ---- the reflection ---- */
+
+export interface ReflectionResult {
+  total: number;
+  /** Questions answered right, after any number of tries. */
+  answered: number;
+  /** Questions answered right on the first pick. */
+  firstTry: number;
+  done: boolean;
+  questions: Record<string, { picks: string[]; right: boolean; firstTry: boolean }>;
+}
+
+export function reflectionResult(ext: ExtensionManifest, picks: ReflectionPicks): ReflectionResult {
+  const questions: ReflectionResult["questions"] = {};
+  let answered = 0;
+  let firstTry = 0;
+  for (const q of ext.reflection) {
+    const p = picks[q.id] ?? [];
+    const right = p.includes(q.answer);
+    const first = p[0] === q.answer;
+    if (right) answered++;
+    if (first) firstTry++;
+    questions[q.id] = { picks: p, right, firstTry: first };
+  }
+  return { total: ext.reflection.length, answered, firstTry, done: answered === ext.reflection.length, questions };
+}
+
+/** The picks after choosing `option` on question `qid`. A question answered
+ *  right is closed, and an option already tried counts once. */
+export function pickReflection(ext: ExtensionManifest, picks: ReflectionPicks, qid: string, option: string): ReflectionPicks {
+  const q = ext.reflection.find((x) => x.id === qid);
+  if (!q || !q.options.some((o) => o.id === option)) return picks;
+  const had = picks[qid] ?? [];
+  if (had.includes(q.answer) || had.includes(option)) return picks;
+  return { ...picks, [qid]: [...had, option] };
 }
 
 /* ---- empty answers ---- */

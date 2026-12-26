@@ -117,6 +117,22 @@ export type ExtensionTask = TaskBody & {
   stuck: StuckText & { answer: string[] };
 };
 
+/* ---- the reflection ---- */
+
+/** One multiple-choice question in the reflection that closes every
+ *  extension: about a judgement call the learner just made in it (why, not
+ *  recall), and tied back to one topic of the module. */
+export interface ReflectionQuestion {
+  id: string;
+  /** The module topic it looks back to: its progress id ("m1t2") and its title. */
+  topic: { id: string; title: string };
+  question: string;
+  /** Four options. Each carries the one-line reason shown when it is picked, right or wrong. */
+  options: { id: string; label: string; reason: string }[];
+  /** The id of the one right option. */
+  answer: string;
+}
+
 /* ---- the extension ---- */
 
 export interface ExtensionManifest {
@@ -133,6 +149,12 @@ export interface ExtensionManifest {
   brief: { from: string; initials: string; quote: string; note: string };
   notes: { file: string; place: string; items: { lead: string; text: string }[] };
   tasks: ExtensionTask[];
+  /** Five questions after the last task and before the one-pager. All five
+   *  must be answered (any number of tries) to finish; never counted in
+   *  readiness or the certificate. */
+  reflection: ReflectionQuestion[];
+  /** Minutes the reflection takes; with the tasks' minutes it makes `minutes`. */
+  reflectionMinutes: number;
   /** The one-pager built from the learner's answers. */
   deliverable: {
     title: string;

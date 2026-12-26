@@ -14,7 +14,7 @@ const module01Extension: ExtensionManifest = {
   title: "Your first risk assessment",
   rowTitle: "Extension: your first risk assessment",
   rowSummary: "Put all five topics to work on one real-feeling job: a one-page risk summary for a small dental practice. Harder than the labs, and yours to keep.",
-  minutes: 45,
+  minutes: 50,
   intro: "Module 1 gave you the language: the CIA triad, threat, vulnerability and risk, the three kinds of control, defence in depth and the attacker's eye. Here you use all of it at once, on a small business that needs a straight answer it can act on.",
   brief: {
     from: "From the practice manager",
@@ -255,6 +255,69 @@ const module01Extension: ExtensionManifest = {
           "Fix that this month by giving everyone their own login with MFA, then make sure ransomware cannot reach your backups.",
         ],
       },
+    },
+  ],
+  reflectionMinutes: 5,
+  reflection: [
+    {
+      id: "q1",
+      topic: { id: "m1t1", title: "The CIA triad: what security is protecting" },
+      question: "In task 1 you rated the X-ray images highest for integrity. Why is that the right call?",
+      options: [
+        { id: "a", label: "X-ray images are not private, so confidentiality does not matter", reason: "They are private health data. Confidentiality still matters here; it is just not what would hurt most." },
+        { id: "b", label: "The imaging PC is old and no longer gets updates", reason: "That is a weakness, not an impact. The rating asks which loss would hurt the practice most." },
+        { id: "c", label: "An X-ray is only useful if it is accurate: an altered image could lead to the wrong treatment", reason: "Right. A wrong image is worse than a late one, because someone might act on it." },
+        { id: "d", label: "Integrity always comes first for medical data", reason: "Not always: for the patient records, confidentiality came first. Each asset has its own most important pillar." },
+      ],
+      answer: "c",
+    },
+    {
+      id: "q2",
+      topic: { id: "m1t2", title: "Threat, vulnerability, and risk" },
+      question: "Why did the phishing risk belong in the top-right square, ahead of ransomware?",
+      options: [
+        { id: "a", label: "The shared login with no MFA is easy to reach from anywhere and opens every patient record", reason: "Right. The weakness makes it likely and the asset makes it high impact: that is what puts a risk top right." },
+        { id: "b", label: "Phishing is the threat people talk about most", reason: "How often a threat is in the news is not how likely it is here. The weakness it uses decides that." },
+        { id: "c", label: "Ransomware cannot reach a small dental practice", reason: "It can. It sits just as high on impact, but one step less likely because it needs the backup drive to be reachable." },
+        { id: "d", label: "Email is the top risk in every business", reason: "Every business is different. Here it is the shared login with no MFA that makes the email so dangerous." },
+      ],
+      answer: "a",
+    },
+    {
+      id: "q3",
+      topic: { id: "m1t3", title: "The kinds of defence: preventive, detective, corrective" },
+      question: "In task 3 the offline backup was tagged corrective. Why corrective?",
+      options: [
+        { id: "a", label: "It spots the ransomware while the attack is happening", reason: "Spotting an attack is detective, like the alert when lots of files change at once." },
+        { id: "b", label: "It does not stop the attack; it puts things right afterwards by getting the files back", reason: "Right. Corrective controls limit the damage once something has happened, and a clean copy does exactly that." },
+        { id: "c", label: "It stops ransomware from reaching the server", reason: "That would be preventive, like automatic updates. A backup cannot stop an attack getting in." },
+        { id: "d", label: "Corrective controls are the strongest kind", reason: "No kind is strongest on its own. That is why the top risks needed more than one layer." },
+      ],
+      answer: "b",
+    },
+    {
+      id: "q4",
+      topic: { id: "m1t4", title: "Defence in depth and least privilege" },
+      question: "Why did task 3 ask for more than one control on each of your top two risks?",
+      options: [
+        { id: "a", label: "Two controls cost less than one", reason: "More layers usually cost more. They are chosen because a single layer will fail one day." },
+        { id: "b", label: "Insurers ask for exactly two controls per risk", reason: "There is no magic number. The point is never relying on one control for the risks that matter most." },
+        { id: "c", label: "Two controls turn a high risk into no risk at all", reason: "Layers make a risk smaller, but nothing makes it zero. What they give you is something still standing when one fails." },
+        { id: "d", label: "Any single control fails one day, and a different second layer is still there when it does", reason: "Right. That is defence in depth: staff fall for a clever email, so MFA is there behind the training." },
+      ],
+      answer: "d",
+    },
+    {
+      id: "q5",
+      topic: { id: "m1t5", title: "Thinking like a defender, and an attacker" },
+      question: "Thinking as the attacker in task 4, why do named accounts with MFA break the chain more surely than phishing training?",
+      options: [
+        { id: "a", label: "Phishing training does not work at all", reason: "Training helps, and it was a good second layer. It just cannot promise that nobody is ever fooled." },
+        { id: "b", label: "MFA stops the invoice email from arriving", reason: "The email still arrives. MFA changes what a stolen password can do once someone has typed it in." },
+        { id: "c", label: "Even if someone is fooled, a stolen password alone no longer gets the attacker in", reason: "Right. The attacker's plan depends on one password being enough. Take that away and the chain stops at the sign-in." },
+        { id: "d", label: "Named accounts are cheaper than training", reason: "Cost was not the question. The question was which control stops the attack for certain." },
+      ],
+      answer: "c",
     },
   ],
   deliverable: {

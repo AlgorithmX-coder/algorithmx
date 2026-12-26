@@ -233,6 +233,38 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-lock p { font-size: 16px; line-height: 1.6; color: var(--muted); margin: 0 0 20px; }
 
 /* finished: the one-pager */
+/* The reflection: five questions after the last task, before the one-pager. */
+.pxt-reflect { margin-top: 14px; background: var(--panel); border: 1px solid var(--primary); border-radius: 14px; padding: 18px; box-shadow: 0 0 0 1px rgba(139, 109, 255, 0.25), 0 18px 40px -24px rgba(139, 109, 255, 0.6); scroll-margin-top: 16px; }
+.pxt-reflect[data-state="done"] { border-color: rgba(72, 209, 138, 0.45); box-shadow: none; }
+.pxt-reflect-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--cyan); }
+.pxt-reflect h2 { font-family: var(--display); font-size: 19px; color: var(--ink); margin: 4px 0 6px; }
+.pxt-reflect-p { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 0 0 12px; max-width: 68ch; }
+.pxt-qs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pxt-q { background: var(--raise); border: 1px solid var(--edge); border-radius: 12px; padding: 14px; }
+.pxt-q[data-state="right"] { border-color: rgba(72, 209, 138, 0.4); }
+.pxt-q-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--faint); text-transform: uppercase; }
+.pxt-q-t { font-weight: 700; color: var(--ink); font-size: 15px; line-height: 1.45; margin: 5px 0 10px; }
+.pxt-opts { display: flex; flex-direction: column; gap: 7px; }
+.pxt-ans { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--edge); border-radius: 9px; padding: 9px 12px; background: var(--bg); color: var(--body); font-size: 14px; font-weight: 500; line-height: 1.45; cursor: pointer; }
+.pxt-ans:hover:not(:disabled) { border-color: var(--primary); }
+.pxt-ans:disabled { cursor: default; }
+.pxt-ans-l { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--edge); font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--faint); margin-top: -1px; }
+.pxt-ans[data-mark="right"] { border-color: var(--green); background: var(--green-soft); color: var(--ink); }
+.pxt-ans[data-mark="right"] .pxt-ans-l { border-color: var(--green); color: var(--green); }
+.pxt-ans[data-mark="off"] { border-color: rgba(255, 107, 127, 0.55); background: var(--red-soft); color: var(--muted); }
+.pxt-ans[data-mark="off"] .pxt-ans-l { border-color: var(--red); color: var(--red); }
+.pxt-q[data-state="right"] .pxt-ans:not([data-mark]) { opacity: 0.55; }
+.pxt-q-fb { margin-top: 9px; }
+/* The reflection result on the completion screen. */
+.pxt-rsum { display: flex; align-items: center; gap: 16px; margin-top: 12px; background: rgba(0, 0, 0, 0.18); border: 1px solid rgba(72, 209, 138, 0.3); border-radius: 12px; padding: 12px 16px; }
+.pxt-rsum-n { font-family: var(--display); font-size: 30px; font-weight: 700; color: var(--faint); line-height: 1; white-space: nowrap; }
+.pxt-rsum-n b { color: var(--green); }
+.pxt-rsum-b { min-width: 0; }
+.pxt-rsum-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--green); }
+.pxt-rsum-dots { list-style: none; display: flex; gap: 6px; margin: 6px 0; padding: 0; }
+.pxt-rsum-dots li { width: 26px; height: 6px; border-radius: 3px; background: var(--amber); }
+.pxt-rsum-dots li[data-first] { background: var(--green); }
+.pxt-rsum p { margin: 0; font-size: 13.5px; color: var(--body); line-height: 1.5; }
 .pxt-done { margin-top: 26px; background: var(--green-soft); border: 1px solid rgba(72, 209, 138, 0.4); border-radius: 16px; padding: 20px 22px; scroll-margin-top: 16px; }
 .pxt-done-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--green); font-weight: 700; text-transform: uppercase; }
 .pxt-done h2 { font-family: var(--display); font-size: 20px; color: var(--ink); margin: 4px 0 6px; }
@@ -265,6 +297,9 @@ button.pxt-task-h { cursor: pointer; }
 }
 @media (max-width: 640px) {
   .pxt-shell { padding: 14px 14px 60px; }
+  .pxt-reflect { padding: 14px 12px; }
+  .pxt-q { padding: 12px 10px; }
+  .pxt-rsum { gap: 12px; padding: 12px; }
   .pxt-brand span { display: none; }
   .pxt-meta .pxt-sep-wide { display: none; }
   .pxt-h1 { font-size: 30px; }

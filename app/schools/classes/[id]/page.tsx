@@ -410,7 +410,7 @@ export default async function ClassPage({
                   {p.pro && p.pro.extensions.length > 0 && (
                     <span className="sp-chips" data-pro-ext="" aria-label="Optional extensions finished">
                       {p.pro.extensions.map((n) => (
-                        <span key={n} className="sp-chip" data-kind="ext" title={`Finished the optional Module ${n} Extension`}>
+                        <span key={n} className="sp-chip" data-kind="ext" title={`Finished the optional Module ${n} extension`}>
                           Module {n} extension done
                         </span>
                       ))}

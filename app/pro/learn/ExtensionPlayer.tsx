@@ -26,7 +26,9 @@ import {
   emptyAnswer,
   emptyExtensionSave,
   extensionResumeLabel,
-  isExtensionFinished,
+  pickReflection,
+  reflectionResult,
+  tasksDone,
   levelFor,
   markChain,
   markRate,
@@ -429,6 +431,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   const [review, setReview] = useState<number | null>(null);
   const taskRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const doneRef = useRef<HTMLElement | null>(null);
+  const reflectRef = useRef<HTMLElement | null>(null);
 
   // Is the module finished? The same finished topics as the module page: the
   // account's, plus any finished here that are still on their way to it.
@@ -464,7 +467,10 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
     rp.save(next, extensionResumeLabel(ext, next));
   }, [rp, ext]);
 
-  const finished = isExtensionFinished(ext, save.passed);
+  /* All five tasks passed opens the reflection; answering all of it finishes the extension. */
+  const allTasks = tasksDone(ext, save.passed);
+  const refl = useMemo(() => reflectionResult(ext, save.reflection), [ext, save.reflection]);
+  const finished = allTasks && refl.done;
 
   // Record the finish on the account, once, retrying a failed write.
   const posting = useRef(false);
@@ -499,6 +505,10 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame(() => el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
   };
+  /* For a section that appears with this change: wait for it to be drawn. */
+  const scrollToSoon = (get: () => HTMLElement | null) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(get())));
+  };
 
   const check = (task: ExtensionTask, idx: number) => {
     const a = save.answers[task.id] ?? emptyAnswer(task);
@@ -511,7 +521,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
       const w = { ...(a as WriteAnswer), compared: true };
       commit({ ...saveRef.current, answers: { ...saveRef.current.answers, [task.id]: w }, passed: [...new Set([...saveRef.current.passed, task.id])] });
       setChecked((c) => ({ ...c, [task.id]: true }));
-      if (isExtensionFinished(ext, [...save.passed, task.id])) scrollTo(doneRef.current);
+      if (tasksDone(ext, [...saveRef.current.passed, task.id])) scrollToSoon(() => reflectRef.current);
       return;
     }
     setChecked((c) => ({ ...c, [task.id]: true }));
@@ -519,9 +529,17 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   };
 
   const openTask = (idx: number) => {
-    if (isExtensionFinished(ext, saveRef.current.passed)) { setReview((r) => (r === idx ? null : idx)); return; }
+    if (tasksDone(ext, saveRef.current.passed)) { setReview((r) => (r === idx ? null : idx)); return; }
     commit({ ...saveRef.current, open: idx });
     scrollTo(taskRefs.current[ext.tasks[idx].id] ?? null);
+  };
+
+  const pick = (qid: string, option: string) => {
+    const now = saveRef.current.reflection;
+    const nextPicks = pickReflection(ext, now, qid, option);
+    if (nextPicks === now) return;
+    commit({ ...saveRef.current, reflection: nextPicks });
+    if (!reflectionResult(ext, now).done && reflectionResult(ext, nextPicks).done) scrollToSoon(() => doneRef.current);
   };
 
   const restart = () => {
@@ -540,7 +558,10 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   /* The first task not yet passed is the furthest the learner can open. */
   const frontier = ext.tasks.findIndex((t) => !save.passed.includes(t.id));
   const reach = frontier === -1 ? ext.tasks.length - 1 : frontier;
-  const openIdx = finished ? review ?? -1 : Math.min(save.open, reach);
+  const openIdx = allTasks ? review ?? -1 : Math.min(save.open, reach);
+  const topicNo = (id: string) => moduleTopicIds(moduleN).indexOf(id) + 1;
+  const steps = ext.tasks.length + 1;
+  const stepsDone = passedCount + (refl.done ? 1 : 0);
 
   const header = (
     <header className="pxt-head">
@@ -576,7 +597,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
         <h1 className="pxt-h1">{ext.title}</h1>
         <p className="pxt-intro">{ext.intro}</p>
         <div className="pxt-meta">
-          <span><b>{ext.tasks.length} tasks</b></span><span className="pxt-sep" />
+          <span><b>{ext.tasks.length} tasks</b> and a <b>{ext.reflection.length}-question reflection</b></span><span className="pxt-sep" />
           <span><b>~{ext.minutes} min</b></span><span className="pxt-sep" />
           <KindChip kind="interactive" /><span className="pxt-opt">Optional</span><span className="pxt-sep pxt-sep-wide" />
           <span>Not counted in readiness or the certificate</span>
@@ -598,7 +619,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                 const passed = save.passed.includes(t.id);
                 const isOpen = i === openIdx;
                 const state = isOpen ? "open" : passed ? "done" : "todo";
-                const canOpen = finished ? true : !isOpen && i <= reach;
+                const canOpen = allTasks ? true : !isOpen && i <= reach;
                 const locked = passed && t.kind !== "write";
                 const isChecked = !!checked[t.id] || passed;
                 const reg = t.kind === "treat" ? (ext.tasks.find((x) => x.id === t.from && x.kind === "register") as RegisterTask | undefined) ?? null : null;
@@ -628,7 +649,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                             Look at the lines marked above, change what you need, then check again. &ldquo;Stuck?&rdquo; below helps one step at a time.
                           </div>
                         )}
-                        {passed && !finished && i < ext.tasks.length - 1 && (
+                        {passed && !allTasks && i < ext.tasks.length - 1 && (
                           <div className="pxt-result" data-ok="" role="status">
                             <div className="pxt-result-k">Task {i + 1} done</div>
                             {i + 1 < ext.tasks.length && <>Next: {ext.tasks[i + 1].title}.</>}
@@ -645,7 +666,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                               </button>
                               <span className="pxt-row-n">{progressLine(t, save.answers[t.id])}</span>
                             </>
-                          ) : !finished && i < ext.tasks.length - 1 ? (
+                          ) : !allTasks && i < ext.tasks.length - 1 ? (
                             <button type="button" className="pxt-btn" data-next="" onClick={() => openTask(i + 1)}>On to task {i + 2} <ArrowR /></button>
                           ) : null}
                         </div>
@@ -664,6 +685,44 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                 );
               })}
             </ol>
+
+            {allTasks && (
+              <section className="pxt-reflect" ref={reflectRef} aria-labelledby="pxt-reflect-h" data-reflect="" data-state={refl.done ? "done" : "open"}>
+                <div className="pxt-reflect-k">Reflection &middot; {refl.total} questions &middot; ~{ext.reflectionMinutes} min</div>
+                <h2 id="pxt-reflect-h">Look back at the calls you made</h2>
+                <p className="pxt-reflect-p">One question for each Module {moduleN} topic, about why your answers worked. Pick an answer to see the reason; if it is not the best one, try another. Answer all {refl.total} to finish.</p>
+                <ol className="pxt-qs">
+                  {ext.reflection.map((q, qi) => {
+                    const st = refl.questions[q.id];
+                    const last = q.options.find((o) => o.id === st.picks[st.picks.length - 1]);
+                    return (
+                      <li key={q.id} className="pxt-q" data-q={q.id} data-state={st.right ? "right" : st.picks.length ? "wrong" : "open"}>
+                        <div className="pxt-q-k">Question {qi + 1} &middot; Topic {topicNo(q.topic.id)}: {q.topic.title}</div>
+                        <p className="pxt-q-t" id={`pxt-q-${q.id}`}>{q.question}</p>
+                        <div className="pxt-opts" role="group" aria-labelledby={`pxt-q-${q.id}`}>
+                          {q.options.map((o, oi) => {
+                            const tried = st.picks.includes(o.id);
+                            const mark = tried ? (o.id === q.answer ? "right" : "off") : undefined;
+                            return (
+                              <button key={o.id} type="button" className="pxt-ans" data-mark={mark} aria-pressed={tried} disabled={st.right || tried} onClick={() => pick(q.id, o.id)}>
+                                <span className="pxt-ans-l" aria-hidden="true">{mark === "right" ? "\u2713" : mark === "off" ? "\u2717" : "ABCD"[oi]}</span>
+                                <span>{o.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {last && (
+                          <p className="pxt-fb pxt-q-fb" data-mark={st.right ? "right" : "off"} role="status">
+                            {st.right ? last.reason : <>Not quite. {last.reason} <span>Try another answer.</span></>}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="pxt-row-n" style={{ margin: "12px 0 0" }}>{refl.answered} of {refl.total} answered{refl.done ? ". Your one-pager is ready below." : "."}</p>
+              </section>
+            )}
           </main>
 
           <aside className="pxt-side" aria-label="Site notes and your progress">
@@ -675,8 +734,8 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
             </details>
             <div className="pxt-card">
               <div className="pxt-card-k">Your progress</div>
-              <div className="pxt-track" role="progressbar" aria-valuenow={passedCount} aria-valuemin={0} aria-valuemax={ext.tasks.length} aria-label="Tasks done"><i style={{ width: `${(passedCount / ext.tasks.length) * 100}%` }} /></div>
-              <p>{finished ? `All ${ext.tasks.length} tasks done.` : `Task ${Math.min(passedCount + 1, ext.tasks.length)} of ${ext.tasks.length}.`} Your place is saved as you go, so you can stop and pick up next time.</p>
+              <div className="pxt-track" role="progressbar" aria-valuenow={stepsDone} aria-valuemin={0} aria-valuemax={steps} aria-label="Tasks and reflection done"><i style={{ width: `${(stepsDone / steps) * 100}%` }} /></div>
+              <p>{finished ? `All ${ext.tasks.length} tasks and the reflection done.` : allTasks ? `All ${ext.tasks.length} tasks done. Reflection: ${refl.answered} of ${refl.total} answered.` : `Task ${Math.min(passedCount + 1, ext.tasks.length)} of ${ext.tasks.length}, then the reflection.`} Your place is saved as you go, so you can stop and pick up next time.</p>
               {(passedCount > 0 || Object.keys(save.answers).length > 0) && (
                 !confirmRestart
                   ? <button type="button" className="pxt-link" onClick={() => setConfirmRestart(true)}>Start this extension again</button>
@@ -697,7 +756,21 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
           <section className="pxt-done" ref={doneRef} aria-labelledby="pxt-done-h" data-ext-done="">
             <div className="pxt-done-k">Extension complete</div>
             <h2 id="pxt-done-h">A one-page risk summary, written by you</h2>
-            <p>All {ext.tasks.length} tasks checked and your opening written. The page below is built from your own answers, ready to download or print. {ext.doneLine}</p>
+            <p>All {ext.tasks.length} tasks checked, your opening written and the reflection answered. The page below is built from your own answers, ready to download or print. {ext.doneLine}</p>
+            <div className="pxt-rsum" data-reflect-sum="">
+              <div className="pxt-rsum-n"><b>{refl.firstTry}</b>/{refl.total}</div>
+              <div className="pxt-rsum-b">
+                <div className="pxt-rsum-k">Reflection &middot; right first time</div>
+                <ol className="pxt-rsum-dots" aria-label="Each reflection question">
+                  {ext.reflection.map((q, qi) => (
+                    <li key={q.id} data-first={refl.questions[q.id].firstTry ? "" : undefined}>
+                      <span className="sr-only">Question {qi + 1}: {refl.questions[q.id].firstTry ? "right first time" : "right on a second look"}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p>{refl.firstTry === refl.total ? `Every call explained first time, across all ${refl.total} Module ${moduleN} topics.` : `All ${refl.total} answered; ${refl.total - refl.firstTry === 1 ? "one took" : `${refl.total - refl.firstTry} took`} a second look. Open its topic again whenever you like.`}</p>
+              </div>
+            </div>
             <div className="pxt-sheet" data-sheet="">
               <div>
                 <h3>{sheet.title}</h3>

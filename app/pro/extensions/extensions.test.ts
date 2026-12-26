@@ -92,7 +92,26 @@ describe("every extension's content", () => {
         }
       });
       it("states minutes that add up to the time it promises", () => {
-        expect(e.tasks.reduce((n, t) => n + t.minutes, 0)).toBe(e.minutes);
+        expect(e.tasks.reduce((n, t) => n + t.minutes, 0) + e.reflectionMinutes).toBe(e.minutes);
+      });
+      it("closes with a five-question reflection tied to the module's topics", () => {
+        expect(e.reflection).toHaveLength(5);
+        const ids = e.reflection.map((q) => q.id);
+        expect(new Set(ids).size).toBe(5);
+        const topics = moduleTopicIds(e.module);
+        for (const q of e.reflection) {
+          expect(topics, q.id).toContain(q.topic.id);
+          expect(q.topic.title.length, q.id).toBeGreaterThan(3);
+          expect(q.question.trim().endsWith("?"), q.id).toBe(true);
+          expect(q.options, q.id).toHaveLength(4);
+          expect(new Set(q.options.map((o) => o.id)).size, q.id).toBe(4);
+          expect(q.options.filter((o) => o.id === q.answer), q.id).toHaveLength(1);
+          for (const o of q.options) expect(o.reason.length, `${q.id} ${o.id}`).toBeGreaterThan(20);
+        }
+        // Every topic of the module is looked back on once.
+        expect(new Set(e.reflection.map((q) => q.topic.id)).size).toBe(Math.min(5, topics.length));
+        // The right answer is not always in the same place.
+        expect(new Set(e.reflection.map((q) => q.options.findIndex((o) => o.id === q.answer))).size).toBeGreaterThan(1);
       });
       it("does not pass with nothing answered", () => {
         for (const t of e.tasks) expect(markTask(t, emptyAnswer(t)).ok, t.id).toBe(false);
@@ -121,6 +140,7 @@ describe("every extension's content", () => {
           for (const a of t.stuck.answer) expect(text).not.toContain(a);
           if (t.kind === "write") expect(text).not.toContain(t.model);
         }
+        for (const q of e.reflection) for (const o of q.options) expect(text).not.toContain(o.reason);
       });
       it("is written in house style: no em or en dashes, no 'firm', no prices", () => {
         const src = JSON.stringify(e);

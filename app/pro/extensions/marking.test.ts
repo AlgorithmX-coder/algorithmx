@@ -8,6 +8,9 @@ import {
   emptyAnswer,
   extensionResumeLabel,
   isExtensionFinished,
+  pickReflection,
+  reflectionResult,
+  tasksDone,
   levelFor,
   markChain,
   markRate,
@@ -209,9 +212,14 @@ describe("the whole extension", () => {
   it("every task passes on the content's own answers", () => {
     for (const t of module01.tasks) expect(markTask(t, answers[t.id as keyof typeof answers]).ok, t.id).toBe(true);
   });
-  it("is finished only when every task is passed", () => {
-    expect(isExtensionFinished(module01, ["rate", "register", "treat", "chain"])).toBe(false);
-    expect(isExtensionFinished(module01, module01.tasks.map((t) => t.id))).toBe(true);
+  it("is finished only when every task is passed and every reflection question answered", () => {
+    const all = module01.tasks.map((t) => t.id);
+    const rightPicks = Object.fromEntries(module01.reflection.map((q) => [q.id, [q.answer]]));
+    expect(tasksDone(module01, ["rate", "register", "treat", "chain"])).toBe(false);
+    expect(tasksDone(module01, all)).toBe(true);
+    expect(isExtensionFinished(module01, { passed: all, reflection: {} })).toBe(false);
+    expect(isExtensionFinished(module01, { passed: ["rate"], reflection: rightPicks })).toBe(false);
+    expect(isExtensionFinished(module01, { passed: all, reflection: rightPicks })).toBe(true);
   });
   it("builds the one-pager from the learner's own answers, highest level first", () => {
     const sheet = buildOnePager(module01, answers);
@@ -228,11 +236,41 @@ describe("the whole extension", () => {
     expect(sheet.notes[0]).toBe(module01.deliverable.topNote.missed);
   });
   it("reads a damaged save as a fresh start, and keeps a good one", () => {
-    expect(parseExtensionSave(module01, null)).toEqual({ v: 1, open: 0, answers: {}, passed: [] });
-    expect(parseExtensionSave(module01, { open: 99, passed: ["nope", "rate", "rate"], answers: { rate: {}, junk: 1 } })).toEqual({ v: 1, open: 0, answers: { rate: {} }, passed: ["rate"] });
+    expect(parseExtensionSave(module01, null)).toEqual({ v: 1, open: 0, answers: {}, passed: [], reflection: {} });
+    expect(parseExtensionSave(module01, { open: 99, passed: ["nope", "rate", "rate"], answers: { rate: {}, junk: 1 } })).toEqual({ v: 1, open: 0, answers: { rate: {} }, passed: ["rate"], reflection: {} });
+    // Reflection picks: unknown questions and options dropped, repeats counted once, nothing kept after the right answer.
+    expect(parseExtensionSave(module01, { reflection: { q1: ["a", "a", "zz", "c", "d"], nope: ["a"], q2: "a" } }).reflection).toEqual({ q1: ["a", "c"] });
     expect(parseExtensionSave(module01, { open: 2, passed: ["rate", "register"], answers: {} }).open).toBe(2);
   });
   it("labels the saved place", () => {
-    expect(extensionResumeLabel(module01, { v: 1, open: 1, answers: {}, passed: ["rate"] })).toBe("Your first risk assessment, task 2 of 5: Build the risk register");
+    expect(extensionResumeLabel(module01, { v: 1, open: 1, answers: {}, passed: ["rate"], reflection: {} })).toBe("Your first risk assessment, task 2 of 5: Build the risk register");
+    expect(extensionResumeLabel(module01, { v: 1, open: 4, answers: {}, passed: module01.tasks.map((t) => t.id), reflection: { q1: ["c"] } })).toBe("Your first risk assessment, reflection: 1 of 5 answered");
+  });
+});
+
+describe("the reflection", () => {
+  const q1 = module01.reflection[0];
+  const wrong = q1.options.find((o) => o.id !== q1.answer)!.id;
+
+  it("lets a wrong answer be tried again, and closes a question once it is right", () => {
+    let p = pickReflection(module01, {}, "q1", wrong);
+    expect(reflectionResult(module01, p).questions.q1).toEqual({ picks: [wrong], right: false, firstTry: false });
+    expect(pickReflection(module01, p, "q1", wrong)).toBe(p);
+    p = pickReflection(module01, p, "q1", q1.answer);
+    expect(reflectionResult(module01, p).questions.q1.right).toBe(true);
+    const other = q1.options.find((o) => o.id !== q1.answer && o.id !== wrong)!.id;
+    expect(pickReflection(module01, p, "q1", other)).toBe(p);
+  });
+  it("ignores questions and options that do not exist", () => {
+    expect(pickReflection(module01, {}, "nope", "a")).toEqual({});
+    expect(pickReflection(module01, {}, "q1", "zz")).toEqual({});
+  });
+  it("counts answered and right first time separately", () => {
+    let p = {};
+    for (const q of module01.reflection) p = pickReflection(module01, p, q.id, q.answer);
+    p = { ...p, q2: [module01.reflection[1].options.find((o) => o.id !== module01.reflection[1].answer)!.id, module01.reflection[1].answer] };
+    const r = reflectionResult(module01, p);
+    expect(r).toMatchObject({ total: 5, answered: 5, firstTry: 4, done: true });
+    expect(reflectionResult(module01, {})).toMatchObject({ answered: 0, firstTry: 0, done: false });
   });
 });
