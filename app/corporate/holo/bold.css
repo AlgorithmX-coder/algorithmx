@@ -1,0 +1,100 @@
+/* The bolder cards (owner 12-26): "bolder, more stylish, easier to read; the
+ * font is blending into the card". Scoped to .kv1.bold so nothing else moves.
+ * Every card becomes solid white (no see-through glass over the network
+ * background), with a coloured top edge in its own accent, darker and larger
+ * text, and filled accent chips and buttons. The hero, nav, FAQ, form and
+ * footer are untouched. */
+
+.kv1.bold :is(.band, .ccard, .dossier, .keep, .step, .pillar, .pack) {
+  --body: #1b2334;
+  --muted: #465065;
+  --line: #e2e7ef;
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #d2d9e5;
+  box-shadow: 0 1px 0 rgba(11, 16, 32, .04), 0 22px 44px -24px rgba(11, 16, 32, .32);
+}
+.kv1.bold :is(.ccard, .dossier, .step, .pillar)::before { display: none; }
+
+/* ── the proof band ───────────────────────────────────────────── */
+.kv1.bold .mark h3 { font-size: 17.5px; font-weight: 700; }
+.kv1.bold .mark p { font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+
+/* ── course cards ─────────────────────────────────────────────── */
+.kv1.bold .ccard { border-top: 5px solid var(--a); border-radius: 20px; }
+.kv1.bold .ccard .cwin { height: 168px; }
+.kv1.bold .ccard .cwin .tag { font-size: 11px; padding: 7px 13px; background: rgba(11, 16, 32, .58); border-color: rgba(255, 255, 255, .7); }
+.kv1.bold .ccard .cb { padding: 26px 26px 24px; }
+.kv1.bold .ccard h3 { font-size: 34px; margin-bottom: 16px; }
+.kv1.bold .ccard .meta {
+  gap: 6px 14px; font-size: 14.5px; font-weight: 600; color: var(--ink);
+  padding: 13px 15px; margin-bottom: 16px; border: 0; border-radius: 12px;
+  background: color-mix(in srgb, var(--a) 8%, #fff);
+}
+.kv1.bold .ccard .meta span { font-size: 11px; padding-top: 3px; }
+.kv1.bold .ccard .intro { font-size: 15.5px; line-height: 1.62; }
+.kv1.bold .ccard ol { margin-top: 18px; }
+.kv1.bold .ccard ol li { grid-template-columns: 28px 1fr; gap: 12px; padding: 10px 0; font-size: 14.5px; line-height: 1.55; }
+.kv1.bold .ccard ol li::before {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  font-size: 10.5px; font-weight: 700; color: #fff; background: var(--a);
+}
+.kv1.bold .ccard .rel { font-size: 14px; color: var(--body); }
+.kv1.bold .ccard .out { font-size: 15px; font-weight: 600; padding-left: 14px; border-left: 3px solid var(--a); }
+.kv1.bold .ccard .foot .inc { font-size: 10.5px; color: var(--muted); }
+.kv1.bold .ccard .foot a { font-size: 11px; color: #fff; background: var(--a); border-color: var(--a); padding: 11px 15px; white-space: nowrap; }
+.kv1.bold .ccard .foot a:hover { filter: brightness(1.12); }
+.kv1.bold .ccard .visit { font-size: 10.5px; height: 36px; }
+
+/* ── real attacks ─────────────────────────────────────────────── */
+.kv1.bold .dossier { border-top: 5px solid var(--a); padding: 26px 26px 24px; }
+.kv1.bold .dossier::after { display: none; }
+.kv1.bold .dossier .tag {
+  align-self: flex-start; font-size: 10.5px; color: #fff; background: var(--a);
+  padding: 6px 12px; border-radius: 999px;
+}
+.kv1.bold .dossier h3 { font-size: 28px; margin: 14px 0 12px; }
+.kv1.bold .dossier p { font-size: 15.5px; line-height: 1.62; }
+.kv1.bold .dossier .les {
+  margin-top: 18px; padding: 14px 16px; border: 0; border-left: 4px solid var(--a); border-radius: 4px 12px 12px 4px;
+  background: color-mix(in srgb, var(--a) 9%, #fff); font-size: 15.5px; font-weight: 600; line-height: 1.55;
+}
+.kv1.bold .dossier .src { padding-top: 20px; gap: 8px; }
+.kv1.bold .dossier .src .lab { font-size: 10.5px; color: var(--muted); }
+.kv1.bold .dossier .src a { font-size: 11.5px; color: var(--ink); padding: 6px 11px; border-color: #c4cddb; }
+.kv1.bold .keep {
+  padding: 22px 26px; font-size: 16.5px; line-height: 1.55; border: 0; border-left: 5px solid var(--teal); border-radius: 6px 18px 18px 6px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--teal) 10%, #fff), #fff 70%);
+}
+
+/* ── how it runs ──────────────────────────────────────────────── */
+.kv1.bold .aisle .over { background: #fff; }
+.kv1.bold .aisle .over p { font-size: 16px; }
+.kv1.bold .step { border-top: 4px solid var(--c); padding: 24px 22px 26px; }
+.kv1.bold .step .node { width: 44px; height: 44px; margin-left: -22px; top: -50px; font-size: 13px; }
+.kv1.bold .step h3 { font-size: 20.5px; }
+.kv1.bold .step p { font-size: 15px; line-height: 1.62; }
+
+/* ── with every seat ──────────────────────────────────────────── */
+.kv1.bold .pillar { border-top: 4px solid var(--c); padding: 24px 22px 22px; }
+.kv1.bold .pillar .corner { display: none; }
+.kv1.bold .pillar .ic { width: 48px; height: 48px; color: #fff; background: var(--c); box-shadow: 0 10px 22px -10px var(--c); }
+.kv1.bold .pillar h3 { font-size: 20.5px; margin-bottom: 14px; }
+.kv1.bold .pillar li { font-size: 14.5px; line-height: 1.55; padding: 9px 0; }
+.kv1.bold .pillar li svg { margin-top: 5px; }
+
+/* ── pricing ──────────────────────────────────────────────────── */
+.kv1.bold .pack { border-top: 5px solid var(--a); }
+.kv1.bold .pack .nm { font-size: 12px; }
+.kv1.bold .pack .seats { font-size: 20px; }
+.kv1.bold .pack .unit { font-size: 12px; color: var(--muted); }
+.kv1.bold .pack li { font-size: 15px; }
+.kv1.bold .pack .note { font-size: 15px; }
+
+/* phones: the larger type still fits a 390px column */
+@media (max-width: 640px) {
+  .kv1.bold .ccard h3 { font-size: 30px; }
+  .kv1.bold .dossier h3 { font-size: 25px; }
+  .kv1.bold :is(.ccard .cb, .dossier) { padding-left: 20px; padding-right: 20px; }
+}
