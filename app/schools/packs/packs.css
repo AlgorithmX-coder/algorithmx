@@ -1,0 +1,41 @@
+/* Teacher packs in the school portal: the pack page (spk-) and the two
+   small staff panels on the class page (sp-pk, sp-xn). Sits inside the
+   portal's own sheet (school-portal.css, root .sp) and uses its variables. */
+
+/* ── The pack page ─────────────────────────────────────────────── */
+.spk-head { min-height: 0; }
+.spk-head .spk-sum { margin: 0; font-size: 16px; line-height: 1.5; color: var(--body); max-width: 46ch; }
+
+.spk-view { position: relative; width: 100%; padding: 22px 0 6px; border-radius: var(--r); background: #e9e4da; border: 1px solid var(--line2); overflow: hidden; }
+.spk-fit { position: relative; margin: 0 auto; overflow: hidden; }
+.spk-fit iframe { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; background: transparent; }
+
+@media (max-width: 720px) {
+  .spk-view { padding: 10px 0 2px; border-radius: 18px; }
+  .spk-head .sp-acts { width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* The portal page itself never prints: Print the pack prints the frame. */
+@media print {
+  .spk-head { display: none !important; }
+  .spk-view { border: 0; padding: 0; background: none; }
+}
+
+/* ── Class page: the teacher pack panel (Cyber Heroes, Cyber Explorers) ── */
+.sp-pk h2 { margin-bottom: 4px; }
+.sp-pk .lede { margin: 0 0 4px; }
+.sp-pk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 12px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.sp-pk-row .t { min-width: 0; flex: 1 1 320px; }
+.sp-pk-row .t b { display: block; font: 700 17px/1.25 var(--disp); color: var(--ink); }
+.sp-pk-row .t small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
+
+/* ── Class page: the extensions note (Cyber Ops, Cyber Pro) ── */
+.sp-xn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 10px 0 4px; padding: 10px 14px; border: 1px dashed rgba(166, 83, 27, 0.45); border-radius: 14px; background: #fffaf2; font-size: 13.5px; line-height: 1.5; color: var(--body); }
+.sp-xn > b { font: 700 10.5px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber-c); }
+.sp-xn .names { color: var(--ink); font-weight: 600; }
+.sp-xn .why { flex-basis: 100%; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .sp-pk-row { padding: 12px 14px; }
+  .sp-pk-row .sp-btn { width: 100%; }
+}

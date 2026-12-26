@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The teacher packs are whole HTML documents held as strings: nothing in them is a class this site uses. */
+@source not "./lib/teacherPacks/content";
 
 /* Landing-v2 theme tokens. Tailwind v4 strips bare `:root { --custom: ... }`
  * declarations unless they're inside `@theme`, so we declare them there

@@ -28,6 +28,8 @@ import ClassLink from "./ClassLink";
 import SchoolNav from "../../SchoolNav";
 import { wordsFor } from "../../words";
 import { MILESTONES, getCertificateUrl } from "@/app/lib/certificates";
+import { courseSlugsFor } from "@/app/lib/schoolStages";
+import { ExtensionsNote, TeacherPackPanel } from "./TeacherPacks";
 import { archiveClassAction, handOverClassAction, movePupilAction, resetPicturesAction, unarchiveClassAction } from "../class.actions";
 
 /**
@@ -361,6 +363,10 @@ export default async function ClassPage({
         </div>
       )}
 
+      {/* Teacher led courses: the lesson plans. Only while the school still
+          runs the course, because the pack itself asks the same question. */}
+      {courseSlugsFor(school.stages).includes(klass.courseSlug) && <TeacherPackPanel courseSlug={klass.courseSlug} />}
+
       {!archived && (
         <section className="sp-panel" id="add" data-seam="">
           {SP_CORNERS}
@@ -373,6 +379,9 @@ export default async function ClassPage({
           The {w.group} &middot; {klass.pupils.length}{" "}
           {klass.pupils.length === 1 ? w.person : w.people}
         </h2>
+        {/* Cyber Ops and Cyber Pro: which optional Extensions exist, said
+            once, beside the per-learner Extensions line in each row. */}
+        {klass.extensionModules.length > 0 && <ExtensionsNote courseSlug={klass.courseSlug} people={w.people} />}
         {!someone ? (
           <p className="sp-none">Nobody here yet.{archived ? "" : " Paste your register above."}</p>
         ) : (
