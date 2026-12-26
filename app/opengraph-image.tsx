@@ -13,7 +13,7 @@ import { ImageResponse } from "next/og";
  * Satori renders this: every element with more than one child sets
  * display:flex, and no web font is loaded so the build has nothing to fetch.
  */
-export const alt = "AlgorithmX: cyber and AI skills for people, schools and firms";
+export const alt = "AlgorithmX: cyber and AI skills for people, schools and companies";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -52,7 +52,7 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 84, fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1.04, maxWidth: 1000 }}>
-            Cyber and AI skills for people, schools and firms.
+            Cyber and AI skills for people, schools and companies.
           </div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 32, lineHeight: 1.4, color: "rgba(232,237,255,0.74)", maxWidth: 940 }}>
             Interactive cybersecurity courses from age 6 to adult, plus AI training for every member of staff.

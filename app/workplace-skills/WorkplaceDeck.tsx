@@ -86,7 +86,7 @@ export default function WorkplaceDeck() {
           <div className="wrap">
             <div className="copy">
               <Link className="back" href="/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>Back to home</Link>
-              <div className="eyebrow"><i />{"// Workplace Skills · 4 tracks · Adults and firms"}</div>
+              <div className="eyebrow"><i />{"// Workplace Skills · 4 tracks · Adults and companies"}</div>
               <h1 className="h" id="ws-h1">Workplace skills for <span className="acc">every desk.</span></h1>
               <p className="sub">From your first confident email to a whole firm using AI safely. Four courses, all practised in a pretend office, on the tools real jobs use.</p>
               <div className="ctas">
