@@ -1,0 +1,50 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+vi.mock("next/font/google", () => {
+  const font = () => ({ variable: "font-var", className: "font-class" });
+  return { Inter: font, JetBrains_Mono: font, Space_Grotesk: font };
+});
+import { ExtensionsNote, TeacherPackPanel, extensionNames } from "./TeacherPacks";
+import { EXTENSIONS as OPS } from "@/app/operators/range/extensions";
+import { EXTENSIONS as PRO } from "@/app/pro/extensions";
+
+describe("class page: teacher packs and extensions", () => {
+  it("lists the packs that exist for a teacher-led course, each with a way in", () => {
+    const heroes = renderToStaticMarkup(<TeacherPackPanel courseSlug="cyber-heroes" />);
+    expect(heroes).toContain("Teacher pack");
+    expect(heroes).toContain("Week 1: Passwords, The Secret Code");
+    expect(heroes).toContain("A 1-hour lesson plan, with a club extension for 2-hour sessions.");
+    expect(heroes).toContain('href="/schools/packs/heroes/1"');
+    expect(heroes).toContain("Open the pack");
+    expect(heroes).not.toMatch(/coming soon/i);
+
+    const explorers = renderToStaticMarkup(<TeacherPackPanel courseSlug="cyberexplorers" />);
+    expect(explorers).toContain("Case 001: Phishing");
+    expect(explorers).toContain('href="/schools/packs/explorers/1"');
+  });
+
+  it("shows no pack panel for Cyber Ops or Cyber Pro", () => {
+    expect(renderToStaticMarkup(<TeacherPackPanel courseSlug="cyberstart" />)).toBe("");
+    expect(renderToStaticMarkup(<TeacherPackPanel courseSlug="cyberstart-pro" />)).toBe("");
+  });
+
+  it("names every built extension from the course registries", () => {
+    expect(extensionNames("cyberstart")).toHaveLength(Object.keys(OPS).length);
+    expect(extensionNames("cyberstart")[0]).toBe(`Module 1: ${OPS[1].title}`);
+    expect(extensionNames("cyberstart-pro")).toHaveLength(PRO.size);
+    expect(extensionNames("cyberstart-pro")[0]).toBe(`Module 1: ${PRO.get(1)!.title}`);
+    expect(extensionNames("cyber-heroes")).toEqual([]);
+  });
+
+  it("says once that an extension is optional and never counts", () => {
+    const ops = renderToStaticMarkup(<ExtensionsNote courseSlug="cyberstart" people="pupils" />);
+    expect(ops).toContain(OPS[1].title);
+    expect(ops).toContain("Pupils are offered it when they finish the module.");
+    expect(ops).toContain("never counts towards their rank");
+    const pro = renderToStaticMarkup(<ExtensionsNote courseSlug="cyberstart-pro" people="young people" />);
+    expect(pro).toContain("Young people are offered it");
+    expect(pro).toContain("never counts towards their certificate");
+    expect(renderToStaticMarkup(<ExtensionsNote courseSlug="cyberexplorers" people="pupils" />)).toBe("");
+  });
+});

@@ -43,6 +43,8 @@ export const DYNAMIC_ROUTES: Record<string, string | null> = {
   "/schools/classes/[id]/report": "/schools/classes/class/report",
   "/schools/classes/[id]/report/[pupil]": "/schools/classes/class/report/pupil",
   "/schools/join/[token]": "/schools/join/invite",
+  "/schools/packs/[course]/[n]": null,
+  "/schools/packs/[course]/[n]/document": null,
 };
 
 /** Query keys Plausible uses for sources and campaigns. Everything else goes. */
