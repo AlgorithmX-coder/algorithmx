@@ -12,6 +12,9 @@ import { CourseHomeLockup, OpsMark } from "@/app/components/course-home/marks";
 import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
 import { readWeeklyStreak } from "@/app/lib/learningDays";
 import { learnerOn } from "@/app/lib/courseCompletion";
+import { extensionsDoneFor } from "@/app/lib/opsExtensions";
+import { EXTENSION_MODULES, extensionCode, extensionFor, extensionHref } from "@/app/operators/range/extensions";
+import { extensionState, latestReadyExtension } from "@/app/operators/range/extensions/lock";
 
 export const metadata: Metadata = {
   title: "Cyber Ops · Portfolio",
@@ -39,6 +42,20 @@ type V = React.CSSProperties & Record<`--${string}`, string | number>;
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const Tick = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>;
 
+/* The quiet second line on the "Start here" card: the newest Extension the
+ * learner has opened up and not done. Optional, never the main action. */
+function ExtensionOffer({ ext }: { ext: NonNullable<ReturnType<typeof extensionFor>> }) {
+  return (
+    <div className="ch6-next-ext">
+      <span>
+        <span className="k">Extension ready · optional</span>
+        <span className="d">{extensionCode(ext.moduleNo)} {ext.title}. {ext.pitch} About {ext.minutes} min.</span>
+      </span>
+      <Link href={extensionHref(ext.moduleNo)} aria-label={`Try the ${extensionCode(ext.moduleNo)} Extension, ${ext.title}`}>Try it</Link>
+    </div>
+  );
+}
+
 export default async function OperatorsPortfolioPage() {
   /* A portfolio is this learner's own findings and rank: no more public
      than the modules that wrote it. */
@@ -48,11 +65,15 @@ export default async function OperatorsPortfolioPage() {
      (courseCertificate.ts), so the certificate is offered here */
   /* streak: the weeks this learner (learnerOn, as Ops records them) did
      some learning on the range; null when it could not be read. */
-  const [p, resumes, certified, streak] = await Promise.all([
+  /* extDone: the optional Extensions this learner finished (kept under
+     their own key, opsExtensions.ts: never part of rank, reputation or the
+     certificate). */
+  const [p, resumes, certified, streak, extDone] = await Promise.all([
     getPortfolio(),
     getOpsResumes(),
     certificateAvailable(userId, "ops").catch(() => false),
     learnerOn(userId).then((learner) => readWeeklyStreak(userId, "ops", learner)).catch(() => null),
+    extensionsDoneFor(userId).catch(() => new Set<number>()),
   ]);
   const findings = p?.findings ?? [];
   const rank = p?.rank;
@@ -78,6 +99,10 @@ export default async function OperatorsPortfolioPage() {
   const pct = Math.round((rank?.fraction ?? 0) * 100);
   const latest = findings[findings.length - 1];
   const continueHref = `/operators/play/${Math.min(HIGHEST_BUILT_MODULE, (findings[findings.length - 1]?.module ?? 0) + 1)}`;
+  /* The newest Extension whose module is cleared and which is not done yet,
+     offered quietly on the "Start here" card. */
+  const readyExtNo = latestReadyExtension(EXTENSION_MODULES, done, extDone);
+  const readyExt = readyExtNo ? extensionFor(readyExtNo) : null;
 
   return (
     <CourseHomeShell course="ops">
@@ -119,8 +144,10 @@ export default async function OperatorsPortfolioPage() {
                     {others.length > 0 && (
                       <div className="ch6-next-meta">{others.map((o) => <Link key={o.module} href={`/operators/play/${o.module}`}>Also in progress: <b>M{pad(o.module)} · {BEAT_LABEL[o.beat]}</b></Link>)}</div>
                     )}
+                    {readyExt && <ExtensionOffer ext={readyExt} />}
                   </div>
                 )}
+                {!focus && readyExt && <div data-rise style={{ "--i": 4 } as V}><ExtensionOffer ext={readyExt} /></div>}
                 <div className="ch6-actions" data-rise style={{ "--i": 5 } as V}>
                   {certified && <a className="ch6-cta" href="/operators/certificate" data-cert="">Download your certificate <Arrow /><span className="sheen" aria-hidden="true" /></a>}
                   {focus &&<Link className="ch6-cta" href={`/operators/play/${focus.no}`}>{lead ? "Resume" : "Start here"} <Arrow /><span className="sheen" aria-hidden="true" /></Link>}
@@ -193,6 +220,23 @@ export default async function OperatorsPortfolioPage() {
                       </>
                     );
                     const cls = `ch6-tile${isDone ? " done" : ""}${isNext ? " next" : ""}${playable ? "" : " unbuilt"}`;
+                    /* A module with an Extension: the tile holds the module link
+                       (stretched over the tile) and, at its foot, the Extension
+                       clip, its own link once the module is cleared. */
+                    const ext = playable ? extensionState(m.no, EXTENSION_MODULES, done, extDone) : "none";
+                    if (ext !== "none") {
+                      const x = extensionFor(m.no);
+                      const clipText = ext === "done" ? "done · on your portfolio" : ext === "ready" ? `ready · about ${x?.minutes ?? 40} min` : `opens after M${pad(m.no)}`;
+                      const clip = <><span className="pl" aria-hidden="true">{ext === "done" ? <Tick /> : "+"}</span>Extension<span className="t">{clipText}</span></>;
+                      return (
+                        <div key={m.no} className={`${cls} ch6-hasext`} style={{ "--c": pc, "--i": i } as V}>
+                          <Link className="ch6-tlink" href={`/operators/play/${m.no}`} aria-label={`M${pad(m.no)}: ${m.title}.${isDone ? " Finding filed." : isNext ? " Next." : ""}`}>{inner}</Link>
+                          {ext === "after"
+                            ? <span className="ch6-ext" data-ext="after">{clip}</span>
+                            : <Link className="ch6-ext" data-ext={ext} href={extensionHref(m.no)} aria-label={`${extensionCode(m.no)} Extension, ${x?.title ?? ""}: ${clipText}. Optional.`}>{clip}</Link>}
+                        </div>
+                      );
+                    }
                     return playable
                       ? <Link key={m.no} className={cls} href={`/operators/play/${m.no}`} style={{ "--c": pc, "--i": i } as V} aria-label={`M${pad(m.no)}: ${m.title}.${isDone ? " Finding filed." : isNext ? " Next." : ""}`}>{inner}</Link>
                       : <div key={m.no} className={cls} style={{ "--c": pc, "--i": i } as V}>{inner}</div>;

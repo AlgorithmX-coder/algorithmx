@@ -23,7 +23,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Engagement, { type ModuleDef, C, MONO } from "./Engagement";
+import Engagement, { type ModuleDef, C, MONO, worldOf } from "./Engagement";
+import ModuleFinishChoice from "./extensions/ModuleFinishChoice";
+import { extensionFor } from "./extensions";
 import { fileEngagement } from "@/app/lib/opsPortfolio.actions";
 import CertificateReadyLink from "@/app/components/CertificateReadyLink";
 import { fileWithRetry } from "./fileWithRetry";
@@ -137,6 +139,7 @@ export default function LiveEngagement({
         liveRank={liveRank}
         filing={filing}
         tourAccount={tourAccount}
+        finishChoice={extensionFor(mod.moduleNo) ? <ModuleFinishChoice moduleNo={mod.moduleNo} accent={worldOf(mod.moduleNo).accent} /> : undefined}
       />
       {/* All twenty modules finished on the account (the server's records):
           the certificate, offered on the report screen. */}

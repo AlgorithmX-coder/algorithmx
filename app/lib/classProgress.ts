@@ -3,7 +3,10 @@ import { courseName } from "@/app/lib/schoolPlaces";
 import { classWhere, type ClassScope } from "@/app/lib/classScope";
 import { fullName } from "@/app/lib/pupilName";
 import { isProCourseFinished } from "@/app/pro/learn/proCourse";
+import { extensionsDoneByPupil } from "@/app/lib/opsExtensions";
+import { EXTENSION_MODULES } from "@/app/operators/range/extensions";
 import { extensionsDoneByUser } from "@/app/lib/proExtensions";
+import { EXTENSIONS as PRO_EXTENSIONS } from "@/app/pro/extensions";
 
 /**
  * How a class is getting on.
@@ -30,6 +33,9 @@ import { extensionsDoneByUser } from "@/app/lib/proExtensions";
 
 /* Cyber Pro, the one school-side course whose progress is not weeks. */
 const PRO_SLUG = "cyberstart-pro";
+/* Cyber Ops ("cyberstart" for historical reasons), the course with optional
+   Extensions. */
+const OPS_SLUG = "cyberstart";
 
 export type PupilState = "not_started" | "in_progress" | "done";
 
@@ -74,15 +80,14 @@ export interface PupilProgress {
    * certificate uses, so a teacher is offered a certificate exactly when
    * there is one.
    */
-  pro?: {
-    topics: number;
-    modules: number;
-    finished: boolean;
-    /** The module numbers whose optional Extension this learner has
-     *  finished, lowest first. Shown to centre staff only: an extension
-     *  never counts in topics, modules or the certificate. */
-    extensions: number[];
-  };
+  pro?: { topics: number; modules: number; finished: boolean };
+  /**
+   * Cyber Ops and Cyber Pro: the modules whose optional Extension this pupil
+   * has finished, lowest first. Extensions are extra practice after a module
+   * and never count towards the weeks, topics, rank, readiness or the
+   * certificate, so they are shown beside those figures, never added to them.
+   */
+  extensions?: number[];
 }
 
 export interface ClassProgress {
@@ -101,6 +106,9 @@ export interface ClassProgress {
    * drawn for a Pro group they would all be empty for ever.
    */
   tracksWeeks: boolean;
+  /** Cyber Ops and Cyber Pro: the modules that have an Extension, so the
+   *  screen can say who finished which. Empty for every other course. */
+  extensionModules: number[];
   pupils: PupilProgress[];
   /** Set once the year has been ended. The page goes read-only: an
    *  archived class is filtered out of both pupil sign-in gates, so its
@@ -170,6 +178,14 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
     }
   }
 
+  /* Cyber Ops' optional Extensions, per pupil: written by the pupil's own
+     account against their own profile (opsExtensions.ts). The pupils here are
+     already this school's, from the scoped query above. */
+  const isOps = klass.product.slug === OPS_SLUG;
+  const extByPupil = isOps
+    ? await extensionsDoneByPupil(klass.pupils.map((p) => ({ childProfileId: p.id, userId: p.user.id })))
+    : new Map<string, { unit: number; completedAt: Date }[]>();
+
   const ids = klass.pupils.map((p) => p.id);
   const rows = ids.length
     ? await prisma.progress.findMany({
@@ -230,8 +246,9 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
       currentWeek,
       lastSeen: isPro ? minePro?.last ?? null : lastSeen,
       ...(isPro
-        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false, extensions: extByUser.get(p.user.id) ?? [] } }
+        ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false }, extensions: extByUser.get(p.user.id) ?? [] }
         : {}),
+      ...(isOps ? { extensions: (extByPupil.get(p.id) ?? []).map((e) => e.unit) } : {}),
     };
   });
 
@@ -265,6 +282,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
     courseSlug: klass.product.slug,
     weeksCount,
     tracksWeeks: !isPro,
+    extensionModules: isOps ? [...EXTENSION_MODULES] : isPro ? [...PRO_EXTENSIONS.keys()].sort((a, b) => a - b) : [],
     pupils,
     notStarted: pupils.filter((p) => !started(p)).length,
     inProgress: pupils.filter((p) => started(p) && !finishedAll(p)).length,

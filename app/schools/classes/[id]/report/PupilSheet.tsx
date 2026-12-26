@@ -41,6 +41,10 @@ export default function PupilSheet({
   notes?: ReactNode;
 }) {
   const isPro = !klass.tracksWeeks;
+  /* The optional module Extensions, said the same way for Cyber Ops and
+     Cyber Pro as on the class page and the class report. */
+  const exts = klass.extensionModules.length > 0;
+  const extsDone = pupil.extensions ?? [];
   const heroes = klass.courseSlug === "cyber-heroes";
   const certificate = heroes ? CERTS.find((m) => pupil.weeksComplete >= m.week)?.title ?? null : null;
   const started = isPro ? (pupil.pro?.topics ?? 0) > 0 : pupil.currentWeek !== null;
@@ -85,10 +89,6 @@ export default function PupilSheet({
               <b>{pupil.pro?.modules ?? 0}</b>
               <span>modules started</span>
             </div>
-            <div className="num">
-              <b>{pupil.pro?.extensions.length ?? 0}</b>
-              <span>{pupil.pro?.extensions.length ? `optional ${pupil.pro.extensions.length === 1 ? "extension" : "extensions"} finished: ${pupil.pro.extensions.map((n) => `Module ${n} extension`).join(", ")}` : "optional extensions finished"}</span>
-            </div>
           </>
         ) : (
           <>
@@ -121,6 +121,13 @@ export default function PupilSheet({
         </p>
       )}
 
+      {exts && (
+        <p className="cert" data-ext="">
+          <b>Extensions finished:</b>{" "}
+          {extsDone.length > 0 ? extsDone.map((m) => `Module ${m} extension`).join(", ") : "none yet, they are optional"}
+        </p>
+      )}
+
       {!isPro && (
         <>
           <h2>Week by week</h2>
@@ -142,11 +149,18 @@ export default function PupilSheet({
 
       <div className="notes">
         {isPro ? (
-          <p>Cyber Pro is taught in topics rather than weeks, so this report counts topics finished and modules started. An extension is an optional extra job at the end of a module, such as the Module 1 extension. It is not counted in topics or towards the certificate.</p>
+          <p>Cyber Pro is taught in topics rather than weeks, so this report counts topics finished and modules started.</p>
         ) : (
           <p>
             A week counts as finished when the {w.person} completes its last activity. The furthest
             week is the highest one they have opened, finished or not.
+          </p>
+        )}
+        {exts && (
+          <p>
+            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
+            is finished. They are extra practice and never count towards
+            {isPro ? " topics finished, readiness or the certificate" : " weeks finished or the certificate"}.
           </p>
         )}
         <p>

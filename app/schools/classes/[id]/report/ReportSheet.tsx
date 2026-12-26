@@ -60,6 +60,14 @@ export default function ReportSheet({
   const isPro = !klass.tracksWeeks;
   const ended = klass.archivedAt !== null;
   const heroes = klass.courseSlug === "cyber-heroes";
+  /* Which optional module Extensions each one finished. One column, the
+     same for Cyber Ops and Cyber Pro, and only when the course has any. */
+  const exts = klass.extensionModules.length > 0;
+  const extCell = (p: PupilProgress) => (
+    <td className="dim" data-label="Extensions finished">
+      {p.extensions && p.extensions.length > 0 ? p.extensions.map((m) => `Module ${m}`).join(", ") : "None yet"}
+    </td>
+  );
 
   /* Register order. The class page sorts by who needs the teacher, which is
      right for a lesson and wrong for a document: a head reads down a list
@@ -167,8 +175,8 @@ export default function ReportSheet({
                 <th>Name</th>
                 <th className="n">Topics finished</th>
                 <th className="n">Modules started</th>
-                <th className="n">Extensions finished</th>
                 <th className="n">Last worked on</th>
+                {exts && <th>Extensions finished</th>}
               </tr>
             </thead>
             <tbody>
@@ -177,8 +185,8 @@ export default function ReportSheet({
                   <td className="name">{named(p)}</td>
                   <td className="n" data-label="Topics finished">{p.pro?.topics ?? 0}</td>
                   <td className="n" data-label="Modules started">{p.pro?.modules ?? 0}</td>
-                  <td className="n" data-label="Extensions finished">{p.pro?.extensions.length ? p.pro.extensions.map((n) => `Module ${n}`).join(", ") : "None"}</td>
                   <td className="n dim" data-label="Last worked on">{SHORT(p.lastSeen)}</td>
+                  {exts && extCell(p)}
                 </tr>
               ))}
             </tbody>
@@ -192,6 +200,7 @@ export default function ReportSheet({
                 <th className="n">Furthest week</th>
                 <th className="n">Last worked on</th>
                 {heroes && <th>Certificate earned</th>}
+                {exts && <th>Extensions finished</th>}
               </tr>
             </thead>
             <tbody>
@@ -204,6 +213,7 @@ export default function ReportSheet({
                   <td className="n dim" data-label="Furthest week">{p.currentWeek ?? "Not started"}</td>
                   <td className="n dim" data-label="Last worked on">{SHORT(p.lastSeen)}</td>
                   {heroes && <td className="dim" data-label="Certificate earned">{certificateFor(p.weeksComplete) ?? ""}</td>}
+                  {exts && extCell(p)}
                 </tr>
               ))}
             </tbody>
@@ -219,8 +229,7 @@ export default function ReportSheet({
         {isPro ? (
           <p>
             Cyber Pro is taught in topics rather than weeks, so this report counts topics finished
-            and modules started. An extension is an optional extra job at the end of a module, such as the
-            Module 1 extension. It is not counted in topics or towards the certificate. It does not say who has finished the course: that needs the full
+            and modules started. It does not say who has finished the course: that needs the full
             topic list for each module, which this report cannot read, and a number nobody can
             check is worse than no number.
           </p>
@@ -228,6 +237,14 @@ export default function ReportSheet({
           <p>
             A week counts as finished when the {w.person} completes its last activity. The furthest
             week is the highest one they have opened, finished or not.
+          </p>
+        )}
+        {exts && (
+          <p>
+            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
+            is finished. They are extra practice and never count towards
+            {isPro ? " topics finished, readiness or the certificate" : " weeks finished or the certificate"}. The
+            Extensions finished column lists the modules whose extension each {w.person} has finished.
           </p>
         )}
         {heroes && (

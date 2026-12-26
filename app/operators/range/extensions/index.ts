@@ -1,0 +1,33 @@
+/* Registry of BUILT Cyber Ops extensions, keyed by module number.
+ *
+ * Pure data (no React), so the server pages, the finish action and the
+ * client player all read the same list. To add a module's extension: write
+ * extNN.ts (see types.ts and ext01.ts) and add one line below. Nothing else
+ * changes: the course home clip, the module-finished choice, the route and
+ * the staff view all follow this list. */
+
+import type { ExtensionDef } from "./types";
+import { EXT01 } from "./ext01";
+
+export const EXTENSIONS: Record<number, ExtensionDef> = {
+  1: EXT01,
+};
+
+export function extensionFor(moduleNo: number): ExtensionDef | null {
+  return Number.isInteger(moduleNo) ? EXTENSIONS[moduleNo] ?? null : null;
+}
+
+/** The module numbers that have an extension, lowest first. */
+export const EXTENSION_MODULES: number[] = Object.keys(EXTENSIONS)
+  .map(Number)
+  .sort((a, b) => a - b);
+
+/** "M01+", the extension's short code. */
+export function extensionCode(moduleNo: number): string {
+  return `M${String(moduleNo).padStart(2, "0")}+`;
+}
+
+/** Where an extension is played. */
+export function extensionHref(moduleNo: number): string {
+  return `/operators/extension/${moduleNo}`;
+}

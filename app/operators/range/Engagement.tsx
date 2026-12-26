@@ -272,8 +272,13 @@ export default function Engagement({
   liveRank,
   filing,
   tourAccount,
+  finishChoice,
 }: {
   mod: ModuleDef;
+  /** What the learner can do next, shown at the foot of the report in place of
+   *  the single "next" button: the live module passes the move-on-or-extension
+   *  choice for a module that has an Extension. */
+  finishChoice?: ReactNode;
   /** Fired once when the learner reaches the report beat - the completion
    *  signal the live lesson uses to persist progress + file the finding.
    *  Omitted by the preview/dev routes, which don't persist. */
@@ -515,7 +520,7 @@ export default function Engagement({
         )}
 
         {/* REPORT / reward */}
-        {phase === "report" && <Report mod={mod} callsign={callsign} onExit={onExit} liveRank={liveRank} filing={filing} />}
+        {phase === "report" && <Report mod={mod} callsign={callsign} onExit={onExit} liveRank={liveRank} filing={filing} finishChoice={finishChoice} />}
       </div>
     </div>
   );
@@ -773,7 +778,7 @@ function PortfolioLink({ accent }: { accent: string }) {
   );
 }
 
-function Report({ mod, callsign, onExit, liveRank, filing }: { mod: ModuleDef; callsign: string; onExit?: () => void; liveRank?: { rank: string; label: string; fraction: number } | null; filing?: "saving" | "saved" | "failed" }) {
+function Report({ mod, callsign, onExit, liveRank, filing, finishChoice }: { mod: ModuleDef; callsign: string; onExit?: () => void; liveRank?: { rank: string; label: string; fraction: number } | null; filing?: "saving" | "saved" | "failed"; finishChoice?: ReactNode }) {
   const [share, setShare] = useState(false);
   const f = mod.finding;
   const rankName = liveRank?.rank ?? mod.repRank;
@@ -841,7 +846,7 @@ function Report({ mod, callsign, onExit, liveRank, filing }: { mod: ModuleDef; c
         <Btn tone="i" onClick={shareCapture} style={{ marginTop: 20, fontSize: 12.5 }}>{share ? "✓ copied - go flex" : "SHARE CAPTURE →"}</Btn>
       </div>
       <EthicsNote />
-      <Btn tone="ghost" onClick={onExit}>{mod.next}</Btn>
+      {finishChoice ?? <Btn tone="ghost" onClick={onExit}>{mod.next}</Btn>}
     </div>
   );
 }

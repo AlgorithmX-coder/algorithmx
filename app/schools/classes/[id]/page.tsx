@@ -404,22 +404,26 @@ export default async function ClassPage({
                       read as a broken product rather than as a different
                       shape of course. */}
                   {klass.tracksWeeks && <ClassStrip pupil={p} weeksCount={klass.weeksCount} />}
-                  {/* Cyber Pro's optional module Extensions this learner has
-                      finished. They never count in the topics above or the
-                      certificate, so they are shown on their own. */}
-                  {p.pro && p.pro.extensions.length > 0 && (
-                    <span className="sp-chips" data-pro-ext="" aria-label="Optional extensions finished">
-                      {p.pro.extensions.map((n) => (
-                        <span key={n} className="sp-chip" data-kind="ext" title={`Finished the optional Module ${n} extension`}>
-                          Module {n} extension done
-                        </span>
-                      ))}
-                    </span>
-                  )}
                   <small>
                     {klass.tracksWeeks && p.currentWeek !== null ? `Week ${p.currentWeek}` : ""}
                     {p.lastSeen ? `${klass.tracksWeeks && p.currentWeek !== null ? " · " : ""}last worked ${WHEN(p.lastSeen)}` : ""}
                   </small>
+                  {/* The optional Extensions this one finished, for Cyber Ops
+                      and Cyber Pro alike: extra practice after a module,
+                      shown on its own line and never counted in the weeks,
+                      topics or certificate. */}
+                  {p.extensions && klass.extensionModules.length > 0 && (
+                    <small className="sp-ext" data-none={p.extensions.length === 0 ? "" : undefined}>
+                      <b>Extensions</b>
+                      {p.extensions.length === 0
+                        ? "none yet · optional"
+                        : p.extensions.map((m) => (
+                            <span key={m} className="x">
+                              <i aria-hidden="true">✓</i>Module {m} extension
+                            </span>
+                          ))}
+                    </small>
+                  )}
                 </div>
                 <div className="acts">
                   {/* The certificate this one has actually earned, if any.

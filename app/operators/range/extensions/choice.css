@@ -1,0 +1,36 @@
+/* The module-finished choice (ModuleFinishChoice.tsx): move on, or take the Extension.
+ * Scoped under .oxc. Module report look: slate panels, the world accent for moving on,
+ * the Extension's amber dashed mark for the optional job. */
+
+.oxc {
+  --oxc-world: #8b7bff;
+  padding: 20px 20px 18px;
+  border-radius: 16px;
+  background: #1d212c;
+  border: 1px solid rgba(139, 123, 255, 0.2);
+  font-family: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+}
+.oxc-k { font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #55d98c; font-weight: 700; }
+.oxc-h { margin: 6px 0 14px; font-family: var(--font-chakra), "Chakra Petch", sans-serif; font-size: 22px; font-weight: 700; color: #fff; }
+.oxc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.oxc-card { display: flex; flex-direction: column; gap: 7px; padding: 15px 16px 14px; border-radius: 13px; text-decoration: none; color: #dce2ee; background: rgba(13, 15, 22, 0.55); border: 1px solid color-mix(in srgb, var(--oxc-world) 50%, transparent); transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; min-height: 100%; }
+.oxc-card:hover { transform: translateY(-1px); box-shadow: 0 0 26px -12px var(--oxc-world); }
+.oxc-card:focus-visible { outline: 2px solid #b3a8ff; outline-offset: 3px; }
+.oxc-card[data-kind="ext"] { border: 1px dashed rgba(232, 163, 61, 0.6); background: rgba(232, 163, 61, 0.06); }
+.oxc-card[data-kind="ext"]:hover { box-shadow: 0 0 26px -12px #e8a33d; }
+.oxc-tag { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--oxc-world); }
+.oxc-card[data-kind="ext"] .oxc-tag { color: #f3c27a; }
+.oxc-tag i { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(232, 163, 61, 0.7); font-style: normal; font-size: 11px; line-height: 1; }
+.oxc-t { font-family: var(--font-chakra), "Chakra Petch", sans-serif; font-weight: 700; font-size: 16.5px; line-height: 1.25; color: #fff; }
+.oxc-d { font-size: 13.5px; line-height: 1.5; color: #a8b2cc; }
+.oxc-go { margin-top: auto; padding-top: 6px; font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--oxc-world); }
+.oxc-card[data-kind="ext"] .oxc-go { color: #f3c27a; }
+.oxc-back { display: inline-block; margin-top: 12px; font-family: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: #a8b2cc; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+.oxc-back:hover { color: #dce2ee; }
+@media (max-width: 600px) {
+  .oxc { padding: 16px 14px; }
+  .oxc-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oxc-card { transition: none; }
+}

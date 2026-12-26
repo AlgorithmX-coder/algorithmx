@@ -14,7 +14,10 @@ export default function ResumeScreen({
   label,
   onCarryOn,
   onStartAgain,
+  unit = "module",
 }: {
+  /** What is being resumed (default a module); an extension shows "M01+". */
+  unit?: "module" | "extension";
   moduleNo: number;
   title: string;
   accent: string;
@@ -28,7 +31,7 @@ export default function ResumeScreen({
   useEffect(() => {
     go.current?.focus();
   }, []);
-  const code = `M${String(moduleNo).padStart(2, "0")}`;
+  const code = `M${String(moduleNo).padStart(2, "0")}${unit === "extension" ? "+" : ""}`;
   return (
     <div className="ops-resume" data-busy={busy ? "true" : "false"} style={{ ["--ops-accent" as string]: accent }} role="dialog" aria-modal="true" aria-labelledby="ops-resume-title" aria-describedby="ops-resume-where">
       <div className="ops-resume-card">
@@ -36,7 +39,7 @@ export default function ResumeScreen({
           <i className="ops-resume-dot" aria-hidden="true" />
           <b>Cyber Ops</b>
           <span>
-            · Module {code.slice(1)}
+            · Module {String(moduleNo).padStart(2, "0")}{unit === "extension" ? " extension" : ""}
           </span>
         </div>
         <h1 className="ops-resume-title" id="ops-resume-title">
@@ -65,7 +68,7 @@ export default function ResumeScreen({
               }
             }}
           >
-            Start this module again
+            Start this {unit} again
           </button>
         </div>
       </div>
