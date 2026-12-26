@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TIP_GAP, withTipGap } from "./Figure";
+import { GUT_TIGHT, GUT_WIDE, TIP_GAP, withTipGap } from "./Figure";
 
 /* The arrow on a figure stops a little short of what it points to
  * (UAT 18 Dec: "leave a small gap between the tip of each arrow and what
@@ -41,5 +41,23 @@ describe("withTipGap", () => {
     /* on the line y = 6/7 x, short of where it enters the box (x = 116.7, y = 100) */
     expect(y / x).toBeCloseTo(120 / 140);
     expect(Math.hypot(116.6667 - x, 100 - y)).toBeCloseTo(TIP_GAP, 3);
+  });
+});
+
+/* UAT 25 Dec: "circles around numbers get cut off at the edges". A number
+ * is 26px, sits 10px out from the picture at the sides and 12px out at the
+ * top and bottom (Figure's label placement), and a lit one wears a 5px ring
+ * (dr2.css). The gutter must hold all of it, or the figure's edge cuts the
+ * ring off. */
+describe("figure gutters leave room for a lit number", () => {
+  const NUM = 26;
+  const RING = 5;
+  for (const [name, gut] of [["tight", GUT_TIGHT], ["wide", GUT_WIDE]] as const) {
+    it(`${name}: top and bottom`, () => {
+      expect(gut.top - 12 - NUM - RING).toBeGreaterThanOrEqual(0);
+    });
+  }
+  it("tight: left and right (numbers only, no names)", () => {
+    expect(GUT_TIGHT.side - 10 - NUM - RING).toBeGreaterThanOrEqual(0);
   });
 });

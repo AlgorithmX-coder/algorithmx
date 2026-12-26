@@ -36,8 +36,11 @@ export interface FigPart {
   route?: "straight" | "elbow";
 }
 
-const GUT_WIDE = { side: 176, top: 46 };
-const GUT_TIGHT = { side: 40, top: 40 };
+export const GUT_WIDE = { side: 176, top: 46 };
+/* Numbers only (no names): room for the 26px number and, when its part is
+ * lit, the 5px ring round it (dr2.css .dr2-fig-label[data-lit]), so no ring
+ * is cut off at the edge of the figure. */
+export const GUT_TIGHT = { side: 46, top: 46 };
 const MIN_GAP_SIDE = 34;
 
 type Placed = FigPart & { lx: number; ly: number; ax: number; ay: number };
