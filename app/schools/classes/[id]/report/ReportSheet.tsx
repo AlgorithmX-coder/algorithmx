@@ -60,6 +60,8 @@ export default function ReportSheet({
   const isPro = !klass.tracksWeeks;
   const ended = klass.archivedAt !== null;
   const heroes = klass.courseSlug === "cyber-heroes";
+  /* Cyber Ops: which optional Extensions each one finished. */
+  const exts = klass.extensionModules.length > 0;
 
   /* Register order. The class page sorts by who needs the teacher, which is
      right for a lesson and wrong for a document: a head reads down a list
@@ -190,6 +192,7 @@ export default function ReportSheet({
                 <th className="n">Furthest week</th>
                 <th className="n">Last worked on</th>
                 {heroes && <th>Certificate earned</th>}
+                {exts && <th>Extensions finished</th>}
               </tr>
             </thead>
             <tbody>
@@ -202,6 +205,11 @@ export default function ReportSheet({
                   <td className="n dim" data-label="Furthest week">{p.currentWeek ?? "Not started"}</td>
                   <td className="n dim" data-label="Last worked on">{SHORT(p.lastSeen)}</td>
                   {heroes && <td className="dim" data-label="Certificate earned">{certificateFor(p.weeksComplete) ?? ""}</td>}
+                  {exts && (
+                    <td className="dim" data-label="Extensions finished">
+                      {p.extensions && p.extensions.length > 0 ? p.extensions.map((m) => `M${String(m).padStart(2, "0")}+`).join(", ") : "None yet"}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -225,6 +233,13 @@ export default function ReportSheet({
           <p>
             A week counts as finished when the {w.person} completes its last activity. The furthest
             week is the highest one they have opened, finished or not.
+          </p>
+        )}
+        {exts && (
+          <p>
+            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once the module
+            is finished (M01+ follows Module 1). They are extra practice: weeks finished and the
+            certificate count the modules alone.
           </p>
         )}
         {heroes && (

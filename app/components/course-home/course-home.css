@@ -400,3 +400,36 @@ to{transform:translateY(240px)}}
 
 /* The header Sign out is a <button> in a form (CourseSignOut): same look as the links. */
 .ch6 button.ch6-link{background:none;border:0;cursor:pointer;font:inherit;font-family:var(--mono);font-size:11.5px;font-weight:700}
+
+/* Cyber Ops Extensions (owner-approved 2026-12-26, ops-m1-extension.html A). A module tile with an
+ * Extension is a div: the module link is stretched over the tile (.ch6-tlink) and the dashed clip at
+ * its foot (.ch6-ext[data-ext=ready|done|after]) sits above it as its own link once the module is
+ * cleared. The "Start here" card offers the newest ready Extension as a quiet line (.ch6-next-ext). */
+.ch6 .ch6-tile.ch6-hasext{padding-bottom:12px}
+.ch6 .ch6-tlink{display:flex;flex-direction:column;flex:1 1 auto;color:inherit}
+.ch6 .ch6-tlink::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
+.ch6 .ch6-tlink:focus-visible{outline:none}
+.ch6 .ch6-tlink:focus-visible::after{outline:2px solid var(--acc);outline-offset:3px}
+.ch6 .ch6-ext{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin:10px -13px -12px;padding:8px 12px 9px;border-top:1px dashed rgba(232,163,61,.45);border-radius:0 0 11px 11px;background:rgba(232,163,61,.07);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f3c27a;transition:background .2s}
+.ch6 a.ch6-ext:hover{background:rgba(232,163,61,.14)}
+.ch6 .ch6-ext .pl{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;border:1px solid rgba(232,163,61,.7);font-size:11px;line-height:1;color:#f3c27a}
+.ch6 .ch6-ext .pl svg{width:9px;height:9px}
+.ch6 .ch6-ext .t{flex-basis:100%;padding-left:22px;color:#cfa76a;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch6 .ch6-ext[data-ext="ready"]{box-shadow:inset 0 0 18px -8px rgba(232,163,61,.6)}
+.ch6 .ch6-ext[data-ext="done"]{background:rgba(85,217,140,.07);border-top-color:rgba(85,217,140,.45);color:var(--green)}
+.ch6 .ch6-ext[data-ext="done"] .pl{border-color:rgba(85,217,140,.7);color:var(--green)}
+.ch6 .ch6-ext[data-ext="done"] .t{color:color-mix(in srgb,var(--green) 70%,var(--body))}
+.ch6 a.ch6-ext[data-ext="done"]:hover{background:rgba(85,217,140,.12)}
+.ch6 .ch6-ext[data-ext="after"]{background:transparent;border-top-color:var(--line2);color:var(--dim)}
+.ch6 .ch6-ext[data-ext="after"] .pl{border-color:var(--line2);color:var(--dim)}
+.ch6 .ch6-ext[data-ext="after"] .t{color:var(--dim)}
+.ch6 .ch6-next-ext{display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 13px;border-radius:9px;border:1px dashed rgba(232,163,61,.55);background:rgba(232,163,61,.06)}
+.ch6 .ch6-next-ext .k{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f3c27a}
+.ch6 .ch6-next-ext .d{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--body)}
+.ch6 .ch6-next-ext a{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;min-height:36px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f3c27a;border:1px solid rgba(232,163,61,.6);border-radius:7px;padding:6px 12px;white-space:nowrap;transition:background .2s}
+.ch6 .ch6-next-ext a:hover{background:rgba(232,163,61,.12)}
+@media (max-width:640px){
+.ch6 .ch6-next-ext{flex-wrap:wrap}
+.ch6 .ch6-next-ext a{margin-left:0;width:100%;justify-content:center;min-height:44px}
+.ch6 .ch6-ext{min-height:44px}
+}

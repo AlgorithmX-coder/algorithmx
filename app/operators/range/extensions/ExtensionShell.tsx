@@ -1,0 +1,374 @@
+"use client";
+
+/* The Extension play screen (owner-approved mockup ops-m1-extension.html, B).
+ *
+ * Brief -> the stages (each a run of parts, every part opening once the one
+ * before it is solved) -> Debrief. Same look as the module: the Case File
+ * header with the world's accent, a stage bar, the dossier brief, stage
+ * pills, a goal box, hints on every part, and the flag at the end; plus the
+ * Extension's own amber marks and, on a wide screen, the stages overview
+ * beside the job.
+ *
+ * Inside a KeepProvider (ExtensionPlayClient) every step and pick is saved to
+ * the account as it happens, like a module. The finish itself is handed to
+ * `onFinish`, which records it under the extension's own key: it never files
+ * a finding, adds reputation or counts towards the certificate. */
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import "./extension.css";
+import { KeepScope, useFrameLabel, useKeep } from "../keep";
+import { worldOf } from "../Engagement";
+import { CURRICULUM } from "../curriculum";
+import { ExtensionPartView } from "./surfaces";
+import { extensionCode } from "./index";
+import type { ExtensionDef } from "./types";
+
+export type ExtensionFiling = "saving" | "saved" | "failed";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Bold the text up to the first full stop ("Stage 2 · Audit the log."), as the goal boxes do. */
+function Goal({ text }: { text: string }) {
+  const at = text.indexOf(". ");
+  if (at < 0) return <div className="oxt-goal">{text}</div>;
+  return (
+    <div className="oxt-goal">
+      <b>{text.slice(0, at + 1)}</b>
+      {text.slice(at + 1)}
+    </div>
+  );
+}
+
+function GlossTerm({ term, definition }: { term: string; definition: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: Event) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+  return (
+    <span ref={ref} className="oxt-gl" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>
+        {term}
+      </button>
+      {open && (
+        <span role="tooltip">
+          <b>{term.toUpperCase()}</b>
+          {definition}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function BriefText({ ext }: { ext: ExtensionDef }) {
+  const t = ext.briefTerm;
+  const at = t ? ext.brief.indexOf(t.term) : -1;
+  if (!t || at < 0) return <p>{ext.brief}</p>;
+  return (
+    <p>
+      {ext.brief.slice(0, at)}
+      <GlossTerm term={t.term} definition={t.definition} />
+      {ext.brief.slice(at + t.term.length)}
+    </p>
+  );
+}
+
+function StageBar({ names, current }: { names: string[]; current: number }) {
+  const n = names.length;
+  const groups: { label: string; start: number; span: number }[] = [
+    { label: "Brief", start: 0, span: 1 },
+    { label: "Hands-on", start: 1, span: n - 2 },
+    { label: "Wrap-up", start: n - 1, span: 1 },
+  ];
+  const groupOf = (i: number) => (i === 0 ? 0 : i === n - 1 ? 2 : 1);
+  return (
+    <div className="oxt-stg" style={{ ["--n" as string]: n }}>
+      <div className="oxt-stg-groups" aria-hidden="true">
+        {groups.map((g, gi) => (
+          <span key={g.label} className="oxt-stg-group" data-current={groupOf(current) === gi ? "" : undefined} style={{ gridColumn: `${g.start + 1} / span ${g.span}` }}>
+            {g.label}
+          </span>
+        ))}
+      </div>
+      <ol className="oxt-stg-list" aria-label="Extension stages">
+        {names.map((name, i) => {
+          const state = i < current ? "done" : i === current ? "current" : "todo";
+          return (
+            <li key={name} className="oxt-stg-item" data-state={state} aria-current={state === "current" ? "step" : undefined}>
+              <span className="oxt-stg-seg" aria-hidden="true" />
+              <span className="oxt-stg-name">
+                {state === "done" && <i aria-hidden="true">✓ </i>}
+                {name}
+                {state === "done" && <span className="oxt-sr">, done</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="oxt-stg-sum" aria-hidden="true">
+        {current === 0 ? "The brief" : current === n - 1 ? "Debrief" : `Stage ${current} of ${n - 2} · ${names[current]}`}
+      </p>
+    </div>
+  );
+}
+
+function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
+  const total = ext.stages.reduce((s, st) => s + st.minutes, 0);
+  return (
+    <aside className="oxt-side" aria-label={`The ${ext.stages.length} stages`}>
+      <h2>The {ext.stages.length === 4 ? "four" : ext.stages.length} stages</h2>
+      <div className="sub">
+        Same topic as Module {ext.moduleNo}: {ext.topics}. Nothing new is taught; it is all applied harder.
+      </div>
+      {ext.stages.map((st, i) => (
+        <div key={st.title} className="oxt-st" data-state={i < step ? "done" : i === step ? "current" : undefined}>
+          <div className="h">
+            <span className="n">{i < step ? "✓" : i + 1}</span>
+            <span className="t">{st.title}</span>
+            <span className="m">~{st.minutes} min</span>
+          </div>
+          <p>{st.summary}</p>
+          {i === 0 && ext.source && step <= 1 && <SourceNote ext={ext} where="side" />}
+        </div>
+      ))}
+      <div className="oxt-st" data-state={step >= ext.stages.length ? "current" : undefined}>
+        <div className="h">
+          <span className="n">✓</span>
+          <span className="t">Debrief</span>
+          <span className="m">~5 min</span>
+        </div>
+        <p>The flag, the mark on your portfolio, and three questions to talk through. Every stage has two hints, then a reveal, like the module itself.</p>
+      </div>
+      <div className="oxt-tot">
+        <span>Total</span>
+        <b>about {total + 5} minutes</b>
+      </div>
+    </aside>
+  );
+}
+
+function SourceNote({ ext, where }: { ext: ExtensionDef; where: "side" | "inline" }) {
+  if (!ext.source) return null;
+  return (
+    <div className="oxt-email" data-where={where}>
+      <div className="from">{ext.source.from}</div>&ldquo;{ext.source.body}&rdquo;
+    </div>
+  );
+}
+
+/** One stage: its parts in order, each opening once the one before is solved. */
+function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: number; callsign: string; onCleared: () => void }) {
+  const stage = ext.stages[si];
+  const [solved, setSolved] = useKeep<string[]>("solved", []);
+  const open = stage.parts.findIndex((p) => !solved.includes(p.id));
+  const shown = open < 0 ? stage.parts.length : open + 1;
+  const cleared = open < 0;
+  const last = si === ext.stages.length - 1;
+  useFrameLabel(`Stage ${si + 1} of ${ext.stages.length}: ${stage.title}`);
+  return (
+    <>
+      <div className="oxt-pills">
+        {ext.stages.map((s, i) => (
+          <span key={s.title} className="oxt-pill" data-state={i < si ? "done" : i === si ? "current" : undefined}>
+            <b>{i < si ? "✓" : i + 1}</b>
+            {s.title}
+          </span>
+        ))}
+      </div>
+      <Goal text={stage.goal} />
+      {si === 0 && <SourceNote ext={ext} where="inline" />}
+      <div className="oxt-parts">
+        {stage.parts.slice(0, shown).map((p, pi) => (
+          <KeepScope key={p.id} id={p.id}>
+            <ExtensionPartView
+              part={p}
+              n={stage.parts.length > 1 ? `${pi + 1} of ${stage.parts.length}` : "1 of 1"}
+              callsign={callsign}
+              onSolved={() => setSolved((s) => (s.includes(p.id) ? s : [...s, p.id]))}
+            />
+          </KeepScope>
+        ))}
+        {!cleared && shown < stage.parts.length && (
+          <div className="oxt-wait">
+            Next: {stage.parts[shown].title}. It opens when this one is done.
+          </div>
+        )}
+        {cleared && (
+          <div className="oxt-cleared">
+            <b>✓ Stage {si + 1} cleared</b>
+            <button type="button" className="oxt-btn" onClick={onCleared}>
+              {last ? "Finish the job →" : `Next: ${ext.stages[si + 1].title} →`}
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Debrief({ ext, filing, onRetry, next }: { ext: ExtensionDef; filing?: ExtensionFiling; onRetry?: () => void; next: ReactNode }) {
+  const code = `M${pad(ext.moduleNo)}`;
+  return (
+    <div className="oxt-done" role="status">
+      <div className="k">Extension complete</div>
+      <h2>{ext.title}: signed off</h2>
+      <div className="f">{ext.debrief.flag}</div>
+      <p>{ext.debrief.summary}</p>
+      <div className="row">
+        <span className="oxt-badge" data-state={filing ?? "saved"}>
+          {filing === "saving" ? "Saving to your portfolio…" : filing === "failed" ? "Not saved to your portfolio yet" : `+ ${code} Extension cleared on your portfolio`}
+        </span>
+        {filing === "failed" && onRetry && (
+          <button type="button" className="oxt-btn" data-tone="amber" onClick={onRetry}>
+            Try saving again
+          </button>
+        )}
+      </div>
+      <div className="row" style={{ marginTop: 14 }}>
+        {next}
+        <Link className="oxt-btn" data-tone="ghost" href="/operators/portfolio">
+          Back to the portfolio
+        </Link>
+      </div>
+      <div className="oxt-talk">
+        <div className="k">Talk it through · in a group or with whoever is next to you</div>
+        <ul>
+          {ext.debrief.talk.map((q) => (
+            <li key={q}>{q}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export default function ExtensionShell({
+  ext,
+  callsign,
+  filing,
+  onFinish,
+  onRetry,
+  live = true,
+}: {
+  ext: ExtensionDef;
+  callsign: string;
+  /** How saving the finish is going; undefined before the finish. */
+  filing?: ExtensionFiling;
+  /** The learner finished the last stage: record it. */
+  onFinish?: () => void;
+  onRetry?: () => void;
+  /** False on a preview with no account: no Portfolio link. */
+  live?: boolean;
+}) {
+  const world = worldOf(ext.moduleNo);
+  /* -1 is the brief; 0..n-1 the stages; n the debrief. */
+  const [step, setStep] = useKeep("step", -1);
+  const n = ext.stages.length;
+  useEffect(() => {
+    try {
+      window.scrollTo({ top: 0, left: 0 });
+    } catch {
+      /* no window */
+    }
+  }, [step]);
+  useFrameLabel(step < 0 ? "the brief" : null);
+
+  const names = ["Brief", ...ext.stages.map((s) => s.title), "Debrief"];
+  const nextModule = CURRICULUM.find((m) => m.no === ext.moduleNo + 1) ?? null;
+  const nextLink = nextModule ? (
+    <Link className="oxt-btn" data-tone="world" href={`/operators/play/${nextModule.no}`}>
+      Move on to Module {pad(nextModule.no)} →
+    </Link>
+  ) : null;
+
+  return (
+    <div className="oxt" style={{ ["--world" as string]: world.accent }}>
+      <div className="oxt-wrap">
+        <main id="main">
+          <div className="oxt-head">
+            <div className="l">
+              <span className="w">{world.bar}</span>
+              <span className="m">
+                <i className="sep" aria-hidden="true">· </i>
+                {extensionCode(ext.moduleNo)} · <span>Extension: {ext.title}</span>
+              </span>
+            </div>
+            <div className="r">
+              <span className="who">
+                operator <b>{callsign}</b>
+              </span>
+              {live && (
+                <Link className="oxt-pf" href="/operators/portfolio">
+                  <i aria-hidden="true">←</i>Portfolio
+                </Link>
+              )}
+            </div>
+          </div>
+          <div className="oxt-flagrow">
+            <span className="oxt-xflag">Extension</span>
+            <span className="oxt-xopt">Optional · about {ext.minutes} minutes · practice range only</span>
+          </div>
+          <StageBar names={names} current={step + 1} />
+
+          {step < 0 && (
+            <div className="oxt-dossier">
+              <div className="bar" aria-hidden="true" />
+              <div className="in">
+                <div className="kick">Extension job · {ext.client}</div>
+                <h1>{ext.title}</h1>
+                <div className="rule" aria-hidden="true" />
+                <BriefText ext={ext} />
+                <div className="oxt-chips">
+                  <span>
+                    client <b>{ext.client}</b>
+                  </span>
+                  <span>
+                    target <b>{ext.target}</b>
+                  </span>
+                  <span>
+                    stages <b>{n}</b>
+                  </span>
+                  <span>
+                    hints <b>2 per part</b>
+                  </span>
+                </div>
+                <div className="go">
+                  <button type="button" className="oxt-btn" data-tone="world" onClick={() => setStep(0)}>
+                    Start the job →
+                  </button>
+                  <span>{nextModule ? `optional · Module ${pad(nextModule.no)} is open whenever you are ready` : "optional · take it at your own pace"}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step >= 0 && step < n && (
+            <KeepScope key={step} id={`s${step}`}>
+              <StageRun
+                ext={ext}
+                si={step}
+                callsign={callsign}
+                onCleared={() => {
+                  if (step + 1 < n) setStep(step + 1);
+                  else {
+                    setStep(n);
+                    onFinish?.();
+                  }
+                }}
+              />
+            </KeepScope>
+          )}
+
+          {step >= n && <Debrief ext={ext} filing={filing} onRetry={onRetry} next={nextLink} />}
+        </main>
+        <Side ext={ext} step={step} />
+      </div>
+    </div>
+  );
+}
