@@ -171,7 +171,7 @@ function Detail({ r }: { r: ProblemRow }) {
     ["Language", r.language ?? "-"],
     ["Connection", r.online === false ? "Offline" : r.online ? "Online" : "-"],
     ["Build", r.buildId ?? "-"],
-    ["Email to support", r.emailed ? "Sent" : "Held back (another went out recently)"],
+    ["Email to support", r.emailed ? "Sent" : "Not sent (it is still listed here)"],
     ["Same screen, 14 days", String(r.sameScreen)],
     ...(r.resolvedAt ? ([["Closed", new Date(r.resolvedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })]] as [string, string][]) : []),
   ];
