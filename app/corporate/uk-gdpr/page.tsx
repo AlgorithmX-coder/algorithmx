@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     url: "https://algorithmx.io/corporate/uk-gdpr",
     siteName: "AlgorithmX",
     type: "article",
-    images: [{ url: "https://algorithmx.io/corporate/og.png", width: 1200, height: 630, alt: "Attacks change daily. We have your firm covered. Cyber Secured by AlgorithmX: AI Cleared, AI Fluent and Cyber Awareness for every member of staff." }],
+    images: [{ url: "https://algorithmx.io/corporate/og.png", width: 1200, height: 630, alt: "Attacks change daily. Train your staff to stop them. Cyber Secured by AlgorithmX: AI Cleared, AI Fluent and Cyber Awareness for every member of staff." }],
   },
 };
 

@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please enter a valid work email address." }, { status: 400 });
   }
   if (company.length < 2) {
-    return NextResponse.json({ error: "Please tell us the name of your firm." }, { status: 400 });
+    return NextResponse.json({ error: "Please tell us the name of your company." }, { status: 400 });
   }
   const record = {
     name,
