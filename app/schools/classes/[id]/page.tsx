@@ -408,6 +408,21 @@ export default async function ClassPage({
                     {klass.tracksWeeks && p.currentWeek !== null ? `Week ${p.currentWeek}` : ""}
                     {p.lastSeen ? `${klass.tracksWeeks && p.currentWeek !== null ? " · " : ""}last worked ${WHEN(p.lastSeen)}` : ""}
                   </small>
+                  {/* Cyber Ops: the optional Extensions this one finished,
+                      extra practice after a module, shown beside the weeks
+                      and never counted in them. */}
+                  {p.extensions && klass.extensionModules.length > 0 && (
+                    <small className="sp-ext" data-none={p.extensions.length === 0 ? "" : undefined}>
+                      <b>Extensions</b>
+                      {p.extensions.length === 0
+                        ? "none yet · optional"
+                        : p.extensions.map((m) => (
+                            <span key={m} className="x">
+                              <i aria-hidden="true">✓</i>Module {m} extension
+                            </span>
+                          ))}
+                    </small>
+                  )}
                 </div>
                 <div className="acts">
                   {/* The certificate this one has actually earned, if any.
