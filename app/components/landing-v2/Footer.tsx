@@ -118,7 +118,7 @@ export default function Footer({ tone = "night", variant = "site" }: { tone?: Fo
                 maxWidth: 260,
               }}
             >
-              Cyber and AI skills for people, schools and firms.
+              Cyber and AI skills for people, schools and companies.
             </p>
           </div>
 

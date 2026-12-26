@@ -727,7 +727,7 @@ export const AXC = {
   },
   footer: {
     brand: "ALGORITHMX",
-    tagline: "Cyber and AI skills for people, schools and firms.",
+    tagline: "Cyber and AI skills for people, schools and companies.",
     columns: [
       {
         label: "Courses",

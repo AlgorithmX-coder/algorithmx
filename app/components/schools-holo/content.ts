@@ -201,7 +201,7 @@ export const AXS = {
   },
 
   footer: {
-    lede: "Cyber and AI skills for people, schools and firms.",
+    lede: "Cyber and AI skills for people, schools and companies.",
     columns: [
       {
         label: "Courses",

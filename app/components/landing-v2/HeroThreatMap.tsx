@@ -202,7 +202,7 @@ export default function HeroThreatMap() {
           {/* textShadow none: a shadow on gradient-clipped text paints
               THROUGH the transparent letterforms as a grey smear and
               mutes the colours; the drop-shadow filter does the lifting */}
-          <span className="htm-grad" style={{ textShadow: "none" }}>all ages, schools and firms.</span>
+          <span className="htm-grad" style={{ textShadow: "none" }}>all ages, schools and companies.</span>
         </h1>
         <p
           className="htm-enter htm-enter-2"

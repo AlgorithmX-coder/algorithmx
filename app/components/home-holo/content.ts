@@ -54,7 +54,7 @@ export const AX = {
   },
   "hero": {
     "headlineLead": "Cyber and AI skills for ",
-    "headlineAccent": "people, schools and firms.",
+    "headlineAccent": "people, schools and companies.",
     "subLead": "AI is rewriting every job. ",
     "subPunch": "Be the one who is ready.",
     "sub": "Hands-on cyber and AI skills from age 6 to adulthood. You learn by doing real projects, never by watching videos.",
@@ -543,7 +543,7 @@ export const AX = {
   },
   "footer": {
     "brand": "ALGORITHMX",
-    "tagline": "Cyber and AI skills for people, schools and firms.",
+    "tagline": "Cyber and AI skills for people, schools and companies.",
     "cols": [
       {
         "title": "COURSES",
