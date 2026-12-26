@@ -199,6 +199,11 @@ export class ScriptCursor {
     return this.stopped || this.beat < this.target;
   }
 
+  /** The words for where the learner is now ("Skill 2, question 1"), for a problem report. */
+  get place(): string {
+    return this.label;
+  }
+
   /** The words for frames from here on ("the end of Skill 2"). */
   at(label: string) {
     this.label = label;

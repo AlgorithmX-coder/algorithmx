@@ -83,6 +83,16 @@ export function AnalyticsIcon({ className }: IconProps) {
   );
 }
 
+/* Problems: the flag a learner raises from a course screen. */
+export function ProblemsIcon({ className }: IconProps) {
+  return (
+    <svg className={className} {...base}>
+      <path d="M5 21V4" />
+      <path d="M5 4h11l-2 4 2 4H5" />
+    </svg>
+  );
+}
+
 export function SearchIcon({ className }: IconProps) {
   return (
     <svg className={className} {...base}>

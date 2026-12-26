@@ -19,6 +19,7 @@ import { markDone, parseDone, readDoneRaw, saveLast, savePlace, useDone, whenSyn
 import { moduleDoneId } from "../../deskCourse";
 import { lockedBy, whereIn, withDone } from "./home";
 import { moduleHref } from "./catalogue";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import type { OfficeContent } from "../win11/officeStamp";
 
 /* The Desk Ready v2 module shell: written once, used by every module.
@@ -217,6 +218,7 @@ export default function Shell({ mod, earlier = NONE, office }: { mod: ModuleDefV
               {beat.kind === "do" ? `Lesson ${beat.lesson + 1}: ${mod.lessons[beat.lesson].title}` : where}
             </span>
             {progress}
+            <ReportProblem course="desk-ready" look="desk" place={() => `Module ${mod.number}: ${mod.title}, ${ready ? where : "opening"}`} />
             <CheatButton onOpen={() => setCheat(true)} />
           </div>
         ) : (
@@ -233,6 +235,7 @@ export default function Shell({ mod, earlier = NONE, office }: { mod: ModuleDefV
                 </span>
               </div>
               <span className="dr2-top-where">{ready ? where : ""}</span>
+              <ReportProblem course="desk-ready" look="desk" place={() => `Module ${mod.number}: ${mod.title}, ${ready ? where : "opening"}`} />
               <CheatButton onOpen={() => setCheat(true)} />
             </div>
             {progress}

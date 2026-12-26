@@ -17,6 +17,7 @@ import { KeepScope, useFrameLabel, useKeep, useKeepActive } from "./keep";
 import { PHASE_LABEL } from "./opsResume";
 import Link from "next/link";
 import StageBar from "./StageBar";
+import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { moduleBeats, stageBar } from "./stages";
 import { ModuleTourOverlay, ModuleTourReplay, useModuleTour } from "./ModuleTour";
 import { moduleTourEligible } from "./moduleTourRules";
@@ -328,7 +329,8 @@ export default function Engagement({
   // on Lesson, the check."). Screens inside the beat add their own (a stage, a drill).
   const lessonWhere = lessonReady ? "check passed" : mod.lesson.Interactive && !lessonLabOk ? (lessonOk ? "the try-it" : "the reading and the try-it") : "the check";
   const defendWhere = defendReady ? "ready to file your report" : mod.defend.Interactive && !defendLabOk ? "the fix" : "the check";
-  useFrameLabel(phase === "lesson" ? `${PHASE_LABEL.lesson}, ${lessonWhere}` : phase === "defend" ? `${PHASE_LABEL.defend}, ${defendWhere}` : PHASE_LABEL[phase]);
+  const frameLabel = phase === "lesson" ? `${PHASE_LABEL.lesson}, ${lessonWhere}` : phase === "defend" ? `${PHASE_LABEL.defend}, ${defendWhere}` : PHASE_LABEL[phase];
+  useFrameLabel(frameLabel);
   const [hint, setHint] = useKeep("hint", false);
   const [mapOpen, setMapOpen] = useKeep("mapOpen", false);
   // The stages this module runs (stages.ts), named in the header bar.
@@ -378,6 +380,7 @@ export default function Engagement({
               <span style={{ color: world.accent, display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden style={{ width: 6, height: 6, borderRadius: "50%", background: world.accent, animation: "cn-led 1.6s infinite", display: "inline-block" }} />Monitoring</span>
               <span>· {callsign || "-"}</span>
               {tourLive && <ModuleTourReplay onClick={tour.replay} accent={world.accent} />}
+              {onExit && <ReportProblem course="ops" look="ops" accent={world.accent} place={() => `Module ${mod.moduleNo}: ${mod.title}, ${frameLabel}`} />}
               {onExit && <PortfolioLink accent={world.accent} />}
             </span>
           </div>
@@ -390,6 +393,7 @@ export default function Engagement({
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>operator <span style={{ color: world.accent }}>{callsign || "-"}</span></div>
               {tourLive && <ModuleTourReplay onClick={tour.replay} accent={world.accent} />}
+              {onExit && <ReportProblem course="ops" look="ops" accent={world.accent} place={() => `Module ${mod.moduleNo}: ${mod.title}, ${frameLabel}`} />}
               {onExit && <PortfolioLink accent={world.accent} />}
             </div>
           </div>
