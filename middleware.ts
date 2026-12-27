@@ -15,20 +15,24 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Launch password is BACK ON (owner 2026-10-20): the whole site requires the
-  // site password before anything is reachable. /password, /api and static
-  // assets are excluded by the matcher below, so the gate page and its POST
-  // endpoint stay open to take the password. CI e2e runs with E2E_TESTS=1
-  // and bypasses the gate so the suite can drive the app directly.
-  if (process.env.E2E_TESTS === "1") return NextResponse.next();
+  // Site password is OFF (owner 2026-12-26): the site is open to the public.
+  // Member areas keep their own sign-in and course checks. To put the password
+  // back, flip SITE_PASSWORD_ON to true: the /password page, its POST endpoint
+  // and the cookie check below are all kept. CI e2e runs with E2E_TESTS=1 and
+  // always skips it.
+  const SITE_PASSWORD_ON = false;
 
-  const authed = req.cookies.get("site_auth")?.value === "v2";
-  if (authed) return NextResponse.next();
+  if (SITE_PASSWORD_ON && process.env.E2E_TESTS !== "1") {
+    const authed = req.cookies.get("site_auth")?.value === "v2";
+    if (!authed) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/password";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  }
 
-  const url = req.nextUrl.clone();
-  url.pathname = "/password";
-  url.search = "";
-  return NextResponse.redirect(url);
+  return NextResponse.next();
 }
 
 export const config = {
