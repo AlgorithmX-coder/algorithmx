@@ -260,6 +260,33 @@
   right: auto;
   min-width: 320px;
 }
+/* Menus are drawn in this layer over the screen (ShareBox.tsx Floating), so
+ * the box's scrolling cannot clip them. It carries the box's type. */
+.w11 .sh-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 882;
+  pointer-events: none;
+  font: 14px/1.4 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color: #242424;
+}
+.w11 .sh-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* as wide as it was inside the box: its content, up to its old container's
+   * width (max-width, set in ShareBox.tsx), never narrower than the longest word */
+  width: max-content;
+  min-width: min-content;
+  pointer-events: auto;
+  visibility: hidden;
+}
+.w11 .sh-float[data-placed="true"] {
+  visibility: visible;
+}
+.w11 .sh-float > .sh-menu {
+  position: static;
+}
 .w11 .sh-mi {
   display: flex;
   align-items: flex-start;

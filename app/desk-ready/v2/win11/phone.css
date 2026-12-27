@@ -127,6 +127,13 @@
   font: inherit;
   font-size: 12.5px;
   cursor: pointer;
+  /* Centre the label both ways, also when "No, it's not me" wraps. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  padding: 0 6px;
 }
 .w11 .w11-phone-no {
   background: #fff;
