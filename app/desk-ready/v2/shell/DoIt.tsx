@@ -15,6 +15,7 @@ import { PickBoard } from "./PickBoard";
 import { Paper } from "./Paper";
 import { Arrow, Btn, Tick } from "./ui";
 import { difmEnd, showNext } from "./difm";
+import { simHandles } from "./simHandles";
 import { asksForSave, isSaveKey, KEEP_TO_SELF } from "./saveKey";
 import type { OfficeContent } from "../win11/officeStamp";
 
@@ -69,6 +70,9 @@ export function DoIt({ lesson, index, total, office, onNext }: { lesson: Lesson;
   const events = useRef<StepEvent[]>([]);
   const raw = useRef<SimEvent[]>([]);
   const handle = useRef<SimHandle | null>(null);
+  /* which practice computer is on the page: a late event from one that has
+   * left (a step with its own seed starts a fresh one) is ignored */
+  const sims = useRef(simHandles<SimHandle>());
   const stage = useRef<HTMLDivElement>(null);
   const [stageH, setStageH] = useState<number | undefined>(undefined);
 
@@ -207,6 +211,7 @@ export function DoIt({ lesson, index, total, office, onNext }: { lesson: Lesson;
   }, [lesson.id, steps, doneKey]);
   const takeHandle = useCallback(
     (h: SimHandle | null) => {
+      sims.current.take(h);
       handle.current = h;
       h?.holdSend?.(sendCheck);
       h?.answerOnly?.(answers);
@@ -395,6 +400,7 @@ export function DoIt({ lesson, index, total, office, onNext }: { lesson: Lesson;
               office={office}
               fill
               onEvent={(e, h) => {
+                if (!sims.current.fromEvent(h)) return;
                 handle.current = h;
                 onEvent(e);
               }}

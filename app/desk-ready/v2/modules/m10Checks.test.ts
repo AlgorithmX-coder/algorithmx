@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { CheckResult, SimEvent, StepCtx } from "../shell/sim";
 import type { SimStep } from "../shell/types";
 import { EDGE_ACTIONS } from "../win11/edge/perform";
-import { EXCEL_ACTIONS } from "../win11/excel/perform";
-import { MAIL_ACTIONS } from "../win11/outlook/perform";
+import { EXCEL_ACTIONS, performExcel } from "../win11/excel/perform";
+import { MAIL_ACTIONS, type PerformKit } from "../win11/outlook/perform";
 import { TEAMS_ACTIONS } from "../win11/teams/perform";
 import { fileUrl } from "../win11/edge/edgeController";
 import { docTotals, pence, type PaperDoc } from "../win11/edge/paper";
@@ -239,6 +239,40 @@ describe("Lesson 3: hours, holiday and expenses", () => {
     over.type("G7", "=SUM(G2:G6)");
     over.save();
     expectPass(judge("m10-admin-over", over));
+  });
+  /* Do it for me run for real on the headless practice computer: the
+   * pointer and the pauses do nothing, everything else is the real thing */
+  const doItForMe = async (id: string, k: Kit) => {
+    let last = { x: 0, y: 0 };
+    const pk: PerformKit = { ctl: k.ctl, point: async () => true, settle: async () => {}, sleep: async () => {}, setGhost: () => {}, find: () => null, st: k.get, root: { querySelector: () => null, querySelectorAll: () => [] } as unknown as HTMLElement, last: () => last, setLast: (p) => (last = p), toDesign: (x, y) => ({ x, y }) };
+    for (const p of step(id).perform) await performExcel(p.action, p.arg, pk);
+    return judge(id, k);
+  };
+  const hoursDone = () => fill(ts(), "F", "=(D2-C2)*24-E2/60");
+  it("UAT 26 Dec: Do it for me finishes the overtime step after a fill dragged on into G7 (the tester's state)", async () => {
+    const k = hoursDone();
+    k.type("G2", "=MAX(0,F2-7.5)");
+    k.click("G2");
+    k.ctl.excel.fillTo(k.xl(), { r0: 1, c0: 6, r1: 6, c1: 6 }, "drag");
+    expectFail(judge("m10-admin-over", k), /G7 has been changed too/);
+    expectPass(await doItForMe("m10-admin-over", k));
+    const g = (a: string) => cellAt(sheetOf(k.ctx().book!(D.TIMESHEET), D.TS_SHEET), a);
+    expect(g("G7")?.formula).toBe("=SUM(G2:G6)");
+  });
+  it("UAT 26 Dec: Do it for me finishes the overtime step from a fresh start, half done, wrong cells, or saved and closed", async () => {
+    expectPass(await doItForMe("m10-admin-over", hoursDone()));
+    expectPass(await doItForMe("m10-admin-over", hoursDone().type("G2", "=MAX(0,F2-7.5)")));
+    expectPass(await doItForMe("m10-admin-over", hoursDone().type("G2", "=F2-7.5").type("G3", "5").type("H4", "oops").type("G9", "1")));
+    /* the hours broken too, and a right hours formula written another way kept as it is */
+    const broken = hoursDone().type("F3", "99").type("F4", "=24*(D4-C4)-E4/60");
+    expectPass(await doItForMe("m10-admin-over", broken));
+    expect(cellAt(sheetOf(broken.ctx().book!(D.TIMESHEET), D.TS_SHEET), "F4")?.formula).toBe("=24*(D4-C4)-E4/60");
+    const closed = hoursDone();
+    closed.type("G2", "=MAX(0,F2-7.5)").click("G2");
+    closed.ctl.excel.fillTo(closed.xl(), { r0: 1, c0: 6, r1: 6, c1: 6 }, "drag");
+    closed.save();
+    closed.ctl.closeWin(closed.xl());
+    expectPass(await doItForMe("m10-admin-over", closed));
   });
   it("UAT 25 Dec: double-clicking G2's fill handle stops at G6, above the Total", () => {
     const k = fill(ts(), "F", "=(D2-C2)*24-E2/60");

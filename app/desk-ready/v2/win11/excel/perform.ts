@@ -7,7 +7,7 @@ import { colIndex, parseAddr, parseRange, rangeText, type Pos, type Range } from
 import { findByPath } from "../fs";
 import type { PerformKit } from "../outlook/perform";
 import type { ExcelState } from "./state";
-import type { CfKind, CfLook, ChartKind } from "./workbook";
+import { formulaBarText, type CfKind, type CfLook, type ChartKind } from "./workbook";
 
 /** The action names, and what each takes. */
 export const EXCEL_ACTIONS = new Set([
@@ -25,6 +25,7 @@ export const EXCEL_ACTIONS = new Set([
   "typeFormula", //        { cell, parts: (string | { click: "B2" } | { drag: "B2:B6" })[] }
   "editCell", //           { cell, text }   (F2, replaces what is there)
   "clearCells", //         "B2:B5" | { range }   (Delete key)
+  "putBackCells", //       { want: { G7: "=SUM(G2:G6)", ... }, keep?: ["G2"], ok?: { F2: 8 }, sheet? }   (every other cell made what want says, empty if not listed; only the ones that differ are touched, and one whose number is already ok[cell] is left)
   "autoSum", //            { cell, fn?: "SUM" | "AVERAGE" | "COUNT" | "MAX" | "MIN" }
   "fillHandle", //         { from: "E2", to: "E9" }   (drags the fill handle)
   "fillDouble", //         { cell: "E2" }   (double-clicks the fill handle)
@@ -433,6 +434,57 @@ export async function performExcel(action: string, arg: unknown, k: PerformKit) 
       await selectAny(id, str || s("range"));
       await pressLabel("Pressing Delete", 500);
       xl.clearContents(id);
+      break;
+    }
+    case "putBackCells": {
+      /* Before a step's own work: put the sheet back as the step starts it,
+       * whatever was left in it (a fill dragged one row too far onto the
+       * Total, a stray number), so the step is judged on what it does. */
+      const path = s("path");
+      if (path) {
+        /* the workbook may have been closed, or another one be in front */
+        const n = findByPath(st().fs, path);
+        if (!n || n.kind !== "file") throw new Error(`No file at ${path}`);
+        const w = front();
+        if (!w || x(w.id).fileId !== n.id || w.minimised || st().wm.focus !== w.id) {
+          await point("taskbar.excel", `Opening ${n.name}`);
+          xl.openFile(n.id);
+          await settle();
+        }
+      }
+      const id = await book();
+      await sheetTo(id, s("sheet"));
+      const want = (a.want as Record<string, string>) ?? {};
+      const keep = new Set(((a.keep as string[]) ?? []).map((c) => c.toUpperCase()));
+      /* a cell whose worked-out number is already this is right, however it was written */
+      const ok = (a.ok as Record<string, number>) ?? {};
+      const differs = () => {
+        const wb = x(id).wb;
+        const si = wb.active;
+        const shown = xl.workbook(id)?.sheets[si]?.cells ?? {};
+        const keys = new Set([...Object.keys(wb.sheets[si].cells), ...Object.keys(want)]);
+        return [...keys]
+          .filter((key) => !keep.has(key))
+          .filter((key) => !(key in ok && typeof shown[key]?.value === "number" && !shown[key]?.error && Math.abs((shown[key]!.value as number) - ok[key]) < 1e-9))
+          .map((key) => ({ key, p: pos(key) }))
+          .sort((p, q) => p.p.r - q.p.r || p.p.c - q.p.c)
+          .filter(({ key, p }) => formulaBarText(wb, si, p.r, p.c) !== (want[key] ?? ""));
+      };
+      for (const { key } of differs()) {
+        const to = want[key] ?? "";
+        if (!to) {
+          await clickCell(id, key);
+          await pressLabel("Pressing Delete", 450);
+          xl.clearContents(id);
+          continue;
+        }
+        await clickCell(id, key);
+        await pressLabel(`Typing ${to}`, 250);
+        await typeText(id, to);
+        await pressLabel("Pressing Enter", 400);
+        xl.commit(id, "none");
+      }
+      if (differs().length) throw new Error(`Could not put back ${differs().map((d) => d.key).join(", ")}`);
       break;
     }
     case "autoSum": {
