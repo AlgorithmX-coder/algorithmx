@@ -19,6 +19,7 @@
 //   node scripts/audit-narration-flow.mjs --week=2            # one week
 //   node scripts/audit-narration-flow.mjs --week=1 --week=15  # several
 //   node scripts/audit-narration-flow.mjs --all --quiet       # lints only, all weeks
+//   node scripts/audit-narration-flow.mjs --file=app/lesson/extensions/week1.ts  # any content file
 //   add --strict to exit 1 when any flag is raised (CI / pre-ship gate)
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 
@@ -30,7 +31,7 @@ const strict = args.includes("--strict");
 const DIR = "app/lesson/weekContent";
 const files = all
   ? readdirSync(DIR).filter((f) => /^week\d+\.ts$/.test(f)).sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0])).map((f) => DIR + "/" + f)
-  : weeks.map((w) => DIR + "/week" + w + ".ts");
+  : [...weeks.map((w) => DIR + "/week" + w + ".ts"), ...args.filter((a) => a.startsWith("--file=")).map((a) => a.slice(7))];
 if (!files.length) { console.error("usage: node scripts/audit-narration-flow.mjs --week=N [--week=M] | --all [--quiet] [--strict]"); process.exit(2); }
 
 const PASSIVE = new Set(["video", "alert", "weekIntro", "mission", "info", "recap", "missionDebrief", "stickerUnlock", "completion", "threat", "bossBattle"]);

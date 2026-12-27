@@ -16,7 +16,7 @@
  * --pairs-json prints ONLY a JSON array of { verdict, why } for every real
  * reason, which the narration recorder uses to record each verdict as one take.
  */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 
 const args = process.argv.slice(2);
 const weeks = args.filter((a) => a.startsWith("--week=")).map((a) => Number(a.slice(7)));
@@ -27,7 +27,22 @@ const pairsJson = args.includes("--pairs-json");
 const printLine = console.log;
 if (pairsJson) console.log = () => {};
 const pairs = new Map();
-const WEEKS = all ? Array.from({ length: 20 }, (_, i) => i + 1) : weeks.length ? weeks : [3];
+const exts = args.filter((a) => a.startsWith("--ext=")).map((a) => Number(a.slice(6)));
+const WEEKS = all ? Array.from({ length: 20 }, (_, i) => i + 1) : weeks.length ? weeks : exts.length ? [] : [3];
+// Week extensions (app/lesson/extensions/weekN.ts): every one with --all, or
+// the ones named with --ext=N. Same engines, same spoken-verdict rules.
+const EXT_DIR = "app/lesson/extensions";
+const EXTS = all
+  ? (existsSync(EXT_DIR) ? readdirSync(EXT_DIR) : [])
+      .map((f) => (f.match(/^week(\d+)\.ts$/) || [])[1])
+      .filter(Boolean)
+      .map(Number)
+      .sort((a, b) => a - b)
+  : exts;
+const FILES = [
+  ...WEEKS.map((w) => ({ p: `app/lesson/weekContent/week${w}.ts`, title: `WEEK ${w}` })),
+  ...EXTS.map((w) => ({ p: `${EXT_DIR}/week${w}.ts`, title: `WEEK ${w} EXTENSION` })),
+];
 
 const STR = '"((?:[^"\\\\]|\\\\.)*)"';
 const un = (s) => s.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
@@ -436,13 +451,13 @@ const recorded = new Set((manifest?.entries ?? []).map((e) => e.text));
 const isRecorded = (t) => recorded.has(t.replace(/\s+/g, " ").trim());
 
 let missing = 0, unrecorded = 0, items = 0;
-for (const w of WEEKS) {
-  const p = `app/lesson/weekContent/week${w}.ts`;
+for (const { p, title } of FILES) {
   if (!existsSync(p)) continue;
   const src = readFileSync(p, "utf8");
-  const start = src.indexOf("  screens: [");
+  // An extension file has no `screens: [` list: scan it from the top.
+  const start = Math.max(0, src.indexOf("  screens: ["));
   const starts = [...src.slice(start).matchAll(/^\s*\{?\s*type:\s*"([a-zA-Z]+)"/gm)].map((m) => ({ t: m[1], o: start + m.index }));
-  console.log(`\n=== WEEK ${w} · spoken verdicts`);
+  console.log(`\n=== ${title} · spoken verdicts`);
   starts.forEach((st, i) => {
     const fn = ENGINES[st.t]; if (!fn) return;
     const span = src.slice(st.o, i + 1 < starts.length ? starts[i + 1].o : src.length);

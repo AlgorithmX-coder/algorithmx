@@ -9,6 +9,8 @@ import { extensionsDoneByUser } from "@/app/lib/proExtensions";
 import { EXTENSIONS as PRO_EXTENSIONS } from "@/app/pro/extensions";
 import { explorersExtensionsByPupil } from "@/app/lib/explorersExtensions";
 import { EXTENSION_CASES as EXPLORERS_EXTENSION_CASES, caseLabel } from "@/app/explorers/extensions";
+import { heroesExtensionsDoneByPupil } from "@/app/lib/heroesExtensions";
+import { EXTENSION_WEEKS as HEROES_EXTENSION_WEEKS } from "@/app/lesson/extensions";
 
 /**
  * How a class is getting on.
@@ -91,6 +93,7 @@ export interface PupilProgress {
    * has finished, lowest first. Extensions are extra practice after a module
    * and never count towards the weeks, topics, rank, readiness or the
    * certificate, so they are shown beside those figures, never added to them.
+   * Cyber Heroes: the WEEKS whose optional extension this pupil finished.
    */
   extensions?: number[];
 }
@@ -112,10 +115,12 @@ export interface ClassProgress {
    */
   tracksWeeks: boolean;
   /** Cyber Ops and Cyber Pro: the modules that have an Extension, so the
-   *  screen can say who finished which. Empty for every other course. */
+   *  screen can say who finished which (Cyber Heroes: the weeks that have
+   *  one). Empty for every other course. */
   extensionModules: number[];
   /** How each of those is named to staff, where it is not "Module N"
-   *  (Cyber Explorers: "Case 001"). Absent means "Module N". */
+   *  (Cyber Explorers: "Case 001"; Cyber Heroes: "Week 1"). Absent means
+   *  "Module N". */
   extensionLabels?: Record<number, string>;
   pupils: PupilProgress[];
   /** Set once the year has been ended. The page goes read-only: an
@@ -199,6 +204,13 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
     ? await explorersExtensionsByPupil(klass.pupils.map((p) => ({ childProfileId: p.id, userId: p.user.id })))
     : new Map<string, number[]>();
 
+  /* Cyber Heroes' optional week extensions ("Power-Ups"), per pupil, the same
+     way: the pupil's own account, their own profile (heroesExtensions.ts). */
+  const isHeroes = klass.product.slug === "cyber-heroes";
+  const heroesExtByPupil = isHeroes
+    ? await heroesExtensionsDoneByPupil(klass.pupils.map((p) => ({ childProfileId: p.id, userId: p.user.id })))
+    : new Map<string, { unit: number; completedAt: Date }[]>();
+
   const ids = klass.pupils.map((p) => p.id);
   const rows = ids.length
     ? await prisma.progress.findMany({
@@ -263,6 +275,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
         : {}),
       ...(isOps ? { extensions: (extByPupil.get(p.id) ?? []).map((e) => e.unit) } : {}),
       ...(isExplorers ? { extensions: explorersExtByPupil.get(p.id) ?? [] } : {}),
+      ...(isHeroes ? { extensions: (heroesExtByPupil.get(p.id) ?? []).map((e) => e.unit) } : {}),
     };
   });
 
@@ -296,8 +309,9 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
     courseSlug: klass.product.slug,
     weeksCount,
     tracksWeeks: !isPro,
-    extensionModules: isOps ? [...EXTENSION_MODULES] : isPro ? [...PRO_EXTENSIONS.keys()].sort((a, b) => a - b) : isExplorers ? [...EXPLORERS_EXTENSION_CASES] : [],
+    extensionModules: isOps ? [...EXTENSION_MODULES] : isPro ? [...PRO_EXTENSIONS.keys()].sort((a, b) => a - b) : isExplorers ? [...EXPLORERS_EXTENSION_CASES] : isHeroes ? [...HEROES_EXTENSION_WEEKS] : [],
     ...(isExplorers ? { extensionLabels: Object.fromEntries(EXPLORERS_EXTENSION_CASES.map((n) => [n, caseLabel(n)])) } : {}),
+    ...(isHeroes ? { extensionLabels: Object.fromEntries(HEROES_EXTENSION_WEEKS.map((n) => [n, `Week ${n}`])) } : {}),
     pupils,
     notStarted: pupils.filter((p) => !started(p)).length,
     inProgress: pupils.filter((p) => started(p) && !finishedAll(p)).length,

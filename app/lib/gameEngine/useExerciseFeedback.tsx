@@ -31,6 +31,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import { useGameAudio } from "@/app/lib/gameEngine/useGameAudio";
 import { useMotionIntensity } from "@/app/lib/gameEngine/useMotionIntensity";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 import ScoreToast, { type ScoreToastTone } from "@/app/components/lesson/ScoreToast";
 
 interface ToastEntry {
@@ -89,6 +90,8 @@ export function useExerciseFeedback(
 ): ExerciseFeedbackApi {
   const audio = useGameAudio();
   const intensity = useMotionIntensity();
+  // In an extension nothing counts, so no "+N XP" toast (an authored text still shows).
+  const bonus = useBonusPlay();
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const getAnchorRef = useRef(opts.getAnchor);
   getAnchorRef.current = opts.getAnchor;
@@ -118,7 +121,7 @@ export function useExerciseFeedback(
   const correct = useCallback<ExerciseFeedbackApi["correct"]>(
     ({ xp, text, tone } = {}) => {
       audio.correct();
-      if (xp || text) {
+      if (text || (xp && !bonus)) {
         pushToast({
           text: text ?? `+${xp ?? 0} XP`,
           tone: tone ?? "xp",
@@ -142,7 +145,7 @@ export function useExerciseFeedback(
         }
       }
     },
-    [audio, intensity, pushToast]
+    [audio, intensity, pushToast, bonus]
   );
 
   const wrong = useCallback<ExerciseFeedbackApi["wrong"]>(
@@ -174,7 +177,7 @@ export function useExerciseFeedback(
   const unlock = useCallback<ExerciseFeedbackApi["unlock"]>(
     ({ xp, text } = {}) => {
       audio.unlock();
-      if (xp || text) {
+      if (text || (xp && !bonus)) {
         pushToast({
           text: text ?? `+${xp ?? 0} XP`,
           tone: "bonus",
@@ -197,7 +200,7 @@ export function useExerciseFeedback(
         }
       }
     },
-    [audio, intensity, pushToast]
+    [audio, intensity, pushToast, bonus]
   );
 
   const toast = useCallback<ExerciseFeedbackApi["toast"]>(

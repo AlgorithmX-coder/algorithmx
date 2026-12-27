@@ -28,6 +28,10 @@ const STAMPS: Record<ResumeCourse, StampFile> = {
   "ai-cleared": clearedStamps as StampFile,
   "ai-fluent": fluentStamps as StampFile,
   "cyber-awareness": awarenessStamps as StampFile,
+  /* The Heroes week extensions carry their own content fingerprint inside the
+   * saved state (app/lesson/[week]/extension/ExtensionPlayer.tsx) and start
+   * again from the top when it no longer matches, so they need no stamp file. */
+  "heroes-ext": {} as StampFile,
 };
 
 export function resumePlaceChangedSince(course: ResumeCourse, unit: string, savedAt: Date | null | undefined): boolean {

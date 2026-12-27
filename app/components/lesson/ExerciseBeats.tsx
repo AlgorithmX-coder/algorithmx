@@ -36,6 +36,7 @@ import { weekCharacterSrc, fallbackToShared } from "@/app/lib/weekCharacters";
 
 import { useEffect, useRef, useState } from "react";
 import { useMotionIntensity } from "@/app/lib/gameEngine/useMotionIntensity";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 
 /** Intro card fade-out length before it unmounts (see `dismiss`). */
 const OUT_MS = 260;
@@ -596,6 +597,8 @@ export function ExerciseCompleteBeat({
 }: ExerciseCompleteBeatProps) {
   const intensity = useMotionIntensity();
   const audio = useGameAudio();
+  // In an extension nothing counts, so the star row is left out.
+  const bonus = useBonusPlay();
 
   useEffect(() => {
     audio.starEarned();
@@ -643,21 +646,23 @@ export function ExerciseCompleteBeat({
             "ui-rounded, 'Fredoka', 'Quicksand', system-ui, -apple-system, sans-serif",
         }}
       >
-        <div
-          style={{
-            fontSize: 44,
-            marginBottom: 8,
-            letterSpacing: 6,
-            color: "#fde047",
-            textShadow: "0 0 18px rgba(253, 224, 71, 0.55)",
-            animation:
-              intensity === 0
-                ? undefined
-                : "exCompleteStarsIn 700ms cubic-bezier(0.34, 1.56, 0.64, 1)",
-          }}
-        >
-          {starString}
-        </div>
+        {!bonus && (
+          <div
+            style={{
+              fontSize: 44,
+              marginBottom: 8,
+              letterSpacing: 6,
+              color: "#fde047",
+              textShadow: "0 0 18px rgba(253, 224, 71, 0.55)",
+              animation:
+                intensity === 0
+                  ? undefined
+                  : "exCompleteStarsIn 700ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+            }}
+          >
+            {starString}
+          </div>
+        )}
         <h2
           id="ex-complete-title"
           style={{

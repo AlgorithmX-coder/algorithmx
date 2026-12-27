@@ -67,7 +67,9 @@ export default function ReportSheet({
   const byCase = klass.courseSlug === "cyberexplorers";
   const extCell = (p: PupilProgress) => (
     <td className="dim" data-label="Extensions finished">
-      {p.extensions && p.extensions.length > 0 ? p.extensions.map((m) => klass.extensionLabels?.[m] ?? `Module ${m}`).join(", ") : "None yet"}
+      {p.extensions && p.extensions.length > 0
+        ? p.extensions.map((m) => { const l = klass.extensionLabels?.[m] ?? `Module ${m}`; return heroes ? `${l} extension` : l; }).join(", ")
+        : "None yet"}
     </td>
   );
 
@@ -241,7 +243,15 @@ export default function ReportSheet({
             week is the highest one they have opened, finished or not.
           </p>
         )}
-        {exts && (
+        {exts && heroes && (
+          <p>
+            Extensions are optional bonus rounds on a week&rsquo;s topic, offered once that week is
+            finished. They are extra practice and never count towards weeks finished, stars, badges
+            or the certificate. The Extensions finished column lists the weeks whose extension each{" "}
+            {w.person} has finished.
+          </p>
+        )}
+        {exts && !heroes && (
           <p>
             {byCase
               ? "Extensions are optional, harder jobs on a case’s topic, offered once that case is closed. They are extra practice and never count towards cases closed, rank or the certificate."

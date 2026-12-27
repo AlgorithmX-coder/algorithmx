@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/app/components/heroes-portal/HeroesShell";
+import "@/app/components/heroes-portal/power-ups.css";
 
 /**
  * "Carry on with Week N", and every week within reach.
@@ -29,6 +30,7 @@ export default function CarryOn({
   completedWeeks,
   totalWeeks,
   art,
+  powerUps = [],
 }: {
   /** Null once every week is finished. */
   nextWeek: number | null;
@@ -38,6 +40,9 @@ export default function CarryOn({
   totalWeeks: number;
   /** The next week's own picture, for a child in a class. */
   art?: { src: string; position: string };
+  /** Bonus extensions ("Power-Ups") the finished weeks have opened. Optional
+   *  extra practice, never counted in anything on this page. */
+  powerUps?: { week: number; href: string; label: string; done: boolean }[];
 }) {
   const done = new Set(completedWeeks);
   // Nothing finished AND nothing part way: only then is it a fresh start.
@@ -86,6 +91,19 @@ export default function CarryOn({
           );
         })}
       </ol>
+
+      {powerUps.length > 0 && (
+        <div className="hxp-row">
+          <span className="hxp-k">Bonus Power-Ups</span>
+          {powerUps.map((p) => (
+            <Link key={p.week} className="hxp-chip" data-done={p.done ? "" : undefined} href={p.href}>
+              <span className="z" aria-hidden="true">{p.done ? "✓" : "⚡"}</span>
+              <span className="t">{p.done ? `${p.label} done` : p.label}</span>
+              <span className="b">{p.done ? "Play again" : "Bonus"}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -70,6 +70,8 @@ import NameTagCheck from "@/app/components/exercises/NameTagCheck";
 import { stopAllSpokenAudio } from "@/app/components/lesson/InfoNarration";
 import LessonHomeButton from "@/app/components/lesson/LessonHomeButton";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
+import WeekFinishChoice from "@/app/components/lesson/WeekFinishChoice";
+import { extensionFor } from "@/app/lesson/extensions";
 import { leavingRestartsScreen } from "@/app/lib/lessonLeave";
 import { resetVerdictMemory } from "@/app/components/lesson/VerdictVoice";
 import ReplyCards from "@/app/components/exercises/ReplyCards";
@@ -4848,7 +4850,16 @@ function DynamicLessonInner({
                   </div>
                 </div>
               </div>
-              {/* CTAs */}
+              {/* CTAs. A week with an optional extension ends on a choice of two
+                  (go on, or power up what you learnt); every other week keeps
+                  its two buttons exactly as they were. */}
+              {extensionFor(content.weekNumber) ? (
+                <WeekFinishChoice
+                  week={content.weekNumber}
+                  ext={extensionFor(content.weekNumber)!}
+                  accent={weekTheme?.accent}
+                />
+              ) : (
               <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
                 <GameButton
                   variant="secondary"
@@ -4867,6 +4878,7 @@ function DynamicLessonInner({
                   Next Week
                 </GameButton>
               </div>
+              )}
               <style jsx global>{`
                 @keyframes completionRaysSpin {
                   from { transform: translateX(-50%) rotate(0deg); }

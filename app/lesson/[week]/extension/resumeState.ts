@@ -1,0 +1,40 @@
+import type { HeroesExtension } from "@/app/lesson/extensions/types";
+
+/* The step numbers of an extension and the pure save/resume rules, kept out
+   of the player so they can be tested without a browser. */
+
+export const OPENER = 0;
+export const FIRST_CHALLENGE = 1;
+export const REFLECTION_INTRO = 4;
+export const FIRST_QUESTION = 5;
+export const FINISH = 10;
+
+export type Stored = { hx: 1; v: string; step: number };
+
+/** A short, stable fingerprint of the extension's content (djb2). */
+export function contentFingerprint(ext: HeroesExtension): string {
+  const s = JSON.stringify(ext);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+/** The saved step, or null when the save is not ours, out of range, or from older content. */
+export function readStoredStep(state: unknown, fingerprint: string): number | null {
+  if (!state || typeof state !== "object") return null;
+  const st = state as Partial<Stored>;
+  if (st.hx !== 1 || st.v !== fingerprint) return null;
+  const step = st.step;
+  if (typeof step !== "number" || !Number.isInteger(step) || step < FIRST_CHALLENGE || step >= FINISH) return null;
+  return step;
+}
+
+/**
+ * The step the resume card should offer, or null for no card. Only before
+ * play starts and before the child has chosen: saving a step during play
+ * updates the stored point, and that must not bring the card back.
+ */
+export function resumeStepToOffer(args: { choice: "carry" | "fresh" | null; started: boolean; state: unknown; fingerprint: string }): number | null {
+  if (args.choice !== null || args.started) return null;
+  return readStoredStep(args.state, args.fingerprint);
+}

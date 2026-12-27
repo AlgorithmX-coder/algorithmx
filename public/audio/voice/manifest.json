@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T02:47:38.118Z",
+  "generatedAt": "2026-12-27T00:52:34.128Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -9516,16 +9516,6 @@
       "file": "/audio/voice/2a89ad2826c9b772.mp3"
     },
     {
-      "key": "3a3ad2245d0f4eaa",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight.",
-      "lines": [
-        "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight."
-      ],
-      "file": "/audio/voice/3a3ad2245d0f4eaa.mp3"
-    },
-    {
       "key": "9b1a0082ccd2226f",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -9534,16 +9524,6 @@
         "Face down and silent is still one more look away. And screen light tells your brain it is daytime."
       ],
       "file": "/audio/voice/9b1a0082ccd2226f.mp3"
-    },
-    {
-      "key": "767caca7e289fbef",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep.",
-      "lines": [
-        "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep."
-      ],
-      "file": "/audio/voice/767caca7e289fbef.mp3"
     },
     {
       "key": "3e062f8225bd9e93",
@@ -40941,6 +40921,919 @@
       "file": "/audio/voice/79dcf737f32507ed.mp3"
     },
     {
+      "key": "da2d0b3f862f5a13",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 1 is done! [warmly] Now you get to choose. You can go straight on to Week 2. Or you can power up what you learnt, in a bonus rematch with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 1 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 2.",
+        "Or you can power up what you learnt, in a bonus rematch with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/da2d0b3f862f5a13.mp3"
+    },
+    {
+      "key": "b65c302dcd140feb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon wants a rematch! He has new tricks, and they are sneakier than last time. So we are going to power up all five of your password powers. First, you will spot his sneaky passwords. Then you will build one that beats him. And then you will decide what to do when someone asks for yours. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's go and catch his first trick.",
+      "lines": [
+        "Cyber Hero, the Raccoon wants a rematch!",
+        "He has new tricks, and they are sneakier than last time.",
+        "So we are going to power up all five of your password powers.",
+        "First, you will spot his sneaky passwords.",
+        "Then you will build one that beats him.",
+        "And then you will decide what to do when someone asks for yours.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's go and catch his first trick."
+      ],
+      "file": "/audio/voice/b65c302dcd140feb.mp3"
+    },
+    {
+      "key": "e5614bf1d1e29470",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every password here looks strong at first. But each one is hiding a weak spot. Look closely, then tap the reason it is weak. [warmly] Take your time. Check each one carefully.",
+      "lines": [
+        "Every password here looks strong at first.",
+        "But each one is hiding a weak spot.",
+        "Look closely, then tap the reason it is weak.",
+        "[warmly] Take your time. Check each one carefully."
+      ],
+      "file": "/audio/voice/e5614bf1d1e29470.mp3"
+    },
+    {
+      "key": "2b1cc0a5badcf10a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] You found every hidden weak spot! Long but on his list. Mixed but too short. A pet's name with a one on the end. [warmly] His sneaky passwords do not fool you any more.",
+      "lines": [
+        "[proud] You found every hidden weak spot!",
+        "Long but on his list. Mixed but too short. A pet's name with a one on the end.",
+        "[warmly] His sneaky passwords do not fool you any more."
+      ],
+      "file": "/audio/voice/2b1cc0a5badcf10a.mp3"
+    },
+    {
+      "key": "a3b28a460ab2c22b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now let's build a password that beats ALL his tricks at once. You will make it one piece at a time. Each time, pick the piece he could never guess. [warmly] When every piece is in, it will be long, mixed up and nothing obvious.",
+      "lines": [
+        "Now let's build a password that beats ALL his tricks at once.",
+        "You will make it one piece at a time.",
+        "Each time, pick the piece he could never guess.",
+        "[warmly] When every piece is in, it will be long, mixed up and nothing obvious."
+      ],
+      "file": "/audio/voice/a3b28a460ab2c22b.mp3"
+    },
+    {
+      "key": "e609acf3991f78fb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap the piece that keeps every power on.",
+      "lines": [
+        "Tap the piece that keeps every power on."
+      ],
+      "file": "/audio/voice/e609acf3991f78fb.mp3"
+    },
+    {
+      "key": "86c1163fcadc6199",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every piece is in! Three random words make it long. Capitals, a number and a symbol mix it up. And nothing in it is about you. [warmly] Make your own in the same way, and it will keep every power on too.",
+      "lines": [
+        "[proud] Every piece is in!",
+        "Three random words make it long. Capitals, a number and a symbol mix it up.",
+        "And nothing in it is about you.",
+        "[warmly] Make your own in the same way, and it will keep every power on too."
+      ],
+      "file": "/audio/voice/86c1163fcadc6199.mp3"
+    },
+    {
+      "key": "d3ac1884b619d5e3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A strong password only works while it stays a secret. So the Raccoon tries to get people to hand theirs over. Read each message, then tap what you would do. [warmly] And remember. Asking a trusted grown-up is never wrong.",
+      "lines": [
+        "A strong password only works while it stays a secret.",
+        "So the Raccoon tries to get people to hand theirs over.",
+        "Read each message, then tap what you would do.",
+        "[warmly] And remember. Asking a trusted grown-up is never wrong."
+      ],
+      "file": "/audio/voice/d3ac1884b619d5e3.mp3"
+    },
+    {
+      "key": "fcc83c4418a09e16",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the message, then tap your answer.",
+      "lines": [
+        "Read the message, then tap your answer."
+      ],
+      "file": "/audio/voice/fcc83c4418a09e16.mp3"
+    },
+    {
+      "key": "e5d3b2c1abbf3144",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] You kept your secret every single time! A friend asked. A pop-up asked. Someone pretending to help asked. [warmly] And when Mum helped, you knew exactly where it belonged.",
+      "lines": [
+        "[proud] You kept your secret every single time!",
+        "A friend asked. A pop-up asked. Someone pretending to help asked.",
+        "[warmly] And when Mum helped, you knew exactly where it belonged."
+      ],
+      "file": "/audio/voice/e5d3b2c1abbf3144.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "7b41d5ca416abb8a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, you won the rematch! You spotted his sneaky passwords, built one with every power, and never gave your secret away. [warmly] All five of your powers are stronger now. Go on to Week 2, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, you won the rematch!",
+        "You spotted his sneaky passwords, built one with every power, and never gave your secret away.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 2, or head back to your map."
+      ],
+      "file": "/audio/voice/7b41d5ca416abb8a.mp3"
+    },
+    {
+      "key": "9ec3387fc4ecdd5f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What does your password prove to the computer?",
+      "lines": [
+        "What does your password prove to the computer?"
+      ],
+      "file": "/audio/voice/9ec3387fc4ecdd5f.mp3"
+    },
+    {
+      "key": "dc6670305eb185f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What makes a password harder to crack?",
+      "lines": [
+        "What makes a password harder to crack?"
+      ],
+      "file": "/audio/voice/dc6670305eb185f1.mp3"
+    },
+    {
+      "key": "12d48d60cd3f0802",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Which pretend password is mixed up the best?",
+      "lines": [
+        "Which pretend password is mixed up the best?"
+      ],
+      "file": "/audio/voice/12d48d60cd3f0802.mp3"
+    },
+    {
+      "key": "b5f42ae196800c46",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your best friend asks for your password. What do you do?",
+      "lines": [
+        "Your best friend asks for your password. What do you do?"
+      ],
+      "file": "/audio/voice/b5f42ae196800c46.mp3"
+    },
+    {
+      "key": "e6d788f77b4273f2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Which of these would the Raccoon guess first?",
+      "lines": [
+        "Which of these would the Raccoon guess first?"
+      ],
+      "file": "/audio/voice/e6d788f77b4273f2.mp3"
+    },
+    {
+      "key": "ed3730a9165e0d85",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Biscuit is a pet's name, so anyone who knows the dog could guess it.",
+      "lines": [
+        "Biscuit is a pet's name, so anyone who knows the dog could guess it."
+      ],
+      "file": "/audio/voice/ed3730a9165e0d85.mp3"
+    },
+    {
+      "key": "11e2819082e3ef15",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mixed up, but it is a name and a birthday year. Easy to guess.",
+      "lines": [
+        "Mixed up, but it is a name and a birthday year. Easy to guess."
+      ],
+      "file": "/audio/voice/11e2819082e3ef15.mp3"
+    },
+    {
+      "key": "bb267033bf15e565",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long, but it is still the word password. He tries that first.",
+      "lines": [
+        "Long, but it is still the word password. He tries that first."
+      ],
+      "file": "/audio/voice/bb267033bf15e565.mp3"
+    },
+    {
+      "key": "1f7ba05c711f4b78",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A keyboard row and one two three. Both are on his list.",
+      "lines": [
+        "A keyboard row and one two three. Both are on his list."
+      ],
+      "file": "/audio/voice/1f7ba05c711f4b78.mp3"
+    },
+    {
+      "key": "d68716f53d0c1147",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nicely mixed, but far too short. Long is strong.",
+      "lines": [
+        "Nicely mixed, but far too short. Long is strong."
+      ],
+      "file": "/audio/voice/d68716f53d0c1147.mp3"
+    },
+    {
+      "key": "5c2bf9b11338ce49",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long and random, but nothing is mixed in yet.",
+      "lines": [
+        "Long and random, but nothing is mixed in yet."
+      ],
+      "file": "/audio/voice/5c2bf9b11338ce49.mp3"
+    },
+    {
+      "key": "ce3333f707ae2636",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Teapot is random. It is not about you, and it is not on his list.",
+      "lines": [
+        "Teapot is random. It is not about you, and it is not on his list."
+      ],
+      "file": "/audio/voice/ce3333f707ae2636.mp3"
+    },
+    {
+      "key": "d73dc087c862edf7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Rocket has nothing to do with you. That keeps it random.",
+      "lines": [
+        "Rocket has nothing to do with you. That keeps it random."
+      ],
+      "file": "/audio/voice/d73dc087c862edf7.mp3"
+    },
+    {
+      "key": "9cd9bd736567d62a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Puddle is random too. Three random words make it long and strong.",
+      "lines": [
+        "Puddle is random too. Three random words make it long and strong."
+      ],
+      "file": "/audio/voice/9cd9bd736567d62a.mp3"
+    },
+    {
+      "key": "ed4fd8c7f9632182",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A number and a symbol mix it up. Now there is no plain word left to look up.",
+      "lines": [
+        "A number and a symbol mix it up. Now there is no plain word left to look up."
+      ],
+      "file": "/audio/voice/ed4fd8c7f9632182.mp3"
+    },
+    {
+      "key": "fd1fc227f8a6be14",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A kind no keeps it secret. Real friends understand.",
+      "lines": [
+        "A kind no keeps it secret. Real friends understand."
+      ],
+      "file": "/audio/voice/fd1fc227f8a6be14.mp3"
+    },
+    {
+      "key": "09dbba68470bf8fd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A trusted grown-up can always help you decide. That is never wrong.",
+      "lines": [
+        "A trusted grown-up can always help you decide. That is never wrong."
+      ],
+      "file": "/audio/voice/09dbba68470bf8fd.mp3"
+    },
+    {
+      "key": "2fd20dfe02b9b029",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Close it. A real prize never needs your password.",
+      "lines": [
+        "Close it. A real prize never needs your password."
+      ],
+      "file": "/audio/voice/2fd20dfe02b9b029.mp3"
+    },
+    {
+      "key": "3f945dc8ce1819ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A grown-up can check it with you. Asking first is always safe.",
+      "lines": [
+        "A grown-up can check it with you. Asking first is always safe."
+      ],
+      "file": "/audio/voice/3f945dc8ce1819ae.mp3"
+    },
+    {
+      "key": "7a4b0d99ee7ed42c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your own real login screen is where it belongs. With Mum there too, even better.",
+      "lines": [
+        "Your own real login screen is where it belongs. With Mum there too, even better."
+      ],
+      "file": "/audio/voice/7a4b0d99ee7ed42c.mp3"
+    },
+    {
+      "key": "7757d6b4715c3fca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mum is a trusted grown-up. She can help you check you are in the right place.",
+      "lines": [
+        "Mum is a trusted grown-up. She can help you check you are in the right place."
+      ],
+      "file": "/audio/voice/7757d6b4715c3fca.mp3"
+    },
+    {
+      "key": "a4021e19df3a4f20",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Say nothing and tell a trusted grown-up. They will know what to do.",
+      "lines": [
+        "Say nothing and tell a trusted grown-up. They will know what to do."
+      ],
+      "file": "/audio/voice/a4021e19df3a4f20.mp3"
+    },
+    {
+      "key": "7072ad12def2b385",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your password is your key. It proves the real you has arrived.",
+      "lines": [
+        "Your password is your key. It proves the real you has arrived."
+      ],
+      "file": "/audio/voice/7072ad12def2b385.mp3"
+    },
+    {
+      "key": "cfc4143b8a967ed8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your password does not tell anyone your age. Think about what a key does.",
+      "lines": [
+        "Your password does not tell anyone your age. Think about what a key does."
+      ],
+      "file": "/audio/voice/cfc4143b8a967ed8.mp3"
+    },
+    {
+      "key": "52011cad9fa9dc0b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your password knows nothing about games. What does a key do for a door?",
+      "lines": [
+        "Your password knows nothing about games. What does a key do for a door?"
+      ],
+      "file": "/audio/voice/52011cad9fa9dc0b.mp3"
+    },
+    {
+      "key": "8621ab0df9764123",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The computer does not need a password for that. What would a key prove?",
+      "lines": [
+        "The computer does not need a password for that. What would a key prove?"
+      ],
+      "file": "/audio/voice/8621ab0df9764123.mp3"
+    },
+    {
+      "key": "3459d4364aa0523a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every extra letter gives his guessing machine more work. Long is strong.",
+      "lines": [
+        "Every extra letter gives his guessing machine more work. Long is strong."
+      ],
+      "file": "/audio/voice/3459d4364aa0523a.mp3"
+    },
+    {
+      "key": "c7527dddba1b2f0e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A short password takes him a blink. Think about how hard his machine has to work.",
+      "lines": [
+        "A short password takes him a blink. Think about how hard his machine has to work."
+      ],
+      "file": "/audio/voice/c7527dddba1b2f0e.mp3"
+    },
+    {
+      "key": "f2c814c0936d81e1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "How fast you type makes no difference to him. Think about the password itself.",
+      "lines": [
+        "How fast you type makes no difference to him. Think about the password itself."
+      ],
+      "file": "/audio/voice/f2c814c0936d81e1.mp3"
+    },
+    {
+      "key": "6c845e90f8fc4df0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saying it out loud only helps other people hear it. Think about the password itself.",
+      "lines": [
+        "Saying it out loud only helps other people hear it. Think about the password itself."
+      ],
+      "file": "/audio/voice/6c845e90f8fc4df0.mp3"
+    },
+    {
+      "key": "34252b4fb93a276f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Capitals, small letters, a number and a symbol. That is a proper mix.",
+      "lines": [
+        "Capitals, small letters, a number and a symbol. That is a proper mix."
+      ],
+      "file": "/audio/voice/34252b4fb93a276f.mp3"
+    },
+    {
+      "key": "468c396cb4a16c3b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Only small letters. Nothing is mixed in yet.",
+      "lines": [
+        "Only small letters. Nothing is mixed in yet."
+      ],
+      "file": "/audio/voice/468c396cb4a16c3b.mp3"
+    },
+    {
+      "key": "6d6f7533c0f6d326",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "All capitals is still just one kind of letter. Look for more kinds.",
+      "lines": [
+        "All capitals is still just one kind of letter. Look for more kinds."
+      ],
+      "file": "/audio/voice/6d6f7533c0f6d326.mp3"
+    },
+    {
+      "key": "ee28c18fa86ca41e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A number helps, but look for even more kinds mixed in.",
+      "lines": [
+        "A number helps, but look for even more kinds mixed in."
+      ],
+      "file": "/audio/voice/ee28c18fa86ca41e.mp3"
+    },
+    {
+      "key": "8b4b993a0c78b448",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Even a best friend should not know it. A kind no keeps you both safe.",
+      "lines": [
+        "Even a best friend should not know it. A kind no keeps you both safe."
+      ],
+      "file": "/audio/voice/8b4b993a0c78b448.mp3"
+    },
+    {
+      "key": "12fdbc48689d7dfa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A promise cannot stop a secret from leaking out.",
+      "lines": [
+        "A promise cannot stop a secret from leaking out."
+      ],
+      "file": "/audio/voice/12fdbc48689d7dfa.mp3"
+    },
+    {
+      "key": "a42c28b318eaa320",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Then anybody who sees their hand knows it too.",
+      "lines": [
+        "Then anybody who sees their hand knows it too."
+      ],
+      "file": "/audio/voice/a42c28b318eaa320.mp3"
+    },
+    {
+      "key": "8a78059c11c7cd37",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Half a password is still a big clue for the Raccoon.",
+      "lines": [
+        "Half a password is still a big clue for the Raccoon."
+      ],
+      "file": "/audio/voice/8a78059c11c7cd37.mp3"
+    },
+    {
+      "key": "40f48a9e5d277747",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Names, pets and birthdays are the first things on his list.",
+      "lines": [
+        "Names, pets and birthdays are the first things on his list."
+      ],
+      "file": "/audio/voice/40f48a9e5d277747.mp3"
+    },
+    {
+      "key": "0e9299c3c4f505af",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Random words are on nobody's list. He would not guess those first.",
+      "lines": [
+        "Random words are on nobody's list. He would not guess those first."
+      ],
+      "file": "/audio/voice/0e9299c3c4f505af.mp3"
+    },
+    {
+      "key": "56d4d8435cda1308",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A random mix is hard for him to guess. He starts with what he can find out.",
+      "lines": [
+        "A random mix is hard for him to guess. He starts with what he can find out."
+      ],
+      "file": "/audio/voice/56d4d8435cda1308.mp3"
+    },
+    {
+      "key": "c95434e3f821920f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A long silly sentence would take him ages. He starts with the easy things.",
+      "lines": [
+        "A long silly sentence would take him ages. He starts with the easy things."
+      ],
+      "file": "/audio/voice/c95434e3f821920f.mp3"
+    },
+    {
+      "key": "de3a233c90e83ed8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Biscuit is a dog's name. A one on the end does not hide it.",
+      "lines": [
+        "Biscuit is a dog's name. A one on the end does not hide it."
+      ],
+      "file": "/audio/voice/de3a233c90e83ed8.mp3"
+    },
+    {
+      "key": "86ad6e2ce9fdda24",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It has a capital, numbers and a symbol. But Ella is a name, and that is her birthday year.",
+      "lines": [
+        "It has a capital, numbers and a symbol. But Ella is a name, and that is her birthday year."
+      ],
+      "file": "/audio/voice/86ad6e2ce9fdda24.mp3"
+    },
+    {
+      "key": "c6523c9db1ea0885",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is long, but it is just the word password, twice. That is at the very top of his list.",
+      "lines": [
+        "It is long, but it is just the word password, twice. That is at the very top of his list."
+      ],
+      "file": "/audio/voice/c6523c9db1ea0885.mp3"
+    },
+    {
+      "key": "5738127213249609",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It looks mixed up, but those letters are just a row on the keyboard. He tries keyboard rows early.",
+      "lines": [
+        "It looks mixed up, but those letters are just a row on the keyboard. He tries keyboard rows early."
+      ],
+      "file": "/audio/voice/5738127213249609.mp3"
+    },
+    {
+      "key": "15e150a71057a3b8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It has a capital, a number and a symbol. But it is only four long, so he cracks it in a blink.",
+      "lines": [
+        "It has a capital, a number and a symbol. But it is only four long, so he cracks it in a blink."
+      ],
+      "file": "/audio/voice/15e150a71057a3b8.mp3"
+    },
+    {
+      "key": "5045d2a681cba4ee",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Three random words make it nice and long. But there are no capitals, numbers or symbols in it.",
+      "lines": [
+        "Three random words make it nice and long. But there are no capitals, numbers or symbols in it."
+      ],
+      "file": "/audio/voice/5045d2a681cba4ee.mp3"
+    },
+    {
+      "key": "45fea88e86f9ec73",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is your dog's name. Anyone who knows your dog could guess it.",
+      "lines": [
+        "That is your dog's name. Anyone who knows your dog could guess it."
+      ],
+      "file": "/audio/voice/45fea88e86f9ec73.mp3"
+    },
+    {
+      "key": "51e4d4fd99b544bd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The word password is the very first guess on his list.",
+      "lines": [
+        "The word password is the very first guess on his list."
+      ],
+      "file": "/audio/voice/51e4d4fd99b544bd.mp3"
+    },
+    {
+      "key": "00392a111e7653d1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lots of people know your favourite game. He guesses favourite things early.",
+      "lines": [
+        "Lots of people know your favourite game. He guesses favourite things early."
+      ],
+      "file": "/audio/voice/00392a111e7653d1.mp3"
+    },
+    {
+      "key": "bbed4c13fa979674",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A friend's name is something people know too. He guesses names early.",
+      "lines": [
+        "A friend's name is something people know too. He guesses names early."
+      ],
+      "file": "/audio/voice/bbed4c13fa979674.mp3"
+    },
+    {
+      "key": "c1dbac172f299165",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is not a random word, just keys in a row. That row is on his list.",
+      "lines": [
+        "That is not a random word, just keys in a row. That row is on his list."
+      ],
+      "file": "/audio/voice/c1dbac172f299165.mp3"
+    },
+    {
+      "key": "e3c68104f6fbb8b0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A birth year is not random at all. He tries those early.",
+      "lines": [
+        "A birth year is not random at all. He tries those early."
+      ],
+      "file": "/audio/voice/e3c68104f6fbb8b0.mp3"
+    },
+    {
+      "key": "6b75b2cab88e274b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One two three is plain counting. It is the first number he tries.",
+      "lines": [
+        "One two three is plain counting. It is the first number he tries."
+      ],
+      "file": "/audio/voice/6b75b2cab88e274b.mp3"
+    },
+    {
+      "key": "81312dabd7d6c7f0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Small letters in a row are plain, not mixed. And a b c is on his list.",
+      "lines": [
+        "Small letters in a row are plain, not mixed. And a b c is on his list."
+      ],
+      "file": "/audio/voice/81312dabd7d6c7f0.mp3"
+    },
+    {
+      "key": "83aacc9844cee49d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Even a best friend should not know it. If Sam's account is broken into, yours goes too.",
+      "lines": [
+        "Even a best friend should not know it. If Sam's account is broken into, yours goes too."
+      ],
+      "file": "/audio/voice/83aacc9844cee49d.mp3"
+    },
+    {
+      "key": "fd1fc227f8a6be14",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A kind no keeps it secret. Real friends understand.",
+      "lines": [
+        "A kind no keeps it secret. Real friends understand."
+      ],
+      "file": "/audio/voice/fd1fc227f8a6be14.mp3"
+    },
+    {
+      "key": "09dbba68470bf8fd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A trusted grown-up can always help you decide. That is never wrong.",
+      "lines": [
+        "A trusted grown-up can always help you decide. That is never wrong."
+      ],
+      "file": "/audio/voice/09dbba68470bf8fd.mp3"
+    },
+    {
+      "key": "9149f17e6ac2c994",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That box keeps whatever you type. There were never any gems.",
+      "lines": [
+        "That box keeps whatever you type. There were never any gems."
+      ],
+      "file": "/audio/voice/9149f17e6ac2c994.mp3"
+    },
+    {
+      "key": "2fd20dfe02b9b029",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Close it. A real prize never needs your password.",
+      "lines": [
+        "Close it. A real prize never needs your password."
+      ],
+      "file": "/audio/voice/2fd20dfe02b9b029.mp3"
+    },
+    {
+      "key": "3f945dc8ce1819ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A grown-up can check it with you. Asking first is always safe.",
+      "lines": [
+        "A grown-up can check it with you. Asking first is always safe."
+      ],
+      "file": "/audio/voice/3f945dc8ce1819ae.mp3"
+    },
+    {
+      "key": "7a4b0d99ee7ed42c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your own real login screen is where it belongs. With Mum there too, even better.",
+      "lines": [
+        "Your own real login screen is where it belongs. With Mum there too, even better."
+      ],
+      "file": "/audio/voice/7a4b0d99ee7ed42c.mp3"
+    },
+    {
+      "key": "87eebd6d2796ac52",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A chat is not a login screen. Everybody in the chat would see it.",
+      "lines": [
+        "A chat is not a login screen. Everybody in the chat would see it."
+      ],
+      "file": "/audio/voice/87eebd6d2796ac52.mp3"
+    },
+    {
+      "key": "7757d6b4715c3fca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mum is a trusted grown-up. She can help you check you are in the right place.",
+      "lines": [
+        "Mum is a trusted grown-up. She can help you check you are in the right place."
+      ],
+      "file": "/audio/voice/7757d6b4715c3fca.mp3"
+    },
+    {
+      "key": "212a4722c270e8ce",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real game helpers never ask for your password. That is one of his oldest tricks.",
+      "lines": [
+        "Real game helpers never ask for your password. That is one of his oldest tricks."
+      ],
+      "file": "/audio/voice/212a4722c270e8ce.mp3"
+    },
+    {
+      "key": "3f87215d8ed95802",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Half a password is still a big clue. Do not give away any of it.",
+      "lines": [
+        "Half a password is still a big clue. Do not give away any of it."
+      ],
+      "file": "/audio/voice/3f87215d8ed95802.mp3"
+    },
+    {
+      "key": "a4021e19df3a4f20",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Say nothing and tell a trusted grown-up. They will know what to do.",
+      "lines": [
+        "Say nothing and tell a trusted grown-up. They will know what to do."
+      ],
+      "file": "/audio/voice/a4021e19df3a4f20.mp3"
+    },
+    {
+      "key": "1acc33e5793bd93f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "First word. Which one is random, so nobody could guess it?",
+      "lines": [
+        "First word. Which one is random, so nobody could guess it?"
+      ],
+      "file": "/audio/voice/1acc33e5793bd93f.mp3"
+    },
+    {
+      "key": "bca7a79168b589df",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Second word. Which one stays random, with nothing people know about you?",
+      "lines": [
+        "Second word. Which one stays random, with nothing people know about you?"
+      ],
+      "file": "/audio/voice/bca7a79168b589df.mp3"
+    },
+    {
+      "key": "9d99df0373693544",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Third word. One more random word, and it will be really long.",
+      "lines": [
+        "Third word. One more random word, and it will be really long."
+      ],
+      "file": "/audio/voice/9d99df0373693544.mp3"
+    },
+    {
+      "key": "e6e5829c2570254d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last piece. Which one mixes it up, so nothing is plain?",
+      "lines": [
+        "Last piece. Which one mixes it up, so nothing is plain?"
+      ],
+      "file": "/audio/voice/e6e5829c2570254d.mp3"
+    },
+    {
+      "key": "396fbcad4d7f19e1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your friend Sam wants your password, to get you to the next level.",
+      "lines": [
+        "Your friend Sam wants your password, to get you to the next level."
+      ],
+      "file": "/audio/voice/396fbcad4d7f19e1.mp3"
+    },
+    {
+      "key": "4c0240be3f6e0834",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A pop-up says you won five hundred gems, if you type in your password.",
+      "lines": [
+        "A pop-up says you won five hundred gems, if you type in your password."
+      ],
+      "file": "/audio/voice/4c0240be3f6e0834.mp3"
+    },
+    {
+      "key": "5bd4717cb11c93a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mum is helping you log in to your new game.",
+      "lines": [
+        "Mum is helping you log in to your new game."
+      ],
+      "file": "/audio/voice/5bd4717cb11c93a1.mp3"
+    },
+    {
+      "key": "1ddd850da44cd8e5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Someone in a game says they work for the game, and they need your password.",
+      "lines": [
+        "Someone in a game says they work for the game, and they need your password."
+      ],
+      "file": "/audio/voice/1ddd850da44cd8e5.mp3"
+    },
+    {
       "key": "072bbde3dd227d64",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -50797,17 +51690,6 @@
       "file": "/audio/voice/ea4daa6abccb8f7d.mp3"
     },
     {
-      "key": "031e21c8abb014c6",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight.",
-      "lines": [
-        "That's right!",
-        "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight."
-      ],
-      "file": "/audio/voice/031e21c8abb014c6.mp3"
-    },
-    {
       "key": "9ceb3b86c133c4e0",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -50817,17 +51699,6 @@
         "Face down and silent is still one more look away. And screen light tells your brain it is daytime."
       ],
       "file": "/audio/voice/9ceb3b86c133c4e0.mp3"
-    },
-    {
-      "key": "92d1a9e376eb2007",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep.",
-      "lines": [
-        "That's right!",
-        "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep."
-      ],
-      "file": "/audio/voice/92d1a9e376eb2007.mp3"
     },
     {
       "key": "7064ed74cdeb1ddb",
@@ -56075,6 +56946,664 @@
         "That is not asking, that is wearing somebody down. They already answered."
       ],
       "file": "/audio/voice/2e6208bfc411bd34.mp3"
+    },
+    {
+      "key": "26fc5a370f355b70",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Biscuit is a pet's name, so anyone who knows the dog could guess it.",
+      "lines": [
+        "That's right!",
+        "Biscuit is a pet's name, so anyone who knows the dog could guess it."
+      ],
+      "file": "/audio/voice/26fc5a370f355b70.mp3"
+    },
+    {
+      "key": "47c4670e7a877b26",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Biscuit is a dog's name. A one on the end does not hide it.",
+      "lines": [
+        "Not quite.",
+        "Biscuit is a dog's name. A one on the end does not hide it."
+      ],
+      "file": "/audio/voice/47c4670e7a877b26.mp3"
+    },
+    {
+      "key": "a32efa8cb261044b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Mixed up, but it is a name and a birthday year. Easy to guess.",
+      "lines": [
+        "That's right!",
+        "Mixed up, but it is a name and a birthday year. Easy to guess."
+      ],
+      "file": "/audio/voice/a32efa8cb261044b.mp3"
+    },
+    {
+      "key": "9e474d3cfb3a1c25",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It has a capital, numbers and a symbol. But Ella is a name, and that is her birthday year.",
+      "lines": [
+        "Not quite.",
+        "It has a capital, numbers and a symbol. But Ella is a name, and that is her birthday year."
+      ],
+      "file": "/audio/voice/9e474d3cfb3a1c25.mp3"
+    },
+    {
+      "key": "73b24e2871287f82",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Long, but it is still the word password. He tries that first.",
+      "lines": [
+        "That's right!",
+        "Long, but it is still the word password. He tries that first."
+      ],
+      "file": "/audio/voice/73b24e2871287f82.mp3"
+    },
+    {
+      "key": "2745a569e7ca47b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is long, but it is just the word password, twice. That is at the very top of his list.",
+      "lines": [
+        "Not quite.",
+        "It is long, but it is just the word password, twice. That is at the very top of his list."
+      ],
+      "file": "/audio/voice/2745a569e7ca47b2.mp3"
+    },
+    {
+      "key": "08c7acf5aa9d18d0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A keyboard row and one two three. Both are on his list.",
+      "lines": [
+        "That's right!",
+        "A keyboard row and one two three. Both are on his list."
+      ],
+      "file": "/audio/voice/08c7acf5aa9d18d0.mp3"
+    },
+    {
+      "key": "617f023e55e57c2e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It looks mixed up, but those letters are just a row on the keyboard. He tries keyboard rows early.",
+      "lines": [
+        "Not quite.",
+        "It looks mixed up, but those letters are just a row on the keyboard. He tries keyboard rows early."
+      ],
+      "file": "/audio/voice/617f023e55e57c2e.mp3"
+    },
+    {
+      "key": "47a6501a5457b74e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Nicely mixed, but far too short. Long is strong.",
+      "lines": [
+        "That's right!",
+        "Nicely mixed, but far too short. Long is strong."
+      ],
+      "file": "/audio/voice/47a6501a5457b74e.mp3"
+    },
+    {
+      "key": "cb51e3f2781a5420",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It has a capital, a number and a symbol. But it is only four long, so he cracks it in a blink.",
+      "lines": [
+        "Not quite.",
+        "It has a capital, a number and a symbol. But it is only four long, so he cracks it in a blink."
+      ],
+      "file": "/audio/voice/cb51e3f2781a5420.mp3"
+    },
+    {
+      "key": "2703024b23178fec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Long and random, but nothing is mixed in yet.",
+      "lines": [
+        "That's right!",
+        "Long and random, but nothing is mixed in yet."
+      ],
+      "file": "/audio/voice/2703024b23178fec.mp3"
+    },
+    {
+      "key": "037b1c8659dd20af",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Three random words make it nice and long. But there are no capitals, numbers or symbols in it.",
+      "lines": [
+        "Not quite.",
+        "Three random words make it nice and long. But there are no capitals, numbers or symbols in it."
+      ],
+      "file": "/audio/voice/037b1c8659dd20af.mp3"
+    },
+    {
+      "key": "a3504bbc2e9505d8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Teapot is random. It is not about you, and it is not on his list.",
+      "lines": [
+        "That's right!",
+        "Teapot is random. It is not about you, and it is not on his list."
+      ],
+      "file": "/audio/voice/a3504bbc2e9505d8.mp3"
+    },
+    {
+      "key": "828100a080e78510",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is your dog's name. Anyone who knows your dog could guess it.",
+      "lines": [
+        "Not quite.",
+        "That is your dog's name. Anyone who knows your dog could guess it."
+      ],
+      "file": "/audio/voice/828100a080e78510.mp3"
+    },
+    {
+      "key": "b2993e1fa6d74150",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The word password is the very first guess on his list.",
+      "lines": [
+        "Not quite.",
+        "The word password is the very first guess on his list."
+      ],
+      "file": "/audio/voice/b2993e1fa6d74150.mp3"
+    },
+    {
+      "key": "bb6601c74b7d7d7c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Rocket has nothing to do with you. That keeps it random.",
+      "lines": [
+        "That's right!",
+        "Rocket has nothing to do with you. That keeps it random."
+      ],
+      "file": "/audio/voice/bb6601c74b7d7d7c.mp3"
+    },
+    {
+      "key": "64992ebe15636390",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Lots of people know your favourite game. He guesses favourite things early.",
+      "lines": [
+        "Not quite.",
+        "Lots of people know your favourite game. He guesses favourite things early."
+      ],
+      "file": "/audio/voice/64992ebe15636390.mp3"
+    },
+    {
+      "key": "a667cab30c848def",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A friend's name is something people know too. He guesses names early.",
+      "lines": [
+        "Not quite.",
+        "A friend's name is something people know too. He guesses names early."
+      ],
+      "file": "/audio/voice/a667cab30c848def.mp3"
+    },
+    {
+      "key": "6313fbb663ac2150",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Puddle is random too. Three random words make it long and strong.",
+      "lines": [
+        "That's right!",
+        "Puddle is random too. Three random words make it long and strong."
+      ],
+      "file": "/audio/voice/6313fbb663ac2150.mp3"
+    },
+    {
+      "key": "8d2fbd3eedc52a69",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is not a random word, just keys in a row. That row is on his list.",
+      "lines": [
+        "Not quite.",
+        "That is not a random word, just keys in a row. That row is on his list."
+      ],
+      "file": "/audio/voice/8d2fbd3eedc52a69.mp3"
+    },
+    {
+      "key": "4b649177588724a4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A birth year is not random at all. He tries those early.",
+      "lines": [
+        "Not quite.",
+        "A birth year is not random at all. He tries those early."
+      ],
+      "file": "/audio/voice/4b649177588724a4.mp3"
+    },
+    {
+      "key": "7187e272af765a3b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A number and a symbol mix it up. Now there is no plain word left to look up.",
+      "lines": [
+        "That's right!",
+        "A number and a symbol mix it up. Now there is no plain word left to look up."
+      ],
+      "file": "/audio/voice/7187e272af765a3b.mp3"
+    },
+    {
+      "key": "f67870af1782822b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. One two three is plain counting. It is the first number he tries.",
+      "lines": [
+        "Not quite.",
+        "One two three is plain counting. It is the first number he tries."
+      ],
+      "file": "/audio/voice/f67870af1782822b.mp3"
+    },
+    {
+      "key": "0dffa480ab2632fd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Small letters in a row are plain, not mixed. And a b c is on his list.",
+      "lines": [
+        "Not quite.",
+        "Small letters in a row are plain, not mixed. And a b c is on his list."
+      ],
+      "file": "/audio/voice/0dffa480ab2632fd.mp3"
+    },
+    {
+      "key": "82f462aad821aead",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Even a best friend should not know it. If Sam's account is broken into, yours goes too.",
+      "lines": [
+        "Not quite.",
+        "Even a best friend should not know it. If Sam's account is broken into, yours goes too."
+      ],
+      "file": "/audio/voice/82f462aad821aead.mp3"
+    },
+    {
+      "key": "57c787da0c239d48",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A kind no keeps it secret. Real friends understand.",
+      "lines": [
+        "That's right!",
+        "A kind no keeps it secret. Real friends understand."
+      ],
+      "file": "/audio/voice/57c787da0c239d48.mp3"
+    },
+    {
+      "key": "c9d731a80237e29b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A trusted grown-up can always help you decide. That is never wrong.",
+      "lines": [
+        "That's right!",
+        "A trusted grown-up can always help you decide. That is never wrong."
+      ],
+      "file": "/audio/voice/c9d731a80237e29b.mp3"
+    },
+    {
+      "key": "fc0c45ec86b07da0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That box keeps whatever you type. There were never any gems.",
+      "lines": [
+        "Not quite.",
+        "That box keeps whatever you type. There were never any gems."
+      ],
+      "file": "/audio/voice/fc0c45ec86b07da0.mp3"
+    },
+    {
+      "key": "0294a21db1068eb4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Close it. A real prize never needs your password.",
+      "lines": [
+        "That's right!",
+        "Close it. A real prize never needs your password."
+      ],
+      "file": "/audio/voice/0294a21db1068eb4.mp3"
+    },
+    {
+      "key": "83b22249688432ca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A grown-up can check it with you. Asking first is always safe.",
+      "lines": [
+        "That's right!",
+        "A grown-up can check it with you. Asking first is always safe."
+      ],
+      "file": "/audio/voice/83b22249688432ca.mp3"
+    },
+    {
+      "key": "4103f098809b3c2d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your own real login screen is where it belongs. With Mum there too, even better.",
+      "lines": [
+        "That's right!",
+        "Your own real login screen is where it belongs. With Mum there too, even better."
+      ],
+      "file": "/audio/voice/4103f098809b3c2d.mp3"
+    },
+    {
+      "key": "13f4e56a2ae832d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A chat is not a login screen. Everybody in the chat would see it.",
+      "lines": [
+        "Not quite.",
+        "A chat is not a login screen. Everybody in the chat would see it."
+      ],
+      "file": "/audio/voice/13f4e56a2ae832d7.mp3"
+    },
+    {
+      "key": "977592cca04887c2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Mum is a trusted grown-up. She can help you check you are in the right place.",
+      "lines": [
+        "That's right!",
+        "Mum is a trusted grown-up. She can help you check you are in the right place."
+      ],
+      "file": "/audio/voice/977592cca04887c2.mp3"
+    },
+    {
+      "key": "92747fba2f3d39fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Real game helpers never ask for your password. That is one of his oldest tricks.",
+      "lines": [
+        "Not quite.",
+        "Real game helpers never ask for your password. That is one of his oldest tricks."
+      ],
+      "file": "/audio/voice/92747fba2f3d39fc.mp3"
+    },
+    {
+      "key": "7892e0d7522062c5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Half a password is still a big clue. Do not give away any of it.",
+      "lines": [
+        "Not quite.",
+        "Half a password is still a big clue. Do not give away any of it."
+      ],
+      "file": "/audio/voice/7892e0d7522062c5.mp3"
+    },
+    {
+      "key": "dc329717bbf6fd62",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Say nothing and tell a trusted grown-up. They will know what to do.",
+      "lines": [
+        "That's right!",
+        "Say nothing and tell a trusted grown-up. They will know what to do."
+      ],
+      "file": "/audio/voice/dc329717bbf6fd62.mp3"
+    },
+    {
+      "key": "e50f8f2221ec2329",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your password is your key. It proves the real you has arrived.",
+      "lines": [
+        "That's right!",
+        "Your password is your key. It proves the real you has arrived."
+      ],
+      "file": "/audio/voice/e50f8f2221ec2329.mp3"
+    },
+    {
+      "key": "35678b829f35bb5d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your password does not tell anyone your age. Think about what a key does.",
+      "lines": [
+        "Not quite.",
+        "Your password does not tell anyone your age. Think about what a key does."
+      ],
+      "file": "/audio/voice/35678b829f35bb5d.mp3"
+    },
+    {
+      "key": "1a76cc558ff779ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your password knows nothing about games. What does a key do for a door?",
+      "lines": [
+        "Not quite.",
+        "Your password knows nothing about games. What does a key do for a door?"
+      ],
+      "file": "/audio/voice/1a76cc558ff779ae.mp3"
+    },
+    {
+      "key": "72be7941da97bd8f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The computer does not need a password for that. What would a key prove?",
+      "lines": [
+        "Not quite.",
+        "The computer does not need a password for that. What would a key prove?"
+      ],
+      "file": "/audio/voice/72be7941da97bd8f.mp3"
+    },
+    {
+      "key": "51ba67c721aa6d48",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Every extra letter gives his guessing machine more work. Long is strong.",
+      "lines": [
+        "That's right!",
+        "Every extra letter gives his guessing machine more work. Long is strong."
+      ],
+      "file": "/audio/voice/51ba67c721aa6d48.mp3"
+    },
+    {
+      "key": "bb07cd7a172b58c3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A short password takes him a blink. Think about how hard his machine has to work.",
+      "lines": [
+        "Not quite.",
+        "A short password takes him a blink. Think about how hard his machine has to work."
+      ],
+      "file": "/audio/voice/bb07cd7a172b58c3.mp3"
+    },
+    {
+      "key": "0953e1a7bf922517",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. How fast you type makes no difference to him. Think about the password itself.",
+      "lines": [
+        "Not quite.",
+        "How fast you type makes no difference to him. Think about the password itself."
+      ],
+      "file": "/audio/voice/0953e1a7bf922517.mp3"
+    },
+    {
+      "key": "cb8e3c929aff0fb1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Saying it out loud only helps other people hear it. Think about the password itself.",
+      "lines": [
+        "Not quite.",
+        "Saying it out loud only helps other people hear it. Think about the password itself."
+      ],
+      "file": "/audio/voice/cb8e3c929aff0fb1.mp3"
+    },
+    {
+      "key": "c525e5e6cbfe1edb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Capitals, small letters, a number and a symbol. That is a proper mix.",
+      "lines": [
+        "That's right!",
+        "Capitals, small letters, a number and a symbol. That is a proper mix."
+      ],
+      "file": "/audio/voice/c525e5e6cbfe1edb.mp3"
+    },
+    {
+      "key": "f53385d55cf7f350",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Only small letters. Nothing is mixed in yet.",
+      "lines": [
+        "Not quite.",
+        "Only small letters. Nothing is mixed in yet."
+      ],
+      "file": "/audio/voice/f53385d55cf7f350.mp3"
+    },
+    {
+      "key": "e51fb96995686925",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. All capitals is still just one kind of letter. Look for more kinds.",
+      "lines": [
+        "Not quite.",
+        "All capitals is still just one kind of letter. Look for more kinds."
+      ],
+      "file": "/audio/voice/e51fb96995686925.mp3"
+    },
+    {
+      "key": "afa7ab6d26cf72c5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A number helps, but look for even more kinds mixed in.",
+      "lines": [
+        "Not quite.",
+        "A number helps, but look for even more kinds mixed in."
+      ],
+      "file": "/audio/voice/afa7ab6d26cf72c5.mp3"
+    },
+    {
+      "key": "241c8ffffda0f61a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Even a best friend should not know it. A kind no keeps you both safe.",
+      "lines": [
+        "That's right!",
+        "Even a best friend should not know it. A kind no keeps you both safe."
+      ],
+      "file": "/audio/voice/241c8ffffda0f61a.mp3"
+    },
+    {
+      "key": "627ff5754550bd25",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A promise cannot stop a secret from leaking out.",
+      "lines": [
+        "Not quite.",
+        "A promise cannot stop a secret from leaking out."
+      ],
+      "file": "/audio/voice/627ff5754550bd25.mp3"
+    },
+    {
+      "key": "090659f0efc1ee4f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Then anybody who sees their hand knows it too.",
+      "lines": [
+        "Not quite.",
+        "Then anybody who sees their hand knows it too."
+      ],
+      "file": "/audio/voice/090659f0efc1ee4f.mp3"
+    },
+    {
+      "key": "0e1b49cefb7a3ae8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Half a password is still a big clue for the Raccoon.",
+      "lines": [
+        "Not quite.",
+        "Half a password is still a big clue for the Raccoon."
+      ],
+      "file": "/audio/voice/0e1b49cefb7a3ae8.mp3"
+    },
+    {
+      "key": "eec43b806b5ceb14",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Names, pets and birthdays are the first things on his list.",
+      "lines": [
+        "That's right!",
+        "Names, pets and birthdays are the first things on his list."
+      ],
+      "file": "/audio/voice/eec43b806b5ceb14.mp3"
+    },
+    {
+      "key": "312e3ddf5160a606",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Random words are on nobody's list. He would not guess those first.",
+      "lines": [
+        "Not quite.",
+        "Random words are on nobody's list. He would not guess those first."
+      ],
+      "file": "/audio/voice/312e3ddf5160a606.mp3"
+    },
+    {
+      "key": "8a0e827f34c4f98e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A random mix is hard for him to guess. He starts with what he can find out.",
+      "lines": [
+        "Not quite.",
+        "A random mix is hard for him to guess. He starts with what he can find out."
+      ],
+      "file": "/audio/voice/8a0e827f34c4f98e.mp3"
+    },
+    {
+      "key": "6e3c7e5c89fa8a5f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A long silly sentence would take him ages. He starts with the easy things.",
+      "lines": [
+        "Not quite.",
+        "A long silly sentence would take him ages. He starts with the easy things."
+      ],
+      "file": "/audio/voice/6e3c7e5c89fa8a5f.mp3"
+    },
+    {
+      "key": "3a3ad2245d0f4eaa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight.",
+      "lines": [
+        "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight."
+      ],
+      "file": "/audio/voice/3a3ad2245d0f4eaa.mp3"
+    },
+    {
+      "key": "767caca7e289fbef",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep.",
+      "lines": [
+        "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep."
+      ],
+      "file": "/audio/voice/767caca7e289fbef.mp3"
+    },
+    {
+      "key": "031e21c8abb014c6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight.",
+      "lines": [
+        "That's right!",
+        "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight."
+      ],
+      "file": "/audio/voice/031e21c8abb014c6.mp3"
+    },
+    {
+      "key": "92d1a9e376eb2007",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep.",
+      "lines": [
+        "That's right!",
+        "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep."
+      ],
+      "file": "/audio/voice/92d1a9e376eb2007.mp3"
     }
   ]
 }

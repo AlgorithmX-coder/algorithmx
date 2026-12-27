@@ -158,7 +158,14 @@ export default function PupilSheet({
             week is the highest one they have opened, finished or not.
           </p>
         )}
-        {exts && (
+        {exts && heroes && (
+          <p>
+            Extensions are optional bonus rounds on a week&rsquo;s topic, offered once that week is
+            finished. They are extra practice and never count towards weeks finished, stars, badges
+            or the certificate.
+          </p>
+        )}
+        {exts && !heroes && (
           <p>
             {byCase
               ? "Extensions are optional, harder jobs on a case’s topic, offered once that case is closed. They are extra practice and never count towards cases closed, rank or the certificate."

@@ -1,0 +1,129 @@
+/* WeekFinishChoice: the two big choices at the end of a Cyber Heroes week
+   that has an extension. Scoped under .wfc. */
+.wfc {
+  --wfc-acc: #7df0ff;
+  --wfc-gold: #fde047;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  font-family: ui-rounded, "Fredoka", "Quicksand", system-ui, -apple-system, sans-serif;
+}
+.wfc-voice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  pointer-events: none;
+}
+.wfc-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+.wfc-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 96px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 2px solid color-mix(in srgb, var(--wfc-acc) 60%, transparent);
+  background: linear-gradient(180deg, rgba(20, 28, 62, 0.96), rgba(10, 14, 34, 0.96));
+  color: #fff7e6;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 16px 32px -14px rgba(0, 0, 0, 0.6);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.wfc-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--wfc-acc);
+}
+.wfc-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.wfc-card:focus-visible {
+  outline: 3px solid var(--wfc-acc);
+  outline-offset: 3px;
+}
+.wfc-card[data-kind="ext"] {
+  border-color: color-mix(in srgb, var(--wfc-gold) 75%, transparent);
+  background: linear-gradient(180deg, rgba(58, 44, 10, 0.95), rgba(22, 16, 4, 0.96));
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 0 26px -6px rgba(253, 224, 71, 0.45);
+}
+.wfc-card[data-kind="ext"]:hover {
+  border-color: var(--wfc-gold);
+}
+.wfc-ic {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--wfc-acc) 16%, transparent);
+}
+.wfc-card[data-kind="ext"] .wfc-ic {
+  background: rgba(253, 224, 71, 0.16);
+}
+.wfc-t {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.wfc-t b {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.wfc-t small {
+  font-size: 14px;
+  line-height: 1.35;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.wfc-tag {
+  position: absolute;
+  top: -11px;
+  right: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--wfc-gold);
+  color: #2a1a00;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.wfc-hq {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.wfc-hq:hover {
+  color: #fff;
+}
+@media (max-width: 560px) {
+  .wfc-cards {
+    grid-template-columns: 1fr;
+  }
+  .wfc-card {
+    min-height: 84px;
+  }
+}

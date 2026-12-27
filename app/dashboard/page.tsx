@@ -12,6 +12,8 @@ import { heroColour, inkOn } from "@/app/lib/heroColours";
 import { carryOnScreenNumber, hasResumablePlace } from "@/app/lib/heroesSave";
 import { heroesSavedScreen } from "@/app/lib/heroesContentChanged";
 import { readWeeklyStreak } from "@/app/lib/learningDays";
+import { heroesExtensionsDoneFor } from "@/app/lib/heroesExtensions";
+import { extensionFor, extensionHref } from "@/app/lesson/extensions";
 
 const PRODUCT_SLUG = "cyber-heroes";
 
@@ -95,6 +97,10 @@ export default async function DashboardPage() {
   // film has nothing to carry on from: that week still reads as not started,
   // so the dashboard never says "You left off part way through" and then
   // opens the week at the top.
+  /* The optional week extensions this child has finished (never counted in
+     anything above: they are their own record, app/lib/heroesExtensions.ts). */
+  const extsDone = await heroesExtensionsDoneFor(userId, activeChild.id).catch(() => new Set<number>());
+
   const weeks: WeekItem[] = courseContents.map((cc) => {
     const p = progressByWeek.get(cc.week);
     const isCompleted = !!p?.completedAt;
@@ -119,6 +125,9 @@ export default async function DashboardPage() {
       // The screen Carry on lands on, counted from 1.
       screen: isInProgress ? carryOnScreenNumber(savedScreen) : null,
       href: `/lesson/${cc.week}`,
+      extension: extensionFor(cc.week)
+        ? { href: extensionHref(cc.week), label: extensionFor(cc.week)!.shortTitle, done: extsDone.has(cc.week) }
+        : null,
     };
   });
 

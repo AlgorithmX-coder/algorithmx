@@ -102,6 +102,7 @@ import { isAudioMuted, subscribeAudioMute } from "@/app/lib/audioMute";
 import { useLessonTheme } from "@/app/components/lesson/LessonThemeContext";
 import ExerciseFrame from "@/app/components/lesson/ExerciseFrame";
 import ExerciseIntroBeat, { ExerciseCompleteBeat } from "@/app/components/lesson/ExerciseBeats";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 import CoachCaption from "@/app/components/lesson/CoachCaption";
 import WrongAnswerPanel from "@/app/components/lesson/WrongAnswerPanel";
 import HintBubble from "@/app/components/lesson/HintBubble";
@@ -228,6 +229,8 @@ export default function ReplyCards({
   onHintReached,
   onAnswered,
 }: ReplyCardsProps) {
+  // In an extension nothing counts, so the first-try score is left off.
+  const bonus = useBonusPlay();
   const audio = useGameAudio();
   const fx = useExerciseFeedback();
   const intensity = useMotionIntensity();
@@ -1071,7 +1074,7 @@ export default function ReplyCards({
           title={completeTitle ?? "Every reply a hero reply!"}
           stars={stars}
           statLines={[
-            `${correctCount}/${shownRounds.length} ${scoreNoun ?? "safe replies"} first try`,
+            ...(bonus ? [] : [`${correctCount}/${shownRounds.length} ${scoreNoun ?? "safe replies"} first try`]),
             completeLine ?? "Never meet. Never send. Tell a grown-up.",
           ]}
           narration={completeNarration}
