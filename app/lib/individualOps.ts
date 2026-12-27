@@ -29,20 +29,60 @@ export interface IndividualRow {
   lastActive: string | null;
 }
 
-function toRow(u: {
+/* Everything that shows a person was here: their last sign-in, plus the
+ * newest save from every course. Only the latest row of each is read.
+ * Before this, "Last active" looked at Cyber Heroes (family children)
+ * and Cyber Pro only, so an Ops, Explorers, Desk Ready or workplace
+ * learner always showed "never". */
+const latest = { take: 1 } as const;
+const ACTIVITY = {
+  lastSignInAt: true,
+  children: { where: { classId: null }, select: { id: true, name: true, progress: { select: { updatedAt: true }, orderBy: { updatedAt: "desc" }, ...latest } } },
+  proProgress: { select: { completedAt: true }, orderBy: { completedAt: "desc" }, ...latest },
+  deskProgress: { select: { completedAt: true }, orderBy: { completedAt: "desc" }, ...latest },
+  courseUnitCompletions: { select: { completedAt: true }, orderBy: { completedAt: "desc" }, ...latest },
+  resumePoints: { select: { updatedAt: true }, orderBy: { updatedAt: "desc" }, ...latest },
+  learningDays: { select: { day: true }, orderBy: { day: "desc" }, ...latest },
+  enrolments: { select: { modules: { select: { updatedAt: true }, orderBy: { updatedAt: "desc" }, ...latest } } },
+} as const;
+
+type Stamp = { updatedAt?: Date; completedAt?: Date; day?: Date };
+
+export function lastActiveOf(u: {
+  lastSignInAt: Date | null;
+  children: { progress: Stamp[] }[];
+  proProgress: Stamp[];
+  deskProgress: Stamp[];
+  courseUnitCompletions: Stamp[];
+  resumePoints: Stamp[];
+  learningDays: Stamp[];
+  enrolments: { modules: Stamp[] }[];
+}): Date | null {
+  const rows: Stamp[] = [
+    ...u.children.flatMap((c) => c.progress),
+    ...u.proProgress,
+    ...u.deskProgress,
+    ...u.courseUnitCompletions,
+    ...u.resumePoints,
+    ...u.learningDays,
+    ...u.enrolments.flatMap((e) => e.modules),
+  ];
+  const times = rows.map((r) => (r.updatedAt ?? r.completedAt ?? r.day)?.getTime() ?? 0);
+  if (u.lastSignInAt) times.push(u.lastSignInAt.getTime());
+  const max = Math.max(0, ...times);
+  return max > 0 ? new Date(max) : null;
+}
+
+type ActivityFields = Omit<Parameters<typeof lastActiveOf>[0], "children"> & { children: { id: string; name: string; progress: Stamp[] }[] };
+
+function toRow(u: ActivityFields & {
   id: string;
   name: string | null;
   email: string;
   createdAt: Date;
   entitlements: { source: string; grantedAt: Date; product: { slug: string; name: string } }[];
-  children: { id: string; name: string; progress: { updatedAt: Date }[] }[];
-  proProgress: { completedAt: Date }[];
 }): IndividualRow {
-  const stamps = [
-    ...u.children.flatMap((c) => c.progress.map((p) => p.updatedAt)),
-    ...u.proProgress.map((p) => p.completedAt),
-  ];
-  const last = stamps.length ? new Date(Math.max(...stamps.map((d) => d.getTime()))) : null;
+  const last = lastActiveOf(u);
   return {
     id: u.id,
     name: u.name,
@@ -72,10 +112,9 @@ export async function listIndividuals(): Promise<IndividualRow[]> {
       email: true,
       createdAt: true,
       entitlements: { select: { source: true, grantedAt: true, product: { select: { slug: true, name: true } } } },
-      // Family children only - a school pupil (classId set) is covered
-      // on the Schools tab, not here.
-      children: { where: { classId: null }, select: { id: true, name: true, progress: { select: { updatedAt: true } } } },
-      proProgress: { select: { completedAt: true } },
+      // Family children only (inside ACTIVITY) - a school pupil (classId
+      // set) is covered on the Schools tab, not here.
+      ...ACTIVITY,
     },
   });
   return users.map(toRow);
@@ -90,8 +129,7 @@ export async function getIndividual(id: string): Promise<IndividualRow | null> {
       email: true,
       createdAt: true,
       entitlements: { select: { source: true, grantedAt: true, product: { select: { slug: true, name: true } } } },
-      children: { where: { classId: null }, select: { id: true, name: true, progress: { select: { updatedAt: true } } } },
-      proProgress: { select: { completedAt: true } },
+      ...ACTIVITY,
     },
   });
   return u ? toRow(u) : null;
