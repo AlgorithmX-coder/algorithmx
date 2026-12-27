@@ -63,9 +63,11 @@ export default function ReportSheet({
   /* Which optional module Extensions each one finished. One column, the
      same for Cyber Ops and Cyber Pro, and only when the course has any. */
   const exts = klass.extensionModules.length > 0;
+  /* Cyber Explorers' extensions follow a case rather than a module. */
+  const byCase = klass.courseSlug === "cyberexplorers";
   const extCell = (p: PupilProgress) => (
     <td className="dim" data-label="Extensions finished">
-      {p.extensions && p.extensions.length > 0 ? p.extensions.map((m) => `Module ${m}`).join(", ") : "None yet"}
+      {p.extensions && p.extensions.length > 0 ? p.extensions.map((m) => klass.extensionLabels?.[m] ?? `Module ${m}`).join(", ") : "None yet"}
     </td>
   );
 
@@ -241,10 +243,12 @@ export default function ReportSheet({
         )}
         {exts && (
           <p>
-            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
+            {byCase
+              ? "Extensions are optional, harder jobs on a case’s topic, offered once that case is closed. They are extra practice and never count towards cases closed, rank or the certificate."
+              : <>Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
             is finished. They are extra practice and never count towards
-            {isPro ? " topics finished, readiness or the certificate" : " weeks finished or the certificate"}. The
-            Extensions finished column lists the modules whose extension each {w.person} has finished.
+            {isPro ? " topics finished, readiness or the certificate" : " weeks finished or the certificate"}.</>} The
+            Extensions finished column lists the {byCase ? "cases" : "modules"} whose extension each {w.person} has finished.
           </p>
         )}
         {heroes && (

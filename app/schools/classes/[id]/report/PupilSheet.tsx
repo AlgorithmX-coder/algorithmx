@@ -45,6 +45,8 @@ export default function PupilSheet({
      Cyber Pro as on the class page and the class report. */
   const exts = klass.extensionModules.length > 0;
   const extsDone = pupil.extensions ?? [];
+  /* Cyber Explorers' extensions follow a case rather than a module. */
+  const byCase = klass.courseSlug === "cyberexplorers";
   const heroes = klass.courseSlug === "cyber-heroes";
   const certificate = heroes ? CERTS.find((m) => pupil.weeksComplete >= m.week)?.title ?? null : null;
   const started = isPro ? (pupil.pro?.topics ?? 0) > 0 : pupil.currentWeek !== null;
@@ -124,7 +126,7 @@ export default function PupilSheet({
       {exts && (
         <p className="cert" data-ext="">
           <b>Extensions finished:</b>{" "}
-          {extsDone.length > 0 ? extsDone.map((m) => `Module ${m} extension`).join(", ") : "none yet, they are optional"}
+          {extsDone.length > 0 ? extsDone.map((m) => `${klass.extensionLabels?.[m] ?? `Module ${m}`} extension`).join(", ") : "none yet, they are optional"}
         </p>
       )}
 
@@ -158,9 +160,11 @@ export default function PupilSheet({
         )}
         {exts && (
           <p>
-            Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
+            {byCase
+              ? "Extensions are optional, harder jobs on a case’s topic, offered once that case is closed. They are extra practice and never count towards cases closed, rank or the certificate."
+              : <>Extensions are optional, harder jobs on a module&rsquo;s topic, opened once that module
             is finished. They are extra practice and never count towards
-            {isPro ? " topics finished, readiness or the certificate" : " weeks finished or the certificate"}.
+            {isPro ? " topics finished, readiness or the certificate" : " weeks finished or the certificate"}.</>}
           </p>
         )}
         <p>

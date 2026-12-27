@@ -1,0 +1,231 @@
+/* Cyber Explorers Extensions: every screen of an extension (.xext), the
+ * end-of-case choice (.xoff) and the extension clip on the case board
+ * (.ch6 .xcx). Same matrix-terminal grammar as the case (MissionRuntime,
+ * course-home.css): dark room, terminal chrome, the case accent (--xa), the
+ * amber "your move" button, the case's paper exercise surface (--sf-*).
+ * State rides on data-* attributes. Nothing here is a film or a cutscene. */
+
+/* ============================================================ the room */
+.xext{
+  --mono:var(--x-mono);--body:var(--x-body);
+  position:relative;min-height:100vh;overflow:hidden;
+  background:var(--x-ink);color:var(--x-text);font-family:var(--body);
+}
+.xext *{box-sizing:border-box}
+.xext :where(button){font:inherit;cursor:pointer}
+.xext :focus-visible{outline:2px solid var(--xa);outline-offset:3px}
+.xext code{font-family:var(--mono);font-size:.95em;overflow-wrap:anywhere}
+.xext code span,.xext-addr span{overflow-wrap:anywhere}
+.xext-scan{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.32;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 1px,transparent 1px 3px)}
+.xext::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 82% 72% at 50% 34%,transparent 44%,rgba(var(--xa-rgb),.07) 74%,rgba(3,5,12,.9) 100%)}
+
+/* ============================================================ HUD */
+.xext-hud{position:relative;z-index:2;border-bottom:1px solid rgba(52,225,255,.18);background:rgba(8,14,26,.84);backdrop-filter:blur(8px)}
+.xext-hud-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 18px;flex-wrap:wrap}
+.xext-hud-l{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--x-text2);min-width:0}
+.xext-hud-name .dim{color:var(--x-text3)}
+.xext-hud-name b{color:var(--xa);font-weight:600}
+.xext-chipbtn{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--x-text2);background:transparent;border:1px solid var(--x-line);border-radius:3px;padding:4px 9px}
+.xext-dots{display:inline-flex;gap:5px}
+.xext-dots i{width:8px;height:8px;border-radius:50%;display:block}
+.xext-tog{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--x-text3);background:transparent;border:1px solid var(--x-line);border-radius:2px;padding:4px 8px}
+.xext-tog[data-on]{color:var(--xa);border-color:rgba(var(--xa-rgb),.45)}
+.xext-hud-r{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
+.xext-optchip{color:var(--x-brass);border:1px dashed rgba(201,169,97,.55);border-radius:3px;padding:4px 9px;white-space:nowrap}
+.xext-segs{display:flex;gap:4px;padding:0 18px 10px}
+.xext-seg{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.xext-seg i{display:block;height:4px;border-radius:2px;background:var(--x-line)}
+.xext-seg[data-state="live"] i{background:linear-gradient(90deg,var(--xa) 45%,var(--x-line) 45%);box-shadow:0 0 8px rgba(var(--xa-rgb),.4)}
+.xext-seg[data-state="done"] i{background:var(--x-green);box-shadow:0 0 8px rgba(62,207,142,.35)}
+.xext-seg small{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--x-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xext-seg[data-state="live"] small{color:var(--xa)}
+
+/* ============================================================ layout */
+.xext-body{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:34px 24px 96px}
+.xext-scene{display:block}
+.xext-stage,.xext-brief,.xext-done{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.xext-stagehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.xext-eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--xa)}
+.xext-eyebrow[data-tone="green"]{color:var(--x-green)}
+.xext-meta{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--x-text2)}
+.xext-h1{font-family:var(--body);font-size:clamp(28px,4.6vw,40px);font-weight:800;line-height:1.1;margin:0;color:var(--x-text)}
+.xext-sub{margin:-8px 0 0;font-size:15px;color:var(--x-text2)}
+.xext-sub b{color:var(--x-text)}
+.xext-note{margin:0;font-size:13.5px;line-height:1.6;color:var(--x-text2)}
+.xext-row{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.xext-row-end{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
+
+/* ============================================================ buttons */
+.xext-go{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--x-ink);
+  background:linear-gradient(180deg,#F5C169 0%,var(--x-amber) 55%,#D68F2C 100%);border:none;border-radius:4px;padding:15px 26px;
+  box-shadow:0 0 24px rgba(232,163,61,.25),0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);transition:filter .14s}
+.xext-go:hover{filter:brightness(1.1)}
+.xext-ghost{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--x-text);background:rgba(52,225,255,.08);
+  border:1.5px solid rgba(52,225,255,.55);border-radius:4px;padding:13px 22px}
+.xext-linkbtn{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;color:inherit}
+.xext-back{align-self:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--x-text2);background:transparent;border:1px solid var(--x-line);border-radius:3px;padding:7px 12px}
+
+/* An answer button. No colour or position says which is right until it is picked. */
+.xext-opts{display:grid;gap:10px}
+.xext-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xext-opt{text-align:left;font-family:var(--mono);font-size:14px;line-height:1.5;color:var(--x-text);background:var(--x-raised);
+  border:1.5px solid var(--x-line);border-radius:6px;padding:13px 16px;transition:border-color .14s,background .14s}
+.xext-opt:hover:not(:disabled){border-color:rgba(var(--xa-rgb),.7)}
+.xext-opt:disabled{cursor:default}
+.xext-opt[data-state="right"]{color:var(--x-green);border-color:var(--x-green);background:rgba(62,207,142,.08)}
+.xext-opt[data-state="right"]::before{content:"✓ "}
+.xext-opt[data-state="wrong"]{color:#f0a3a5;border-color:rgba(229,72,77,.7);background:rgba(229,72,77,.07);opacity:.8}
+.xext-opt[data-state="wrong"]::before{content:"✗ "}
+.xext-two .xext-opt{text-align:center;font-weight:700}
+
+/* ============================================================ feedback */
+.xext-fb{border-radius:6px;padding:13px 16px;font-size:14.5px;line-height:1.6;border:1px solid var(--x-line);background:var(--x-panel);color:var(--x-text)}
+.xext-fb[data-tone="ok"]{border-color:rgba(62,207,142,.6);background:rgba(62,207,142,.07)}
+.xext-fb[data-tone="bad"]{border-color:rgba(229,72,77,.6);background:rgba(229,72,77,.07)}
+.xext-fb[data-tone="info"]{border-color:rgba(var(--xa-rgb),.45);background:rgba(var(--xa-rgb),.06)}
+.xext-fb-k{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--x-text2);margin:8px 0 2px}
+.xext-fb-k:first-child{margin-top:0}
+.xext-fb-try{display:block;margin-top:8px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;color:#f0a3a5}
+
+/* ============================================================ briefing */
+.xext-plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.xext-plan li{display:flex;gap:12px;align-items:baseline;background:var(--x-panel);border:1px solid var(--x-line);border-radius:4px;padding:11px 14px;font-size:14.5px;line-height:1.5}
+.xext-plan .n{flex:0 0 74px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--xa)}
+
+/* ============================================================ stage 1 */
+.xext-inbox,.xext-msg,.xext-chat{background:var(--sf-card);color:var(--sf-ink);border:1px solid var(--sf-edge);border-radius:6px;box-shadow:var(--sf-shadow);overflow:hidden}
+.xext-inbox-bar,.xext-chat-bar,.xext-scope-bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;background:var(--sf-card2);border-bottom:1px solid var(--sf-edge)}
+.xext-inbox-bar .dim,.xext-chat-bar .dim{color:var(--sf-dim)}
+.xext-mail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--sf-edge);padding:12px 14px}
+.xext-mail:hover{background:rgba(0,0,0,.04)}
+.xext-mail .from{font-weight:700;font-size:14.5px}
+.xext-mail .subj{grid-column:1;font-size:14px}
+.xext-mail .peek{grid-column:1;font-size:12.5px;color:var(--sf-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xext-mail .tag{grid-column:2;grid-row:1 / span 3;align-self:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sf-accent);border:1px solid currentColor;border-radius:3px;padding:4px 8px;white-space:nowrap}
+.xext-mail[data-filed] .tag{color:#1f7a53;border-color:rgba(31,122,83,.5);background:rgba(31,122,83,.08)}
+.xext-mail[data-filed] .from,.xext-mail[data-filed] .subj{opacity:.72}
+.xext-clear{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:14px;background:#0C1422}
+.xext-reader{display:flex;flex-direction:column;gap:14px}
+.xext-msg-head{display:grid;gap:4px;padding:12px 16px;background:var(--sf-card2);border-bottom:1px solid var(--sf-edge);font-size:14px}
+.xext-msg-head .k{display:inline-block;min-width:66px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sf-dim)}
+.xext-msg-head .addr code{font-size:14px;font-weight:700;color:var(--sf-ink)}
+.xext-msg-body{margin:0;padding:16px;font-size:15.5px;line-height:1.65}
+.xext-file{display:flex;flex-direction:column;gap:10px}
+.xext-file-k,.xext-q-k{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--x-text2)}
+.xext-quads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xext-quad{min-height:62px;font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.03em;color:var(--x-text);background:var(--x-raised);border:1.5px solid var(--x-line);border-radius:6px;padding:12px}
+.xext-quad:hover:not(:disabled){border-color:rgba(var(--xa-rgb),.7)}
+.xext-quad:disabled{cursor:default}
+.xext-quad[data-state="right"]{color:var(--x-green);border-color:var(--x-green);background:rgba(62,207,142,.08)}
+.xext-quad[data-state="right"]::before{content:"✓ "}
+.xext-quad[data-state="wrong"]{color:#f0a3a5;border-color:rgba(229,72,77,.7);background:rgba(229,72,77,.07);opacity:.8}
+.xext-quad[data-state="wrong"]::before{content:"✗ "}
+
+/* ============================================================ stage 2 */
+.xext-scope{background:#05070A;border:1px solid rgba(var(--xa-rgb),.4);border-radius:8px;overflow:hidden;box-shadow:0 0 22px -8px rgba(var(--xa-rgb),.45)}
+.xext-scope-bar{background:rgba(var(--xa-rgb),.08);border-bottom-color:rgba(var(--xa-rgb),.25);color:var(--xa)}
+.xext-scope-bar .dim{color:var(--x-text2);letter-spacing:.02em}
+.xext-scope-bar code{color:var(--x-text)}
+.xext-addr{padding:20px 18px;font-family:var(--mono);font-size:clamp(16px,2.6vw,22px);line-height:1.45;color:var(--x-text);overflow-wrap:anywhere}
+.xext-addr mark{background:rgba(var(--xa-rgb),.18);color:var(--xa);border-bottom:2px solid var(--xa);padding:0 2px;border-radius:2px}
+.xext-addr[data-solved] > span{color:var(--x-text3)}
+.xext-owner{padding:0 18px 14px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--x-text2)}
+.xext-owner code{color:var(--xa)}
+.xext-q{display:flex;flex-direction:column;gap:10px}
+
+/* ============================================================ stage 3 */
+.xext-fwd{margin:14px;padding:12px 14px;border-left:3px solid var(--sf-accent);background:var(--sf-card2);border-radius:0 4px 4px 0;font-size:14px;line-height:1.55}
+.xext-fwd .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--sf-dim);margin-bottom:4px}
+.xext-fwd p{margin:6px 0}
+.xext-fwd .link{font-family:var(--mono);font-size:12.5px;color:var(--sf-dim)}
+.xext-fwd .link span{font-size:10px;letter-spacing:.1em;border:1px solid currentColor;border-radius:2px;padding:1px 5px;margin-right:4px}
+.xext-fwd .link code{text-decoration:underline dotted;color:var(--sf-ink)}
+.xext-say{margin:0 14px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.xext-say .who{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sf-dim)}
+.xext-say p{margin:0;background:#fff;border:1px solid var(--sf-edge);border-radius:14px 14px 14px 3px;padding:10px 14px;font-size:15px;line-height:1.55;max-width:92%}
+.xext-log{list-style:none;margin:0;padding:12px 14px;display:grid;gap:6px;background:var(--x-panel);border:1px solid rgba(62,207,142,.45);border-radius:6px}
+.xext-log li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.5;color:var(--x-text)}
+.xext-log .n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:3px;background:var(--x-green);color:var(--x-ink);font-family:var(--mono);font-size:12px;font-weight:700}
+
+/* ============================================================ agent debrief */
+.xext-pips{display:inline-flex;gap:6px}
+.xext-pips i{width:10px;height:10px;border-radius:50%;background:var(--x-line)}
+.xext-pips i[data-state="live"]{background:var(--x-amber);box-shadow:0 0 8px rgba(232,163,61,.55)}
+.xext-pips i[data-state="done"]{background:var(--x-green);box-shadow:0 0 8px rgba(62,207,142,.5)}
+.xext-card{background:var(--x-panel);border:1px solid var(--x-line);border-radius:4px;padding:16px 18px}
+.xext-skill{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--xa);margin-bottom:6px}
+.xext-qtext{margin:0;font-size:16px;line-height:1.6}
+.xext-evidence{display:block;margin-top:10px;font-size:14.5px;color:var(--x-text2)}
+.xext-opt[data-mono]{overflow-wrap:anywhere}
+
+/* ============================================================ done */
+.xext-donecard{position:relative;background:var(--sf-card);color:var(--sf-ink);border-radius:3px;padding:24px 26px 26px;box-shadow:0 2px 0 rgba(0,0,0,.55)}
+.xext-donecard .xext-h1{color:var(--sf-ink);font-size:clamp(22px,3.6vw,30px);margin-bottom:12px;padding-right:150px}
+.xext-stamp{position:absolute;top:18px;right:20px;transform:rotate(-4deg);border:3px solid #1f7a53;color:#1f7a53;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:3px;opacity:.92}
+.xext-proved{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.xext-proved li{display:flex;gap:10px;font-size:15px;line-height:1.55}
+.xext-proved li span{color:#1f7a53;font-weight:700}
+.xext-saving{color:var(--x-text3)}
+.xext-saved{color:var(--x-green)}
+
+/* ============================================================ lock while WREN talks */
+.xext-lock{position:fixed;inset:0;z-index:50;cursor:not-allowed;background:transparent}
+.xext-lock-pill{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(8,14,26,.92);
+  border:1px solid rgba(52,225,255,.35);border-radius:999px;padding:9px 18px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:#34E1FF;white-space:nowrap}
+
+/* ============================================================ phone */
+@media (max-width:640px){
+  .xext-hud-row{padding:9px 12px}
+  .xext-hud-name .dim{display:none}
+  .xext-segs{padding:0 12px 9px}
+  .xext-seg small{display:none}
+  .xext-body{padding:22px 14px 90px}
+  .xext-stage,.xext-brief,.xext-done{gap:15px}
+  .xext-plan li{flex-direction:column;gap:2px}
+  .xext-plan .n{flex:none}
+  .xext-quad{min-height:58px;font-size:13px;padding:10px 8px}
+  .xext-opt{font-size:13.5px;padding:12px 13px}
+  .xext-addr{padding:16px 14px}
+  .xext-mail .tag{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
+  .xext-donecard{padding:20px 18px 22px}
+  .xext-donecard .xext-h1{padding-right:0;margin-top:40px}
+  .xext-row-end{flex-direction:column;align-items:stretch}
+  .xext-go,.xext-ghost{width:100%;text-align:center}
+  .xext-row .xext-go{width:100%}
+}
+
+/* ============================================================ end-of-case choice (inside the case's rewards screen) */
+.xoff{margin-top:26px;text-align:left;font-family:var(--x-body,var(--font-inter),system-ui,sans-serif)}
+.xoff-k{font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#8FA0B2;text-align:center}
+.xoff-h{margin:6px 0 14px;font-size:22px;font-weight:800;color:#E6EDF3;text-align:center}
+.xoff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.xoff-card{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:#E6EDF3;background:#122036;border:1.5px solid #33506B;border-radius:8px;padding:16px 18px;cursor:pointer;transition:border-color .14s,filter .14s}
+.xoff-card:hover{filter:brightness(1.08)}
+.xoff-card[data-kind="next"]{border-color:rgba(232,163,61,.75)}
+.xoff-card[data-kind="ext"]{border-style:dashed;border-color:rgba(52,225,255,.65);background:rgba(52,225,255,.05)}
+.xoff-tag{font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#E8A33D}
+.xoff-card[data-kind="ext"] .xoff-tag{color:#34E1FF}
+.xoff-card[data-kind="ext"][data-done] .xoff-tag{color:#3ECF8E}
+.xoff-t{font-size:17px;font-weight:800;line-height:1.25}
+.xoff-d{font-size:13.5px;line-height:1.55;color:#8FA0B2}
+.xoff-go{margin-top:auto;padding-top:6px;font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#E8A33D}
+.xoff-card[data-kind="ext"] .xoff-go{color:#34E1FF}
+.xoff-back{display:block;margin:16px auto 0;font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#34E1FF;background:transparent;border:1px solid rgba(52,225,255,.55);border-radius:4px;padding:11px 20px;cursor:pointer}
+
+/* ============================================================ the case board's extension clip */
+/* A closed case with an extension: the card and a dashed clip under it, one
+ * grid cell. The card is its own button (open the case again); the clip is
+ * a second button (open the extension). */
+.ch6 .xcx-wrap{display:flex;flex-direction:column;min-width:0}
+.ch6 .xcx-wrap > .ch6-card{flex:1 1 auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.ch6 .xcx{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;width:100%;min-height:40px;text-align:left;cursor:pointer;
+  padding:8px 12px 9px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);border-top:1px dashed color-mix(in srgb,var(--c) 60%,transparent);
+  border-radius:0 0 var(--cr) var(--cr);background:color-mix(in srgb,var(--c) 8%,var(--card));
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c);transition:background .2s}
+.ch6 .xcx:hover{background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.ch6 .xcx .pl{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;border:1px solid currentColor;font-size:11px;line-height:1}
+.ch6 .xcx .t{flex-basis:100%;padding-left:22px;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:10.5px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch6 .xcx[data-ext="done"]{color:var(--green);border-top-color:color-mix(in srgb,var(--green) 55%,transparent);background:color-mix(in srgb,var(--green) 7%,var(--card))}
+@media (max-width:640px){.ch6 .xcx{min-height:46px}}

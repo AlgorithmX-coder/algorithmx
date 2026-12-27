@@ -8,6 +8,7 @@ vi.mock("next/font/google", () => {
 import { ExtensionsNote, TeacherPackPanel, extensionNames } from "./TeacherPacks";
 import { EXTENSIONS as OPS } from "@/app/operators/range/extensions";
 import { EXTENSIONS as PRO } from "@/app/pro/extensions";
+import { CASE01_EXTENSION } from "@/app/explorers/extensions/case01";
 
 describe("class page: teacher packs and extensions", () => {
   it("lists the packs that exist for a teacher-led course, each with a way in", () => {
@@ -34,6 +35,7 @@ describe("class page: teacher packs and extensions", () => {
     expect(extensionNames("cyberstart")[0]).toBe(`Module 1: ${OPS[1].title}`);
     expect(extensionNames("cyberstart-pro")).toHaveLength(PRO.size);
     expect(extensionNames("cyberstart-pro")[0]).toBe(`Module 1: ${PRO.get(1)!.title}`);
+    expect(extensionNames("cyberexplorers")[0]).toBe(`Case 001: ${CASE01_EXTENSION.title}`);
     expect(extensionNames("cyber-heroes")).toEqual([]);
   });
 
@@ -45,6 +47,9 @@ describe("class page: teacher packs and extensions", () => {
     const pro = renderToStaticMarkup(<ExtensionsNote courseSlug="cyberstart-pro" people="young people" />);
     expect(pro).toContain("Young people are offered it");
     expect(pro).toContain("never counts towards their certificate");
-    expect(renderToStaticMarkup(<ExtensionsNote courseSlug="cyberexplorers" people="pupils" />)).toBe("");
+    const explorers = renderToStaticMarkup(<ExtensionsNote courseSlug="cyberexplorers" people="pupils" />);
+    expect(explorers).toContain(`Case 001: ${CASE01_EXTENSION.title}`);
+    expect(explorers).toContain("Pupils are offered it when they close the case.");
+    expect(explorers).toContain("never counts towards their rank");
   });
 });

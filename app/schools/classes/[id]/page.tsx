@@ -428,7 +428,7 @@ export default async function ClassPage({
                         ? "none yet · optional"
                         : p.extensions.map((m) => (
                             <span key={m} className="x">
-                              <i aria-hidden="true">✓</i>Module {m} extension
+                              <i aria-hidden="true">✓</i>{klass.extensionLabels?.[m] ?? `Module ${m}`} extension
                             </span>
                           ))}
                     </small>

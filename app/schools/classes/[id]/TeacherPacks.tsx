@@ -3,6 +3,7 @@ import { SP_GO } from "@/app/components/school-portal/PortalShell";
 import { packCourseFor, packHref, packsFor } from "@/app/lib/teacherPacks";
 import { EXTENSIONS as OPS_EXTENSIONS } from "@/app/operators/range/extensions";
 import { EXTENSIONS as PRO_EXTENSIONS } from "@/app/pro/extensions";
+import { EXTENSION_CASES as EXPLORERS_EXTENSION_CASES, caseLabel, extensionForCase } from "@/app/explorers/extensions";
 import "../../packs/packs.css";
 
 /**
@@ -39,7 +40,7 @@ export function TeacherPackPanel({ courseSlug }: { courseSlug: string }) {
   );
 }
 
-/** The module Extensions that exist for a Cyber Ops or Cyber Pro class, by name. */
+/** The Extensions that exist for a Cyber Ops, Cyber Pro or Cyber Explorers class, by name. */
 export function extensionNames(courseSlug: string): string[] {
   if (courseSlug === "cyberstart") {
     return Object.keys(OPS_EXTENSIONS)
@@ -49,6 +50,9 @@ export function extensionNames(courseSlug: string): string[] {
   }
   if (courseSlug === "cyberstart-pro") {
     return [...PRO_EXTENSIONS.values()].sort((a, b) => a.module - b.module).map((e) => `Module ${e.module}: ${e.title}`);
+  }
+  if (courseSlug === "cyberexplorers") {
+    return EXPLORERS_EXTENSION_CASES.map((n) => `${caseLabel(n)}: ${extensionForCase(n)?.title ?? ""}`);
   }
   return [];
 }
@@ -63,7 +67,7 @@ export function ExtensionsNote({ courseSlug, people }: { courseSlug: string; peo
       <b>{names.length === 1 ? "Extension" : "Extensions"}</b>
       <span className="names">{names.join(" · ")}</span>
       <span className="why">
-        {people.charAt(0).toUpperCase() + people.slice(1)} are offered it when they finish the module. It is
+        {people.charAt(0).toUpperCase() + people.slice(1)} are offered it when they {courseSlug === "cyberexplorers" ? "close the case" : "finish the module"}. It is
         optional, and it never counts towards {counts}.
       </span>
     </p>

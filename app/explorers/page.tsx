@@ -106,6 +106,11 @@ import { mission17 } from "./missions/mission17";
 import { mission18 } from "./missions/mission18";
 import { mission19 } from "./missions/mission19";
 import { mission20 } from "./missions/mission20";
+import ExtensionRuntime from "./extensions/ExtensionRuntime";
+import { caseLabel, extensionForCase, extensionFullTitle, extensionUnit } from "./extensions";
+import { isExtSnapFor, type ExtSnap } from "./extensions/logic";
+import { loadExplorersExtensions } from "@/app/lib/explorersExtension.actions";
+import "./extensions/extension.css";
 
 const CASES: MissionManifest[] = [
   mission01, mission02, mission03, mission04, mission05,
@@ -281,6 +286,18 @@ export default function ExplorersPage() {
   // runtime — every one of the 20 cases gets this, not just block openers
   // (owner: "every single mission I start, I should see that screen").
   const [showMissionBrief, setShowMissionBrief] = useState(false);
+  // The optional extension on screen (its case number), and the extensions
+  // this learner has finished (from the account). An extension never counts:
+  // it is not a case, so it touches no status, XP, rank or progress here.
+  const [activeExt, setActiveExt] = useState<number | null>(null);
+  const [extDone, setExtDone] = useState<Set<number>>(() => new Set());
+  useEffect(() => {
+    let alive = true;
+    loadExplorersExtensions()
+      .then((done) => { if (alive && done) setExtDone(new Set(done)); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
   // Tester unlock, DEVELOPMENT BUILDS ONLY. Visit ?qa=1 once to persist it
   // (this browser only): it unlocks every case on the map, the end-of-case
   // shortcuts (engine/arrowAdvance.tsx) and the Zero File reset; ?qa=0 clears
@@ -311,6 +328,7 @@ export default function ExplorersPage() {
   const firstIdOfBlock = useCallback((block: number) => CASES.find((m) => m.block === block)?.id, []);
   // Open a case, briefing the block first if this is the block's opening case.
   const openCase = useCallback((m: MissionManifest) => {
+    setActiveExt(null);
     setActive(m);
     setShowBrief(!!BLOCK_INTROS[m.block] && firstIdOfBlock(m.block) === m.id);
     setShowMissionBrief(!!MISSION_INTROS[m.id]);
@@ -414,6 +432,12 @@ export default function ExplorersPage() {
     const p = new URLSearchParams(window.location.search);
     const c = p.get("case");
     if (!c) return;
+    // &at=ext opens that case's optional extension.
+    if (p.get("at") === "ext" && extensionForCase(Number(c))) {
+      setActive(null);
+      setActiveExt(Number(c));
+      return;
+    }
     const found = CASES.find((m) => m.id === `explorers-m${c.padStart(2, "0")}`);
     if (found) {
       const at = p.get("at");
@@ -561,11 +585,23 @@ export default function ExplorersPage() {
         </>
       );
     }
+    // A case with an optional extension offers it at case close, beside
+    // moving on (owner ruling: one extension per case, offered as a choice).
+    const ext = extensionForCase(caseNumberOf(active.id));
+    const extension = ext
+      ? {
+          ext,
+          done: extDone.has(ext.caseNo),
+          nextCase: hasNext ? `${caseLabel(ext.caseNo + 1)} · ${CASES[activeIdx + 1].title}` : undefined,
+          onOpen: () => { refreshStatus(); setActive(null); setActiveExt(ext.caseNo); },
+        }
+      : undefined;
     return (
       <MissionRuntime
         key={active.id}
         manifest={active}
         save={missionSave}
+        extension={extension}
         devStartBeat={active.id === devBossId ? (devAt === "test" ? "catch" : "incident") : undefined}
         autostart={!!missionIntro}
         onExit={() => {
@@ -583,6 +619,41 @@ export default function ExplorersPage() {
       />
     );
   };
+
+  // The optional extension: saved and resumed like a case (its own saved
+  // place, explorers-mNN-ext), but it is not a case, so the board's status,
+  // XP and rank never see it.
+  const ext = activeExt !== null ? extensionForCase(activeExt) : undefined;
+  if (ext && !active) {
+    const extIdx = ext.caseNo - 1;
+    const manifest = CASES[extIdx];
+    const next = CASES[extIdx + 1];
+    return (
+      <CaseResumeGate<ExtSnap>
+        key={extensionUnit(ext.caseNo)}
+        caseId={extensionUnit(ext.caseNo)}
+        caseNumber={`${caseLabel(ext.caseNo).toUpperCase()} EXTENSION`}
+        title={ext.title}
+        accent={MISSION_INTROS[manifest.id]?.theme.accent ?? AMBER}
+        again="Start this extension again"
+        isValid={isExtSnapFor(ext)}
+      >
+        {(mode, save) => (
+          <ExtensionRuntime
+            key={extensionUnit(ext.caseNo)}
+            ext={ext}
+            manifest={manifest}
+            save={save}
+            mode={mode}
+            onExit={() => { refreshStatus(); setActiveExt(null); }}
+            onNextCase={next ? () => { refreshStatus(); openCase(next); } : undefined}
+            nextCaseLabel={next ? `${caseLabel(ext.caseNo + 1)} · ${next.title}` : undefined}
+            onFinished={(n) => setExtDone((s) => new Set(s).add(n))}
+          />
+        )}
+      </CaseResumeGate>
+    );
+  }
 
   if (active) {
     const scriptCase = PHONE_CASES[active.id] ?? CONSOLE_CASES[active.id] ?? WAR_CASES[active.id];
@@ -791,7 +862,10 @@ export default function ExplorersPage() {
                     const active = !isClosed && !locked;
                     // every case carries its own canonical accent (missionIntroData.ts)
                     const caseAccent = MISSION_INTROS[m.id]?.theme.accent ?? b.color;
-                    return (
+                    // A closed case with an optional extension carries a clip
+                    // under its card that opens the extension.
+                    const cardExt = isClosed ? extensionForCase(caseNumberOf(m.id)) : undefined;
+                    const card = (
                       <button
                         key={m.id}
                         type="button"
@@ -840,6 +914,27 @@ export default function ExplorersPage() {
                           <div className="ch6-cvil">Villain: {m.actor.codename}</div>
                         </div>
                       </button>
+                    );
+                    if (!cardExt) return card;
+                    const extFinished = extDone.has(cardExt.caseNo);
+                    return (
+                      <div key={m.id} className="xcx-wrap" style={{ "--c": caseAccent } as CSSVars}>
+                        {card}
+                        <button
+                          type="button"
+                          className="xcx"
+                          data-ext={extFinished ? "done" : "open"}
+                          onClick={() => setActiveExt(cardExt.caseNo)}
+                          aria-label={`${extensionFullTitle(cardExt)}. Optional.${extFinished ? " Done." : ""}`}
+                        >
+                          {extFinished ? (
+                            <><span className="pl" aria-hidden="true">{"✓"}</span>Extension done</>
+                          ) : (
+                            <><span className="pl" aria-hidden="true">+</span>Extension · optional</>
+                          )}
+                          <span className="t">{cardExt.title}</span>
+                        </button>
+                      </div>
                     );
                   })}
                 </div>

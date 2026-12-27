@@ -36,7 +36,7 @@ const logPath = logIdx >= 0 ? process.argv[logIdx + 1] : null;
 // typical pitch and pace, so neighbouring lines sound like one delivery.
 const takesIdx = process.argv.indexOf("--takes");
 const TAKES = takesIdx >= 0 ? Math.max(1, Number(process.argv[takesIdx + 1])) : 1;
-const missionArg = process.argv.slice(2).find((a, i, all) => /^\d+$/.test(a) && !["--log", "--takes", "--skip"].includes(all[i - 1]));
+const missionArg = process.argv.slice(2).find((a, i, all) => /^\d+(?:ext)?$/.test(a) && !["--log", "--takes", "--skip"].includes(all[i - 1]));
 if (!missionArg) {
   console.error("usage: node scripts/generate-explorers-wren-mission.mjs <NN> [--only <path>] [--dry]");
   process.exit(2);

@@ -1,0 +1,39 @@
+/* Registry of BUILT Cyber Explorers extensions, keyed by case number.
+ *
+ * Pure data (no React), so the case board, the end-of-case choice, the
+ * finish action and the staff class view all read the same list. To add a
+ * case's extension: write caseNN.ts (see types.ts and case01.ts) and add one
+ * line below. content.test.ts then checks its shape. Nothing else changes. */
+
+import type { ExplorersExtension } from "./types";
+import { CASE01_EXTENSION } from "./case01";
+
+export const EXPLORERS_EXTENSIONS: Record<number, ExplorersExtension> = {
+  1: CASE01_EXTENSION,
+};
+
+export function extensionForCase(caseNo: number): ExplorersExtension | null {
+  return Number.isInteger(caseNo) ? EXPLORERS_EXTENSIONS[caseNo] ?? null : null;
+}
+
+/** The case numbers that have an extension, lowest first. */
+export const EXTENSION_CASES: number[] = Object.keys(EXPLORERS_EXTENSIONS)
+  .map(Number)
+  .sort((a, b) => a - b);
+
+/** "Case 001", as the case board and staff views write a case. */
+export function caseLabel(caseNo: number): string {
+  return `Case ${String(caseNo).padStart(3, "0")}`;
+}
+
+/** "Case 001 Extension: The Copycat". */
+export function extensionFullTitle(ext: ExplorersExtension): string {
+  return `${caseLabel(ext.caseNo)} Extension: ${ext.title}`;
+}
+
+/** The ResumePoint unit an extension's place is saved under (course
+ *  "explorers"). Not a case id, so the case board never takes it for a case
+ *  in progress, and the content stamps never restart a case because of it. */
+export function extensionUnit(caseNo: number): string {
+  return `explorers-m${String(caseNo).padStart(2, "0")}-ext`;
+}
