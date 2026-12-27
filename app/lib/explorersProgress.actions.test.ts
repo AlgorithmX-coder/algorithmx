@@ -32,6 +32,7 @@ vi.mock("@/app/lib/prisma", () => ({
 }));
 
 import { importExplorersFinishes, loadExplorersProgress, saveExplorersProgress } from "./explorersProgress.actions";
+import { recordExplorersExtensionDone } from "./explorersExtensions";
 
 describe("Explorers progress on the account", () => {
   beforeEach(() => {
@@ -119,6 +120,17 @@ describe("Explorers progress on the account", () => {
     expect(Object.keys(p.byCase).sort()).toEqual(["1", "2"]);
     // carrying older finishes over is not learning done now
     expect(m.recordDay).not.toHaveBeenCalled();
+  });
+
+  it("a finished extension is never a closed case: no case, no XP, no rank", async () => {
+    await saveExplorersProgress(1, { completed: true, xp: 300 });
+    await recordExplorersExtensionDone("family-1", 1, "");
+    const p = await loadExplorersProgress();
+    expect(Object.keys(p.byCase)).toEqual(["1"]);
+    expect(p.totalXp).toBe(300);
+    // and an account that closed Case 001 before extensions existed still
+    // reads it as closed, so the board and case close offer the extension
+    expect(p.byCase[1]?.completed).toBe(true);
   });
 
   it("never throws: a database failure reports not saved", async () => {

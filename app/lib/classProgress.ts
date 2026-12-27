@@ -7,6 +7,8 @@ import { extensionsDoneByPupil } from "@/app/lib/opsExtensions";
 import { EXTENSION_MODULES } from "@/app/operators/range/extensions";
 import { extensionsDoneByUser } from "@/app/lib/proExtensions";
 import { EXTENSIONS as PRO_EXTENSIONS } from "@/app/pro/extensions";
+import { explorersExtensionsByPupil } from "@/app/lib/explorersExtensions";
+import { EXTENSION_CASES as EXPLORERS_EXTENSION_CASES, caseLabel } from "@/app/explorers/extensions";
 
 /**
  * How a class is getting on.
@@ -36,6 +38,8 @@ const PRO_SLUG = "cyberstart-pro";
 /* Cyber Ops ("cyberstart" for historical reasons), the course with optional
    Extensions. */
 const OPS_SLUG = "cyberstart";
+/* Cyber Explorers, whose optional Extensions follow a CASE, not a module. */
+const EXPLORERS_SLUG = "cyberexplorers";
 
 export type PupilState = "not_started" | "in_progress" | "done";
 
@@ -82,7 +86,8 @@ export interface PupilProgress {
    */
   pro?: { topics: number; modules: number; finished: boolean };
   /**
-   * Cyber Ops and Cyber Pro: the modules whose optional Extension this pupil
+   * Cyber Ops, Cyber Pro and Cyber Explorers: the modules (Explorers: cases)
+   * whose optional Extension this pupil
    * has finished, lowest first. Extensions are extra practice after a module
    * and never count towards the weeks, topics, rank, readiness or the
    * certificate, so they are shown beside those figures, never added to them.
@@ -109,6 +114,9 @@ export interface ClassProgress {
   /** Cyber Ops and Cyber Pro: the modules that have an Extension, so the
    *  screen can say who finished which. Empty for every other course. */
   extensionModules: number[];
+  /** How each of those is named to staff, where it is not "Module N"
+   *  (Cyber Explorers: "Case 001"). Absent means "Module N". */
+  extensionLabels?: Record<number, string>;
   pupils: PupilProgress[];
   /** Set once the year has been ended. The page goes read-only: an
    *  archived class is filtered out of both pupil sign-in gates, so its
@@ -185,6 +193,11 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
   const extByPupil = isOps
     ? await extensionsDoneByPupil(klass.pupils.map((p) => ({ childProfileId: p.id, userId: p.user.id })))
     : new Map<string, { unit: number; completedAt: Date }[]>();
+  /* Cyber Explorers' optional case Extensions, per pupil, the same way. */
+  const isExplorers = klass.product.slug === EXPLORERS_SLUG;
+  const explorersExtByPupil = isExplorers
+    ? await explorersExtensionsByPupil(klass.pupils.map((p) => ({ childProfileId: p.id, userId: p.user.id })))
+    : new Map<string, number[]>();
 
   const ids = klass.pupils.map((p) => p.id);
   const rows = ids.length
@@ -249,6 +262,7 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
         ? { pro: { topics: minePro?.topics ?? 0, modules: minePro?.modules.size ?? 0, finished: minePro ? isProCourseFinished(minePro.ids) : false }, extensions: extByUser.get(p.user.id) ?? [] }
         : {}),
       ...(isOps ? { extensions: (extByPupil.get(p.id) ?? []).map((e) => e.unit) } : {}),
+      ...(isExplorers ? { extensions: explorersExtByPupil.get(p.id) ?? [] } : {}),
     };
   });
 
@@ -282,7 +296,8 @@ export async function getClassProgress(scope: ClassScope, classId: string): Prom
     courseSlug: klass.product.slug,
     weeksCount,
     tracksWeeks: !isPro,
-    extensionModules: isOps ? [...EXTENSION_MODULES] : isPro ? [...PRO_EXTENSIONS.keys()].sort((a, b) => a - b) : [],
+    extensionModules: isOps ? [...EXTENSION_MODULES] : isPro ? [...PRO_EXTENSIONS.keys()].sort((a, b) => a - b) : isExplorers ? [...EXPLORERS_EXTENSION_CASES] : [],
+    ...(isExplorers ? { extensionLabels: Object.fromEntries(EXPLORERS_EXTENSION_CASES.map((n) => [n, caseLabel(n)])) } : {}),
     pupils,
     notStarted: pupils.filter((p) => !started(p)).length,
     inProgress: pupils.filter((p) => started(p) && !finishedAll(p)).length,

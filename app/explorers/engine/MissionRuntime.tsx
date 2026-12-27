@@ -22,6 +22,8 @@ import { useArrowAdvance, useSkipToComplete, SkipButton, QaOnly, BackButton } fr
 import { playBGM, stopBGM } from "@/app/lib/sounds";
 import { saveFinishedCase } from "./caseProgress";
 import { ExplorersCertificateLink } from "./closingCeremony";
+import CaseFinishChoice from "../extensions/CaseFinishChoice";
+import type { ExplorersExtension } from "../extensions/types";
 
 // Arm narration BEFORE the browser paints, so a narrated screen shows up with the
 // WREN speaking-lock already in place — no one-frame gap where a fast tap slips
@@ -300,7 +302,12 @@ function MissionMap({ manifest, pos, stampNew }: { manifest: MissionManifest; po
 
 /* ============================================================== runtime */
 
-export default function MissionRuntime({ manifest, save, devStartBeat, onExit, onNextCase, autostart }: { manifest: MissionManifest; save: CaseSave<MissionSnap>; devStartBeat?: BeatPos["beat"]; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
+/** A closed case with an optional extension: the rewards screen offers the
+ *  choice of moving on or trying it (app/explorers/extensions). It changes
+ *  nothing about the case itself. */
+export type CaseExtensionOffer = { ext: ExplorersExtension; done: boolean; nextCase?: string; onOpen: () => void };
+
+export default function MissionRuntime({ manifest, save, devStartBeat, onExit, onNextCase, autostart, extension }: { manifest: MissionManifest; save: CaseSave<MissionSnap>; devStartBeat?: BeatPos["beat"]; onExit?: () => void; onNextCase?: () => void; autostart?: boolean; extension?: CaseExtensionOffer }) {
   useArrowAdvance(); // ArrowRight: fast-forward through narration for UAT
   // Fast test mode (?fast=1): reuse the reduced-motion path to skip the narrator
   // wait / anti-skip so the owner can click through quickly. Real users never set
@@ -656,7 +663,7 @@ export default function MissionRuntime({ manifest, save, devStartBeat, onExit, o
               <CatchThemStage def={manifest.catchThem} actor={manifest.actor.codename} reduced={reduced} audio={audio} emit={emit} onPass={advance} onResit={restart} voiceOn={voiceOn} init={initSub?.test} onSub={onSub} />
             )}
             {pos.beat === "debrief" && <ReportScene manifest={manifest} reduced={reduced} onNext={advance} />}
-            {pos.beat === "closed" && <RewardsScene manifest={manifest} reduced={reduced} audio={audio} emit={emit} xp={xp} onExit={onExit} onNextCase={onNextCase} />}
+            {pos.beat === "closed" && <RewardsScene manifest={manifest} reduced={reduced} audio={audio} emit={emit} xp={xp} onExit={onExit} onNextCase={onNextCase} extension={extension} />}
           </div>
         )}
       </div>
@@ -1883,7 +1890,7 @@ function ReportScene({ manifest, reduced, onNext }: { manifest: MissionManifest;
 
 /* ------------------------------------------------------------- rewards */
 
-function RewardsScene({ manifest, reduced, audio, emit, xp, onExit, onNextCase }: { manifest: MissionManifest; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; xp: number; onExit?: () => void; onNextCase?: () => void }) {
+function RewardsScene({ manifest, reduced, audio, emit, xp, onExit, onNextCase, extension }: { manifest: MissionManifest; reduced: boolean; audio: ReturnType<typeof useSignalAudio>; emit: (e: AwardEvent) => void; xp: number; onExit?: () => void; onNextCase?: () => void; extension?: CaseExtensionOffer }) {
   const [stamped, setStamped] = useState(false);
   useEffect(() => {
     emit({ type: "CASE_CLOSED", sourceKey: manifest.id });
@@ -1976,6 +1983,11 @@ function RewardsScene({ manifest, reduced, audio, emit, xp, onExit, onNextCase }
             That&rsquo;s the mission, Agent. ARC out.
           </p>
           <ExplorersCertificateLink accent={T.clearanceBrass} font={MONO} />
+          {/* A case with an extension offers the choice: move on, or solidify
+              everything you've learnt (app/explorers/extensions). */}
+          {extension ? (
+            <CaseFinishChoice ext={extension.ext} done={extension.done} nextCase={extension.nextCase} onNextCase={onNextCase} onExtension={extension.onOpen} onExit={onExit} />
+          ) : (
           <div style={{ marginTop: 26, display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
             {onNextCase && (
               <button onClick={onNextCase} style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, letterSpacing: "0.06em", color: T.inkBlack, background: T.actionAmber, border: "none", borderRadius: 4, padding: "12px 24px", cursor: "pointer", boxShadow: `0 0 24px ${T.actionAmber}55` }}>
@@ -1988,6 +2000,7 @@ function RewardsScene({ manifest, reduced, audio, emit, xp, onExit, onNextCase }
               </button>
             )}
           </div>
+          )}
         </div>
       )}
     </section>

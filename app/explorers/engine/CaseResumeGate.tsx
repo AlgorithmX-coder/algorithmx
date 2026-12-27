@@ -61,6 +61,7 @@ export default function CaseResumeGate<S>({
   isValid,
   legacy,
   dropLegacy,
+  again = "Start this case again",
   children,
 }: {
   caseId: string;
@@ -73,6 +74,8 @@ export default function CaseResumeGate<S>({
   isValid: (state: unknown) => state is S;
   legacy?: () => ResumeSnapshot<S> | null;
   dropLegacy?: () => void;
+  /** The start-again button ("Start this extension again" for an extension). */
+  again?: string;
   children: (mode: GateMode, save: CaseSave<S>) => ReactNode;
 }) {
   const rp = useResumePoint<S>("explorers", caseId, { enabled: !disabled, legacy, dropLegacy });
@@ -150,7 +153,7 @@ export default function CaseResumeGate<S>({
               Carry on where you left off
             </button>
             <button type="button" className="xres-again" onClick={startAgain} disabled={loading}>
-              Start this case again
+              {again}
             </button>
           </div>
         </div>

@@ -156,11 +156,18 @@ if (typeof window !== "undefined") {
   window.addEventListener("keydown", onFirstGesture, true);
 }
 
+/** Which line is current. A play() that was replaced before it started
+ *  (a newer line, or React running an effect twice in development) rejects
+ *  late; that stale rejection must not unlock the screen or clear the timer
+ *  of the line that replaced it, or the next tap cuts her off mid-sentence. */
+let playToken = 0;
+
 export function playWren(url: string, enabled: boolean, onEnded?: () => void) {
   if (typeof window === "undefined" || !enabled) return;
   const el = getWrenEl();
   if (!el) { setSpeaking(false); return; }
   pendingFirst = null; // a newer line supersedes any blocked opening line
+  const token = ++playToken;
   try {
     el.pause();
     clearSafety();
@@ -187,6 +194,7 @@ export function playWren(url: string, enabled: boolean, onEnded?: () => void) {
     };
     safetyTimer = setTimeout(done, 60000);
     void el.play().catch(() => {
+      if (token !== playToken) return; // replaced before it started: not this line's to unlock
       done(); // autoplay blocked -> don't lock
       // Blocked before the first gesture: remember this line so the priming tap
       // can replay it, and the opening line is never lost.
@@ -198,6 +206,7 @@ export function playWren(url: string, enabled: boolean, onEnded?: () => void) {
 }
 
 export function stopWren() {
+  playToken++; // a play() still starting is now stale: stopping already unlocked
   try {
     wrenEl?.pause();
   } catch {}
