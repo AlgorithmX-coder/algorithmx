@@ -12,8 +12,10 @@ import IndividualsTable from "./IndividualsTable";
  * ../admin.css. */
 export const dynamic = "force-dynamic";
 
-export default async function AdminIndividualsPage() {
+export default async function AdminIndividualsPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   if (!(await staffPage())) return null;
+  /* Set by the Delete account button on a person's page after it succeeds. */
+  const deleted = (await searchParams).deleted === "1";
   const rows = await listIndividuals();
   const t = platformIndividualTotals(rows);
   /* Counted from the rows already loaded for the table, not a new query. */
@@ -38,6 +40,7 @@ export default async function AdminIndividualsPage() {
         </p>
       </header>
 
+      {deleted && <p className="ad-made" role="status">The account has been deleted.</p>}
       <IndividualsTable rows={rows} />
     </div>
   );

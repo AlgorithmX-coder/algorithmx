@@ -8,6 +8,9 @@ import { courseColor } from "../../courseColors";
 import { displayCourseName } from "../../courseNames";
 import { Fresh, Kpis, initialOf } from "../../bits";
 import RevokeEntitlementButton from "./RevokeEntitlementButton";
+import DeleteIndividualButton from "./DeleteIndividualButton";
+import { auth } from "@/app/lib/auth";
+import { individualDeleteRefusal } from "@/app/lib/individualDelete";
 
 /* /admin/individuals/[id]: one person - their courses, how they got
  * each one, and any family children on their account. Styling in
@@ -21,6 +24,8 @@ export default async function AdminIndividualPage({ params }: { params: Promise<
   const { id } = await params;
   const person = await getIndividual(id);
   if (!person) notFound();
+  const session = await auth();
+  const refusal = await individualDeleteRefusal(person.id, session?.user?.id ?? "");
 
   const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
@@ -95,6 +100,16 @@ export default async function AdminIndividualPage({ params }: { params: Promise<
           </table>
         </section>
       )}
+
+      {/* Last on the page, away from the everyday Revoke buttons. Only a
+          free individual can be deleted here; anyone else sees the reason
+          in place of the confirm box. See DeleteIndividualButton. */}
+      <section className="ad-card ad-danger-zone" aria-labelledby="ad-danger-zone-h">
+        <h2 className="ad-h2" id="ad-danger-zone-h">Danger zone</h2>
+        <h3 className="ad-danger-title">Delete this account</h3>
+        <p className="ad-note">Removes the account and everything in it: courses, progress and any child profiles. This cannot be undone.</p>
+        <DeleteIndividualButton userId={person.id} email={person.email} refusal={refusal} />
+      </section>
     </div>
   );
 }
