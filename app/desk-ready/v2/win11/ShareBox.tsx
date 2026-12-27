@@ -165,8 +165,12 @@ function Floating({ children }: { children: ReactNode }) {
     const f = float.current;
     const anchor = m?.previousElementSibling as HTMLElement | null | undefined;
     const box = m?.closest<HTMLElement>(".sh-box");
-    if (!layer || !f || !anchor || !box) return;
+    const host = m?.parentElement;
+    if (!layer || !f || !anchor || !box || !host) return;
     const place = () => {
+      /* the size and type it had inside its old container, so it looks the same */
+      f.style.fontSize = getComputedStyle(host).fontSize;
+      f.style.maxWidth = `${host.clientWidth}px`;
       const lr = layer.getBoundingClientRect();
       const k = lr.width / (layer.offsetWidth || 1) || 1;
       const a = anchor.getBoundingClientRect();

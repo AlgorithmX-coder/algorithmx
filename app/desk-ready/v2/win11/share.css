@@ -274,6 +274,10 @@
   position: absolute;
   left: 0;
   top: 0;
+  /* as wide as it was inside the box: its content, up to its old container's
+   * width (max-width, set in ShareBox.tsx), never narrower than the longest word */
+  width: max-content;
+  min-width: min-content;
   pointer-events: auto;
   visibility: hidden;
 }
