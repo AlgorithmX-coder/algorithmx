@@ -267,6 +267,15 @@ const WEEK_CONTENT_DIR = "app/lesson/weekContent";
 const weekFiles = (await readdir(WEEK_CONTENT_DIR))
   .filter((f) => /^week\d+\.ts$/.test(f))
   .sort();
+// Week extensions ("Power-Ups", app/lesson/extensions/weekN.ts) are scanned the
+// same way, under the source label "extensions/weekN.ts", so a new extension is
+// recorded with no script edit. Their own label keeps them clear of every
+// week-specific scope below (those compare against a bare "weekN.ts").
+const EXT_CONTENT_DIR = "app/lesson/extensions";
+const extFiles = (await readdir(EXT_CONTENT_DIR).catch(() => []))
+  .filter((f) => /^week\d+\.ts$/.test(f))
+  .sort()
+  .map((f) => `extensions/${f}`);
 
 // Scans both the intro `narration:` blocks and the in-exercise
 // `coachLines:` blocks (teach-once first-action lines) so every spoken
@@ -396,8 +405,11 @@ blocks.push({ speaker: "adam", lines: ["Not quite."], source: "shared" });
   }
 }
 
-for (const fname of weekFiles) {
-  const src = await readFile(join(WEEK_CONTENT_DIR, fname), "utf8");
+for (const fname of [...weekFiles, ...extFiles]) {
+  const src = await readFile(
+    fname.startsWith("extensions/") ? join("app", "lesson", fname) : join(WEEK_CONTENT_DIR, fname),
+    "utf8",
+  );
   let fileBlocks = 0;
   let m;
   while ((m = blockRe.exec(src)) !== null) {
@@ -513,7 +525,8 @@ for (const fname of weekFiles) {
   // Weeks rebuilt to the Learn-Loop standard (boss trimmed to 5 / pass 4, wrong
   // panels + in-game read-alouds authored for Sarah). Append as weeks ship.
   const LEARN_LOOP_WEEKS = new Set(["week1.ts", "week2.ts", "week3.ts", "week4.ts", "week5.ts", "week6.ts", "week7.ts", "week8.ts", "week9.ts", "week10.ts", "week11.ts", "week12.ts", "week13.ts", "week14.ts", "week15.ts", "week16.ts", "week17.ts", "week18.ts", "week19.ts", "week20.ts"]);
-  const learnLoop = LEARN_LOOP_WEEKS.has(fname);
+  // Every extension is written to the Learn-Loop standard from the start.
+  const learnLoop = LEARN_LOOP_WEEKS.has(fname) || fname.startsWith("extensions/");
   let ba, bossQ = 0;
   while (learnLoop && (ba = bossAskRe.exec(src)) !== null) {
     const askText = ba[1].replace(/\\"/g, '"').replace(/\\\\/g, "\\").trim();
@@ -980,6 +993,18 @@ for (const fname of weekFiles) {
  * manifest, pointing at the clips they already have.
  */
 const ONLY_WEEK = (process.argv.find((a) => a.startsWith("--week=")) || "").split("=")[1];
+/* --ext=N records one week's extension and leaves everything else alone,
+ * exactly like --week=N (and for the same reason never drops a block). */
+const ONLY_EXT = (process.argv.find((a) => a.startsWith("--ext=")) || "").split("=")[1];
+if (ONLY_EXT && !ONLY_WEEK) {
+  const want = `extensions/week${ONLY_EXT}.ts`;
+  let selected = 0;
+  for (const b of blocks) {
+    b.skipRecord = b.source !== want;
+    if (!b.skipRecord) selected++;
+  }
+  console.log(`--ext=${ONLY_EXT}: recording ${selected} of ${blocks.length} blocks; the rest keep the clips they have`);
+}
 if (ONLY_WEEK) {
   const want = `week${ONLY_WEEK}.ts`;
   let selected = 0;

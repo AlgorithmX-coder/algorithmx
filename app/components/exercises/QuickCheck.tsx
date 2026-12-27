@@ -75,6 +75,13 @@ export interface QuickCheckProps {
    * beat shows the explanation + a "Got it!" button instead of auto-advancing.
    */
   teachNarration?: { speaker?: "adam" | "layla"; lines: string[] };
+  /**
+   * Show each choice's spoken `why` on screen as well: in place of the nudge
+   * on a wrong pick, and in place of the praise on the right one. The reason
+   * is then read as well as heard. Used by the extension reflections. Ignored
+   * in `order` mode.
+   */
+  showWhy?: boolean;
   onComplete: (score: number) => void;
   onCorrect?: () => void;
   onWrong?: () => void;
@@ -141,6 +148,7 @@ export default function QuickCheck({
   nudgeNext,
   speedMs = 5000,
   teachNarration,
+  showWhy = false,
   onComplete,
   onCorrect,
   onWrong,
@@ -231,7 +239,9 @@ export default function QuickCheck({
     const nudgeLine =
       mode === "order" && placed.length > 0
         ? `"${choices[placed.length - 1].text}" is done. What comes next?`
-        : nudge ?? defaultNudge(mode);
+        : showWhy && mode !== "order" && shuffledChoices[i].why
+          ? (shuffledChoices[i].why as string)
+          : nudge ?? defaultNudge(mode);
     setNudgeText(nudgeLine);
     onWrong?.();
     // Only an AUTHORED nudge is spoken as the fallback (the default nudges
@@ -594,7 +604,11 @@ export default function QuickCheck({
           color: solved ? "#7eff97" : "#ff9bcb",
         }}
       >
-        {solved ? praise ?? defaultPraise(mode) : nudgeText}
+        {solved
+          ? (showWhy && mode !== "order" ? choices.find((c) => c.isCorrect)?.why : undefined) ??
+            praise ??
+            defaultPraise(mode)
+          : nudgeText}
       </div>
 
       {/* Choices */}
@@ -713,7 +727,7 @@ export default function QuickCheck({
       </div>
 
       {/* shake keyframe key driver (force remount of the wrong chip animation) */}
-      <span key={wrongKey} style={{ display: "none" }} />
+      <span key={`qc-wrong-${wrongKey}`} style={{ display: "none" }} />
 
       {/* Teacher explanation on a CORRECT answer — Sarah says WHY it's right and
           why it helps, then the child taps on (no silent auto-advance). */}

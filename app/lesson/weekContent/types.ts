@@ -426,7 +426,12 @@ export type ScreenDef = (
        * answers within this screen.
        */
       type: "weakSorter";
-      reasons: { id: string; label: string; example: string }[];
+      /** `icon`: optional PixIcon emoji for a reason the shared set has no icon for. */
+      reasons: { id: string; label: string; example: string; icon?: string }[];
+      /** Intro copy overrides (defaults keep the W1 "final challenge" card). Never spoken. */
+      introTitle?: string;
+      introWelcome?: string;
+      introSubtitle?: string;
       items: {
         text: string;
         reasonId: string;
@@ -3550,6 +3555,9 @@ export type ScreenDef = (
       /** Visual skin: W18 forge (default) or W5 "stones" (the `digits` field
        *  is a word label, the code bar shows the chosen labels, "Path:" stat). */
       skin?: "forge" | "stones";
+      /** "stones" skin: the word before the chosen labels on the complete
+       *  card (default "Path"). Never spoken. */
+      builtLabel?: string;
       /** Emoji before the round prompt (default "🔨"). */
       promptIcon?: string;
       rounds: {

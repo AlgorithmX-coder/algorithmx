@@ -1,0 +1,42 @@
+import type { HeroesExtension } from "./types";
+import { WEEK_1_EXTENSION } from "./week1";
+
+/**
+ * Cyber Heroes week extensions ("Power-Ups"): one optional extension per
+ * week, offered when the week is finished. They never count towards stars,
+ * badges, stickers, unlocks or progress; finishing one only records
+ * "Week N extension done" (see app/lib/heroesExtensions.ts).
+ *
+ * Adding Week N: write app/lesson/extensions/weekN.ts (the shape is enforced
+ * by content.test.ts) and add one line here. The narration recorder and the
+ * spoken-verdict audit pick the new file up on their own.
+ */
+export const EXTENSIONS: Record<number, HeroesExtension> = {
+  1: WEEK_1_EXTENSION,
+};
+
+/** Weeks that have an extension, in order. */
+export const EXTENSION_WEEKS: number[] = Object.keys(EXTENSIONS)
+  .map(Number)
+  .sort((a, b) => a - b);
+
+export function extensionFor(week: number): HeroesExtension | null {
+  return EXTENSIONS[week] ?? null;
+}
+
+export function extensionHref(week: number): string {
+  return `/lesson/${week}/extension`;
+}
+
+/** Name for staff screens and reports, e.g. "Week 1: The Raccoon's Rematch". */
+export function extensionStaffName(week: number): string {
+  const ext = EXTENSIONS[week];
+  if (!ext) return `Week ${week}`;
+  const tail = ext.title.includes(":") ? ext.title.split(":").slice(1).join(":").trim() : ext.title;
+  return `Week ${week}: ${tail}`;
+}
+
+/** Resume unit for a week's extension (ResumePoint course "heroes"). */
+export function extensionResumeUnit(week: number): string {
+  return `ext-${week}`;
+}

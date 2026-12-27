@@ -36,7 +36,7 @@ describe("class page: teacher packs and extensions", () => {
     expect(extensionNames("cyberstart-pro")).toHaveLength(PRO.size);
     expect(extensionNames("cyberstart-pro")[0]).toBe(`Module 1: ${PRO.get(1)!.title}`);
     expect(extensionNames("cyberexplorers")[0]).toBe(`Case 001: ${CASE01_EXTENSION.title}`);
-    expect(extensionNames("cyber-heroes")).toEqual([]);
+    expect(extensionNames("cyber-heroes")).toEqual(["Week 1: The Raccoon's Rematch"]);
   });
 
   it("says once that an extension is optional and never counts", () => {
@@ -51,5 +51,14 @@ describe("class page: teacher packs and extensions", () => {
     expect(explorers).toContain(`Case 001: ${CASE01_EXTENSION.title}`);
     expect(explorers).toContain("Pupils are offered it when they close the case.");
     expect(explorers).toContain("never counts towards their rank");
+  });
+
+  it("says the Cyber Heroes extension comes after the week and never counts towards badges", () => {
+    const heroes = renderToStaticMarkup(<ExtensionsNote courseSlug="cyber-heroes" people="pupils" />);
+    expect(heroes).toContain("Week 1: The Raccoon&#x27;s Rematch");
+    expect(heroes).toContain("Pupils are offered it when they finish the week.");
+    expect(heroes).toContain("never counts towards their badges");
+    // The teacher pack panel stays on a Heroes class.
+    expect(renderToStaticMarkup(<TeacherPackPanel courseSlug="cyber-heroes" />)).toContain("Teacher pack");
   });
 });

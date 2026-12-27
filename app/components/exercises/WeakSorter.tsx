@@ -37,11 +37,14 @@ import GameButton from "@/app/components/lesson/GameButton";
 import ExerciseIntroBeat from "@/app/components/lesson/ExerciseBeats";
 import PixIcon from "@/app/components/lesson/PixIcon";
 import InfoNarration from "@/app/components/lesson/InfoNarration";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 
 export interface WeakReason {
   id: string;
   label: string;
   example: string;
+  /** Optional PixIcon emoji for this reason (defaults to the shared vocabulary below). */
+  icon?: string;
 }
 
 export interface WeakItem {
@@ -75,6 +78,10 @@ export interface WeakSorterProps {
   /** See CyberScanner.onHintReached. WeakSorter measures wrongOnCurrent
    * per item; the parent hook keeps the max across the whole screen. */
   onHintReached?: (tier: 1 | 2 | 3) => void;
+  /** Intro copy overrides (defaults keep the W1 "final challenge" card). */
+  introTitle?: string;
+  introWelcome?: string;
+  introSubtitle?: string;
 }
 
 const REASON_TINT: Record<number, { border: string; bg: string }> = {
@@ -103,7 +110,12 @@ export default function WeakSorter({
   onCorrect,
   onWrong,
   onHintReached,
+  introTitle = "Weakness Detective",
+  introWelcome = "Your final challenge!",
+  introSubtitle = "For each password, work out WHY it's weak.",
 }: WeakSorterProps) {
+  // In an extension nothing counts: no accuracy score or stars on the finish.
+  const bonus = useBonusPlay();
   // Toolkit hooks. `reduce` preserves the original threshold
   // (enabled || prefersReducedMotion) by mapping to intensity < 1.
   const audio = useGameAudio();
@@ -265,13 +277,21 @@ export default function WeakSorter({
         >
           Weakness Detective!
         </h2>
-        <p style={{ color: "#cbd5e1", margin: "0 0 4px" }}>
-          You spotted {correctCount} of {gameItems.length} weak-password
-          reasons.
-        </p>
-        <p style={{ color: "#94a3b8", margin: "0 0 18px" }}>
-          {accuracy}% · {Array.from({ length: stars }, (_, i) => (<PixIcon key={i} emoji="⭐" size={16} />))}
-        </p>
+        {bonus ? (
+          <p style={{ color: "#cbd5e1", margin: "0 0 18px" }}>
+            You found the hidden weak spot in every one.
+          </p>
+        ) : (
+          <>
+            <p style={{ color: "#cbd5e1", margin: "0 0 4px" }}>
+              You spotted {correctCount} of {gameItems.length} weak-password
+              reasons.
+            </p>
+            <p style={{ color: "#94a3b8", margin: "0 0 18px" }}>
+              {accuracy}% · {Array.from({ length: stars }, (_, i) => (<PixIcon key={i} emoji="⭐" size={16} />))}
+            </p>
+          </>
+        )}
         {completeNarration && (
           <div style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
             <InfoNarration
@@ -304,10 +324,10 @@ export default function WeakSorter({
       {verdict.element}
       {showIntro && (
         <ExerciseIntroBeat
-          title="Weakness Detective"
+          title={introTitle}
           logo="/cyberheroes/logos/weak-sorter.png"
-          welcome="Your final challenge!"
-          subtitle="For each password, work out WHY it's weak."
+          welcome={introWelcome}
+          subtitle={introSubtitle}
           icon="🕵️"
           narration={introNarration}
           threat={threat}
@@ -334,7 +354,7 @@ export default function WeakSorter({
             fontWeight: 800,
           }}
         >
-          Weakness Detective
+          {introTitle}
         </span>
         <span
           style={{
@@ -379,8 +399,10 @@ export default function WeakSorter({
       {/* The weak password - slides in from the right on advance,
           gets a green flash + stamp overlay on correct, scales softly
           on wrong (handled by pulseKey). */}
+      {/* A string key: the verdict voice beside this card is keyed by a
+          plain counter too, and two numeric keys collided. */}
       <motion.div
-        key={cardKey}
+        key={`ws-card-${cardKey}`}
         initial={reduce ? false : { x: 40, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 26 }}
@@ -486,7 +508,10 @@ export default function WeakSorter({
         aria-label="Reason this password is weak"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(2, 1fr)",
+          // Two columns, dropping to one when a column would be under 240px (a
+          // phone), so a long unbroken example ("lampteapotcloud") never
+          // stretches a column past the screen or wraps letter by letter.
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 6px))), 1fr))",
           gap: 12,
         }}
       >
@@ -523,6 +548,7 @@ export default function WeakSorter({
               disabled={!!feedback}
               style={{
                 minHeight: 68,
+                minWidth: 0,
                 padding: "14px 16px",
                 background: tint.bg,
                 border: `2px solid ${tint.border}`,
@@ -559,7 +585,7 @@ export default function WeakSorter({
                     justifyContent: "center",
                   }}
                 >
-                  <PixIcon emoji={REASON_ICON[r.id] ?? "❓"} size={34} />
+                  <PixIcon emoji={r.icon ?? REASON_ICON[r.id] ?? "❓"} size={34} />
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", flex: 1, minWidth: 0, lineHeight: 1.25 }}>
                   <span style={{ fontSize: 16, fontWeight: 800 }}>{r.label}</span>
@@ -569,6 +595,7 @@ export default function WeakSorter({
                       fontSize: 12,
                       color: "#cbd5e1",
                       fontWeight: 500,
+                      overflowWrap: "anywhere",
                     }}
                   >
                     e.g. {r.example}

@@ -104,6 +104,8 @@ export interface PasscodeForgeProps {
   /** Visual skin. "forge" (default) = the W18 digit pairs; "stones" = word
    *  labels on the blanks, icons in the code bar, "Path: ..." on complete. */
   skin?: "forge" | "stones";
+  /** "stones" skin: the word before the chosen labels on complete (default "Path"). */
+  builtLabel?: string;
   /** Emoji before the round prompt. Default "🔨". */
   promptIcon?: string;
   hints?: { tier1: string; tier2: string };
@@ -141,6 +143,7 @@ export default function PasscodeForge({
   completeTitle,
   completeLine,
   skin = "forge",
+  builtLabel = "Path",
   promptIcon = "🔨",
   hints,
   introNarration,
@@ -492,7 +495,7 @@ export default function PasscodeForge({
           stars={stars}
           statLines={[
             stones
-              ? `Path: ${forgedText.join(" · ")}`
+              ? `${builtLabel}: ${forgedText.join(" · ")}`
               : `Code forged: ${forgedText.join(" · ")}. ${firstTryCount}/${rounds.length} clean strikes`,
             completeLine ?? "A device with a front door - and a code nobody can stumble into.",
           ]}

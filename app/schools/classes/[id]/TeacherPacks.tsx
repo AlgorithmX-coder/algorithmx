@@ -4,6 +4,7 @@ import { packCourseFor, packHref, packsFor } from "@/app/lib/teacherPacks";
 import { EXTENSIONS as OPS_EXTENSIONS } from "@/app/operators/range/extensions";
 import { EXTENSIONS as PRO_EXTENSIONS } from "@/app/pro/extensions";
 import { EXTENSION_CASES as EXPLORERS_EXTENSION_CASES, caseLabel, extensionForCase } from "@/app/explorers/extensions";
+import { EXTENSION_WEEKS as HEROES_EXTENSION_WEEKS, extensionStaffName as heroesExtensionName } from "@/app/lesson/extensions";
 import "../../packs/packs.css";
 
 /**
@@ -40,7 +41,7 @@ export function TeacherPackPanel({ courseSlug }: { courseSlug: string }) {
   );
 }
 
-/** The Extensions that exist for a Cyber Ops, Cyber Pro or Cyber Explorers class, by name. */
+/** The Extensions that exist for a Cyber Ops, Cyber Pro, Cyber Explorers or Cyber Heroes class, by name. */
 export function extensionNames(courseSlug: string): string[] {
   if (courseSlug === "cyberstart") {
     return Object.keys(OPS_EXTENSIONS)
@@ -54,6 +55,7 @@ export function extensionNames(courseSlug: string): string[] {
   if (courseSlug === "cyberexplorers") {
     return EXPLORERS_EXTENSION_CASES.map((n) => `${caseLabel(n)}: ${extensionForCase(n)?.title ?? ""}`);
   }
+  if (courseSlug === "cyber-heroes") return HEROES_EXTENSION_WEEKS.map(heroesExtensionName);
   return [];
 }
 
@@ -61,13 +63,13 @@ export function extensionNames(courseSlug: string): string[] {
 export function ExtensionsNote({ courseSlug, people }: { courseSlug: string; people: string }) {
   const names = extensionNames(courseSlug);
   if (names.length === 0) return null;
-  const counts = courseSlug === "cyberstart-pro" ? "their certificate" : "their rank";
+  const counts = courseSlug === "cyberstart-pro" ? "their certificate" : courseSlug === "cyber-heroes" ? "their badges" : "their rank";
   return (
     <p className="sp-xn">
       <b>{names.length === 1 ? "Extension" : "Extensions"}</b>
       <span className="names">{names.join(" · ")}</span>
       <span className="why">
-        {people.charAt(0).toUpperCase() + people.slice(1)} are offered it when they {courseSlug === "cyberexplorers" ? "close the case" : "finish the module"}. It is
+        {people.charAt(0).toUpperCase() + people.slice(1)} are offered it when they {courseSlug === "cyberexplorers" ? "close the case" : courseSlug === "cyber-heroes" ? "finish the week" : "finish the module"}. It is
         optional, and it never counts towards {counts}.
       </span>
     </p>

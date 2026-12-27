@@ -23,11 +23,15 @@
  *
  *   node scripts/audit-answer-giveaway.mjs 3
  *   node scripts/audit-answer-giveaway.mjs           all twenty weeks
+ *   node scripts/audit-answer-giveaway.mjs --file=app/lesson/extensions/week1.ts
  */
 import { readFile } from "node:fs/promises";
 
 const ARG = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-const WEEKS = ARG.length ? ARG.map(Number) : Array.from({ length: 20 }, (_, i) => i + 1);
+const FILE_ARGS = process.argv.slice(2).filter((a) => a.startsWith("--file=")).map((a) => a.slice(7));
+const WEEKS = ARG.length ? ARG.map(Number) : FILE_ARGS.length ? [] : Array.from({ length: 20 }, (_, i) => i + 1);
+// Each target: a week number (its weekN.ts) or any content file named with --file=.
+const TARGETS = [...WEEKS.map((w) => ({ w, path: `app/lesson/weekContent/week${w}.ts` })), ...FILE_ARGS.map((f) => ({ w: f, path: f }))];
 
 /* How much longer the right answer may be than the average wrong one before
  * its length alone identifies it. 1.4 is forgiving: week 3's was 2.5x. */
@@ -112,9 +116,9 @@ function balanced(src, from, open, close) {
 
 let flagged = 0, checked = 0;
 
-for (const w of WEEKS) {
+for (const { w, path } of TARGETS) {
   let src;
-  try { src = await readFile(`app/lesson/weekContent/week${w}.ts`, "utf8"); } catch { continue; }
+  try { src = await readFile(path, "utf8"); } catch { continue; }
 
   /* Skip the legacy fallbacks while this week still renders a bossQuiz. */
   const marks = topLevelKeys(src);
@@ -188,7 +192,7 @@ for (const w of WEEKS) {
     if (!why.length) continue;
     flagged++;
     const line = src.slice(0, g.at).split("\n").length;
-    console.log(`\nweek ${w}, week${w}.ts:${line} (${g.kind})  ${why.join("; ")}`);
+    console.log(`\nweek ${w}, ${path}:${line} (${g.kind})  ${why.join("; ")}`);
     g.opts.forEach((o, i) => console.log(`   ${i === g.ci ? "->" : "  "} ${String(o.length).padStart(3)}  ${o.slice(0, 84)}`));
   }
 }

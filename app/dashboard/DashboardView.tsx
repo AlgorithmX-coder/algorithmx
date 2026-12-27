@@ -21,6 +21,7 @@ import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
 import { WEEK_ART_WEEKS, weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
 import WeeklyStreak from "@/app/components/weekly-streak/WeeklyStreak";
 import type { WeeklyStreak as Streak } from "@/app/lib/weeklyStreak";
+import "@/app/components/heroes-portal/power-ups.css";
 
 export type WeekState = "completed" | "inProgress" | "current" | "available";
 
@@ -34,6 +35,8 @@ export interface WeekItem {
   /** For a week in progress, the screen Carry on lands on (counted from 1); otherwise null. */
   screen: number | null;
   href: string;
+  /** A finished week's optional extension ("Power-Up"), if it has one. */
+  extension?: { href: string; label: string; done: boolean } | null;
 }
 
 interface DashboardViewProps {
@@ -68,8 +71,11 @@ function Tile({ w, here }: { w: WeekItem; here: boolean }) {
   const done = w.state === "completed";
   const s = done ? "done" : here ? "here" : "todo";
   const label = done ? "Replay" : w.state === "inProgress" ? "Carry on" : "Start Lesson";
+  /* A finished week with an optional extension gets its own way in, under
+     the tile (a link cannot sit inside the tile's link). */
+  const ext = done && w.extension ? w.extension : null;
   return (
-    <li>
+    <li data-ext={ext ? "" : undefined}>
       <Link className="db-tile" data-s={s} href={w.href} style={{ "--a": a } as React.CSSProperties}>
         {WEEK_ART_WEEKS.has(w.week) ? <img src={weekArtSrc(w.week)} alt="" loading={w.week > 10 ? "lazy" : "eager"} style={{ objectPosition: weekArtPosition(w.week) }} /> : <span className="noart" aria-hidden="true" />}
         <span className="num" aria-hidden="true">{String(w.week).padStart(2, "0")}</span>
@@ -84,6 +90,13 @@ function Tile({ w, here }: { w: WeekItem; here: boolean }) {
           <span className="go">{label} <Icon name="arr" /></span>
         </span>
       </Link>
+      {ext && (
+        <Link className="hxp-chip" data-done={ext.done ? "" : undefined} href={ext.href} aria-label={ext.done ? `${ext.label} done. Play again` : `${ext.label}. Bonus`} style={{ "--a": a } as React.CSSProperties}>
+          <span className="z" aria-hidden="true">{ext.done ? "✓" : "⚡"}</span>
+          <span className="t">{ext.done ? "Power-Up done" : ext.label}</span>
+          <span className="b">{ext.done ? "Play again" : "Bonus"}</span>
+        </Link>
+      )}
     </li>
   );
 }

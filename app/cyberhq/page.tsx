@@ -46,6 +46,8 @@ import { weekArtPosition, weekArtSrc } from "@/app/lesson/weekContent/weekArt";
 import { nextWeekFor, HEROES_WEEKS } from "@/app/lib/nextWeek";
 import { isSchoolPupil } from "@/app/lib/pupilAuth";
 import { hasResumablePlace } from "@/app/lib/heroesSave";
+import { heroesExtensionsDoneFor } from "@/app/lib/heroesExtensions";
+import { EXTENSION_WEEKS, extensionFor, extensionHref } from "@/app/lesson/extensions";
 
 export default async function CyberHQPage() {
   const { session } = await requireCourse("cyber-heroes", "/cyberhq");
@@ -87,6 +89,15 @@ export default async function CyberHQPage() {
      lands here, so that left a child in a classroom standing in a trophy
      cabinet with nowhere to go. */
   const completedWeeks = snapshot.weeks.filter((w) => w.completed).map((w) => w.week);
+  /* The optional week extensions ("Power-Ups") a finished week opens. Their
+     own record: never counted in the badges, stickers or XP on this page. */
+  const extsDone = await heroesExtensionsDoneFor(session.user.id).catch(() => new Set<number>());
+  const powerUps = EXTENSION_WEEKS.filter((w) => completedWeeks.includes(w)).map((w) => ({
+    week: w,
+    href: extensionHref(w),
+    label: extensionFor(w)!.shortTitle,
+    done: extsDone.has(w),
+  }));
   const nextWeek = nextWeekFor(snapshot.weeks, HEROES_WEEKS);
   /* Whether that week has a saved place the lesson will offer Carry on for:
      the same rule the lesson and the dashboard use, so the button's words
@@ -170,7 +181,7 @@ export default async function CyberHQPage() {
         {/* The lesson, before the trophies. A child has forty minutes and
             the first thing on the screen should be the thing they came to
             do, not the things they did last week. */}
-        <CarryOn nextWeek={nextWeek} partWay={nextWeekPartWay} completedWeeks={completedWeeks} totalWeeks={HEROES_WEEKS} art={pupil && nextWeek !== null ? { src: weekArtSrc(nextWeek), position: weekArtPosition(nextWeek) } : undefined} />
+        <CarryOn nextWeek={nextWeek} partWay={nextWeekPartWay} completedWeeks={completedWeeks} totalWeeks={HEROES_WEEKS} powerUps={powerUps} art={pupil && nextWeek !== null ? { src: weekArtSrc(nextWeek), position: weekArtPosition(nextWeek) } : undefined} />
 
         <section className="hlm-card hq-sum" aria-label="Stickers collected" data-rise>
           <div>

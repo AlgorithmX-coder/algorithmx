@@ -9,6 +9,7 @@ describe("resumePoint rules", () => {
     expect(isResumeCourse("ai-cleared")).toBe(true);
     expect(isResumeCourse("ai-fluent")).toBe(true);
     expect(isResumeCourse("cyber-awareness")).toBe(true);
+    expect(isResumeCourse("heroes-ext")).toBe(true);
     expect(isResumeCourse("heroes")).toBe(false);
     expect(isResumeCourse(undefined)).toBe(false);
   });

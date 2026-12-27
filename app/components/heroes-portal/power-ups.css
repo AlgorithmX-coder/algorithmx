@@ -1,0 +1,96 @@
+/* Cyber Heroes week extensions ("Power-Ups") on the child's map and in
+   Cyber HQ: a small way back in under a finished week. Scoped under the
+   portal skin (.hlm) with the hxp- prefix. */
+.hlm .db-tiles > li[data-ext] {
+  flex-direction: column;
+  gap: 8px;
+}
+.hlm .db-tiles > li[data-ext] > .db-tile {
+  flex: 1;
+}
+.hlm .hxp-chip {
+  --a: #fde047;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(58, 44, 10, 0.9), rgba(24, 18, 6, 0.92));
+  border: 1.5px solid rgba(253, 224, 71, 0.6);
+  color: var(--hlm-ink, #fff7e6);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.15;
+  transition: transform 0.2s var(--hlm-ease, ease), border-color 0.2s;
+}
+.hlm .hxp-chip:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+}
+.hlm .hxp-chip:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
+}
+.hlm .hxp-chip .z {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fde047;
+  color: #2a1a00;
+  font-size: 15px;
+  font-weight: 900;
+}
+.hlm .hxp-chip .t {
+  flex: 1;
+  min-width: 0;
+}
+.hlm .hxp-chip .b {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(253, 224, 71, 0.16);
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.hlm .hxp-chip[data-done] {
+  border-color: rgba(126, 255, 151, 0.55);
+  background: linear-gradient(180deg, rgba(14, 40, 24, 0.9), rgba(8, 22, 14, 0.92));
+}
+.hlm .hxp-chip[data-done] .z {
+  background: #7eff97;
+  color: #0b1a10;
+}
+.hlm .hxp-chip[data-done] .b {
+  background: rgba(126, 255, 151, 0.14);
+  color: #7eff97;
+}
+.hlm .hxp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.hlm .hxp-k {
+  font-weight: 900;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hlm-dim, #94a3b8);
+}
+@media (max-width: 560px) {
+  .hlm .hxp-chip {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .hlm .hxp-chip .b {
+    display: none;
+  }
+}

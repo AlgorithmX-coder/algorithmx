@@ -1,0 +1,399 @@
+/* Cyber Heroes week extension ("Power-Up") player and its locked page.
+   Scoped under .hxt. The games themselves keep their own engine styles. */
+.hxt {
+  --hxt-acc: #7df0ff;
+  --hxt-gold: #fde047;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: #e7ecff;
+  font-family: ui-rounded, "Fredoka", "Quicksand", system-ui, -apple-system, sans-serif;
+}
+.hxt[data-busy] {
+  background: #05061a;
+}
+
+/* top bar: the extension's own, with no XP or rank on it */
+.hxt-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 clamp(10px, 2vw, 22px);
+  background: rgba(6, 9, 24, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--hxt-acc) 35%, transparent);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+.hxt-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.hxt-name .t {
+  display: grid;
+  line-height: 1.1;
+  min-width: 0;
+}
+.hxt-name b {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff7e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hxt-name small {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--hxt-gold);
+  color: #2a1a00;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.hxt-stages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hxt-stages li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.hxt-stages .d {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+.hxt-stages li[data-s="done"] {
+  color: #e7ecff;
+}
+.hxt-stages li[data-s="done"] .d {
+  background: var(--hxt-acc);
+}
+.hxt-stages li[data-s="here"] {
+  color: #0b1026;
+  background: var(--hxt-acc);
+  border-color: var(--hxt-acc);
+}
+.hxt-stages li[data-s="here"] .d {
+  background: #0b1026;
+}
+.hxt-acts {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* the question number and power, over a reflection question */
+.hxt-q {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  /* minmax(0, 1fr): the question card must shrink to a phone, not grow past it */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.hxt-qk {
+  justify-self: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(253, 224, 71, 0.1);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: var(--hxt-gold);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.hxt-qk b {
+  color: #fff7e6;
+}
+
+/* resume card */
+.hxt[data-view="resume"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.hxt-resume {
+  width: 100%;
+  max-width: 480px;
+  display: grid;
+  gap: 14px;
+  padding: 28px 24px;
+  border-radius: 20px;
+  text-align: center;
+  background: rgba(15, 21, 48, 0.95);
+  border: 1px solid color-mix(in srgb, var(--hxt-acc) 55%, transparent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 24px color-mix(in srgb, var(--hxt-acc) 20%, transparent);
+}
+.hxt-resume .k {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hxt-gold);
+}
+.hxt-resume h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--hxt-acc);
+}
+.hxt-resume p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.hxt-resume strong {
+  color: #fff;
+}
+.hxt-btn {
+  min-height: 52px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 0;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hxt-btn[data-kind="primary"] {
+  background: linear-gradient(135deg, var(--hxt-acc), #7c5cff);
+  color: #0f1530;
+}
+.hxt-btn[data-kind="ghost"] {
+  background: transparent;
+  color: #e7ecff;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+}
+.hxt-btn:focus-visible {
+  outline: 3px solid var(--hxt-acc);
+  outline-offset: 3px;
+}
+
+/* finish */
+.hxt-fin {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+  color: #fff7e6;
+}
+.hxt-voice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  pointer-events: none;
+}
+.hxt-fin-mark {
+  width: 112px;
+  height: 112px;
+  margin: 4px auto 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 28%, rgba(255, 248, 220, 0.25), rgba(253, 224, 71, 0.12) 60%, transparent 72%);
+  border: 3px solid rgba(253, 224, 71, 0.7);
+  box-shadow: 0 0 46px rgba(253, 224, 71, 0.35);
+}
+.hxt-fin-k {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hxt-gold);
+}
+.hxt-fin h2 {
+  margin: 4px 0 8px;
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 900;
+  color: #fff7e6;
+}
+.hxt-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: #cbd5e1;
+}
+.hxt-status[data-state="saved"] {
+  color: #0b1a10;
+  background: #7eff97;
+  border-color: #7eff97;
+}
+.hxt-status[data-state="failed"] {
+  color: #ffd2d2;
+  border-color: rgba(255, 120, 120, 0.6);
+}
+.hxt-status button {
+  min-height: 32px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: #fff7e6;
+  color: #2a1a00;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+.hxt-fin-line {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.hxt-powers {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  text-align: left;
+}
+.hxt-powers li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(10, 16, 36, 0.78);
+  border: 1px solid color-mix(in srgb, var(--hxt-acc) 30%, transparent);
+}
+.hxt-powers li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: 50%;
+}
+.hxt-powers .t {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.hxt-powers b {
+  font-size: 15px;
+  font-weight: 900;
+}
+.hxt-powers small {
+  font-size: 13px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.hxt-fin-cta {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* locked page: the extension opens after its week */
+.hxt-locked {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 80px 20px 40px;
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+.hxt-locked .k {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hxt-gold);
+}
+.hxt-locked h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  color: #fff7e6;
+}
+.hxt-locked p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.hxt-locked .row {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .hxt-stages .l {
+    display: none;
+  }
+  .hxt-stages li {
+    padding: 6px;
+  }
+  .hxt-stages li[data-s="here"] .l {
+    display: inline;
+  }
+  .hxt-stages li[data-s="here"] {
+    padding: 4px 10px;
+  }
+}
+@media (max-width: 560px) {
+  .hxt-name small {
+    display: none;
+  }
+  .hxt-name b {
+    font-size: 14px;
+  }
+  .hxt-stages li[data-s="here"] .l {
+    display: none;
+  }
+  .hxt-stages li[data-s="here"] {
+    padding: 6px;
+  }
+  .hxt-powers {
+    grid-template-columns: 1fr;
+  }
+  .hxt-powers li:last-child:nth-child(odd) {
+    min-width: 0;
+    justify-self: stretch;
+  }
+}
