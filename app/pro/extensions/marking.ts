@@ -65,6 +65,29 @@ function parseReflection(ext: ExtensionManifest, raw: unknown): ReflectionPicks 
   return out;
 }
 
+/** Where to pick up on coming back: if the task left open was already
+ *  passed, the next one not yet passed opens instead (finished tasks stay
+ *  closed). Everything else in the save is kept as it was. */
+export function resumeAt(ext: ExtensionManifest, save: ExtensionSave): ExtensionSave {
+  if (tasksDone(ext, save.passed)) return save;
+  const current = ext.tasks[save.open];
+  if (current && !save.passed.includes(current.id)) return save;
+  const next = ext.tasks.findIndex((t) => !save.passed.includes(t.id));
+  return next === -1 || next === save.open ? save : { ...save, open: next };
+}
+
+/** What a returning learner is brought to: the finished one-pager, the
+ *  reflection, the task to carry on with, or nothing (a fresh start stays at
+ *  the top, with the brief). */
+export function returnTarget(ext: ExtensionManifest, save: ExtensionSave): { kind: "done" } | { kind: "reflection" } | { kind: "task"; id: string } | null {
+  if (isExtensionFinished(ext, save)) return { kind: "done" };
+  if (tasksDone(ext, save.passed)) return { kind: "reflection" };
+  const t = ext.tasks[save.open];
+  if (!t) return null;
+  const started = save.passed.length > 0 || Object.keys(save.answers).length > 0;
+  return started ? { kind: "task", id: t.id } : null;
+}
+
 /** "Task 2 of 5: Build the risk register", for the resume label. */
 export function extensionResumeLabel(ext: ExtensionManifest, save: ExtensionSave): string {
   if (tasksDone(ext, save.passed)) {

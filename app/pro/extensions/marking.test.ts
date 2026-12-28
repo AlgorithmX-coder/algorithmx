@@ -9,6 +9,8 @@ import {
   extensionResumeLabel,
   isExtensionFinished,
   pickReflection,
+  resumeAt,
+  returnTarget,
   reflectionResult,
   tasksDone,
   levelFor,
@@ -241,6 +243,24 @@ describe("the whole extension", () => {
     // Reflection picks: unknown questions and options dropped, repeats counted once, nothing kept after the right answer.
     expect(parseExtensionSave(module01, { reflection: { q1: ["a", "a", "zz", "c", "d"], nope: ["a"], q2: "a" } }).reflection).toEqual({ q1: ["a", "c"] });
     expect(parseExtensionSave(module01, { open: 2, passed: ["rate", "register"], answers: {} }).open).toBe(2);
+  });
+  it("on coming back, opens the next unfinished task, not the one just passed", () => {
+    const s = { v: 1 as const, open: 2, answers: { rate: {}, register: {}, treat: {} }, passed: ["rate", "register", "treat"], reflection: {} };
+    expect(resumeAt(module01, s).open).toBe(3);
+    expect(returnTarget(module01, resumeAt(module01, s))).toEqual({ kind: "task", id: "chain" });
+    // An unfinished task left open stays open.
+    expect(resumeAt(module01, { ...s, open: 3 }).open).toBe(3);
+    // Part-way through task 1: back to task 1. A fresh start stays at the top.
+    expect(returnTarget(module01, { v: 1, open: 0, answers: { rate: {} }, passed: [], reflection: {} })).toEqual({ kind: "task", id: "rate" });
+    expect(returnTarget(module01, { v: 1, open: 0, answers: {}, passed: [], reflection: {} })).toBeNull();
+  });
+  it("on coming back after the tasks, goes to the reflection, or the one-pager once finished", () => {
+    const all = module01.tasks.map((t) => t.id);
+    const rightPicks = Object.fromEntries(module01.reflection.map((q) => [q.id, [q.answer]]));
+    const done = { v: 1 as const, open: 4, answers: {}, passed: all, reflection: {} };
+    expect(resumeAt(module01, done)).toBe(done);
+    expect(returnTarget(module01, done)).toEqual({ kind: "reflection" });
+    expect(returnTarget(module01, { ...done, reflection: rightPicks })).toEqual({ kind: "done" });
   });
   it("labels the saved place", () => {
     expect(extensionResumeLabel(module01, { v: 1, open: 1, answers: {}, passed: ["rate"], reflection: {} })).toBe("Your first risk assessment, task 2 of 5: Build the risk register");
