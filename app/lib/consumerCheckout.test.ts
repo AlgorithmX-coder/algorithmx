@@ -59,7 +59,7 @@ describe("consumerSessionParams", () => {
   it("marks the price inclusive when Stripe works the VAT out", () => {
     const course = consumerCourse("desk-ready")!;
     const p = consumerSessionParams(course, { slug: "desk-ready", userId: "u1", email: "a@b.test", waiverConsentAt: AT, origin: "https://x.test" }, { taxBehavior: "inclusive", automaticTax: true });
-    expect(p.line_items![0].price_data?.unit_amount).toBe(2500);
+    expect(p.line_items![0].price_data?.unit_amount).toBe(2900);
     expect(p.line_items![0].price_data?.tax_behavior).toBe("inclusive");
     expect(p.automatic_tax).toEqual({ enabled: true });
   });

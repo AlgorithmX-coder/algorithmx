@@ -9,7 +9,7 @@ const OWNER_PRICES: Record<string, number> = {
   cyberexplorers: 9900,
   cyberstart: 9900,
   "cyberstart-pro": 9900,
-  "desk-ready": 2500,
+  "desk-ready": 2900,
   "ai-cleared": 2900,
   "ai-fluent": 2900,
   "cyber-awareness": 2900,
@@ -48,7 +48,7 @@ describe("consumer catalogue", () => {
 
   it("formats prices the way the pages print them", () => {
     expect(formatPence(9900)).toBe("£99");
-    expect(formatPence(2500)).toBe("£25");
+    expect(formatPence(2900)).toBe("£29");
     expect(formatPence(2950)).toBe("£29.50");
   });
 
