@@ -79,6 +79,7 @@ export default function CyberConsole({ tracks }: { tracks: CatalogueTrack[] }) {
       <HoloNav streamsHref="#tracks" streamsCurrent />
       <main>
         <section className="cmd" aria-labelledby="cy7-h1">
+          <div className="backdrop" aria-hidden="true" />
           <div className="floor" aria-hidden="true" />
           <div className="wrap cmdgrid">
             <div className="brief">

@@ -9,13 +9,23 @@
 .cy7 .atmo{background-size:44px 44px}
 
 /* ---- the first screen: brief + levels on the left, the stage on the right ---- */
-.cy7 .cmd{position:relative;padding:92px 0 10px;overflow:clip}
+.cy7 .cmd{position:relative;padding:92px 0 10px}
 .cy7 .cmdgrid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(22px,2.6vw,40px);align-items:stretch}
 .cy7 .brief{display:flex;flex-direction:column;min-width:0}
 .cy7 .back{margin-bottom:10px}
 .cy7 .eyebrow{margin-bottom:10px}
 .cy7 h1.h{font-size:clamp(34px,3.75vw,54px);margin-bottom:10px}
 .cy7 .sub{font-size:15.5px;line-height:1.55;max-width:500px}
+
+/* the room: a bright blue-hour security operations centre behind the whole
+ * console, veiled on the left so the words stay crisp, melting into the page below */
+.cy7 .backdrop{position:absolute;left:50%;top:0;width:100vw;height:calc(100% + 190px);transform:translateX(-50%);z-index:0;pointer-events:none;
+  background:url(/cyber-bg/ops-room.webp) 50% 32%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%)}
+.cy7 .backdrop::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(247,248,251,.66) 0,rgba(247,248,251,.5) 26%,rgba(247,248,251,.16) 46%,rgba(247,248,251,0) 70%),
+  linear-gradient(180deg,rgba(247,248,251,.4) 0,rgba(247,248,251,0) 18%)}
+@media (max-width:900px){.cy7 .backdrop{height:560px;background-image:url(/cyber-bg/ops-room-sm.webp);background-position:60% 30%}.cy7 .backdrop::after{background:linear-gradient(180deg,rgba(247,248,251,.8),rgba(247,248,251,.7))}}
 
 /* a horizon grid running away under the console */
 .cy7 .floor{position:absolute;left:-10%;right:-10%;bottom:-40px;height:300px;z-index:0;pointer-events:none;
