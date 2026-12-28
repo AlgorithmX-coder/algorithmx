@@ -609,6 +609,8 @@ export function createExcelController(b: ExcelBase) {
     const text = initial ?? formulaBarText(x.wb, si, p.r, p.c);
     const began = from === "bar" ? "bar" : mode === "edit" ? "edit" : "typed";
     const e: XlEdit = { sheet: si, at: p, text, caret: text.length, mode, from, began, point: null, suggest: null };
+    /* Typing in a cell half off the edge brings it fully into view first, as Excel does. */
+    if (from === "cell") reveal(id, p);
     patch(id, (y) => ({ ...y, edit: suggestFor(e), chartSel: null, painter: null }));
   }
 

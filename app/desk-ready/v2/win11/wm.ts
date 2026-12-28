@@ -115,10 +115,14 @@ export function wmReducer(s: WmState, a: WmAction): WmState {
       const step = (s.opened % 6) * 28;
       const w = a.bounds?.w ?? d.w;
       const h = a.bounds?.h ?? d.h;
+      /* Each new window steps down and right from the last, but never so far
+       * that its bottom goes behind the taskbar or its side off the screen:
+       * a big window that cannot step down any further stays put. */
+      const fit = (at: number, size: number, room: number) => Math.max(0, Math.min(at, room - size));
       const bounds = clampBounds(
         {
-          x: a.bounds?.x ?? Math.round((SCREEN_W - w) / 2 - 80 + step),
-          y: a.bounds?.y ?? Math.round((DESK_H - h) / 2 - 40 + step),
+          x: a.bounds?.x ?? fit(Math.round((SCREEN_W - w) / 2 - 80 + step), w, SCREEN_W),
+          y: a.bounds?.y ?? fit(Math.round((DESK_H - h) / 2 - 40 + step), h, DESK_H),
           w,
           h,
         },
