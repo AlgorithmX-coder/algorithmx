@@ -431,6 +431,8 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   const [pdfBusy, setPdfBusy] = useState(false);
   /* Once finished, a task can be opened again to look back at it. */
   const [review, setReview] = useState<number | null>(null);
+  /* "Ask the tutor" open: the page makes room for it, so the site notes stay in view. */
+  const [askOpen, setAskOpen] = useState(false);
   const taskRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const doneRef = useRef<HTMLElement | null>(null);
   const reflectRef = useRef<HTMLElement | null>(null);
@@ -605,7 +607,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   }
 
   return (
-    <div className="pxt">
+    <div className="pxt" data-ask={askOpen ? "" : undefined}>
       <div className="pxt-shell">
         {header}
 
@@ -691,7 +693,13 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                           <div className="pxt-help">
                             <StuckHelp key={t.id} text={t.stuck} answer={t.stuck.answer} />
                             <div className="pxt-help-row">
-                              <AskTutor lesson={{ title: `${ext.title} (Module ${moduleN} Extension)`, teaching }} stage={extensionStage(ext, i)} />
+                              <AskTutor lesson={{ title: `${ext.title} (Module ${moduleN} Extension)`, teaching }} stage={extensionStage(ext, i)} dock onOpenChange={setAskOpen}
+                                aside={
+                                  <details className="pxt-ask-notes" open>
+                                    <summary><span>{ext.notes.file}</span><span>{ext.notes.place}</span></summary>
+                                    <ul>{ext.notes.items.map((n) => <li key={n.lead}><b>{n.lead}</b>{n.text.startsWith(":") ? "" : " "}{n.text}</li>)}</ul>
+                                  </details>
+                                } />
                             </div>
                           </div>
                         )}

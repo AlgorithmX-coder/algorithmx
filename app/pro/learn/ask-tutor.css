@@ -88,6 +88,16 @@
 }
 .pro-ask-send:disabled { background: #272544; color: #b4afd4; cursor: not-allowed; }
 
+/* Docked beside the page (the module Extension): no dark overlay, the page
+   behind stays usable, and the panel's own scroll bars are hidden (the
+   conversation and the question box still scroll). */
+.pro-ask[data-dock] { background: transparent; pointer-events: none; }
+.pro-ask[data-dock] .pro-ask-panel { pointer-events: auto; }
+.pro-ask[data-dock] .pro-ask-log,
+.pro-ask[data-dock] .pro-ask-form textarea { scrollbar-width: none; -ms-overflow-style: none; }
+.pro-ask[data-dock] .pro-ask-log::-webkit-scrollbar,
+.pro-ask[data-dock] .pro-ask-form textarea::-webkit-scrollbar { display: none; }
+
 @media (max-width: 559px) {
   .pro-ask { align-items: flex-end; }
   .pro-ask-panel { width: 100%; height: auto; max-height: 86vh; border-left: none; border-top: 1px solid #272544; border-radius: 16px 16px 0 0; box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.5); padding: 16px 16px 20px; }

@@ -99,3 +99,27 @@ describe("the Ask the tutor control", () => {
     expect(askTutorError(500).text).toMatch(/not available just now/);
   });
 });
+
+describe("Ask the tutor docked on the Extension page (UAT 12-28)", () => {
+  const css = readFileSync(join(ROOT, "app/pro/learn/ask-tutor.css"), "utf8");
+  const extCss = readFileSync(join(ROOT, "app/pro/learn/extension.css"), "utf8");
+  it("has no dark overlay and no visible scroll bars when docked", () => {
+    expect(css).toMatch(/\.pro-ask\[data-dock\]\s*\{[^}]*background:\s*transparent/);
+    expect(css).toMatch(/\.pro-ask\[data-dock\] \.pro-ask-log,\s*\n?\s*\.pro-ask\[data-dock\] \.pro-ask-form textarea\s*\{[^}]*scrollbar-width:\s*none/);
+  });
+  it("makes room on a wide screen so the site notes stay in view, and carries them in the panel when narrower", () => {
+    expect(extCss).toMatch(/\.pxt\[data-ask\]\s*\{\s*padding-right:/);
+    const player = readFileSync(join(ROOT, "app/pro/learn/ExtensionPlayer.tsx"), "utf8");
+    expect(player).toMatch(/<AskTutor[^>]*\bdock\b/);
+    expect(player).toContain("pxt-ask-notes");
+  });
+  it("is docked only on the Extension page: topic screens keep the overlay panel", () => {
+    const lesson = readFileSync(join(ROOT, "app/pro/learn/LessonPlayer.tsx"), "utf8");
+    expect(lesson).toMatch(/<AskTutor\b/);
+    expect(lesson).not.toMatch(/<AskTutor[^>]*\bdock\b/);
+    // Closed, it renders only its button either way.
+    const closed = renderToStaticMarkup(createElement(AskTutor, { lesson: { title: "T", teaching: "x" }, stage: "s", dock: true }));
+    expect(closed).toContain("pro-ask-btn");
+    expect(closed).not.toContain("pro-ask-panel");
+  });
+});
