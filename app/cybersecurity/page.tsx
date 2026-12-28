@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { prisma } from "@/app/lib/prisma";
 import { landingRouteFor } from "@/app/lib/courseLandings";
 
-import CatalogueDeck, { type CatalogueTrack } from "./CatalogueDeck";
+import type { CatalogueTrack } from "./CatalogueDeck";
+import CyberConsole from "./CyberConsole";
 
 /**
  * /cybersecurity — the subject browse page (the catalogue).
@@ -119,5 +120,5 @@ export default async function CybersecurityPage() {
     };
   });
 
-  return <CatalogueDeck tracks={tracks} />;
+  return <CyberConsole tracks={tracks} />;
 }
