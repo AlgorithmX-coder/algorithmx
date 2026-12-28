@@ -310,7 +310,11 @@ export interface OnePager {
   subtitle: string;
   rows: { code: string; risk: string; level: Level; score: number; action: string }[];
   opening: string;
+  /** Points for the practice manager: these go on the page. */
   notes: string[];
+  /** Notes to the learner about their own opening: shown beside the page,
+   *  never on it or in its PDF (the page is for the practice manager). */
+  feedback: string[];
 }
 
 function taskById<K extends ExtensionTask["kind"]>(ext: ExtensionManifest, id: string, kind: K): Extract<ExtensionTask, { kind: K }> | null {
@@ -340,10 +344,10 @@ export function buildOnePager(ext: ExtensionManifest, answers: Record<string, un
   });
   rows.sort((a, b) => b.score - a.score || a.code.localeCompare(b.code));
 
-  const notes = [...d.notes];
+  const feedback: string[] = [];
   if (write) {
     const met = markWrite(write, writeAns).checks[d.topCheck];
-    notes.unshift(met ? d.topNote.met : d.topNote.missed);
+    feedback.push(met ? d.topNote.met : d.topNote.missed);
   }
-  return { title: d.title, subtitle: d.subtitle, rows, opening: writeAns.text.trim(), notes };
+  return { title: d.title, subtitle: d.subtitle, rows, opening: writeAns.text.trim(), notes: [...d.notes], feedback };
 }

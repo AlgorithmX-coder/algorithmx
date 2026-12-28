@@ -168,7 +168,7 @@ export interface ExtensionManifest {
     opening: string;
     /** The write-task check that means "names the same top risk as the model". */
     topCheck: string;
-    /** The line about that check on the one-pager, met or not. */
+    /** The line about that check, met or not: shown to the learner beside the one-pager, never on it. */
     topNote: { met: string; missed: string };
     notes: string[];
   };

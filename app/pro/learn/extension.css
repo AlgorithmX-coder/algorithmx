@@ -270,6 +270,9 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-done-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--green); font-weight: 700; text-transform: uppercase; }
 .pxt-done h2 { font-family: var(--display); font-size: 20px; color: var(--ink); margin: 4px 0 6px; }
 .pxt-done > p { font-size: 14.5px; color: var(--muted); line-height: 1.55; max-width: 80ch; margin: 0; }
+/* Feedback on the learner's opening: beside the one-pager, never on it (and never printed). */
+.pxt-sheet-fb { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--body); background: rgba(0, 0, 0, 0.18); border: 1px dashed rgba(72, 209, 138, 0.4); border-radius: 10px; padding: 10px 14px; max-width: 80ch; }
+.pxt-sheet-fb b { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 3px; }
 .pxt-sheet { margin-top: 14px; background: #f7f5ff; color: #1d1a33; border-radius: 12px; padding: 18px 22px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.7); font-family: var(--sans); }
 .pxt-sheet h3 { font-family: var(--display); font-size: 17px; color: #1d1a33; margin: 0; }
 .pxt-sheet-s { font-family: var(--mono); font-size: 10.5px; color: #6b6790; margin: 2px 0 10px; }
