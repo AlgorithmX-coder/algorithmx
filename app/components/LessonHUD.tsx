@@ -204,6 +204,7 @@ export default function LessonHUD({
             </span>
           </div>
           <div
+            className="hud-xp-bar"
             title={rankLabel}
             style={{
               position: "relative",
@@ -227,6 +228,7 @@ export default function LessonHUD({
               }}
             />
             <span
+              className="hud-xp-text"
               style={{
                 position: "absolute",
                 inset: 0,
@@ -408,6 +410,15 @@ export default function LessonHUD({
           0% { opacity: 0; transform: translateX(-6px) scale(0.92); }
           60% { opacity: 1; transform: translateX(2px) scale(1.04); }
           100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        /* Monitors (UAT 2026-12-27): the rank bar is 10px tall with 9px
+           numbers inside it. A monitor at 100% scale draws that on whole
+           pixels, so "0 / 600 XP" filled the bar edge to edge and read as
+           squashed. From 1440px wide the bar and its numbers get room;
+           narrower screens keep the bar exactly as it was. */
+        @media (min-width: 1440px) {
+          .hud-xp-bar { width: 150px !important; height: 16px !important; border-radius: 8px !important; }
+          .hud-xp-text { font-size: 11px !important; }
         }
         /* Narrow screens (owner UAT 2026-09-17): the left group's children
            cannot shrink, so below these widths they spilled under the week
