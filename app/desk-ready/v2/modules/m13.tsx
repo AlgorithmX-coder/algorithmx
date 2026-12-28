@@ -86,7 +86,7 @@ const m13: ModuleDefV2 = {
     { term: "PDF", definition: "A file that looks the same on every computer and can't be changed by mistake. Send your CV as one.", example: "File, Export, Create PDF." },
     { term: "covering message", definition: "The short message that goes with your CV, saying how you match what the advert asks for.", example: "I have six years' experience helping customers..." },
     { term: "headline", definition: "One line under your name on a jobs site profile: the job you want, and what you bring.", example: "Office administrator | Customer service, Outlook, Excel" },
-    { term: "recruitment agency", definition: "A firm that finds people for employers, often testing them first.", example: "Fernley Recruitment (made up)." },
+    { term: "recruitment agency", definition: "A company that finds people for employers, often testing them first.", example: "Fernley Recruitment (made up)." },
     { term: "words a minute", definition: "How fast you type. Accuracy matters more: most office tests ask for 95% or better.", example: "34 words a minute, 98% accurate." },
     { term: "guest", definition: "Someone joining a Teams meeting from outside the company. A guest types their name before joining.", example: "Jordan, joining Marlowe's interview." },
     { term: "background blur", definition: "A Teams setting that softens what's behind you on camera.", example: "Effects and avatars, Standard blur." },
