@@ -144,6 +144,7 @@ function EventBlock({ id, ev, style }: { id: string; ev: CalEvent; style: React.
       style={style}
       data-resp={ev.response}
       data-cancelled={ev.cancelled ? "true" : undefined}
+      data-short={(ev.end - ev.start) / HOUR < 0.75 || undefined}
       data-sim={`outlook.cal.event.${ev.id}`}
       title={`${ev.title}, ${span(ev.start, ev.end)}`}
       onClick={(e) => {
