@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { motion, useTransform, type MotionValue } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import ThreatGlobeScreen from "./ThreatGlobeScreen";
+import { reduced } from "./fx";
 import "./desk.css";
 
-/* LAB (hero-desk): the laptop is IN the photograph.
+/* The homepage hero: the laptop is IN the photograph.
  *
  * One blue-hour office photo carries the whole hero: the room, the desk and
  * a real laptop standing on it, lit by the same windows. The only thing the
  * page adds is what is on the laptop's screen: the live threat globe, mapped
  * onto the photographed screen's four corners with a perspective transform,
- * so it sits in the picture at the picture's own angle. `drive` (0 to 1) is
- * the hero's opening timeline: the screen starts dark and switches on. */
+ * so it sits in the picture at the picture's own angle. */
 
 const PHOTO = { w: 2752, h: 1536 };
 /* the photographed screen's corners, in photo pixels: tl, tr, br, bl */
@@ -49,11 +49,21 @@ function homography(dst: [number, number][]): number[] | null {
 
 const smoothstep = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export default function DeskLaptop({ drive }: { drive: MotionValue<number> }) {
+/* The opening: the page arrives with the laptop SHUT on the desk (the film's
+ * first frame, also its poster). The lid lifts in a short film of this same
+ * laptop in this same room, the film hands over to the still photograph it
+ * ends on, and only then does the screen switch on. Reduced motion, a film
+ * that cannot play, or ?open=1 go straight to the open, lit laptop. */
+const HOLD_MS = 350;      /* a beat with the lid shut before it lifts */
+const GIVE_UP_MS = 6000;  /* the film never played: show the open laptop */
+
+export default function DeskLaptop() {
   const photoRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const screenT = useTransform(drive, (p) => smoothstep(0.45, 0.8, p));
-  const glow = useTransform(drive, (p) => smoothstep(0.55, 1, p));
+  const filmRef = useRef<HTMLVideoElement>(null);
+  const lit = useMotionValue(0);
+  const glow = useTransform(lit, (p) => smoothstep(0.3, 1, p));
+  const [opened, setOpened] = useState(false);
 
   useEffect(() => {
     const photo = photoRef.current, screen = screenRef.current;
@@ -73,18 +83,39 @@ export default function DeskLaptop({ drive }: { drive: MotionValue<number> }) {
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    const film = filmRef.current;
+    let done = false, ctl: { stop: () => void } | null = null;
+    const finish = (instant: boolean) => {
+      if (done) return; done = true;
+      setOpened(true);
+      if (instant) lit.set(1); else ctl = animate(lit, 1, { duration: 1.1, ease: "easeOut", delay: 0.15 });
+    };
+    const skip = reduced() || new URLSearchParams(window.location.search).has("open");
+    if (!film || skip) { finish(true); return; }
+    const onEnd = () => finish(false);
+    const onErr = () => finish(true);
+    film.addEventListener("ended", onEnd);
+    film.addEventListener("error", onErr);
+    const hold = window.setTimeout(() => { film.play().catch(() => finish(true)); }, HOLD_MS);
+    const giveUp = window.setTimeout(() => { if (film.currentTime === 0) finish(true); }, GIVE_UP_MS);
+    return () => { clearTimeout(hold); clearTimeout(giveUp); film.removeEventListener("ended", onEnd); film.removeEventListener("error", onErr); ctl?.stop(); };
+  }, [lit]);
+
   return (
     <div className="deskscene" aria-hidden="true">
-      <div className="deskphoto" ref={photoRef}>
+      <div className={opened ? "deskphoto opened" : "deskphoto"} ref={photoRef}>
+        <div className="deskmask">
         <picture>
           <source media="(max-width:900px)" srcSet="/home-bg/desk-laptop-sm.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="deskimg" src="/home-bg/desk-laptop.webp" alt="" fetchPriority="high" />
+          <img className="deskimg" src="/home-bg/desk-laptop.webp" alt="" />
         </picture>
+        <video className="deskimg deskfilm" ref={filmRef} muted playsInline preload="auto" poster="/home-bg/desk-laptop-closed.webp" src="/home-bg/desk-laptop-open.mp4" />
+        </div>
         <motion.div className="deskglow" style={{ opacity: glow }} />
         <div className="deskscreen" ref={screenRef} style={{ width: SCREEN.w, height: SCREEN.h }}>
-          <motion.div className="deskos" style={{ opacity: screenT }}>
-            <ThreatGlobeScreen lit={screenT} />
+          <motion.div className="deskos" style={{ opacity: lit }}>
+            <ThreatGlobeScreen lit={lit} />
           </motion.div>
           <div className="desksheen" />
         </div>

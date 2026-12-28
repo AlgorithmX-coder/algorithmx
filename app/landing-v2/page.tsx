@@ -12,6 +12,11 @@ import HomeHolo from "@/app/components/home-holo/HomeHolo";
  * The previous composition (HeroCinematicV3, ProofBand, ProblemStats,
  * SubjectShowcase, Testimonials, FAQ, the shared Nav and Footer in sand
  * tone) is kept on disk and in git history.
+ *
+ * 2026-12-28: the hero laptop is now part of the office photograph (owner
+ * asked for it live): it starts shut on the desk, opens, and the threat
+ * globe lights on its screen. See home-holo/DeskLaptop.tsx. The earlier
+ * floating hologram laptop (HoloMachine) is kept behind `desk={false}`.
  */
 
 /* The course lockups on the Cybersecurity track cards are set in each
@@ -24,7 +29,7 @@ const chakra = Chakra_Petch({ variable: "--font-chakra", weight: ["700"], subset
 export default function LandingV2() {
   return (
     <div className={`${fredoka.variable} ${chakra.variable}`} style={{ display: "contents" }}>
-      <HomeHolo />
+      <HomeHolo desk />
     </div>
   );
 }

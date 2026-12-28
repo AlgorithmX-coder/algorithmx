@@ -228,7 +228,7 @@ export default function HoloHero({ desk = false }: { desk?: boolean }) {
 
   return (
     <section className={desk ? "hero wrap desk" : "hero wrap"} id="hero" ref={heroRef}>
-      {desk && <DeskLaptop drive={drive} />}
+      {desk && <DeskLaptop />}
       <div className="copy">
         <div className="eyebrow"><i /><span>{sc.sys}</span></div>
         <div className="hwrap" ref={hwrapRef}>
