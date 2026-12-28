@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { weeklyStreak } from "@/app/lib/weeklyStreak";
-import { CHILD_LOOKS, heroesStreakLabel, streakCopy, weeksInARowLabel, weeksOfLearningLabel, type StreakLook } from "./streakCopy";
+import { CHILD_LOOKS, heroesWeeksLabel, streakCopy, weeksInARowLabel, weeksOfLearningLabel, type StreakLook } from "./streakCopy";
 
 const NOW = new Date("2026-12-24T10:00:00Z"); // Thursday; this week began Monday 21 December
 const STATES = {
@@ -27,9 +27,9 @@ describe("labels", () => {
     expect(weeksInARowLabel(0)).toBeNull();
     expect(weeksInARowLabel(1)).toBe("1 week in a row");
     expect(weeksInARowLabel(3)).toBe("3 weeks in a row");
-    expect(heroesStreakLabel(0)).toBeNull();
-    expect(heroesStreakLabel(1)).toBe("Learning streak: 1 week");
-    expect(heroesStreakLabel(3)).toBe("Learning streak: 3 weeks");
+    expect(heroesWeeksLabel(0)).toBeNull();
+    expect(heroesWeeksLabel(1)).toBe("My learning weeks: 1");
+    expect(heroesWeeksLabel(3)).toBe("My learning weeks: 3");
   });
 });
 
@@ -38,42 +38,42 @@ describe("Cyber Heroes", () => {
 
   it("invites a brand-new child, with no zero", () => {
     expect(c("brandNew")).toEqual({
-      title: "Learning streak",
+      title: "My learning weeks",
       badge: null,
       line: "Play your first mission and this week lights up!",
-      sentence: "Learning streak. Play your first mission and this week lights up!",
+      sentence: "My learning weeks. Play your first mission and this week lights up!",
     });
   });
 
   it("tells a child this week counts, without reading as lesson Week 1 being finished", () => {
     expect(c("firstWeekDone")).toEqual({
-      title: "Learning streak: 1 week",
+      title: "My learning weeks: 1",
       badge: null,
-      line: "You have played this week. Your streak is safe.",
-      sentence: "Learning streak: 1 week. You have played this week. Your streak is safe.",
+      line: "You have learned this week. Well done!",
+      sentence: "My learning weeks: 1. You have learned this week. Well done!",
     });
   });
 
   it("counts every week of learning, holidays and all", () => {
-    expect(c("fiveWithHoliday").sentence).toBe("Learning streak: 5 weeks. You have played this week. Your streak is safe.");
+    expect(c("fiveWithHoliday").sentence).toBe("My learning weeks: 5. You have learned this week. Well done!");
   });
 
-  it("never says a week is done or to stop until next week (UAT 12-27)", () => {
+  it("never says a week is done, to stop until next week, or anything safe (UAT 12-27)", () => {
     for (const s of Object.values(STATES)) {
       const text = Object.values(streakCopy(s, "heroes")).filter(Boolean).join(" ");
-      expect(text).not.toMatch(/\bdone\b|next week|of learning/i);
+      expect(text).not.toMatch(/\bis done\b|next week|\bsafe\b|of learning/i);
       expect(text).not.toMatch(/^\d+ weeks? /);
     }
   });
 
   it("keeps the count after a missed week and says nothing about it", () => {
     expect(c("backNotDone")).toEqual({
-      title: "Learning streak: 3 weeks",
+      title: "My learning weeks: 3",
       badge: null,
       line: "This week's mission is ready when you are.",
-      sentence: "Learning streak: 3 weeks. This week's mission is ready when you are.",
+      sentence: "My learning weeks: 3. This week's mission is ready when you are.",
     });
-    expect(c("backDone").title).toBe("Learning streak: 4 weeks");
+    expect(c("backDone").title).toBe("My learning weeks: 4");
   });
 });
 
@@ -110,9 +110,11 @@ describe("Cyber Ops", () => {
 });
 
 describe("the children's courses", () => {
-  it("never say in a row, and never learned", () => {
+  // "weeks learned" would read as the course page's "weeks done" count; Heroes'
+  // "You have learned this week" (UAT 12-27) is not a count, so only that is banned.
+  it("never say in a row, and never weeks learned", () => {
     for (const look of CHILD_LOOKS)
-      for (const s of Object.values(STATES)) expect(Object.values(streakCopy(s, look)).join(" ")).not.toMatch(/in a row|learned/);
+      for (const s of Object.values(STATES)) expect(Object.values(streakCopy(s, look)).join(" ")).not.toMatch(/in a row|weeks? learned/);
   });
 });
 
@@ -160,9 +162,7 @@ describe("every state, every look", () => {
         const text = Object.values(streakCopy(s, look)).filter(Boolean).join(" ");
         expect(text).not.toMatch(/\u2014|\u2013/);
         expect(text).not.toMatch(/\b0\b/);
-        expect(text.toLowerCase()).not.toMatch(/\b(days?|daily|today|lose|lost|losing|break|broke|broken|miss|missed|hurry|last chance|free)\b/);
-        // Only Cyber Heroes names the streak (UAT 12-27); the others never say the word.
-        if (look !== "heroes") expect(text.toLowerCase()).not.toMatch(/\bstreak\b/);
+        expect(text.toLowerCase()).not.toMatch(/\b(days?|daily|today|lose|lost|losing|break|broke|broken|miss|missed|hurry|last chance|streak|free)\b/);
       });
     }
   }

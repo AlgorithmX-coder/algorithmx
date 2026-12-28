@@ -18,8 +18,10 @@ import type { WeeklyStreak } from "@/app/lib/weeklyStreak";
  * Cyber Heroes words it differently (UAT 2026-12-27): "1 week of learning"
  * and "This week is done. See you next week!" read to a young child, and to
  * a teacher, as "Week 1 is finished, stop now", right beside a "Carry on
- * Week 1" button. So Heroes says "Learning streak: 1 week" and "You have
- * played this week. Your streak is safe." The count itself is unchanged. */
+ * Week 1" button. So Heroes says "My learning weeks: 1" and "You have
+ * learned this week. Well done!" The count itself is unchanged, and the
+ * children's words still never say "streak": it never resets, so nothing
+ * can be lost. */
 
 export type StreakLook = "pro" | "heroes" | "explorers" | "ops";
 
@@ -47,9 +49,9 @@ export function weeksOfLearningLabel(weeks: number): string | null {
   return weeks >= 1 ? `${plural(weeks, "week", "weeks")} of learning` : null;
 }
 
-/** Cyber Heroes' heading: "Learning streak: 3 weeks", never readable as lesson Week 3. */
-export function heroesStreakLabel(weeks: number): string | null {
-  return weeks >= 1 ? `Learning streak: ${plural(weeks, "week", "weeks")}` : null;
+/** Cyber Heroes' heading: "My learning weeks: 3", never readable as lesson Week 3. */
+export function heroesWeeksLabel(weeks: number): string | null {
+  return weeks >= 1 ? `My learning weeks: ${weeks}` : null;
 }
 
 export function weeksInARowLabel(weeks: number): string | null {
@@ -60,9 +62,9 @@ export function weeksInARowLabel(weeks: number): string | null {
 const CHILD_LINES: Record<"heroes" | "explorers" | "ops", { empty: string; fresh: string; done: string; open: string }> = {
   // primary school: warm, one exclamation at most
   heroes: {
-    empty: "Learning streak",
+    empty: "My learning weeks",
     fresh: "Play your first mission and this week lights up!",
-    done: "You have played this week. Your streak is safe.",
+    done: "You have learned this week. Well done!",
     open: "This week's mission is ready when you are.",
   },
   // ages 10 to 13: the narrator's voice on the case board
@@ -84,7 +86,7 @@ const CHILD_LINES: Record<"heroes" | "explorers" | "ops", { empty: string; fresh
 export function streakCopy(s: WeeklyStreak, look: StreakLook): StreakCopy {
   if (look !== "pro") {
     const words = CHILD_LINES[look];
-    const title = (look === "heroes" ? heroesStreakLabel : weeksOfLearningLabel)(s.weeksOfLearning) ?? words.empty;
+    const title = (look === "heroes" ? heroesWeeksLabel : weeksOfLearningLabel)(s.weeksOfLearning) ?? words.empty;
     const line = s.weeksOfLearning === 0 ? words.fresh : s.thisWeekDone ? words.done : words.open;
     return { title, badge: null, line, sentence: joined(title, line) };
   }
