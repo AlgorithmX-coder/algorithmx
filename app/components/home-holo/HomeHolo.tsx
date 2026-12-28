@@ -100,7 +100,7 @@ const Brackets = () => <><span className="brk tl" /><span className="brk tr" /><
 /* FAQ: a two-column spread, heading on the left, questions in a glass panel on
  * the right. Open state is React state only; the items carry no data-reveal
  * (a re-render used to wipe the imperative .in class and the item vanished). */
-export default function HomeHolo() {
+export default function HomeHolo({ desk = false }: { desk?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   /* reveal, scramble, count-up and the power wires: all imperative, all scoped to this root */
@@ -149,7 +149,7 @@ export default function HomeHolo() {
       <div className="atmo" aria-hidden="true"><div className="pool c" /><div className="pool v" /><div className="floor" /></div>
       <HoloNav />
       <main>
-        <HoloHero />
+        <HoloHero desk={desk} />
 
         <section className="s wrap" id="accreditations">
           <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{kk(A.kicker)}</span></div>

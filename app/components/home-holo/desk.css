@@ -1,0 +1,71 @@
+/* The homepage hero: the laptop is part of the photograph. Scoped to
+ * .hv4 .hero.desk. See DeskLaptop.tsx. */
+
+.hv4 .hero.desk::before { display: none; }
+.hv4 .hero.desk .stage { perspective: none; }
+.hv4 .hero.desk .stage::before { display: none; }
+
+/* the full-bleed scene behind the hero */
+.hv4 .hero.desk .deskscene {
+  position: absolute; top: 0; bottom: -40px; left: 50%; width: 100vw; transform: translateX(-50%);
+  overflow: hidden; z-index: 0; pointer-events: none;
+}
+/* the photo box keeps the photo's own shape, so everything inside it is
+ * placed in photo percentages and stays glued to the laptop at any size */
+.hv4 .hero.desk .deskphoto {
+  position: absolute; right: var(--desk-right, -3vw); bottom: 0;
+  width: max(var(--desk-w, 106vw), calc((100vh + 40px) * 1.7917));
+  aspect-ratio: 2752 / 1536;
+}
+.hv4 .hero.desk .deskimg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.hv4 .hero.desk .deskmask {
+  position: absolute; inset: 0;
+  /* soft on the left for the words, whole on the right for the laptop;
+   * melts into the page at the top and the bottom */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 90%, transparent 100%), linear-gradient(90deg, rgba(0,0,0,.30) 0, rgba(0,0,0,.36) 22%, rgba(0,0,0,.56) 40%, rgba(0,0,0,.92) 54%, #000 62%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 90%, transparent 100%), linear-gradient(90deg, rgba(0,0,0,.30) 0, rgba(0,0,0,.36) 22%, rgba(0,0,0,.56) 40%, rgba(0,0,0,.92) 54%, #000 62%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+
+/* the lid-opening film lies exactly over the still it ends on, then fades */
+.hv4 .hero.desk .deskfilm { transition: opacity .45s ease; }
+.hv4 .hero.desk .deskphoto.opened .deskfilm { opacity: 0; }
+/* no screen pane over a shut lid */
+.hv4 .hero.desk .deskphoto:not(.opened) .deskscreen { opacity: 0; }
+
+/* the screen: a flat 640 x 452 pane, tilted into the photo by matrix3d */
+.hv4 .hero.desk .deskscreen {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 6px;
+  background: #04070d; backface-visibility: hidden; will-change: transform; transition: opacity .45s ease;
+  /* hidden until DeskLaptop has fitted it to the photographed screen */
+  visibility: hidden;
+}
+.hv4 .hero.desk .deskos { position: absolute; inset: 0; }
+.hv4 .hero.desk .deskos .tgs, .hv4 .hero.desk .deskos .tgs-stage { border-radius: 0; }
+/* glass: the room's window light lying across the panel */
+.hv4 .hero.desk .desksheen {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(112deg, rgba(210,232,255,.16) 0, rgba(210,232,255,.05) 22%, transparent 40%),
+    linear-gradient(180deg, rgba(170,205,255,.05), rgba(170,205,255,.02));
+  box-shadow: inset 0 0 0 1px rgba(160,200,255,.10);
+}
+/* the lit screen spills a little cyan onto the keys and the desk */
+.hv4 .hero.desk .deskglow {
+  position: absolute; left: 55%; top: 66%; width: 36%; height: 26%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, rgba(0,200,255,.20), rgba(0,200,255,.07) 45%, transparent 72%);
+  mix-blend-mode: multiply; filter: blur(6px);
+}
+
+.hv4 .hero.desk .copy { position: relative; z-index: 1; }
+
+/* phones and narrow tablets: the words first, then the laptop on its desk */
+@media (max-width: 900px) {
+  .hv4 .hero.desk .deskscene { top: auto; height: 470px; bottom: -30px; }
+  .hv4 .hero.desk .deskphoto { width: 196vw; right: -7vw; }
+  .hv4 .hero.desk .deskmask {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 26%, #000 90%, transparent 100%);
+    -webkit-mask-composite: source-over; mask-composite: add;
+  }
+}
