@@ -195,7 +195,7 @@ export const PARTS: readonly DeskPart[] = [
 export const FINAL = {
   id: "final",
   title: "Monday morning at the desk",
-  promise: "Eight emails, a Teams message, a phone call and one scam hidden in the pile, in four office hours. Get through the morning and keep your scorecard.",
+  promise: "Nine jobs from your manager in one morning: a customer to answer, a Teams catch-up, a report, an invoice, a courier to book and two scams hidden in the inbox. Get through it and keep your scorecard.",
   ready: true,
 } as const;
 

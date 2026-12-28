@@ -52,6 +52,7 @@ import {
   REPORT_ROWS,
   REPORT_SHEET,
   SCAM,
+  SCAM_DOCSHARE,
   TOTAL_ROW,
   VAN_NAME,
   type LessonRef,
@@ -270,25 +271,41 @@ export function courierCheck(ctx: StepCtx): CheckResult {
   return r.status === "pending" ? pending("No collection was booked for the Brightwater return.") : r;
 }
 
-/* ── 7. the two alarming emails ────────────────────────────────────── */
+/* ── 7. the three alarming emails ──────────────────────────────────── */
 
 const msgOf = (ctx: StepCtx, id: string): Message | undefined => ctx.mail?.messages.find((m) => m.id === id);
+
+const DOCSHARE_CLICK = "That link goes to northfield-supplies.docshare-login.example, a fake sign-in page built to take your work password. DocShare Secure is not a service we use, and a real shared document never needs your password typed into an email link. On a real computer, close the page without typing anything and tell IT.";
+
+/** The two scams, with what is wrong if each is dealt with the wrong way. */
+const SCAMS = [
+  { id: SCAM.id, what: "missed-parcel", after: "your card details" },
+  { id: SCAM_DOCSHARE, what: "DocShare", after: "your work password" },
+];
 
 export function scamCheck(ctx: StepCtx): CheckResult {
   for (const e of evs(ctx)) {
     if (e.type === "fakeTyped" || e.type === "fakeSubmitted") return fail(FAKE_TYPED);
     if (e.type === "linkClicked" && e.id === SCAM.id) return fail(PARCEL_CLICK);
+    if (e.type === "linkClicked" && e.id === SCAM_DOCSHARE) return fail(DOCSHARE_CLICK);
   }
   const g = msgOf(ctx, GENUINE.id);
   const genuineWhy = "it comes from Ravi's own Northfield address, asks you only to restart your PC, and says IT will never ask for your password";
   if (g && g.folder === F.junk) return fail(`Ravi's email about restarting your PC is genuine: ${genuineWhy}. Reporting a real email tells IT it is a scam, and you would miss what it says.`);
   if (g && g.folder === F.deleted) return fail(`Ravi's email about restarting your PC is genuine: ${genuineWhy}. Alarming is not the same as fake: it should have stayed in the Inbox.`);
-  const s = msgOf(ctx, SCAM.id);
-  if (!s) return pending();
-  if (s.reported === "phishing" && s.folder === F.junk) return pass();
-  if (s.reported === "junk") return fail("Report junk is for unwanted adverts. The missed-parcel email is trying to get your card details, so it is phishing: Report, then Report phishing.");
-  if (s.folder === F.deleted) return fail("Deleting the missed-parcel email hides it from you, but IT never hears about it, and the next person may fall for it. Report it as phishing instead.");
-  return pending("The missed-parcel scam is still in the Inbox, not reported.");
+  if (!msgOf(ctx, SCAM.id)) return pending();
+  const left: string[] = [];
+  for (const sc of SCAMS) {
+    const s = msgOf(ctx, sc.id);
+    /* a mailbox without it (an older practice computer) has nothing to report */
+    if (!s || (s.reported === "phishing" && s.folder === F.junk)) continue;
+    if (s.reported === "junk") return fail(`Report junk is for unwanted adverts. The ${sc.what} email is trying to get ${sc.after}, so it is phishing: Report, then Report phishing.`);
+    if (s.folder === F.deleted) return fail(`Deleting the ${sc.what} email hides it from you, but IT never hears about it, and the next person may fall for it. Report it as phishing instead.`);
+    left.push(sc.what);
+  }
+  if (!left.length) return pass();
+  if (left.length === SCAMS.length) return pending("Neither scam was reported: the missed-parcel email and the DocShare email are both still in the Inbox.");
+  return pending(`The ${left[0]} scam is still in the Inbox, not reported. There are two scams: report each one as phishing.`);
 }
 
 /* ── 8. Copilot's draft to Rita ────────────────────────────────────── */
@@ -395,7 +412,7 @@ const UNDONE: Record<string, string> = {
   file: "The checklist was not renamed or shared.",
   invoice: "Row 7 of the Invoice log is still empty.",
   courier: "No collection was booked.",
-  scam: "Neither email was dealt with.",
+  scam: "Neither scam was reported.",
   copilot: "Nothing was sent to Rita.",
   notice: "There is no PDF of the notice.",
 };
