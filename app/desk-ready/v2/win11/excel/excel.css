@@ -946,6 +946,7 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
+  overflow: clip;
   background: #fff;
   font-family: "Aptos Narrow", Aptos, Calibri, "Segoe UI", sans-serif;
 }
@@ -1037,6 +1038,10 @@
 .w11 .xl-cells {
   position: absolute;
   overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled by the browser
+   * (typing in a cell half off the right edge slid the cells under the
+   * column letters). The sheet's own scroll is by whole cells, never this. */
+  overflow: clip;
   cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><path d='M7 1h6v6h6v6h-6v6H7v-6H1V7h6z' fill='white' stroke='black' stroke-width='1.2'/></svg>") 10 10, cell;
   font-size: 13.5px;
   color: #000;
@@ -1703,6 +1708,8 @@
   border-radius: 4px;
   background: #fff;
   font-size: 12.5px;
+  /* the simulator's buttons inherit left-aligned text; a dialog button's label sits in the middle */
+  text-align: center;
 }
 .w11 .xl-dbtn:hover:not(:disabled) {
   background: #f5f5f5;

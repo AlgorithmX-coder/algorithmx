@@ -6,7 +6,7 @@
  * file upload. Pages come from edgeController's PAGES. */
 
 import "./edge.css";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useSim } from "../ctx";
 import { Frame } from "../Frame";
 import { findByPath } from "../fs";
@@ -118,6 +118,21 @@ const I = {
 const urlOf = (t: EdgeTab) => t.history[t.index];
 const favicon = (url: string) => (pathFromUrl(url) ? I.pdf(16) : url.includes(OD_HOST) ? I.od(16) : url.includes(SP_HOST) ? I.sp(16) : isCourierUrl(url) ? <HopwellMark size={16} /> : isJobsUrl(url) ? <RolewaysMark size={16} /> : isAgencyUrl(url) ? <FernleyMark size={16} /> : url.includes("northfieldsupplies") ? I.nf(16) : <BrowserGlyph size={16} />);
 
+/** The page area. Every tab and every page shares this one scrolling box,
+ * so a new tab or page starts at its top, not at wherever the last one had
+ * been scrolled to (a PDF opened at its bottom looked blank). */
+function EdgeView({ tabId, url, children }: { tabId: string; url: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollTop = 0;
+  }, [tabId, url]);
+  return (
+    <div className="eg-view" ref={ref} data-sim="edge.page" data-url={url}>
+      {children}
+    </div>
+  );
+}
+
 export function Edge({ win }: { win: Win }) {
   const { ctl, s, toDesign } = useSim();
   const e = s.apps[win.id] as EdgeState | undefined;
@@ -208,9 +223,9 @@ export function Edge({ win }: { win: Win }) {
             </button>
           ))}
         </div>
-        <div className="eg-view" data-sim="edge.page" data-url={url}>
+        <EdgeView tabId={t.id} url={url}>
           <PageView id={id} tab={t} url={url} />
-        </div>
+        </EdgeView>
       </div>
     </Frame>
   );

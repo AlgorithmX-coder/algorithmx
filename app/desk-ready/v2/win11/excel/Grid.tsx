@@ -753,6 +753,11 @@ export function Grid({ id, x }: { id: string; x: ExcelState }) {
         onPointerDown={onCellsDown}
         onDoubleClick={onCellsDouble}
         onContextMenu={onCellsContext}
+        onScroll={(e) => {
+          /* Older browsers without overflow: clip: never let the cells slide. */
+          const el = e.currentTarget;
+          if (el.scrollLeft || el.scrollTop) el.scrollTo(0, 0);
+        }}
       >
         <CellsLayer wb={x.wb} si={si} comp={comp} L={L} lkey={lkey} gridlines={x.view.gridlines} formulas={x.view.formulas} />
         {/* frozen pane lines */}

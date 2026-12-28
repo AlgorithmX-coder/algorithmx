@@ -1201,6 +1201,29 @@
   padding: 1px 8px;
   font-weight: 600;
 }
+/* A short meeting (under 45 minutes) is one line tall: the title on one
+ * line, centred, with no room for the location (as Teams shows it). */
+.w11 .tm-ev[data-short="true"] {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.w11 .tm-ev[data-short="true"] b {
+  line-height: 18px;
+  min-width: 0;
+}
+.w11 .tm-ev[data-short="true"] > span:not(.tm-ev-join) {
+  display: none;
+}
+.w11 .tm-ev[data-short="true"]:has(.tm-ev-join) {
+  padding-right: 52px;
+}
+.w11 .tm-ev[data-short="true"] .tm-ev-join {
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 16px;
+}
 .w11 .tm-cal-now {
   position: absolute;
   left: 0;

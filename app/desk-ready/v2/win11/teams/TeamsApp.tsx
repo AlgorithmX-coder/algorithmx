@@ -1070,6 +1070,7 @@ function TeamsCalendar({ id, st }: { id: string; st: TeamsWinState }) {
                 className="tm-ev"
                 data-tentative={ev.response === "none" || ev.response === "tentative"}
                 data-cancelled={ev.cancelled}
+                data-short={(ev.end - ev.start) / 3_600_000 < 0.75 || undefined}
                 data-sim={`teams.cal.event.${ev.id}`}
                 style={{ top: Math.max(0, top(ev.start)), height: Math.max(20, ((ev.end - ev.start) / 3_600_000) * H - 2), left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` }}
                 onClick={() => t.openCalEvent(id, ev.id)}
