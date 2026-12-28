@@ -241,12 +241,10 @@ const PILLARS = [
   },
 ];
 
-/* Per person, per year, VAT on top. Owner-confirmed 2026-11-09: Team is
-   fewer than 50 seats at £99, Firm is 50 or more at £85. One seat opens
-   all three courses. */
+/* Per person, per year, VAT on top. Owner, 2026-12-28: every seat is £69,
+   however many are bought. One seat opens all three courses. */
 const PACKS = [
-  { name: "Team", seats: "Fewer than 50 seats", price: "£99", note: "Live in your firm the same day.", accent: "#0a7085", buy: "/corporate/buy" },
-  { name: "Firm", seats: "50 seats or more", price: "£85", note: "Our best price per seat, and a named onboarding call.", accent: "#5744c9", buy: "/corporate/buy?seats=50" },
+  { name: "Every seat", seats: "10 to 249 seats, one price", price: "£69", note: "The same price per seat, however many you buy. Live in your firm the same day.", accent: "#0a7085", buy: "/corporate/buy" },
 ];
 
 const FAQS = [
@@ -257,7 +255,7 @@ const FAQS = [
   { q: "Does it cover AI hallucination?", a: "Yes, by name and by habit. AI Cleared module 4 shows the three shapes it takes (invented citations, invented figures, confident wrong answers), why it happens, and the two-minute check staff run before anything AI-written goes to a client. AI Fluent carries it into the work: the figure the tool guessed in a table, the source that reads perfectly and does not exist, and verification as a reflex." },
   { q: "Does our data go into the courses?", a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. For your firm we hold its name and its seats, and that is all." },
   { q: "Does it make us compliant?", a: "It gives you training and a record of it: a register showing who has finished each course, module by module, which is the kind of evidence auditors, insurers and clients ask to see. Your own policies and legal advice stay yours, and the free policy below is written as a starting point for your review." },
-  { q: "How is it licensed?", a: "One seat per person, per year, and every seat opens all three courses. Fewer than fifty seats is £99 a seat; fifty or more is £85 a seat; VAT is added on top. Larger firms can group people by team on the register; please get in touch to find out about the onboarding process." },
+  { q: "How is it licensed?", a: "One seat per person, per year, and every seat opens all three courses. Every seat is £69, however many you buy; VAT is added on top. Larger firms can group people by team on the register; please get in touch to find out about the onboarding process." },
 ];
 
 export default function CorporateLanding({ checkoutLive = false }: { checkoutLive?: boolean }) {

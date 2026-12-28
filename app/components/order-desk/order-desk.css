@@ -155,6 +155,8 @@
 .odk .odk-band .track{position:relative;height:30px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .odk .odk-band .zone{display:flex;align-items:center;justify-content:center;font-family:var(--odk-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);transition:color .35s,background .35s}
 .odk .odk-band .zone + .zone{border-left:1px dashed var(--line2)}
+.odk .odk-band .track.one{grid-template-columns:1fr}
+.odk .odk-band .track.one .zone{border-radius:999px}
 .odk .odk-band .zone[data-on]{color:var(--ink);background:rgba(var(--acc-rgb),.14)}
 .odk .odk-band .dot{position:absolute;top:50%;left:var(--p,0%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.25),0 0 14px rgba(var(--acc-rgb),.8);transition:left .45s var(--odk-ease),background .35s}
 .odk .odk-band .dot[data-firm]{background:var(--acc3);box-shadow:0 0 0 3px rgba(var(--vio-rgb),.25),0 0 14px rgba(var(--vio-rgb),.8)}

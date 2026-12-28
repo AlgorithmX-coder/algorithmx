@@ -1,93 +1,60 @@
 import { describe, expect, it } from "vitest";
 import {
-  FIRM_RATE_FROM,
-  SECURED_RATE_PENCE,
   SECURED_SEAT_MAX,
   SECURED_SEAT_MIN,
-  cheaperAtThreshold,
+  SECURED_SEAT_PENCE,
   clampSeats,
   gbp,
   purchaseFromMetadata,
-  ratePenceFor,
   securedQuote,
   seatsAfterTopUp,
-  tierForSeats,
   validateSecuredSeats,
 } from "./cyberSecuredPricing";
 
-/* Cyber Secured, owner-confirmed 2026-11-09: £99 a seat a year below 50
-   seats, £85 a seat a year from 50, the whole order at the rate its own
-   count earns, VAT on top. Pinned here because a rep quotes these out loud. */
+/* Cyber Secured, owner 2026-12-28: £69 a seat a year, however many seats
+   the order holds, VAT on top. Pinned here because a rep quotes it out loud. */
 
-describe("the rate an order earns", () => {
-  it("49 seats is Team at £99", () => {
-    expect(tierForSeats(49)).toBe("TEAM");
-    expect(ratePenceFor(49)).toBe(9900);
+describe("one price per seat", () => {
+  it("is £69", () => {
+    expect(SECURED_SEAT_PENCE).toBe(6900);
+    expect(gbp(SECURED_SEAT_PENCE)).toBe("£69");
   });
 
-  it("50 seats is Firm at £85", () => {
-    expect(tierForSeats(50)).toBe("FIRM");
-    expect(ratePenceFor(50)).toBe(8500);
+  it("charges every order at that price, small or large", () => {
+    expect(securedQuote(10, "none", 0)).toMatchObject({ ratePence: 6900, exVatPence: 69_000 }); // £690
+    expect(securedQuote(49, "none", 0)).toMatchObject({ ratePence: 6900, exVatPence: 338_100 }); // £3,381
+    expect(securedQuote(50, "none", 0)).toMatchObject({ ratePence: 6900, exVatPence: 345_000 }); // £3,450
+    expect(securedQuote(120, "none", 0).exVatPence).toBe(828_000); // £8,280
+    expect(securedQuote(SECURED_SEAT_MAX, "none", 0).exVatPence).toBe(SECURED_SEAT_MAX * 6900);
   });
 
-  it("puts the whole order at one rate", () => {
-    expect(securedQuote(10, "none", 0).exVatPence).toBe(99_000); // £990
-    expect(securedQuote(49, "none", 0).exVatPence).toBe(485_100); // £4,851
-    expect(securedQuote(50, "none", 0).exVatPence).toBe(425_000); // £4,250
-    expect(securedQuote(120, "none", 0).exVatPence).toBe(1_020_000); // £10,200
-    expect(securedQuote(SECURED_SEAT_MAX, "none", 0).exVatPence).toBe(SECURED_SEAT_MAX * SECURED_RATE_PENCE.FIRM);
+  it("more seats always cost more: there is no step down anywhere", () => {
+    for (let n = SECURED_SEAT_MIN + 1; n <= SECURED_SEAT_MAX; n++) {
+      expect(securedQuote(n, "none", 0).exVatPence - securedQuote(n - 1, "none", 0).exVatPence, `${n - 1} -> ${n}`).toBe(6900);
+    }
   });
 });
 
 describe("VAT, ex and inc, in each mode", () => {
   it("fixed: 20% on top", () => {
-    const q49 = securedQuote(49, "fixed", 20);
-    expect(q49).toMatchObject({ tier: "TEAM", ratePence: 9900, exVatPence: 485_100, vatPence: 97_020, incVatPence: 582_120 });
-    const q50 = securedQuote(50, "fixed", 20);
-    expect(q50).toMatchObject({ tier: "FIRM", ratePence: 8500, exVatPence: 425_000, vatPence: 85_000, incVatPence: 510_000 });
+    expect(securedQuote(49, "fixed", 20)).toMatchObject({ ratePence: 6900, exVatPence: 338_100, vatPence: 67_620, incVatPence: 405_720 });
+    expect(securedQuote(50, "fixed", 20)).toMatchObject({ ratePence: 6900, exVatPence: 345_000, vatPence: 69_000, incVatPence: 414_000 });
   });
 
   it("automatic: the ex VAT total is known, the VAT is not until checkout", () => {
-    const q49 = securedQuote(49, "automatic", 0);
-    expect(q49.exVatPence).toBe(485_100);
-    expect(q49.vatPence).toBeNull();
-    expect(q49.incVatPence).toBeNull();
-    const q50 = securedQuote(50, "automatic", 0);
-    expect(q50.exVatPence).toBe(425_000);
-    expect(q50.incVatPence).toBeNull();
+    const q = securedQuote(49, "automatic", 0);
+    expect(q.exVatPence).toBe(338_100);
+    expect(q.vatPence).toBeNull();
+    expect(q.incVatPence).toBeNull();
   });
 
   it("none: inc and ex are the same", () => {
-    const q49 = securedQuote(49, "none", 0);
-    expect(q49).toMatchObject({ exVatPence: 485_100, vatPence: 0, incVatPence: 485_100 });
-    const q50 = securedQuote(50, "none", 0);
-    expect(q50).toMatchObject({ exVatPence: 425_000, vatPence: 0, incVatPence: 425_000 });
+    expect(securedQuote(49, "none", 0)).toMatchObject({ exVatPence: 338_100, vatPence: 0, incVatPence: 338_100 });
   });
 
   it("rounds VAT once on the total, as Stripe does", () => {
-    /* 11 x £99 = £1,089.00, VAT £217.80: no rounding drift either way. */
-    expect(securedQuote(11, "fixed", 20)).toMatchObject({ exVatPence: 108_900, vatPence: 21_780, incVatPence: 130_680 });
-  });
-});
-
-describe("just under the threshold", () => {
-  it("points a firm at 50 when 50 costs no more", () => {
-    expect(cheaperAtThreshold(49)).toEqual({ seats: 50, exVatPence: 425_000 });
-    expect(cheaperAtThreshold(43)).toEqual({ seats: 50, exVatPence: 425_000 }); // £4,257 vs £4,250
-  });
-
-  it("says nothing where the smaller order really is cheaper, or at 50 and above", () => {
-    expect(cheaperAtThreshold(42)).toBeNull(); // £4,158
-    expect(cheaperAtThreshold(10)).toBeNull();
-    expect(cheaperAtThreshold(FIRM_RATE_FROM)).toBeNull();
-    expect(cheaperAtThreshold(120)).toBeNull();
-  });
-
-  it("the only step down in price is at the threshold itself", () => {
-    for (let n = SECURED_SEAT_MIN + 1; n <= SECURED_SEAT_MAX; n++) {
-      const up = securedQuote(n, "none", 0).exVatPence > securedQuote(n - 1, "none", 0).exVatPence;
-      expect(up, `${n - 1} -> ${n}`).toBe(n !== FIRM_RATE_FROM);
-    }
+    /* 11 x £69 = £759.00, VAT £151.80: no rounding drift either way. */
+    expect(securedQuote(11, "fixed", 20)).toMatchObject({ exVatPence: 75_900, vatPence: 15_180, incVatPence: 91_080 });
   });
 });
 
@@ -118,8 +85,8 @@ describe("top-up maths", () => {
   });
 
   it("prices a top-up on what is bought now, not on the total held after", () => {
-    /* A firm on 60 seats buying 10 more pays the Team rate for the 10. */
-    expect(securedQuote(10, "none", 0)).toMatchObject({ tier: "TEAM", exVatPence: 99_000 });
+    /* A firm on 60 seats buying 10 more pays for the 10, at the one price. */
+    expect(securedQuote(10, "none", 0)).toMatchObject({ exVatPence: 69_000 });
   });
 
   it("a Cyber Secured session adds its seat count, as one CYBER_SECURED row", () => {

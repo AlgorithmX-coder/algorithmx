@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 import { CYBER_SECURED_NAME, SECURED_TRACKS, liveTrackNames } from "@/app/lib/cyberSecured";
-import { FIRM_RATE_FROM, SECURED_RATE_PENCE, SECURED_SEAT_MAX, SECURED_SEAT_MIN, gbp, type SecuredTier } from "@/app/lib/cyberSecuredPricing";
+import { SECURED_SEAT_MAX, SECURED_SEAT_MIN, SECURED_SEAT_PENCE, gbp } from "@/app/lib/cyberSecuredPricing";
 
 export function CorpIntro() {
   return (
@@ -17,16 +17,14 @@ export function CorpIntro() {
   );
 }
 
-/* tier: the rate the current seat count earns, lit; none while checkout is off. */
-export function CorpPriceCard({ tier, vatLine, delay }: { tier?: SecuredTier; vatLine: string; delay: string }) {
+export function CorpPriceCard({ vatLine, delay }: { vatLine: string; delay: string }) {
   return (
     <section className="odk-card" data-rise style={{ "--d": delay } as React.CSSProperties}>
       <div className="odk-label">The price, per seat per year</div>
       <dl className="odk-rates">
-        <div data-on={tier === "TEAM" ? "" : undefined}><dt>Team, {SECURED_SEAT_MIN} to {FIRM_RATE_FROM - 1} seats</dt><dd>{gbp(SECURED_RATE_PENCE.TEAM)}</dd></div>
-        <div data-on={tier === "FIRM" ? "" : undefined}><dt>Firm, {FIRM_RATE_FROM} seats or more</dt><dd>{gbp(SECURED_RATE_PENCE.FIRM)}</dd></div>
+        <div data-on=""><dt>Every seat, {SECURED_SEAT_MIN} to {SECURED_SEAT_MAX} seats</dt><dd>{gbp(SECURED_SEAT_PENCE)}</dd></div>
       </dl>
-      <p className="odk-note">The whole order goes at the rate its seat count earns. {vatLine} More than {SECURED_SEAT_MAX} seats? <Link href="/corporate#enquiry">Talk to us</Link> and we will quote you.</p>
+      <p className="odk-note">The same price per seat, however many you buy. {vatLine} More than {SECURED_SEAT_MAX} seats? <Link href="/corporate#enquiry">Talk to us</Link> and we will quote you.</p>
     </section>
   );
 }
