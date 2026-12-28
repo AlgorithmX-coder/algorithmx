@@ -1453,6 +1453,9 @@
   padding: 14px 16px 16px;
   z-index: 25;
   cursor: default;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .w11 .tm-tray-top {
   display: flex;

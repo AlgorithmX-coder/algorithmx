@@ -10,7 +10,7 @@
  * with Stop sharing, the red border round what is shared, and the meeting
  * chat and People panels. */
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent } from "react";
 import { useSim } from "../ctx";
 import { Frame } from "../Frame";
 import type { TeamsWinState } from "../types";
@@ -503,8 +503,33 @@ function ShareTray() {
   const sound = t.getSoundPref();
   const [, force] = useState(0);
   const wins = s.wm.wins.filter((w) => !(w.app === "teams" && ctl.teams.tmOf(w.id)?.role === "meeting"));
+  /* The tray hangs below the Share button. With many windows open it is
+   * taller than the meeting window, so it stops at the window's bottom
+   * edge (or the taskbar, if that is higher) and scrolls: the last row and
+   * its names can always be seen. Measured on screen, then turned back
+   * into the sim's own pixels, as the whole desktop is scaled to fit. */
+  const ref = useRef<HTMLDivElement>(null);
+  const [maxH, setMaxH] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const win = el?.closest<HTMLElement>(".w11-win");
+    if (!el || !win) return;
+    const fit = () => {
+      const wr = win.getBoundingClientRect();
+      const scale = win.offsetHeight ? wr.height / win.offsetHeight : 1;
+      const floor = [wr.bottom];
+      const desk = el.closest(".w11")?.querySelector(".w11-desktop");
+      if (desk) floor.push(desk.getBoundingClientRect().bottom);
+      const room = Math.floor((Math.min(...floor) - el.getBoundingClientRect().top) / (scale || 1)) - 8;
+      setMaxH(Math.max(140, room));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(win);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="tm-tray" data-sim="meeting.tray" onPointerDown={(e) => e.stopPropagation()}>
+    <div ref={ref} className="tm-tray" data-sim="meeting.tray" style={maxH ? { maxHeight: maxH } : undefined} onPointerDown={(e) => e.stopPropagation()}>
       <div className="tm-tray-top">
         <span>Include sound</span>
         <Toggle
