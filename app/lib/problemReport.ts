@@ -64,6 +64,8 @@ export const STAFF_NOTE_MAX = 2000;
 /* The words the learner sees. */
 export const REPORT_COPY = {
   button: "Report a problem",
+  /** The words on a narrow screen, where the whole name does not fit. */
+  buttonShort: "Report",
   title: "Report a problem",
   intro: "Tell us what went wrong on this screen. We can see which screen you are on.",
   choose: "What went wrong?",

@@ -357,7 +357,7 @@ export default function LessonHUD({
         >
           <AnimatedCounter value={xpEarned} prefix="+" suffix=" XP" />
         </div>
-        {report && <ReportProblem course="heroes" look="heroes" accent={accent} compact="always" lifted={report.lifted} place={report.place} />}
+        {report && <ReportProblem course="heroes" look="heroes" accent={accent} compact="word" lifted={report.lifted} place={report.place} />}
         {onMuteToggle && (
           <button
             type="button"

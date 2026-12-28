@@ -206,7 +206,7 @@ export default function ExtensionRuntime({
               <button type="button" className="xext-chipbtn" onClick={onExit} aria-label="Back to the case board">
                 ← CASE BOARD
               </button>
-              <ReportProblem course="explorers" look="explorers" accent={accent} compact="always" place={place} />
+              <ReportProblem course="explorers" look="explorers" accent={accent} place={place} />
               <span className="xext-dots" aria-hidden>
                 <i style={{ background: "#ff5f56" }} />
                 <i style={{ background: "#ffbd2e" }} />

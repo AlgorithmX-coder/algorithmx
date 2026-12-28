@@ -2874,6 +2874,12 @@
   .dr2-top-in:not(.dr2-top-slim) {
     justify-content: space-between;
   }
+  /* the worded "Report" button needs room: the row wraps rather than
+     pushing Cheat sheet off a phone screen */
+  .dr2-top-in {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
 }
 
 /* "Put this step back to the start": quiet, under the hint ladder */

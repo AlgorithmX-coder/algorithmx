@@ -218,7 +218,6 @@ function Player({ week, ext }: { week: number; ext: HeroesExtension }) {
             course="heroes"
             look="heroes"
             accent={accent}
-            compact="always"
             lifted
             place={() => `${ext.shortTitle}, ${stepLabel(ext, step)}`}
           />

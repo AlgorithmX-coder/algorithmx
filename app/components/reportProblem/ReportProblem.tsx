@@ -42,8 +42,10 @@ export interface ReportProblemProps {
   buttonClass?: string;
   /** The course's accent, for the button and the panel. */
   accent?: string;
-  /** "narrow": the word hides on a narrow screen (default); "always": icon only. */
-  compact?: "narrow" | "always" | "never";
+  /** Narrow screens. "narrow" (default): the flag alone. "word": "Report"
+   *  beside the flag, for a bar with room for it. "always": "Report" at every
+   *  width. "never": the whole name at every width. */
+  compact?: "narrow" | "word" | "always" | "never";
   lifted?: boolean;
   /** Told when the panel opens and closes, for a host with a pause of its own. */
   onOpenChange?: (open: boolean) => void;
@@ -65,6 +67,19 @@ function deviceFacts() {
   } catch {
     return undefined;
   }
+}
+
+/* The flag in a filled disc of the course colour, then the words: the full
+ * name, or "Report" on a narrow screen (owner 2026-12-28: more visual, and
+ * always in writing). */
+function Face() {
+  return (
+    <>
+      <span className="rp-disc" aria-hidden="true"><FlagIcon /></span>
+      <span className="rp-word">{REPORT_COPY.button}</span>
+      <span className="rp-word-short" aria-hidden="true">{REPORT_COPY.buttonShort}</span>
+    </>
+  );
 }
 
 function FlagIcon() {
@@ -132,12 +147,12 @@ export default function ReportProblem({ course, place, look, buttonClass, accent
 
   const openPanel = () => {
     /* The course's own type, and (unless one was given) its accent: the
-       colour the host gives the button's icon. */
+       colour of the disc behind the button's flag. */
     try {
       const btn = openerRef.current;
       setFont((btn ? getComputedStyle(btn).fontFamily : "") || undefined);
-      const icon = btn?.querySelector("svg");
-      setHostAcc(!accent && icon ? getComputedStyle(icon).color || undefined : undefined);
+      const disc = btn?.querySelector<HTMLElement>(".rp-disc");
+      setHostAcc(!accent && disc ? getComputedStyle(disc).backgroundColor || undefined : undefined);
     } catch {
       setFont(undefined);
       setHostAcc(undefined);
@@ -257,8 +272,7 @@ export default function ReportProblem({ course, place, look, buttonClass, accent
       onClick={openPanel}
       style={style}
     >
-      <FlagIcon />
-      <span className="rp-word">{REPORT_COPY.button}</span>
+      <Face />
     </button>
   );
 
@@ -269,8 +283,7 @@ export default function ReportProblem({ course, place, look, buttonClass, accent
       {lift ? (
         <>
           <span ref={slotRef} className="rp-trigger rp-ghost" data-look={look} data-own="" data-compact={compact} aria-hidden="true">
-            <FlagIcon />
-            <span className="rp-word">{REPORT_COPY.button}</span>
+            <Face />
           </span>
           {spot && createPortal(<div className="rp-lift" style={{ top: spot.top, left: spot.left }}>{button}</div>, document.body)}
         </>

@@ -380,7 +380,7 @@ export default function Engagement({
               <span style={{ color: world.accent, display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden style={{ width: 6, height: 6, borderRadius: "50%", background: world.accent, animation: "cn-led 1.6s infinite", display: "inline-block" }} />Monitoring</span>
               <span>· {callsign || "-"}</span>
               {tourLive && <ModuleTourReplay onClick={tour.replay} accent={world.accent} />}
-              {onExit && <ReportProblem course="ops" look="ops" accent={world.accent} place={() => `Module ${mod.moduleNo}: ${mod.title}, ${frameLabel}`} />}
+              {onExit && <ReportProblem course="ops" look="ops" accent={world.accent} compact="word" place={() => `Module ${mod.moduleNo}: ${mod.title}, ${frameLabel}`} />}
               {onExit && <PortfolioLink accent={world.accent} />}
             </span>
           </div>
@@ -393,7 +393,7 @@ export default function Engagement({
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>operator <span style={{ color: world.accent }}>{callsign || "-"}</span></div>
               {tourLive && <ModuleTourReplay onClick={tour.replay} accent={world.accent} />}
-              {onExit && <ReportProblem course="ops" look="ops" accent={world.accent} place={() => `Module ${mod.moduleNo}: ${mod.title}, ${frameLabel}`} />}
+              {onExit && <ReportProblem course="ops" look="ops" accent={world.accent} compact="word" place={() => `Module ${mod.moduleNo}: ${mod.title}, ${frameLabel}`} />}
               {onExit && <PortfolioLink accent={world.accent} />}
             </div>
           </div>

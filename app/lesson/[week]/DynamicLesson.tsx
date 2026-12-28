@@ -5013,7 +5013,7 @@ function DynamicLessonInner({
           in the top-right corner over it, clear of the fight, and asks first. */}
       {showBoss && (
         <div style={{ position: "fixed", top: "max(46px, calc(env(safe-area-inset-top, 0px) + 46px))", right: 14, zIndex: 90, display: "flex", alignItems: "center", gap: 8 }}>
-          <ReportProblem course="heroes" look="heroes" accent={weekTheme?.accent} compact="always" place={() => `Week ${content.weekNumber}, boss battle`} />
+          <ReportProblem course="heroes" look="heroes" accent={weekTheme?.accent} place={() => `Week ${content.weekNumber}, boss battle`} />
           <LessonHomeButton confirm={leavingRestartsScreen(undefined, true)} accent={weekTheme?.accent} floating />
         </div>
       )}
