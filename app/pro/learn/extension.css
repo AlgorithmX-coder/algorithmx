@@ -266,6 +266,11 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-rsum-dots li { width: 26px; height: 6px; border-radius: 3px; background: var(--amber); }
 .pxt-rsum-dots li[data-first] { background: var(--green); }
 .pxt-rsum p { margin: 0; font-size: 13.5px; color: var(--body); line-height: 1.5; }
+.pxt-rsum-topics { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pxt-rsum-topics li { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
+.pxt-rsum-topics li > span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); min-width: 88px; }
+.pxt-rsum-topics a { display: inline-flex; align-items: center; gap: 6px; color: var(--cyan); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pxt-rsum-topics a:hover { color: var(--ink); }
 .pxt-done { margin-top: 26px; background: var(--green-soft); border: 1px solid rgba(72, 209, 138, 0.4); border-radius: 16px; padding: 20px 22px; scroll-margin-top: 16px; }
 .pxt-done-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--green); font-weight: 700; text-transform: uppercase; }
 .pxt-done h2 { font-family: var(--display); font-size: 20px; color: var(--ink); margin: 4px 0 6px; }
