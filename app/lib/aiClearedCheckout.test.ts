@@ -65,7 +65,7 @@ type CreateParams = Stripe.Checkout.SessionCreateParams;
 const lastCreate = () => h.sessionsCreate.mock.calls[0][0] as CreateParams;
 
 describe("createCorporateCheckout", () => {
-  it("49 seats: one inline line at £99, VAT at the fixed rate, Cyber Secured metadata", async () => {
+  it("49 seats: one inline line at £69, VAT at the fixed rate, Cyber Secured metadata", async () => {
     expect(await createCorporateCheckout({ ...BUYER, seats: 49 })).toEqual({ url: "https://checkout.stripe.test/s" });
     const p = lastCreate();
     expect(p.line_items).toHaveLength(1);
@@ -73,10 +73,10 @@ describe("createCorporateCheckout", () => {
     expect(line.price).toBeUndefined();
     expect(line.quantity).toBe(49);
     expect(line.tax_rates).toEqual(["txr_vat"]);
-    expect(line.price_data).toMatchObject({ currency: "gbp", unit_amount: 9900 });
+    expect(line.price_data).toMatchObject({ currency: "gbp", unit_amount: 6900 });
     expect(line.price_data!.product_data!.name).toMatch(/^Cyber Secured/);
     expect(p.automatic_tax).toEqual({ enabled: false });
-    expect(p.metadata).toMatchObject({ product: "corporate-seats", course: "cyber-secured", seats: "49", plan: "TEAM", ratePence: "9900", firmName: "Kestrel Mutual", adminEmail: "amara@kestrel.example" });
+    expect(p.metadata).toMatchObject({ product: "corporate-seats", course: "cyber-secured", seats: "49", plan: "TEAM", ratePence: "6900", firmName: "Kestrel Mutual", adminEmail: "amara@kestrel.example" });
     expect(p.cancel_url).toBe("https://algorithmx.io/corporate/buy?seats=49");
     expect(p.success_url).toContain("/corporate/buy/thanks?session_id={CHECKOUT_SESSION_ID}");
   });
@@ -88,11 +88,11 @@ describe("createCorporateCheckout", () => {
     for (const k of ["sector", "contactName", "contactRole", "tool"]) expect(keys).not.toContain(k);
   });
 
-  it("50 seats: the Firm rate, £85", async () => {
+  it("50 seats: the same £69 a seat", async () => {
     await createCorporateCheckout({ ...BUYER, seats: 50 });
     const p = lastCreate();
-    expect(p.line_items![0]).toMatchObject({ quantity: 50, price_data: { unit_amount: 8500 } });
-    expect(p.metadata).toMatchObject({ seats: "50", plan: "FIRM", ratePence: "8500" });
+    expect(p.line_items![0]).toMatchObject({ quantity: 50, price_data: { unit_amount: 6900 } });
+    expect(p.metadata).toMatchObject({ seats: "50", plan: "FIRM", ratePence: "6900" });
   });
 
   it("automatic VAT: Stripe Tax, prices exclusive, no fixed rate", async () => {

@@ -515,25 +515,16 @@ export const AXC = {
     ],
     packs: [
       {
-        name: "Team",
-        seats: "Fewer than 50 seats",
-        price: "£99",
-        note: "Live across your company the same day.",
+        name: "Every seat",
+        seats: "10 to 249 seats, one price",
+        price: "£69",
+        note: "The same price per seat, however many you buy. Live across your company the same day.",
         accent: "#0a7085",
         buyHref: "/corporate/buy"
-      },
-      {
-        name: "Company",
-        seats: "50 seats or more",
-        price: "£85",
-        note: "Our best price per seat, and a named onboarding call.",
-        accent: "#5744c9",
-        buyHref: "/corporate/buy?seats=50"
       }
     ],
     priceLines: [
-      "Team: Fewer than 50 seats, £99 per person, per year, plus VAT",
-      "Company: 50 seats or more, £85 per person, per year, plus VAT"
+      "Every seat: £69 per person, per year, plus VAT"
     ],
     packCta: {
       label: "Get in touch",
@@ -599,7 +590,7 @@ export const AXC = {
       },
       {
         q: "How is it licensed?",
-        a: "One seat per person, per year, and every seat opens all three courses. Fewer than fifty seats is £99 a seat; fifty or more is £85 a seat; VAT is added on top. Larger companies can group people by team on the register; please get in touch to find out about the onboarding process."
+        a: "One seat per person, per year, and every seat opens all three courses. Every seat is £69, however many you buy; VAT is added on top. Larger companies can group people by team on the register; please get in touch to find out about the onboarding process."
       }
     ]
   },

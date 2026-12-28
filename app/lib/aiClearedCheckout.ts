@@ -7,7 +7,7 @@ import { opsAlert } from "@/app/lib/opsAlert";
 import { planForSeats, stripe, stripeConfigured, vatMode, vatTaxRateId } from "@/app/lib/stripe";
 import { normaliseEmail } from "@/app/lib/emailIdentity";
 import { CYBER_SECURED_NAME, liveTrackNames } from "@/app/lib/cyberSecured";
-import { SECURED_COURSE_META, TIER_NAME, purchaseFromMetadata, seatsAfterTopUp, securedQuote, validateSecuredSeats } from "@/app/lib/cyberSecuredPricing";
+import { SECURED_COURSE_META, purchaseFromMetadata, seatsAfterTopUp, securedQuote, validateSecuredSeats } from "@/app/lib/cyberSecuredPricing";
 
 /* Card checkout for Cyber Secured seats, and the fulfilment that follows
  * the webhook. The checkout carries everything needed to create the firm
@@ -34,7 +34,7 @@ export async function createCorporateCheckout(input: CheckoutInput): Promise<{ u
   const taxRates = mode === "fixed" ? [await vatTaxRateId()] : undefined;
   const quote = securedQuote(input.seats, mode, 0);
 
-  /* One line, priced inline: the rate the seat count earns, times the
+  /* One line, priced inline: the one seat price, times the
    * seats. Worked out here, where it is tested, so nobody creates a Price
    * in the Stripe dashboard or carries its id in a variable, and the same
    * code charges the sandbox and the live account. */
@@ -50,7 +50,7 @@ export async function createCorporateCheckout(input: CheckoutInput): Promise<{ u
           tax_behavior: mode === "automatic" ? "exclusive" : undefined,
           product_data: {
             name: `${CYBER_SECURED_NAME}, one seat for a year`,
-            description: `${TIER_NAME[quote.tier]} rate. One seat is one person and opens ${liveTrackNames()}.`,
+            description: `One seat is one person and opens ${liveTrackNames()}.`,
           },
         },
       },

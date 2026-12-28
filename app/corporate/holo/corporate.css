@@ -228,7 +228,7 @@
 .kv1 .pillar li:first-child{border-top:0}
 .kv1 .pillar li svg{color:var(--c);margin-top:4px}
 /* pricing */
-.kv1 .packs{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:980px}
+.kv1 .packs{display:grid;grid-template-columns:minmax(0,480px);gap:20px;max-width:980px}
 .kv1 .pack{--a:#0a7085;padding:30px 30px 30px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
 .kv1 .pack::before{background:linear-gradient(90deg,transparent,var(--a),transparent)}
 .kv1 .pack .glow{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 22%,transparent),transparent 70%);filter:blur(10px);pointer-events:none}

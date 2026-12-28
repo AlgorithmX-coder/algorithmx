@@ -4,12 +4,10 @@
  * and the checkout charges the very same figure. Same split, same reason,
  * as learnerPlacesPricing.ts.
  *
- * THE PRICE (owner, 2026-11-09): one product, per seat per year.
- *   Team  fewer than 50 seats  £99 a seat
- *   Firm  50 seats or more     £85 a seat
- * The whole order goes at the rate its own seat count earns. A firm that
- * already holds seats and buys more is priced on what it buys now, not on
- * what it will hold afterwards.
+ * THE PRICE (owner, 2026-12-28): one product, one price.
+ *   £69 a seat a year, however many seats the order holds.
+ * Before that (owner, 2026-11-09) it was £99 under 50 seats and £85 from
+ * 50; the two rates are gone and nothing here depends on the seat count.
  *
  * VAT goes on top, as it always has for firms: the fixed UK rate, or
  * Stripe Tax from the billing address, or none (VAT_MODE).
@@ -17,26 +15,14 @@
 import type { CourseKey } from "@prisma/client";
 import type { VatMode } from "@/app/lib/corporateProducts";
 
-export type SecuredTier = "TEAM" | "FIRM";
-
 export const SECURED_SEAT_MIN = 10;
 export const SECURED_SEAT_MAX = 249;
-/* At this many seats the order moves to the Firm rate. */
-export const FIRM_RATE_FROM = 50;
-export const SECURED_RATE_PENCE: Record<SecuredTier, number> = { TEAM: 9900, FIRM: 8500 };
-export const TIER_NAME: Record<SecuredTier, string> = { TEAM: "Team", FIRM: "Firm" };
+/* What one seat costs for a year, before VAT, in pence. */
+export const SECURED_SEAT_PENCE = 6900;
 
 /* The metadata value that marks a Cyber Secured checkout session. Older
  * sessions carried "ai-cleared" or "ai-fluent" here. */
 export const SECURED_COURSE_META = "cyber-secured";
-
-export function tierForSeats(seats: number): SecuredTier {
-  return seats >= FIRM_RATE_FROM ? "FIRM" : "TEAM";
-}
-
-export function ratePenceFor(seats: number): number {
-  return SECURED_RATE_PENCE[tierForSeats(seats)];
-}
 
 export function validateSecuredSeats(seats: number): string | null {
   if (!Number.isInteger(seats)) return "Seats must be a whole number.";
@@ -53,7 +39,6 @@ export function clampSeats(n: number): number {
 
 export interface SecuredQuote {
   seats: number;
-  tier: SecuredTier;
   ratePence: number;
   /* Before VAT: what the Stripe line carries. */
   exVatPence: number;
@@ -66,20 +51,10 @@ export interface SecuredQuote {
 /* The figures the buyer sees, all in pence. Stripe applies the fixed rate
  * to the whole line, so VAT is rounded once on the total, as Stripe does. */
 export function securedQuote(seats: number, mode: VatMode, vatPercent: number): SecuredQuote {
-  const tier = tierForSeats(seats);
-  const ratePence = SECURED_RATE_PENCE[tier];
+  const ratePence = SECURED_SEAT_PENCE;
   const exVatPence = ratePence * seats;
   const vatPence = mode === "automatic" ? null : mode === "fixed" ? Math.round((exVatPence * vatPercent) / 100) : 0;
-  return { seats, tier, ratePence, exVatPence, vatPence, incVatPence: vatPence === null ? null : exVatPence + vatPence };
-}
-
-/* Just under the threshold, 50 seats cost less than the smaller order
- * (43 at £99 is £4,257; 50 at £85 is £4,250). The page says so rather than
- * let a firm pay more for fewer seats. Null when there is nothing to say. */
-export function cheaperAtThreshold(seats: number): { seats: number; exVatPence: number } | null {
-  if (seats >= FIRM_RATE_FROM) return null;
-  const at = FIRM_RATE_FROM * SECURED_RATE_PENCE.FIRM;
-  return at <= seats * SECURED_RATE_PENCE.TEAM ? { seats: FIRM_RATE_FROM, exVatPence: at } : null;
+  return { seats, ratePence, exVatPence, vatPence, incVatPence: vatPence === null ? null : exVatPence + vatPence };
 }
 
 /* What one paid checkout adds to a firm, read from its session metadata.

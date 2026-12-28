@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { VatMode } from "@/app/lib/corporateProducts";
-import { FIRM_RATE_FROM, SECURED_RATE_PENCE, SECURED_SEAT_MAX, SECURED_SEAT_MIN, TIER_NAME, cheaperAtThreshold, clampSeats, gbp, securedQuote } from "@/app/lib/cyberSecuredPricing";
+import { SECURED_SEAT_MAX, SECURED_SEAT_MIN, SECURED_SEAT_PENCE, clampSeats, gbp, securedQuote } from "@/app/lib/cyberSecuredPricing";
 import { ArrowIcon, LockIcon, TrustPlates } from "@/app/components/order-desk/OrderDesk";
 import { tweenNumber } from "@/app/components/order-desk/orderDeskFx";
 import { CorpIntro, CorpPriceCard, CorpTracksCard } from "./parts";
@@ -26,13 +26,9 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
   const valid = raw.trim() !== "" && Number.isInteger(typed) && typed >= SECURED_SEAT_MIN && typed <= SECURED_SEAT_MAX;
   const seats = valid ? typed : clampSeats(typed);
   const q = securedQuote(seats, vatMode, vatPercent);
-  const better = cheaperAtThreshold(seats);
   const set = (k: keyof typeof f, v: string) => setF({ ...f, [k]: v });
 
-  const rateLine =
-    q.tier === "FIRM"
-      ? `${FIRM_RATE_FROM} seats or more: ${gbp(SECURED_RATE_PENCE.FIRM)} per seat, the Firm rate.`
-      : `Under ${FIRM_RATE_FROM} seats: ${gbp(SECURED_RATE_PENCE.TEAM)} per seat, the Team rate. ${FIRM_RATE_FROM} seats or more: ${gbp(SECURED_RATE_PENCE.FIRM)} per seat.`;
+  const rateLine = `${gbp(SECURED_SEAT_PENCE)} per seat, however many seats you buy.`;
   const payLabel = q.incVatPence === null ? `Pay ${gbp(q.exVatPence)} plus VAT by card` : `Pay ${gbp(q.incVatPence)} by card`;
   const disabled = busy || !valid || !f.firmName.trim() || !f.adminEmail.trim();
 
@@ -59,8 +55,8 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
   const [touched, setTouched] = useState(false);
   const flash = touched ? "" : undefined;
 
-  /* The band: Team 10..49 on the left half, Firm 50..249 on the right. */
-  const p = q.tier === "TEAM" ? ((seats - SECURED_SEAT_MIN) / (FIRM_RATE_FROM - SECURED_SEAT_MIN)) * 50 : 50 + ((seats - FIRM_RATE_FROM) / (SECURED_SEAT_MAX - FIRM_RATE_FROM)) * 50;
+  /* The band: where this order sits between the smallest and the largest. */
+  const p = ((seats - SECURED_SEAT_MIN) / (SECURED_SEAT_MAX - SECURED_SEAT_MIN)) * 100;
   const dotAt = `${Math.max(1.5, Math.min(98.5, p)).toFixed(1)}%`;
   const per = vatMode === "fixed" ? "a year, inc VAT, for" : vatMode === "automatic" ? "a year, plus VAT, for" : "a year, for";
 
@@ -78,17 +74,11 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
             </div>
             <div className="odk-field">
               <label htmlFor="bf-plan">Rate</label>
-              <input id="bf-plan" value={`${TIER_NAME[q.tier]}, ${gbp(q.ratePence)} per seat`} readOnly />
+              <input id="bf-plan" value={`${gbp(q.ratePence)} per seat`} readOnly />
             </div>
           </div>
           <p className="odk-rate" id="bf-rate">{rateLine}</p>
           <p className="odk-warn" role="status" aria-live="polite">{!valid ? `Choose between ${SECURED_SEAT_MIN} and ${SECURED_SEAT_MAX} seats. The figures below are for ${seats}.` : ""}</p>
-          {better ? (
-            <div className="odk-hint" id="bf-hint">
-              <span>{better.seats} seats cost {gbp(better.exVatPence)} before VAT, less than {seats} at {gbp(q.exVatPence)}.</span>
-              <button type="button" onClick={() => { setTouched(true); setRaw(String(better.seats)); }}>Make it {better.seats}</button>
-            </div>
-          ) : null}
         </section>
 
         <section className="odk-card" data-rise aria-labelledby="lab-firm">
@@ -118,15 +108,14 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
             {/* The figure counts between totals; screen readers hear only where it lands. */}
             <span className="amt" aria-hidden="true">{gbp(shown)}</span>
             <span className="odk-sr" role="status" aria-live="polite">{gbp(target)}</span>
-            <span className="for">{per} <b>{seats} {seats === 1 ? "seat" : "seats"}</b> at the <b>{TIER_NAME[q.tier]}</b> rate</span>
+            <span className="for">{per} <b>{seats} {seats === 1 ? "seat" : "seats"}</b></span>
           </div>
           <div className="odk-band" aria-hidden="true">
-            <div className="track">
-              <span className="zone" data-on={q.tier === "TEAM" ? "" : undefined}>{TIER_NAME.TEAM} · {gbp(SECURED_RATE_PENCE.TEAM)}</span>
-              <span className="zone" data-on={q.tier === "FIRM" ? "" : undefined}>{TIER_NAME.FIRM} · {gbp(SECURED_RATE_PENCE.FIRM)}</span>
-              <i className="dot" data-firm={q.tier === "FIRM" ? "" : undefined} style={{ "--p": dotAt } as React.CSSProperties} />
+            <div className="track one">
+              <span className="zone" data-on="">Every seat · {gbp(SECURED_SEAT_PENCE)}</span>
+              <i className="dot" style={{ "--p": dotAt } as React.CSSProperties} />
             </div>
-            <div className="scale"><span>{SECURED_SEAT_MIN} seats</span><span>{FIRM_RATE_FROM}</span><span>{SECURED_SEAT_MAX} seats</span></div>
+            <div className="scale"><span>{SECURED_SEAT_MIN} seats</span><span>{SECURED_SEAT_MAX} seats</span></div>
           </div>
           <dl id="bf-total">
             <div className="em"><dt>Total a year, ex VAT <small>{seats} seats &times; {gbp(q.ratePence)}</small></dt><dd key={`ex${q.exVatPence}`} data-flash={flash}>{gbp(q.exVatPence)}</dd></div>
@@ -141,7 +130,7 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
           <p className="odk-secure"><LockIcon /><span>Payment is taken by Stripe on a secure page. You receive {vatMode === "none" ? "an invoice" : "a VAT invoice"} by email; enter your company&rsquo;s VAT number at checkout and it appears on the invoice.</span></p>
         </section>
 
-        <CorpPriceCard tier={q.tier} vatLine={vatLine} delay=".32s" />
+        <CorpPriceCard vatLine={vatLine} delay=".32s" />
         <CorpTracksCard delay=".42s" />
         <TrustPlates delay=".52s" />
       </aside>
