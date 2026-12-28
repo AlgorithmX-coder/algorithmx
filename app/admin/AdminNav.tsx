@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { OverviewIcon, SchoolIcon, FirmIcon, IndividualsIcon, AnalyticsIcon, ProblemsIcon } from "./icons";
+import { OverviewIcon, EnquiriesIcon, SchoolIcon, FirmIcon, IndividualsIcon, AnalyticsIcon, ProblemsIcon } from "./icons";
 
 /* Schools covers everyone who teaches children: schools, and since
    2026-12-04 the youth clubs, home-ed co-ops, online schools and other
@@ -12,9 +12,12 @@ import { OverviewIcon, SchoolIcon, FirmIcon, IndividualsIcon, AnalyticsIcon, Pro
    learner. Overview is the console's front door. Analytics is the
    business as a whole: sales, sign-ups and traffic to the site. Problems
    is what learners reported from a course screen; its red number is the
-   reports nobody has looked at yet. */
+   reports nobody has looked at yet. Enquiries (2026-12-28) is everyone
+   who asked to buy and is not an individual, schools and companies in one
+   list; its red number is the ones nobody has ticked off. */
 export const SECTIONS = [
   { href: "/admin", label: "Overview", section: "overview", Icon: OverviewIcon, exact: true },
+  { href: "/admin/enquiries", label: "Enquiries", section: "enquiries", Icon: EnquiriesIcon, exact: false },
   { href: "/admin/schools", label: "Schools", section: "schools", Icon: SchoolIcon, exact: false },
   { href: "/admin/firms", label: "Firms", section: "firms", Icon: FirmIcon, exact: false },
   { href: "/admin/individuals", label: "Individuals", section: "individuals", Icon: IndividualsIcon, exact: false },

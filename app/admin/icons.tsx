@@ -84,6 +84,16 @@ export function AnalyticsIcon({ className }: IconProps) {
 }
 
 /* Problems: the flag a learner raises from a course screen. */
+/* An envelope: somebody wrote to us and is waiting to hear back. */
+export function EnquiriesIcon({ className }: IconProps) {
+  return (
+    <svg className={className} {...base}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
 export function ProblemsIcon({ className }: IconProps) {
   return (
     <svg className={className} {...base}>

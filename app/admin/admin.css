@@ -76,6 +76,9 @@
   /* Problems: what learners reported; a warm red, like the badge. */
   --problems: #be123c;
   --problems-glow: #fb7185;
+  /* Enquiries: people waiting to hear back; the amber of "waiting". */
+  --enquiries: #b45309;
+  --enquiries-glow: #fbbf24;
 
   /* The section this page belongs to. Overview and the sign-in use the
      brand cyan; a section page re-points these below. */
@@ -118,6 +121,7 @@
 .admin-ui:has(.ad-page[data-section="individuals"]) { --sec: var(--individuals); --sec-glow: var(--individuals-glow); }
 .admin-ui:has(.ad-page[data-section="analytics"]) { --sec: var(--analytics); --sec-glow: var(--analytics-glow); }
 .admin-ui:has(.ad-page[data-section="problems"]) { --sec: var(--problems); --sec-glow: var(--problems-glow); }
+.admin-ui:has(.ad-page[data-section="enquiries"]) { --sec: var(--enquiries); --sec-glow: var(--enquiries-glow); }
 
 .admin-ui * { box-sizing: border-box; }
 .admin-ui a { color: inherit; }
@@ -187,6 +191,7 @@
 .admin-ui .admin-nav-item[data-section="individuals"] { --tone: var(--individuals); --tone-glow: var(--individuals-glow); }
 .admin-ui .admin-nav-item[data-section="analytics"] { --tone: var(--analytics); --tone-glow: var(--analytics-glow); }
 .admin-ui .admin-nav-item[data-section="problems"] { --tone: var(--problems); --tone-glow: var(--problems-glow); }
+.admin-ui .admin-nav-item[data-section="enquiries"] { --tone: var(--enquiries); --tone-glow: var(--enquiries-glow); }
 /* The red number on a tab: things nobody has looked at yet. */
 .admin-ui .admin-nav-count {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: auto;
@@ -284,6 +289,7 @@
 .admin-ui .ad-eyebrow.firms { --tone: var(--firms); }
 .admin-ui .ad-eyebrow.individuals { --tone: var(--individuals); }
 .admin-ui .ad-eyebrow.problems { --tone: var(--problems); }
+.admin-ui .ad-eyebrow.enquiries { --tone: var(--enquiries); }
 .admin-ui .ad-h1 { font-family: var(--display); font-size: 34px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin: 0 0 8px; color: var(--ink); overflow-wrap: anywhere; }
 .admin-ui .ad-h1-num { font-weight: 800; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, var(--ink) 30%, var(--sec)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .admin-ui .ad-h2 { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 var(--sp-xs); color: var(--ink); }
@@ -767,6 +773,9 @@
 .admin-ui .ad-enquiries[data-waiting="true"] { border-color: color-mix(in srgb, var(--warn) 26%, transparent); }
 .admin-ui .ad-enquiries[data-waiting="true"]::before { background: linear-gradient(90deg, var(--warn-glow), transparent 70%); opacity: 1; }
 .admin-ui .ad-enquiries .ad-panel-head .ad-h2 { gap: 10px; }
+/* School or Company, above the organisation's name. */
+.admin-ui .ad-enq-kind { display: inline-block; margin-bottom: 4px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--schools); }
+.admin-ui .ad-enq-kind[data-kind="company"] { color: var(--firms); }
 .admin-ui .ad-message { white-space: pre-wrap; min-width: 260px; line-height: 1.55; }
 .admin-ui .ad-table td small.ad-flag { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 7px 10px; border-radius: var(--r-xs); font-weight: 700; color: var(--warn); background: var(--warn-soft); white-space: normal; }
 

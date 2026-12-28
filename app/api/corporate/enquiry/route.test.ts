@@ -4,9 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * a page cached from before may still send them, and the enquiry must go
  * through without them appearing anywhere. */
 
-const m = vi.hoisted(() => ({ sendEmail: vi.fn(async () => undefined) }));
+const m = vi.hoisted(() => ({
+  sendEmail: vi.fn(async () => undefined),
+  create: vi.fn(async () => ({ id: "enq1" })),
+  update: vi.fn(async () => ({})),
+  opsAlert: vi.fn(async () => undefined),
+}));
 
 vi.mock("@/app/lib/resend", () => ({ sendEmail: m.sendEmail }));
+vi.mock("@/app/lib/prisma", () => ({ prisma: { schoolEnquiry: { create: m.create, update: m.update } } }));
+vi.mock("@/app/lib/opsAlert", () => ({ opsAlert: m.opsAlert }));
 vi.mock("@/app/lib/rateLimit", () => ({
   RULES: { publicFormIp: {} },
   clientIp: () => "1.2.3.4",
@@ -53,5 +60,30 @@ describe("POST /api/corporate/enquiry", () => {
     expect((await post({ ...BASE, email: "nope" })).status).toBe(400);
     expect((await post({ ...BASE, company: "" })).status).toBe(400);
     expect(m.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("saves the enquiry as a company lead before emailing it", async () => {
+    const res = await post(BASE);
+    expect(res.status).toBe(200);
+    expect(m.create).toHaveBeenCalledTimes(1);
+    const arg = (m.create.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0];
+    expect(arg.data).toMatchObject({ kind: "company", school: "Harbour Practice", role: "it", size: "10-49", email: "sam@harbour.example" });
+    expect(m.update).toHaveBeenCalledWith({ where: { id: "enq1" }, data: { emailed: true } });
+  });
+
+  it("still succeeds when the email fails but the lead was saved", async () => {
+    m.sendEmail.mockRejectedValueOnce(new Error("resend down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await post(BASE);
+    expect(res.status).toBe(200);
+    expect(m.opsAlert).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports failure only when the lead was neither saved nor emailed", async () => {
+    m.create.mockRejectedValueOnce(new Error("db down"));
+    m.sendEmail.mockRejectedValueOnce(new Error("resend down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await post(BASE);
+    expect(res.status).toBe(502);
   });
 });

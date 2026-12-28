@@ -3,14 +3,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+export type EnquiryKind = "school" | "company";
+
 export interface EnquiryItem {
   id: string;
+  kind: EnquiryKind;
   name: string;
   email: string;
   /** Empty when they left it blank. */
   phone: string;
+  /** The organisation's name: the school, the group or the company. */
   school: string;
   role: string;
+  /** Schools only. Empty for a company. */
   phase: string;
   size: string;
   message: string;
@@ -19,8 +24,16 @@ export interface EnquiryItem {
   came: string;
 }
 
+type KindFilter = "all" | EnquiryKind;
+const KIND_FILTERS: readonly KindFilter[] = ["all", "school", "company"];
+const KIND_FILTER_LABEL: Record<KindFilter, string> = { all: "All", school: "Schools", company: "Companies" };
+const KIND_CHIP: Record<EnquiryKind, string> = { school: "School", company: "Company" };
+
 /**
- * The schools waiting for an answer.
+ * Everyone waiting for an answer: schools (and the clubs and groups that use
+ * the schools form) and, since 2026-12-28, companies from the /corporate
+ * form. One list, because every customer who is not an individual goes the
+ * same way (owner): enquiry, conversation, invoice, paid, onboard.
  *
  * Before this, an enquiry was an email and nothing else: no list, no state,
  * no way to tell whether anyone had replied, and nothing at all if the email
@@ -37,7 +50,15 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
   const [gone, setGone] = useState<Set<string>>(new Set());
   const [err, setErr] = useState<string | null>(null);
 
-  const left = enquiries.filter((e) => !gone.has(e.id));
+  const [kind, setKind] = useState<KindFilter>("all");
+
+  const waiting = enquiries.filter((e) => !gone.has(e.id));
+  const counts: Record<KindFilter, number> = {
+    all: waiting.length,
+    school: waiting.filter((e) => e.kind === "school").length,
+    company: waiting.filter((e) => e.kind === "company").length,
+  };
+  const left = kind === "all" ? waiting : waiting.filter((e) => e.kind === kind);
 
   async function tick(id: string) {
     setBusy(id);
@@ -66,21 +87,44 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
       <div className="ad-panel-head">
         <div>
           <h2 className="ad-h2">
-            Enquiries waiting{left.length > 0 && <span className="ad-n" data-tone="warn">{left.length}</span>}
+            Enquiries waiting{waiting.length > 0 && <span className="ad-n" data-tone="warn">{waiting.length}</span>}
           </h2>
           <p className="ad-note">
-            {left.length === 0
-              ? "Nothing waiting. Every enquiry from the schools page has been answered."
-              : "From the form on the schools page. Reply from your own inbox, then tick it off here."}
+            {waiting.length === 0
+              ? "Nothing waiting. Every enquiry from the schools and companies pages has been answered."
+              : "From the forms on the schools and companies pages. Reply from your own inbox, then tick it off here."}
           </p>
         </div>
       </div>
+
+      {waiting.length > 0 && (
+        <div className="ad-controls">
+          <div className="ad-pills ad-pills-kind" role="group" aria-label="Type">
+            {KIND_FILTERS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                className="ad-pill"
+                aria-pressed={kind === k}
+                data-empty={k !== "all" && counts[k] === 0 ? "true" : undefined}
+                onClick={() => setKind(k)}
+              >
+                {KIND_FILTER_LABEL[k]} <span className="ad-pill-n">{counts[k]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {waiting.length > 0 && left.length === 0 && (
+        <p className="ad-note ad-inset">None waiting from {kind === "school" ? "schools" : "companies"}.</p>
+      )}
 
       {left.length > 0 && (
         <table className="ad-table ad-list">
           <thead>
             <tr>
-              <th style={{ width: "20%" }}>School</th>
+              <th style={{ width: "20%" }}>From</th>
               <th style={{ width: "22%" }}>Who</th>
               {/* The widest column on purpose: what they actually wrote is
                   the only part of this that cannot be summarised. */}
@@ -93,10 +137,10 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
             {left.map((e) => (
               <tr key={e.id}>
                 <td className="ad-cell-main ad-top">
+                  <span className="ad-enq-kind" data-kind={e.kind}>{KIND_CHIP[e.kind]}</span>
                   <b>{e.school}</b>
                   <small>
-                    {e.phase}
-                    {e.size === "Not given" ? "" : ` · ${e.size}`}
+                    {[e.phase, e.size === "Not given" ? "" : e.size].filter(Boolean).join(" · ") || "Size not given"}
                   </small>
                 </td>
                 <td className="ad-top" data-label="Who">

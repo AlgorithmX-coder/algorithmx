@@ -1,5 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
-import { listSchoolEnquiries } from "@/app/lib/schoolEnquiries";
+import { listEnquiries } from "@/app/lib/schoolEnquiries";
 import { INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 
 /* Everything the overview shows, in a handful of cheap queries. Counts
@@ -98,7 +98,7 @@ export async function getOverview(): Promise<Overview> {
       select: { id: true, name: true, email: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     }),
-    listSchoolEnquiries({ handled: false }),
+    listEnquiries({ handled: false }),
     prisma.organisation.findMany({
       where: { revokedAt: null, trialExpiresAt: { gt: new Date(now), lte: soon } },
       select: { id: true, name: true, slug: true, trialExpiresAt: true, school: { select: { kind: true } } },
@@ -151,9 +151,9 @@ export async function getOverview(): Promise<Overview> {
     attention.push({
       key: "enq",
       tone: "warn",
-      title: `${enquiries.length} school enquir${enquiries.length === 1 ? "y" : "ies"} waiting`,
-      sub: "Somebody filled in the schools form and is waiting to hear back.",
-      href: "/admin/schools",
+      title: `${enquiries.length} enquir${enquiries.length === 1 ? "y" : "ies"} waiting`,
+      sub: "A school or a company filled in a form and is waiting to hear back.",
+      href: "/admin/enquiries",
       go: "Open",
     });
   }

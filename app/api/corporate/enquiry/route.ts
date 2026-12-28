@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { sendEmail } from "@/app/lib/resend";
 import { RULES, clientIp, hit, rateKey, tooManyResponse } from "@/app/lib/rateLimit";
+import { prisma } from "@/app/lib/prisma";
+import { opsAlert } from "@/app/lib/opsAlert";
+import { roleLabel, sizeLabel } from "@/app/lib/schoolEnquiries";
 
 /**
  * POST /api/corporate/enquiry - the /corporate contact form.
  *
- * Same contract as the schools enquiry: validate, log a one-line record so a
- * lost email is still recoverable from the server logs, and email the
- * enquiry with reply-to set to the enquirer. No database table yet: the
- * organisation and seat data model lands with the AI Cleared build, and
- * enquiries can move there then.
+ * Same contract as the schools enquiry: validate, SAVE the lead (since
+ * 2026-12-28 it lands in /admin/enquiries beside the school ones, kind
+ * "company"), then email it with reply-to set to the enquirer. A lead that
+ * was saved is never reported to the enquirer as lost, even if the email
+ * fails: it is waiting in the console.
  *
  * We do not ask which AI tools a company uses (owner, 2026-12-15). A page
  * cached from before that may still send `tools`; it is ignored, never
@@ -19,21 +22,6 @@ export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const ROLES: Record<string, string> = {
-  hr: "HR, people or L&D",
-  it: "IT or information security",
-  dpo: "DPO, risk or compliance",
-  partner: "Partner, director or owner",
-  ops: "Operations or office management",
-  other: "Other",
-};
-const SIZES: Record<string, string> = {
-  u10: "Under 10 staff",
-  "10-49": "10 to 49 staff",
-  "50-249": "50 to 249 staff",
-  "250-999": "250 to 999 staff",
-  "1000+": "1,000+ staff",
-};
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c,
@@ -79,13 +67,35 @@ export async function POST(req: Request) {
     name,
     email,
     company,
-    role: ROLES[role] ?? "Not given",
-    size: SIZES[size] ?? "Not given",
+    role: roleLabel(role, "company"),
+    size: sizeLabel(size, "company"),
     message,
     at: new Date().toISOString(),
   };
-  // Backup record in the server logs; the email is the primary channel.
+  // Still logged: the one record that survives the database being broken.
   console.log("[corporate-enquiry]", JSON.stringify(record));
+
+  /* THE LEAD IS SAVED BEFORE ANYTHING IS SENT, raw form keys and all, the
+     same as the schools form. */
+  let savedId: string | null = null;
+  try {
+    const saved = await prisma.schoolEnquiry.create({
+      data: {
+        kind: "company",
+        name,
+        email,
+        school: company,
+        role: role || null,
+        size: size || null,
+        message: message || null,
+      },
+      select: { id: true },
+    });
+    savedId = saved.id;
+  } catch (err) {
+    console.error("[corporate-enquiry] save failed", err);
+    await opsAlert({ what: "Company enquiry could not be saved", detail: { company, email, name }, error: err });
+  }
 
   const to =
     process.env.CORPORATE_ENQUIRY_TO ?? process.env.SCHOOLS_ENQUIRY_TO ?? "admissions@algorithmx.co.uk";
@@ -116,12 +126,24 @@ export async function POST(req: Request) {
 
   try {
     await sendEmail({ to, subject, html, text, replyTo: email });
+    if (savedId) {
+      await prisma.schoolEnquiry
+        .update({ where: { id: savedId }, data: { emailed: true } })
+        .catch((err: unknown) => console.error("[corporate-enquiry] emailed flag failed", err));
+    }
   } catch (err) {
     console.error("[corporate-enquiry] email failed", err);
-    return NextResponse.json(
-      { error: "We couldn't send your enquiry just now. Please email admissions@algorithmx.co.uk and we'll pick it up." },
-      { status: 502 },
-    );
+    if (!savedId) {
+      return NextResponse.json(
+        { error: "We couldn't send your enquiry just now. Please email admissions@algorithmx.co.uk and we'll pick it up." },
+        { status: 502 },
+      );
+    }
+    await opsAlert({
+      what: "Company enquiry saved but the email failed",
+      detail: { company, email, name, enquiry: savedId, inbox: to },
+      error: err,
+    });
   }
 
   return NextResponse.json({ ok: true });
