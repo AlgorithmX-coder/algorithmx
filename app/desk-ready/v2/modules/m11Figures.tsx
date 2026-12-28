@@ -281,7 +281,7 @@ function WrongPersonPicture() {
 const WRONG_PARTS: FigPart[] = [
   { k: "tip", n: 1, name: "The warning line", what: "Outlook says when someone is outside Northfield. Unexpected? Stop and check the name.", at: [648, 55], side: "right", box: [12, 42, CW - 24, 26] },
   { k: "to", n: 2, name: "Who it is going to", what: "Read the whole name before Send. Sam Ellis is a customer's baker, not our Sam.", at: [12, 89], side: "left", box: [46, 78, 80, 22] },
-  { k: "suggest", n: 3, name: "Suggestions", what: "The person you emailed most recently comes first, not the one you want. Read the job and firm under each name.", at: [648, 182], side: "right", box: [290, 152, 330, 60] },
+  { k: "suggest", n: 3, name: "Suggestions", what: "The person you emailed most recently comes first, not the one you want. Read the job and company under each name.", at: [648, 182], side: "right", box: [290, 152, 330, 60] },
   { k: "bcc", n: 4, name: "Bcc", what: "Blind copy. Customers in Bcc cannot see each other's addresses.", at: [12, 117], side: "left", box: [12, 104, 300, 26] },
   { k: "file", n: 5, name: "The attachment", what: "Two files, nearly the same name: one has everyone's pay. Open it and check before you send.", at: [12, 183], side: "left", box: [12, 166, 270, 34] },
   { k: "send", n: 6, name: "Send", what: "Once it has gone, it has gone. If it goes wrong, tell your manager at once: what, to whom, when.", at: [36, 2], side: "top", box: [12, 6, 60, 24] },

@@ -22,7 +22,7 @@ const t = (x: number, y: number, w: number, s: ReactNode, extra?: CSSProperties)
   <span style={abs(x, y, w, 16, { fontFamily: PAPER, fontSize: 10.5, color: C.text, whiteSpace: "nowrap", ...extra })}>{s}</span>
 );
 
-export const CAP_PAPER = "A drawn copy of a real business document, as it arrives by email as a PDF. Every firm's looks a little different; the parts are always there.";
+export const CAP_PAPER = "A drawn copy of a real business document, as it arrives by email as a PDF. Every company's looks a little different; the parts are always there.";
 
 /* ── 1. An invoice ─────────────────────────────────────────────────── */
 
@@ -88,7 +88,7 @@ function InvoicePicture() {
   );
 }
 const INVOICE_PARTS: FigPart[] = [
-  { k: "from", n: 1, name: "Who it is from", what: "The supplier's name, address and VAT number. Check it is a firm you really buy from.", at: [22, 30], side: "left", box: [20, 14, 260, 50] },
+  { k: "from", n: 1, name: "Who it is from", what: "The supplier's name, address and VAT number. Check it is a company you really buy from.", at: [22, 30], side: "left", box: [20, 14, 260, 50] },
   { k: "no", n: 2, name: "Invoice number and date", what: "The supplier's number for it, and the date they sent it. Quote the number in any email about it.", at: [638, 86], side: "right", box: [420, 74, 220, 36] },
   { k: "po", n: 3, name: "Our PO number", what: "Our own order number. It tells you which purchase order to check the invoice against.", at: [638, 122], side: "right", box: [420, 110, 220, 20] },
   { k: "lines", n: 4, name: "The lines", what: "What they want paying for: how many, the price each, and the amount (how many times the price).", at: [22, 166], side: "left", box: [20, 138, PW - 40, 50] },
