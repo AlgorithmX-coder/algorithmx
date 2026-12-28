@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionValue } from "framer-motion";
 import BrandCube from "@/app/components/BrandCube";
 import HoloMachine from "./HoloMachine";
+import DeskLaptop from "./DeskLaptop";
 import { AX } from "./content";
 import { ICONS, reduced } from "./fx";
 
@@ -52,7 +53,7 @@ function makeCubePoints(cyan: number, lite: number, mag: number): Pt[] {
  * holds still; the repeating scan pass is switched off, not deleted. */
 const RESCAN: boolean = false;
 
-export default function HoloHero() {
+export default function HoloHero({ desk = false }: { desk?: boolean }) {
   const sc = AX.hero.screen;
   const heroRef = useRef<HTMLElement>(null);
   const hwrapRef = useRef<HTMLDivElement>(null);
@@ -226,7 +227,8 @@ export default function HoloHero() {
   }, [drive]);
 
   return (
-    <section className="hero wrap" id="hero" ref={heroRef}>
+    <section className={desk ? "hero wrap desk" : "hero wrap"} id="hero" ref={heroRef}>
+      {desk && <DeskLaptop drive={drive} />}
       <div className="copy">
         <div className="eyebrow"><i /><span>{sc.sys}</span></div>
         <div className="hwrap" ref={hwrapRef}>
@@ -244,7 +246,7 @@ export default function HoloHero() {
         <a className="cta" href="#accreditations">{AX.hero.cta}<span className="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS.chevron} /></svg></span></a>
       </div>
       <div className="stage holo" aria-label="AlgorithmX laptop">
-        <HoloMachine drive={drive} />
+        {!desk && <HoloMachine drive={drive} />}
       </div>
     </section>
   );
