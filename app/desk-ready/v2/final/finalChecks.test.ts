@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CheckResult, SimEvent, StepCtx } from "../shell/sim";
 import { findByPath } from "../win11/fs";
 import { F, type Message } from "../win11/outlook/mail";
+import { workdayName } from "../win11/outlook/cal";
 import { emptyWeb, type CourierBooking } from "../win11/web/webState";
 import { index, paraOf, paraText } from "../win11/word/doc";
 import type { WordState } from "../win11/word/state";
@@ -9,7 +10,7 @@ import { NOW, kit, type Kit } from "../modules/xlTestKit";
 import { WHO } from "../modules/m9Checks";
 import * as M10 from "../modules/m10Data";
 import * as M12 from "../modules/m12Data";
-import { CATCHUP, COPILOT_JOB, GENUINE, IMRAN_MSG, IMRAN_SUBJECT, JOBS, LESSONS, LOST, NOTICE, NOTICE_DIR, NOTICE_H1, NOTICE_TITLE, PASS_MARK, REPORT, SCAM, SCAM_DOCSHARE, VAN, VAN_NAME, finalSeed } from "./finalData";
+import { CATCHUP, COPILOT_JOB, GENUINE, IMRAN_MSG, IMRAN_SUBJECT, JOBS, LESSONS, LOST, NOTICE, NOTICE_DIR, NOTICE_H1, NOTICE_TITLE, PASS_MARK, noticeFriday, REPORT, SCAM, SCAM_DOCSHARE, VAN, VAN_NAME, finalSeed } from "./finalData";
 import { copilotCheck, courierCheck, fileCheck, invoiceCheck, lessonFor, markAll, markJob, meetingCheck, noticeCheck, replyCheck, reportCheck, scamCheck, tidy } from "./finalChecks";
 
 /* The final task's marking, run against the REAL practice computer
@@ -182,6 +183,16 @@ const styled = (k: Kit, h1: "Heading 1" | "Heading 2" = "Heading 1") => {
 };
 
 describe("the car park notice", () => {
+  it("the closure is on a Friday still ahead of the task day, never one already gone", () => {
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(2026, 11, 28 + d).getTime();
+      const fri = noticeFriday(day);
+      expect(new Date(fri).getDay()).toBe(5);
+      expect(fri).toBeGreaterThan(day);
+      expect(fri - day).toBeLessThanOrEqual(7 * 86_400_000 + 3_600_000);
+    }
+    expect(workdayName(noticeFriday(new Date(2026, 11, 28).getTime()))).toBe("Friday 1 January");
+  });
   it("Title, three Heading 1s, then the PDF beside it: right", () => {
     expectPass(noticeCheck(ctxOf(pdf(styled(start())))));
   });

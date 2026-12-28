@@ -8,7 +8,7 @@ import type { SimSeed } from "../shell/sim";
 import type { FileNeed, Needs } from "../win11/ensure";
 import { MAIL_PEOPLE as P } from "../win11/seed";
 import { ME, msg, type Message } from "../win11/outlook/mail";
-import { at as atDay, type CalEvent } from "../win11/outlook/cal";
+import { at as atDay, workdayName, type CalEvent } from "../win11/outlook/cal";
 import { buildBook } from "../win11/excel/books";
 import { readWorkbook, writeWorkbook } from "../win11/excel/file";
 import { workbookOut } from "../win11/excel/workbook";
@@ -146,12 +146,17 @@ export const NOTICE = `${NOTICE_DIR}/${NOTICE_NAME}.docx`;
 export const NOTICE_PDF = `${NOTICE_DIR}/${NOTICE_NAME}.pdf`;
 export const NOTICE_TITLE = "Car park closed on Friday";
 export const NOTICE_H1 = ["What is happening", "Where to park", "Who to ask"];
+/** The Friday the car park closes: the coming one, or next week's when the
+ * morning is itself a Friday, so the date is always still ahead, whatever
+ * day the learner sits the task. */
+export const noticeFriday = (day: number) => atDay(day, 0, 0, (5 - new Date(day).getDay() + 7) % 7 || 7);
+export const NOTICE_WHEN = workdayName(noticeFriday(DAY));
 const NOTICE_DOC = () =>
   writeDoc(
     makeDoc([
       NOTICE_TITLE,
       NOTICE_H1[0],
-      "The staff car park is being resurfaced on Friday 11 December, from 6am until 6pm.",
+      `The staff car park is being resurfaced on ${NOTICE_WHEN}, from 6am until 6pm.`,
       NOTICE_H1[1],
       "Please use the Market Street car park. Keep your ticket and claim it back on an expenses form.",
       NOTICE_H1[2],
