@@ -19,7 +19,7 @@ import type { WeeklyStreak } from "@/app/lib/weeklyStreak";
  * and "This week is done. See you next week!" read to a young child, and to
  * a teacher, as "Week 1 is finished, stop now", right beside a "Carry on
  * Week 1" button. So Heroes says "My learning weeks: 1" and "You have
- * learned this week. Well done!" The count itself is unchanged, and the
+ * learnt this week. Well done!" The count itself is unchanged, and the
  * children's words still never say "streak": it never resets, so nothing
  * can be lost. */
 
@@ -64,7 +64,7 @@ const CHILD_LINES: Record<"heroes" | "explorers" | "ops", { empty: string; fresh
   heroes: {
     empty: "My learning weeks",
     fresh: "Play your first mission and this week lights up!",
-    done: "You have learned this week. Well done!",
+    done: "You have learnt this week. Well done!",
     open: "This week's mission is ready when you are.",
   },
   // ages 10 to 13: the narrator's voice on the case board

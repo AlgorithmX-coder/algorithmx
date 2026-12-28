@@ -49,13 +49,13 @@ describe("Cyber Heroes", () => {
     expect(c("firstWeekDone")).toEqual({
       title: "My learning weeks: 1",
       badge: null,
-      line: "You have learned this week. Well done!",
-      sentence: "My learning weeks: 1. You have learned this week. Well done!",
+      line: "You have learnt this week. Well done!",
+      sentence: "My learning weeks: 1. You have learnt this week. Well done!",
     });
   });
 
   it("counts every week of learning, holidays and all", () => {
-    expect(c("fiveWithHoliday").sentence).toBe("My learning weeks: 5. You have learned this week. Well done!");
+    expect(c("fiveWithHoliday").sentence).toBe("My learning weeks: 5. You have learnt this week. Well done!");
   });
 
   it("never says a week is done, to stop until next week, or anything safe (UAT 12-27)", () => {
@@ -110,11 +110,11 @@ describe("Cyber Ops", () => {
 });
 
 describe("the children's courses", () => {
-  // "weeks learned" would read as the course page's "weeks done" count; Heroes'
-  // "You have learned this week" (UAT 12-27) is not a count, so only that is banned.
-  it("never say in a row, and never weeks learned", () => {
+
+  // "You have learnt this week" (UAT 12-27) is not a count, so only that is banned.
+  it("never say in a row, and never learned", () => {
     for (const look of CHILD_LOOKS)
-      for (const s of Object.values(STATES)) expect(Object.values(streakCopy(s, look)).join(" ")).not.toMatch(/in a row|weeks? learned/);
+      for (const s of Object.values(STATES)) expect(Object.values(streakCopy(s, look)).join(" ")).not.toMatch(/in a row|learned/);
   });
 });
 
