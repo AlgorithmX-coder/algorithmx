@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { weeklyStreak } from "@/app/lib/weeklyStreak";
-import { CHILD_LOOKS, streakCopy, weeksInARowLabel, weeksOfLearningLabel, type StreakLook } from "./streakCopy";
+import { CHILD_LOOKS, heroesWeeksLabel, streakCopy, weeksInARowLabel, weeksOfLearningLabel, type StreakLook } from "./streakCopy";
 
 const NOW = new Date("2026-12-24T10:00:00Z"); // Thursday; this week began Monday 21 December
 const STATES = {
@@ -27,6 +27,9 @@ describe("labels", () => {
     expect(weeksInARowLabel(0)).toBeNull();
     expect(weeksInARowLabel(1)).toBe("1 week in a row");
     expect(weeksInARowLabel(3)).toBe("3 weeks in a row");
+    expect(heroesWeeksLabel(0)).toBeNull();
+    expect(heroesWeeksLabel(1)).toBe("My learning weeks: 1");
+    expect(heroesWeeksLabel(3)).toBe("My learning weeks: 3");
   });
 });
 
@@ -42,27 +45,35 @@ describe("Cyber Heroes", () => {
     });
   });
 
-  it("tells a child their first week is done", () => {
+  it("tells a child this week counts, without reading as lesson Week 1 being finished", () => {
     expect(c("firstWeekDone")).toEqual({
-      title: "1 week of learning",
+      title: "My learning weeks: 1",
       badge: null,
-      line: "This week is done. See you next week!",
-      sentence: "1 week of learning. This week is done. See you next week!",
+      line: "You have learnt this week. Well done!",
+      sentence: "My learning weeks: 1. You have learnt this week. Well done!",
     });
   });
 
   it("counts every week of learning, holidays and all", () => {
-    expect(c("fiveWithHoliday").sentence).toBe("5 weeks of learning. This week is done. See you next week!");
+    expect(c("fiveWithHoliday").sentence).toBe("My learning weeks: 5. You have learnt this week. Well done!");
+  });
+
+  it("never says a week is done, to stop until next week, or anything safe (UAT 12-27)", () => {
+    for (const s of Object.values(STATES)) {
+      const text = Object.values(streakCopy(s, "heroes")).filter(Boolean).join(" ");
+      expect(text).not.toMatch(/\bis done\b|next week|\bsafe\b|of learning/i);
+      expect(text).not.toMatch(/^\d+ weeks? /);
+    }
   });
 
   it("keeps the count after a missed week and says nothing about it", () => {
     expect(c("backNotDone")).toEqual({
-      title: "3 weeks of learning",
+      title: "My learning weeks: 3",
       badge: null,
       line: "This week's mission is ready when you are.",
-      sentence: "3 weeks of learning. This week's mission is ready when you are.",
+      sentence: "My learning weeks: 3. This week's mission is ready when you are.",
     });
-    expect(c("backDone").title).toBe("4 weeks of learning");
+    expect(c("backDone").title).toBe("My learning weeks: 4");
   });
 });
 
@@ -99,6 +110,8 @@ describe("Cyber Ops", () => {
 });
 
 describe("the children's courses", () => {
+
+  // "You have learnt this week" (UAT 12-27) is not a count, so only that is banned.
   it("never say in a row, and never learned", () => {
     for (const look of CHILD_LOOKS)
       for (const s of Object.values(STATES)) expect(Object.values(streakCopy(s, look)).join(" ")).not.toMatch(/in a row|learned/);
