@@ -18,7 +18,9 @@
  *
  * WREN says the briefing, each stage's instruction and the closing line,
  * word for word as written here (scripts/wren-voice-scripts/mission01ext.mjs,
- * checked by scripts/check-wren-screen-sync.mjs 01ext). */
+ * checked by scripts/check-wren-screen-sync.mjs 01ext). She also says every
+ * piece of answer feedback and each debrief question (voice.ts builds those
+ * lines from this file; content.test.ts checks them against the script). */
 
 import type { ExplorersExtension } from "./types";
 
@@ -81,6 +83,7 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           address: "hello@pixelplay.account-notice.com",
           subject: "Your monthly play summary",
           body: "Hi! Your play summary for this month is ready. Have a look whenever it suits you. Just sign in here to see your stats.",
+          link: "pixelplay.account-notice.com/stats",
           feeling: "calm",
           real: false,
           feelingNote: "Nothing here scares you, tempts you or rushes you. It's calm on purpose, so you relax.",
@@ -125,6 +128,7 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           address: "help@streamnow.com.member-update.net",
           subject: "A quick update to your details",
           body: "We're tidying up our member list. When you have a moment, please confirm your email and password using the link below. Thank you!",
+          link: "streamnow.com.member-update.net/confirm",
           feeling: "calm",
           real: false,
           feelingNote: "It's polite and calm, with no clock at all. The copycat wants you relaxed.",
@@ -152,7 +156,6 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           brandDomain: "pixelplay.com",
           real: false,
           owner: "pixelpaly.com",
-          verdictNote: "Read it slowly. The two chunks before the slash are pixelpaly.com, and that isn't pixelplay.com.",
           reasons: [
             { text: SWAPPED, correct: true, why: "Yes. It says p, a, l, y, not p, l, a, y. A stranger owns the look-alike pixelpaly.com." },
             { text: GLUED, why: "Nothing is glued on here. The owner itself, pixelpaly.com, is spelt wrong." },
@@ -167,7 +170,6 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           brandDomain: "pixelplay.com",
           real: false,
           owner: "verify.net",
-          verdictNote: "The two chunks before the first slash are verify.net. pixelplay.com sits in front, where anyone can type it.",
           reasons: [
             { text: SWAPPED, why: "pixelplay is spelt right here. The trick is where it sits." },
             { text: GLUED, correct: true, why: "Yes. pixelplay.com is glued on the front. The owner is verify.net, a stranger." },
@@ -182,7 +184,6 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           brandDomain: "pixelplay.com",
           real: false,
           owner: "pixelplay-account-help.com",
-          verdictNote: "The two chunks before the slash are pixelplay-account-help.com. That whole thing is one new name, not pixelplay.com.",
           reasons: [
             { text: SWAPPED, why: "Every letter of pixelplay is right. Look at what's joined on after it." },
             { text: GLUED, why: "Nothing sits in front of the owner here. The owner is the whole hyphenated name." },
@@ -197,7 +198,6 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           brandDomain: "gamehub.com",
           real: false,
           owner: "safelogin.net",
-          verdictNote: "The first single slash comes straight after safelogin.net, so that's the owner. gamehub.com only appears after the slash.",
           reasons: [
             { text: SWAPPED, why: "gamehub is spelt right. The trick is that it comes after the slash." },
             { text: GLUED, why: "The brand isn't in front of the owner here. It's after the slash." },
@@ -212,7 +212,6 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           brandDomain: "pixelplay.com",
           real: true,
           owner: "pixelplay.com",
-          verdictNote: "Find the first single slash. The two chunks before it are pixelplay.com. The pushy words after the slash don't change the owner.",
           reasons: [
             { text: "The two chunks before the first slash are pixelplay.com", correct: true, why: "Yes. That's the owner, whatever the words around it say." },
             { text: "It has the word pixelplay in it somewhere", why: "So do plenty of fakes. What matters is where pixelplay sits: right before the first slash." },
@@ -227,7 +226,6 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           brandDomain: "gamehub.com",
           real: true,
           owner: "gamehub.com",
-          verdictNote: "The first single slash comes straight after gamehub.com. Everything after it, even a bit that looks like an address, is just a page inside the real site.",
           reasons: [
             { text: "The two chunks before the first slash are gamehub.com", correct: true, why: "Yes. The owner is gamehub.com. The bit that looks like an address comes after the slash, so it's only a page name." },
             { text: "It has the word gamehub in it twice", why: "Counting the brand name proves nothing, because fakes repeat it too. Only the owner counts." },
@@ -404,13 +402,16 @@ export const CASE01_EXTENSION: ExplorersExtension = {
     },
   ],
 
+  /* Shown in this order, never shuffled (UAT 2026-12-28: the right answer
+   * came last every time). The right one sits second, third, first, fourth
+   * and second; content.test.ts keeps it varied. */
   reflection: [
     {
       q: "A message makes you feel a sudden jolt of worry. What should that feeling make you do?",
       skill: "The feeling is the clue",
       options: [
-        { text: "Slow down and check it before you do anything", correct: true, reason: "Right. The feeling is your signal to stop and check. On its own, it doesn't prove real or fake." },
         { text: "Decide straight away that it must be a fake", reason: "Not quite. Real messages, like a new sign-in alert, can feel worrying too. The address settles it." },
+        { text: "Slow down and check it before you do anything", correct: true, reason: "Right. The feeling is your signal to stop and check. On its own, it doesn't prove real or fake." },
         { text: "Act quickly, in case the warning turns out true", reason: "That's exactly what a scammer wants. Slow down first." },
         { text: "Tap the link to find out what it's about", reason: "Tapping is how the trap springs. Use the feeling as your cue to check." },
       ],
@@ -419,9 +420,9 @@ export const CASE01_EXTENSION: ExplorersExtension = {
       q: "A message is calm and friendly, with no countdown at all. What does that tell you?",
       skill: "The feeling is the clue",
       options: [
-        { text: "Not enough on its own, so check the address", correct: true, reason: "Right. The copycat's fakes were calm on purpose. Only the address tells you who sent it." },
         { text: "It's safe, because scam messages always shout", reason: "The copycat proved they don't. A calm fake is built to make you relax." },
         { text: "It's fake, because real messages feel urgent", reason: "Plenty of real messages are calm, like a receipt. Calm doesn't mean fake." },
+        { text: "Not enough on its own, so check the address", correct: true, reason: "Right. The copycat's fakes were calm on purpose. Only the address tells you who sent it." },
         { text: "It's safe as long as it uses your name", reason: "Names are easy to get hold of. Check who owns the address." },
       ],
     },
@@ -429,10 +430,10 @@ export const CASE01_EXTENSION: ExplorersExtension = {
       q: "Which of these addresses is really owned by GameHub?",
       skill: "Find the real owner",
       options: [
+        { text: "prizes.gamehub.com/claim", correct: true, reason: "Right. The two chunks before the first slash are gamehub.com, and prizes is just a room inside." },
         { text: "gamehub.com.prizes-now.net/claim", reason: "The two chunks before the slash are prizes-now.net. gamehub.com is glued on the front." },
         { text: "gamehub-prizes.com/claim", reason: "Hyphens make a new name. gamehub-prizes.com isn't gamehub.com." },
         { text: "prizesnow.net/gamehub.com/claim", reason: "gamehub.com is only after the first slash. The owner is prizesnow.net." },
-        { text: "prizes.gamehub.com/claim", correct: true, reason: "Right. The two chunks before the first slash are gamehub.com, and prizes is just a room inside." },
       ],
     },
     {
@@ -440,18 +441,18 @@ export const CASE01_EXTENSION: ExplorersExtension = {
       skill: "Find the real owner",
       evidence: "pixelplay-login-help.com/start",
       options: [
-        { text: "Hyphens join on extra words to make a new name", correct: true, reason: "Right. The owner is the whole name, pixelplay-login-help.com, and a stranger owns it." },
         { text: "Because the word start comes after the slash", reason: "What comes after the slash never decides the owner." },
         { text: "Because it doesn't begin with www at the front", reason: "Real addresses don't need www. Read the two chunks before the first slash." },
         { text: "It is owned by PixelPlay, the name is right there", reason: "The name is there, but joined to other words. The owner is pixelplay-login-help.com, not pixelplay.com." },
+        { text: "Hyphens join on extra words to make a new name", correct: true, reason: "Right. The owner is the whole name, pixelplay-login-help.com, and a stranger owns it." },
       ],
     },
     {
       q: "Why did Leo change his password before reporting the message?",
       skill: "What to do about a scam message",
       options: [
-        { text: "The stolen password works until it's changed", correct: true, reason: "Right. Lock the door first, then report the message so it can't catch anyone else." },
         { text: "Reporting doesn't really matter, so it can wait", reason: "Reporting matters a lot, because it protects the next person. It just comes after the account is locked." },
+        { text: "The stolen password works until it's changed", correct: true, reason: "Right. Lock the door first, then report the message so it can't catch anyone else." },
         { text: "The copycat gets told the moment you report them", reason: "They don't. The order is about stopping the stolen password working, fast." },
         { text: "Changing the password deletes the copycat's message", reason: "It doesn't. It locks the copycat out, and the message still needs reporting." },
       ],

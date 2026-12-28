@@ -29,8 +29,9 @@ export type ExtSnap = {
   forensics: { order: number[]; idx: number; verdict: boolean; reasonOrders: number[][] };
   /** Stage 3: the step being worked on, and each step's option order. */
   response: { idx: number; orders: number[][] };
-  /** The agent debrief: each question's option order, the one being
-   *  answered, and whether it has been answered right. */
+  /** The agent debrief: each question's option order (always as written
+   *  now, see reflectOrder; kept so older saves still carry on), the one
+   *  being answered, and whether it has been answered right. */
   reflect: { orders: number[][]; idx: number; solved: boolean };
 };
 
@@ -50,7 +51,13 @@ export function responseStage(ext: ExplorersExtension): ResponseStage {
   return s;
 }
 
-/** A new run: every order shuffled once, nothing done yet. */
+/** The debrief's options in the order written (UAT 2026-12-28: shuffling put
+ *  the right answer last every time a tester played). Fixed in the content,
+ *  so a save from before this change, which holds a shuffled order, is shown
+ *  in this order too: the player never reads `reflect.orders`. */
+export const reflectOrder = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+
+/** A new run: every order shuffled once (the debrief's kept as written), nothing done yet. */
 export function freshSnap(ext: ExplorersExtension): ExtSnap {
   const inbox = inboxStage(ext);
   const forensics = forensicsStage(ext);
@@ -63,7 +70,7 @@ export function freshSnap(ext: ExplorersExtension): ExtSnap {
     inbox: { order: randomOrder(inbox.messages.length), filed: [] },
     forensics: { order: randomOrder(forensics.items.length), idx: 0, verdict: false, reasonOrders: ordersFor(forensics.items.map((i) => i.reasons.length)) },
     response: { idx: 0, orders: ordersFor(response.steps.map((s) => s.options.length)) },
-    reflect: { orders: ordersFor(ext.reflection.map((q) => q.options.length)), idx: 0, solved: false },
+    reflect: { orders: ext.reflection.map((q) => reflectOrder(q.options.length)), idx: 0, solved: false },
   };
 }
 
