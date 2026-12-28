@@ -61,6 +61,15 @@ describe("window manager", () => {
     expect(s.wins.map((w) => w.id)).toEqual(["a"]);
     expect(s.focus).toBe("a");
   });
+  it("a window an app places itself (Excel steps its own) never opens behind the taskbar", () => {
+    const xl = (id: string, step: number): WmAction => ({ type: "open", id, app: "excel", title: id, bounds: { x: 46 + step, y: 10 + step, w: 1150, h: 636 } });
+    const s = run(xl("a", 0), xl("b", 22), xl("c", 44), xl("d", 66));
+    for (const w of s.wins) {
+      expect(w.bounds.y + w.bounds.h).toBeLessThanOrEqual(DESK_H);
+      expect(w.bounds.x + w.bounds.w).toBeLessThanOrEqual(SCREEN_W);
+    }
+    expect(s.wins[0].bounds).toEqual({ x: 46, y: 10, w: 1150, h: 636 });
+  });
   it("alt+tab order is focused first, minimised last", () => {
     const s = run(open("a"), open("b"), open("c"), { type: "minimise", id: "c" });
     expect(altTabOrder(s).map((w) => w.id)).toEqual(["b", "a", "c"]);
