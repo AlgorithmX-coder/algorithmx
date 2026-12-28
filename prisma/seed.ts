@@ -149,12 +149,12 @@ const products = [
     // Individuals-only course: desk and computer skills for adults moving
     // into office work (email, spreadsheets, files, AI). Ships at
     // /desk-ready. Prod row: migration 20261109120000_desk_ready_product,
-    // repriced to £25 (VAT inclusive) by 20261109180000_desk_ready_price_25.
+    // repriced to £25, then £29 (VAT inclusive) by 20261228150000_desk_ready_price_29.
     slug: "desk-ready",
     name: "Desk Ready",
     ageMin: 18,
     ageMax: 99,
-    priceGBP: 2500,
+    priceGBP: 2900,
     weeks: 0,
     status: ProductStatus.ACTIVE,
     emoji: "💼",
