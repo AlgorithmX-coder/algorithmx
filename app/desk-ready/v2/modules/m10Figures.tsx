@@ -147,11 +147,14 @@ function DeliveryNotePicture() {
     </>
   );
 }
+/* 3 comes down the clear gap left of the note number box, then across to
+ * the printed 12; 4 comes in from the right, beside the circled 10. Neither
+ * line crosses the DELIVERY NOTE heading or the numbers under it. */
 const DN_PARTS: FigPart[] = [
   { k: "no", n: 1, name: "Delivery note number", what: "The supplier's number for this delivery. The invoice often quotes it.", at: [638, 80], side: "right", box: [420, 68, 220, 20] },
   { k: "po", n: 2, name: "Our PO", what: "Which of our orders this delivers. Match it to the invoice's PO number.", at: [638, 100], side: "right", box: [420, 88, 220, 20] },
-  { k: "sent", n: 3, name: "What they say they sent", what: "Printed by the supplier before the van left.", at: [440, 132], side: "top", box: [380, 140, 90, 30] },
-  { k: "got", n: 4, name: "What was really counted in", what: "Written on by whoever checked it at goods-in. This is what we pay for.", at: [560, 132], side: "top", box: [476, 138, 130, 34] },
+  { k: "sent", n: 3, name: "What they say they sent", what: "Printed by the supplier before the van left.", at: [446, 154], side: "top", box: [380, 140, 90, 30], via: [[400, 154]] },
+  { k: "got", n: 4, name: "What was really counted in", what: "Written on by whoever checked it at goods-in. This is what we pay for.", at: [524, 160], side: "right", box: [476, 138, 130, 34] },
   { k: "note", n: 5, name: "A note in the margin", what: "Read every word written on: a shortage or damage is noted here first.", at: [638, 206], side: "right", box: [300, 188, 330, 36] },
   { k: "sign", n: 6, name: "Signed for", what: "Who counted it in, and when. Ask them if anything is unclear.", at: [22, 290], side: "left", box: [20, 246, PW - 40, 76] },
 ];
