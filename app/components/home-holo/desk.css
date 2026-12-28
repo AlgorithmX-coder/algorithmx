@@ -30,6 +30,8 @@
 .hv4 .hero.desk .deskscreen {
   position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 6px;
   background: #04070d; backface-visibility: hidden; will-change: transform;
+  /* hidden until DeskLaptop has fitted it to the photographed screen */
+  visibility: hidden;
 }
 .hv4 .hero.desk .deskos { position: absolute; inset: 0; }
 .hv4 .hero.desk .deskos .tgs, .hv4 .hero.desk .deskos .tgs-stage { border-radius: 0; }

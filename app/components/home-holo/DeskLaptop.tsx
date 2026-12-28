@@ -65,6 +65,7 @@ export default function DeskLaptop({ drive }: { drive: MotionValue<number> }) {
       if (!m) return;
       const [a, b, c, d, e, f, g, i] = m;
       screen.style.transform = `matrix3d(${a},${d},0,${g},${b},${e},0,${i},0,0,1,0,${c},${f},0,1)`;
+      screen.style.visibility = "visible";
     };
     place();
     const ro = new ResizeObserver(place);
