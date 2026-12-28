@@ -20,6 +20,10 @@ import {
   markWrite,
   parseExtensionSave,
   riskSentence,
+  notYetLine,
+  registerLine,
+  writeIssueLine,
+  NOT_YET_DEFAULT,
   type ChainAnswer,
   type RateAnswer,
   type RegisterAnswer,
@@ -203,6 +207,94 @@ describe("write: long enough, written as sentences, then compared", () => {
     const r = markWrite(write, { text: opening, compared: true });
     expect(r.checks).toEqual({ top: true, first: true, next: true });
     expect(markWrite(write, { text: "The practice should think carefully about its online booking website and the waiting room, because those are important to patients.", compared: true }).checks.top).toBe(false);
+  });
+});
+
+describe("write: a sensible opening, not just twenty words", () => {
+  const ready = (text: string) => markWrite(write, { text, compared: false });
+  it("refuses one word over and over (the UAT case: 'a' twenty times)", () => {
+    const r = ready(Array(20).fill("a").join(" "));
+    expect(r.longEnough).toBe(true);
+    expect(r.issue).toBe("repeats");
+    expect(r.ready).toBe(false);
+    expect(markWrite(write, { text: Array(20).fill("a").join(" "), compared: true }).ok).toBe(false);
+    expect(ready(Array(10).fill("login risk").join(" ")).issue).toBe("repeats");
+    expect(markTask(write, { text: Array(20).fill("a").join(" "), compared: true }).ok).toBe(false);
+  });
+  it("refuses too few different real words, and keyboard mashing", () => {
+    expect(ready("a b c d e f g h i j k l m n o p q r s t u").issue).toBe("variety");
+    expect(ready("sdf ghj klm qwr tzx vbn sdf ghj klm qwr tzx vbn sdf ghj klm qwr tzx vbn sdf ghj").issue).not.toBeNull();
+    expect(ready("ok ok so so it is to be or no ok so it is to be or no as is login").issue).toBe("variety");
+  });
+  it("refuses real sentences that say nothing about the practice", () => {
+    const r = ready("I really enjoyed this module and I think everyone should learn more about staying safe online because it matters a great deal today.");
+    expect(r.issue).toBe("scenario");
+    expect(r.ready).toBe(false);
+  });
+  it("accepts honest openings, including ones that differ from the model", () => {
+    const good = [
+      opening,
+      write.model,
+      "The biggest risk is that all staff share one login with no MFA, so a single phishing email could open every patient record. First, give everyone their own login with MFA.",
+      "Ransomware could lock the server and the backup together, because the backup drive stays plugged in. Unplug it and keep a second copy offline this week.",
+      "Patient records are at risk because everybody uses the same password and nobody checks who signs in. Start by giving each person their own account with a second check.",
+      "Right now one convincing email could let someone into every patient's record using the reception login. The first job is separate logins with two-factor checks for every member of staff.",
+    ];
+    for (const text of good) expect(ready(text).issue, text).toBeNull();
+    for (const text of good) expect(ready(text).ready, text).toBe(true);
+  });
+  it("explains what is missing in plain words", () => {
+    expect(writeIssueLine(write, "repeats")).toMatch(/own sentences/);
+    expect(writeIssueLine(write, "variety")).toMatch(/your own words/);
+    expect(writeIssueLine(write, "scenario")).toBe(write.mention!.hint);
+  });
+});
+
+describe("blank answers get their own message, never 'wrong'", () => {
+  it("register: names what is still blank on each risk", () => {
+    const a = rightRegister();
+    a.picks.r2 = { weakness: null, asset: null };
+    a.place.r2 = null;
+    a.picks.r4 = { weakness: "oldos", asset: null };
+    const res = markRegister(reg, a);
+    expect(res.items.r2.blank).toEqual(["weakness", "asset"]);
+    expect(registerLine(reg, res, "r2")).toEqual({ mark: "off", text: "Not finished: choose the weakness it uses and the asset it reaches. Then place it on the grid.", why: false });
+    expect(registerLine(reg, res, "r4").text).toBe("Not finished: choose the asset it reaches.");
+    expect(registerLine(reg, res, "r1")).toEqual({ mark: "right", text: "Spot on. ", why: true });
+    expect(notYetLine(reg, a)).toBe("R2 and R4 are not finished yet: each risk needs a weakness, an asset and a square on the grid. Finish them, then check again.");
+  });
+  it("register: a wrong pick and an unplaced risk read differently from a blank one", () => {
+    const a = rightRegister();
+    a.picks.r3.weakness = "usb";
+    a.place.r4 = null;
+    const res = markRegister(reg, a);
+    expect(registerLine(reg, res, "r3").text).toMatch(/does not fit this threat/);
+    expect(registerLine(reg, res, "r4").text).toMatch(/^Not on the grid yet/);
+    expect(notYetLine(reg, a)).toMatch(/^R4 is not finished yet/);
+    const b = rightRegister();
+    b.picks.r3.weakness = "usb";
+    expect(notYetLine(reg, b)).toBe(NOT_YET_DEFAULT);
+  });
+  it("chain: says when only the control is missing", () => {
+    expect(notYetLine(chain, { order: chain.steps.map((s) => s.id), pick: null })).toBe("The order is right. The only thing missing is the control: pick the one that breaks the chain, then check again.");
+    expect(notYetLine(chain, { order: chain.start, pick: null })).toMatch(/no control is picked yet/);
+    expect(notYetLine(chain, { order: chain.steps.map((s) => s.id), pick: "training" })).toMatch(/^The order is right\. The control you picked/);
+    expect(notYetLine(chain, { order: chain.start, pick: chain.pick.answer })).toMatch(/^The control is right/);
+    expect(notYetLine(chain, { order: chain.start, pick: "training" })).toBe(NOT_YET_DEFAULT);
+  });
+});
+
+describe("rate: the note under the table tells the truth", () => {
+  it("every pillar that must be High is High in the answer, so 'except the one that matters most' is the only exception", () => {
+    for (const r of rate.rows) for (const c of rate.dominant[r.id]) expect(rate.answer[r.id][c], `${r.id} ${c}`).toBe(rate.scale.length - 1);
+  });
+  it("rating patient records' confidentiality Medium is one step out, yet still not enough", () => {
+    const a = rightRate();
+    a.records.c = 1;
+    const r = markRate(rate, a);
+    expect(r.rows.records.cells.c).toBe("near");
+    expect(r.rows.records.problem).toBe("dominant");
+    expect(r.ok).toBe(false);
   });
 });
 

@@ -19,7 +19,8 @@ import type { StuckText } from "../learn/StuckHelp";
 
 /** Rate each row against each column on a short scale (for example the C, I
  *  and A impact of four assets, low / medium / high). One step out is close
- *  enough; the row's dominant column(s) must be at the top of the scale. */
+ *  enough, except the row's dominant column(s): those must be at the top of
+ *  the scale, and the note under the table says so. */
 export interface RateTask {
   kind: "rate";
   rows: { id: string; label: string; detail?: string; why: string }[];
@@ -99,6 +100,12 @@ export interface WriteTask {
   prompt: string;
   placeholder: string;
   minWords: number;
+  /** Different real words (three letters or more) it needs before it can be
+   *  compared; half of minWords when left out. Stops "a a a ..." counting. */
+  minDistinct?: number;
+  /** It must mention something from the scenario (any of these, lower case),
+   *  with the line shown when it does not. */
+  mention?: { anyOf: string[]; hint: string };
   model: string;
   /** Self-check lines shown with the model answer; met when the learner's text
    *  contains any of the words (lower case). */

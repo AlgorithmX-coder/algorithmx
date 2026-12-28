@@ -185,7 +185,8 @@ export function markRate(task: RateTask, ans: RateAnswer): RateResult {
 export interface RegisterResult {
   complete: boolean;
   ok: boolean;
-  items: Record<string, { slots: Record<string, boolean>; composed: boolean; place: Mark | "none"; topExact: boolean }>;
+  /** `blank`: the slots (weakness, asset) still to choose for that item. */
+  items: Record<string, { slots: Record<string, boolean>; blank: string[]; composed: boolean; place: Mark | "none"; topExact: boolean }>;
 }
 
 export function markRegister(task: RegisterTask, ans: RegisterAnswer): RegisterResult {
@@ -193,9 +194,10 @@ export function markRegister(task: RegisterTask, ans: RegisterAnswer): RegisterR
   const items: RegisterResult["items"] = {};
   for (const it of task.items) {
     const slots: Record<string, boolean> = {};
+    const blank: string[] = [];
     for (const s of task.slots) {
       const got = ans.picks[it.id]?.[s.id] ?? null;
-      if (!got) complete = false;
+      if (!got) { complete = false; blank.push(s.id); }
       slots[s.id] = !!got && (it.accept[s.id] ?? []).includes(got);
     }
     const p = ans.place[it.id] ?? null;
@@ -203,10 +205,69 @@ export function markRegister(task: RegisterTask, ans: RegisterAnswer): RegisterR
     const dist = p ? Math.max(Math.abs(p.x - it.place.x), Math.abs(p.y - it.place.y)) : Infinity;
     const place: Mark | "none" = !p ? "none" : dist === 0 ? "right" : dist === 1 ? "near" : "off";
     const topExact = !it.top || dist === 0;
-    items[it.id] = { slots, composed: Object.values(slots).every(Boolean), place, topExact };
+    items[it.id] = { slots, blank, composed: Object.values(slots).every(Boolean), place, topExact };
   }
   const ok = complete && Object.values(items).every((i) => i.composed && (i.place === "right" || i.place === "near") && i.topExact);
   return { complete, ok, items };
+}
+
+/** "the weakness it uses and the asset it reaches", from the slot labels. */
+function slotWords(task: RegisterTask, ids: string[]): string {
+  const words = ids.map((id) => {
+    const label = task.slots.find((s) => s.id === id)?.label ?? id;
+    return `the ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+  });
+  return words.join(" and ");
+}
+
+/** The checked line under one risk of the register: what is still blank, what
+ *  does not fit, or how its square compares. `why` says whether the risk's
+ *  reason should follow (only once it counts). */
+export function registerLine(task: RegisterTask, res: RegisterResult, itemId: string): { mark: Mark; text: string; why: boolean } {
+  const r = res.items[itemId];
+  if (!r) return { mark: "off", text: "", why: false };
+  if (r.blank.length) {
+    const then = r.place === "none" ? " Then place it on the grid." : "";
+    return { mark: "off", text: `Not finished: choose ${slotWords(task, r.blank)}.${then}`, why: false };
+  }
+  if (!r.composed) return { mark: "off", text: "That weakness or asset does not fit this threat. Check the site notes.", why: false };
+  if (r.place === "none") return { mark: "off", text: "Not on the grid yet: drag it into a square, or tap it and then a square.", why: false };
+  if (r.place === "off") return { mark: "off", text: "More than one square out. Ask how easy it is to reach, and what it reaches.", why: false };
+  if (!r.topExact) return { mark: "off", text: "This is your top risk, so it needs its exact square: the easiest to reach and the worst if it happens.", why: false };
+  return r.place === "right" ? { mark: "right", text: "Spot on. ", why: true } : { mark: "near", text: "Near: one square out, which counts. ", why: true };
+}
+
+/** "R2 and R4", "R1, R2 and R3". */
+function listCodes(codes: string[]): string {
+  return codes.length <= 1 ? codes.join("") : `${codes.slice(0, -1).join(", ")} and ${codes[codes.length - 1]}`;
+}
+
+export const NOT_YET_DEFAULT = "Look at the lines marked above, change what you need, then check again. \u201cStuck?\u201d below helps one step at a time.";
+
+/** The "Not yet" line after a check that did not pass. It names what is left
+ *  blank before anything else, so an empty answer is never called wrong. */
+export function notYetLine(task: ExtensionTask, ans: unknown): string {
+  const a = (ans ?? emptyAnswer(task)) as AnyAnswer;
+  if (task.kind === "register") {
+    const res = markRegister(task, a as RegisterAnswer);
+    const open = task.items.filter((it) => res.items[it.id].blank.length > 0 || res.items[it.id].place === "none").map((it) => it.code);
+    if (open.length) {
+      const many = open.length > 1;
+      return `${listCodes(open)} ${many ? "are" : "is"} not finished yet: each risk needs a weakness, an asset and a square on the grid. Finish ${many ? "them" : "it"}, then check again.`;
+    }
+  }
+  if (task.kind === "chain") {
+    const res = markChain(task, a as ChainAnswer);
+    const pick = (a as ChainAnswer).pick;
+    if (!pick) {
+      return res.orderOk
+        ? "The order is right. The only thing missing is the control: pick the one that breaks the chain, then check again."
+        : "The steps marked red are in the wrong place, and no control is picked yet. Fix the order, pick a control, then check again.";
+    }
+    if (res.orderOk && !res.pickOk) return "The order is right. The control you picked does not break the chain for certain: read why above, then try another.";
+    if (!res.orderOk && res.pickOk) return "The control is right. The steps marked red are in the wrong place: move them, then check again.";
+  }
+  return NOT_YET_DEFAULT;
 }
 
 /** "A phishing email exploits ... to reach ...", from the learner's own picks. */
@@ -279,7 +340,42 @@ export function looksLikeList(text: string): boolean {
   return lines.filter((l) => /^([-*\u2022]|\d+[.)])\s/.test(l)).length >= 2;
 }
 
-export interface WriteResult { words: number; longEnough: boolean; paragraph: boolean; checks: Record<string, boolean>; ok: boolean }
+/** Why a long-enough opening still does not read as one, checked without any
+ *  AI: one word over and over, too few different real words, or nothing from
+ *  the scenario in it. */
+export type WriteIssue = "repeats" | "variety" | "scenario";
+
+/** Lower-case words, keeping inner apostrophes and hyphens ("don't", "x-ray"). */
+function wordsOf(text: string): string[] {
+  return text.toLowerCase().replace(/\u2019/g, "'").match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g) ?? [];
+}
+
+export function writeIssue(task: WriteTask, text: string): WriteIssue | null {
+  const words = wordsOf(text);
+  if (words.length === 0) return null;
+  const counts = new Map<string, number>();
+  for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1);
+  /* Natural writing repeats "the" or "login" a few times, never a third of the text. */
+  const most = Math.max(...counts.values());
+  if (most > Math.max(4, Math.ceil(words.length * 0.3))) return "repeats";
+  /* Real words: three letters or more, with a vowel, so "a a a" or "sdfg hjkl" do not count. */
+  const real = new Set(words.filter((w) => w.length >= 3 && /[aeiouy]/.test(w)));
+  if (real.size < (task.minDistinct ?? Math.ceil(task.minWords / 2))) return "variety";
+  if (task.mention) {
+    const lower = ` ${words.join(" ")} `;
+    if (!task.mention.anyOf.some((m) => lower.includes(m))) return "scenario";
+  }
+  return null;
+}
+
+/** What the word count line says while the opening is not ready to compare. */
+export function writeIssueLine(task: WriteTask, issue: WriteIssue): string {
+  if (issue === "repeats") return "the same word comes up too often: write it in your own sentences";
+  if (issue === "variety") return "use more of your own words, so it reads as two real sentences";
+  return task.mention?.hint ?? "say which risk you mean";
+}
+
+export interface WriteResult { words: number; longEnough: boolean; paragraph: boolean; issue: WriteIssue | null; ready: boolean; checks: Record<string, boolean>; ok: boolean }
 
 export function markWrite(task: WriteTask, ans: WriteAnswer): WriteResult {
   const words = wordCount(ans.text);
@@ -287,7 +383,9 @@ export function markWrite(task: WriteTask, ans: WriteAnswer): WriteResult {
   const checks = Object.fromEntries(task.checks.map((c) => [c.id, c.anyOf.some((w) => lower.includes(w))]));
   const longEnough = words >= task.minWords;
   const paragraph = !looksLikeList(ans.text);
-  return { words, longEnough, paragraph, checks, ok: longEnough && paragraph && ans.compared };
+  const issue = writeIssue(task, ans.text);
+  const ready = longEnough && paragraph && !issue;
+  return { words, longEnough, paragraph, issue, ready, checks, ok: ready && ans.compared };
 }
 
 /* ---- any task ---- */
@@ -299,7 +397,7 @@ export function markTask(task: ExtensionTask, ans: unknown): { complete: boolean
     case "register": return markRegister(task, a as RegisterAnswer);
     case "treat": return markTreat(task, a as TreatAnswer);
     case "chain": return markChain(task, a as ChainAnswer);
-    case "write": { const r = markWrite(task, a as WriteAnswer); return { complete: r.longEnough && r.paragraph, ok: r.ok }; }
+    case "write": { const r = markWrite(task, a as WriteAnswer); return { complete: r.ready, ok: r.ok }; }
   }
 }
 
