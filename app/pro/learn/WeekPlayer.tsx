@@ -489,14 +489,14 @@ export default function WeekPlayer({ week }: { week: WeekManifest }) {
       `}</style>
 
       <div className="pro-week-shell">
-        <header className="pro-week-head" style={{ justifyContent: "space-between" }}>
+        <header className="pro-week-head" style={{ justifyContent: "space-between", flexWrap: "wrap", rowGap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ fontFamily: T.display, fontWeight: 700, fontSize: 16, letterSpacing: "0.07em", color: T.ink }}>CYBER PRO</span>
-            <span style={{ fontFamily: T.mono, fontSize: 11, color: T.muted }}>{week.weekLabel}</span>
+            <span style={{ fontFamily: T.display, fontWeight: 700, fontSize: 16, letterSpacing: "0.07em", color: T.ink, whiteSpace: "nowrap" }}>CYBER PRO</span>
+            <span style={{ fontFamily: T.mono, fontSize: 11, color: T.muted, whiteSpace: "nowrap" }}>{week.weekLabel}</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <ReportProblem course="pro" look="pro" accent={T.primary} place={() => `${week.weekLabel}: ${week.title}, the list of topics`} />
-          <a href="/pro/course" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: T.mono, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", color: T.muted, textDecoration: "none" }}>
+          <ReportProblem course="pro" look="pro" accent={T.primary} compact="word" place={() => `${week.weekLabel}: ${week.title}, the list of topics`} />
+          <a href="/pro/course" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: T.mono, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", color: T.muted, textDecoration: "none", whiteSpace: "nowrap" }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
             All modules
           </a>

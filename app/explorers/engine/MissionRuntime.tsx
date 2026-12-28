@@ -577,19 +577,21 @@ export default function MissionRuntime({ manifest, save, devStartBeat, onExit, o
       {/* HUD — terminal chrome */}
       <div style={{ position: "relative", zIndex: 2, borderBottom: `1px solid ${T.arcCyan}2E`, background: "rgba(8,14,26,0.82)", backdropFilter: "blur(8px)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "11px 18px", flexWrap: "wrap" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 9, fontFamily: MONO, fontSize: 11.5, letterSpacing: "0.05em", color: T.textSecondary }}>
+          {/* wraps on a phone, so the voice buttons stay on screen beside the
+              worded "Report a problem" button */}
+          <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 9, fontFamily: MONO, fontSize: 11.5, letterSpacing: "0.05em", color: T.textSecondary }}>
             {onExit && (
               <button onClick={onExit} aria-label="Back to the mission map" style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: "0.06em", color: T.textSecondary, background: "transparent", border: `1px solid ${T.hairline}`, borderRadius: 3, padding: "4px 9px", cursor: "pointer" }}>
                 ← MISSIONS
               </button>
             )}
-            <ReportProblem course="explorers" look="explorers" accent={accent} compact="always" place={() => `${caseWords(manifest.caseNumber)}: ${manifest.title}, ${beatWords(pos)}`} />
+            <ReportProblem course="explorers" look="explorers" accent={accent} compact="word" place={() => `${caseWords(manifest.caseNumber)}: ${manifest.title}, ${beatWords(pos)}`} />
             <span aria-hidden style={{ display: "inline-flex", gap: 5 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ff5f56" }} />
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ffbd2e" }} />
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#27c93f" }} />
             </span>
-            <span style={{ color: T.textDisabled }}>ARC · {manifest.caseNumber} ·</span>{" "}
+            <span style={{ color: T.textDisabled, whiteSpace: "nowrap" }}>ARC · {manifest.caseNumber} ·</span>{" "}
             <span style={{ color: accent, fontWeight: 600 }}>{manifest.title}</span>
             <button
               onClick={toggleVoice}
