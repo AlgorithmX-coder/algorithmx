@@ -106,7 +106,14 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-seg[data-mark="off"] { border-color: var(--red); }
 
 /* rate */
-.pxt-rate { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+.pxt-rate { width: 100%; border-collapse: separate; border-spacing: 0; }
+/* Each asset and its feedback read as one group: the feedback sits tight
+   under its own row, and a rule and a clear gap come before the next asset. */
+.pxt-rate .pxt-rate-row > th, .pxt-rate .pxt-rate-row > td { padding-top: 12px; padding-bottom: 12px; }
+.pxt-rate .pxt-rate-row[data-fb] > th, .pxt-rate .pxt-rate-row[data-fb] > td { padding-bottom: 4px; }
+.pxt-rate tbody .pxt-rate-row:not(:first-child) > th, .pxt-rate tbody .pxt-rate-row:not(:first-child) > td { border-top: 1px solid var(--edge-soft); }
+.pxt-rate .pxt-rate-fbrow > td { padding-top: 0; padding-bottom: 14px; }
+.pxt-rate .pxt-rate-fbrow .pxt-fb { margin: 0; }
 .pxt-rate th { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); text-align: center; padding: 0 4px; }
 .pxt-rate th:first-child { text-align: left; }
 .pxt-rate td { padding: 0 4px; text-align: center; vertical-align: middle; }
@@ -317,6 +324,11 @@ button.pxt-task-h { cursor: pointer; }
   .pxt-rate, .pxt-rate tbody { display: block; }
   .pxt-rate thead { display: none; }
   .pxt-rate tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .pxt-rate .pxt-rate-row > th, .pxt-rate .pxt-rate-row > td, .pxt-rate .pxt-rate-fbrow > td { padding: 0; }
+  .pxt-rate tbody .pxt-rate-row:not(:first-child) > th, .pxt-rate tbody .pxt-rate-row:not(:first-child) > td { border-top: 0; }
+  .pxt-rate tbody .pxt-rate-row:not(:first-child) { border-top: 1px solid var(--edge-soft); padding-top: 12px; }
+  .pxt-rate tr.pxt-rate-row[data-fb] { margin-bottom: 6px; }
+  .pxt-rate tr.pxt-rate-fbrow { margin-bottom: 16px; }
   .pxt-rate tr > th[scope="row"], .pxt-rate tr > td[colspan] { grid-column: 1 / -1; padding: 0; }
   .pxt-rate tr > td { padding: 0; }
   .pxt-rate-cl { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--faint); margin-bottom: 4px; text-align: center; }

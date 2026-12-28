@@ -91,7 +91,7 @@ function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: Ra
             const row = res?.rows[r.id];
             return (
               <Fragment key={r.id}>
-                <tr>
+                <tr className="pxt-rate-row" data-fb={row ? "" : undefined}>
                   <th scope="row" style={{ textAlign: "left", textTransform: "none", letterSpacing: 0, fontFamily: "inherit" }}>
                     <span className="pxt-rate-name">{r.label}</span>
                     {r.detail && <span className="pxt-rate-detail">{r.detail}</span>}
@@ -112,7 +112,7 @@ function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: Ra
                   })}
                 </tr>
                 {row && (
-                  <tr>
+                  <tr className="pxt-rate-fbrow">
                     <td colSpan={task.cols.length + 1} style={{ textAlign: "left" }}>
                       <p className="pxt-fb" data-mark={row.mark}>
                         {row.mark === "right" ? "Spot on. " : row.mark === "near" ? "Close enough. " : row.problem === "dominant" ? "The pillar that matters most here should be High." : row.problem === "flat" ? "If everything is High, nothing stands out. Which pillar matters most?" : "At least one rating is unset or two steps out."}
@@ -642,7 +642,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                 const headInner = (
                   <>
                     <span className="pxt-dot">{passed ? <Tick /> : i + 1}</span>
-                    <span className="pxt-task-t">{i + 1} &middot; {t.title}</span>
+                    <span className="pxt-task-t"><span className="sr-only">Task {i + 1}: </span>{t.title}</span>
                     <span className="pxt-task-mn">~{t.minutes} min{passed ? " \u00b7 done" : ""}</span>
                   </>
                 );
