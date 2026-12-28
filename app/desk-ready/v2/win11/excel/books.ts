@@ -228,7 +228,8 @@ export function northfieldBooks(): Record<string, Workbook> {
     ]),
     "Documents/Rotas/Rota 2026.xlsx": buildBook([
       {
-        name: "November",
+        /* the usual week, not a month: the final task's day is whatever day it is */
+        name: "Weekly",
         rows: [
           ["Name", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
           ["Sarah Patel", "E", "E", "E", "E", "E", "-"],

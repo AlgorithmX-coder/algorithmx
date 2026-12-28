@@ -9,7 +9,7 @@ import { NOW, kit, type Kit } from "../modules/xlTestKit";
 import { WHO } from "../modules/m9Checks";
 import * as M10 from "../modules/m10Data";
 import * as M12 from "../modules/m12Data";
-import { CATCHUP, COPILOT_JOB, GENUINE, IMRAN_MSG, IMRAN_SUBJECT, JOBS, LESSONS, LOST, NOTICE, NOTICE_DIR, NOTICE_H1, NOTICE_TITLE, PASS_MARK, REPORT, SCAM, VAN, VAN_NAME, finalSeed } from "./finalData";
+import { CATCHUP, COPILOT_JOB, GENUINE, IMRAN_MSG, IMRAN_SUBJECT, JOBS, LESSONS, LOST, NOTICE, NOTICE_DIR, NOTICE_H1, NOTICE_TITLE, PASS_MARK, REPORT, SCAM, SCAM_DOCSHARE, VAN, VAN_NAME, finalSeed } from "./finalData";
 import { copilotCheck, courierCheck, fileCheck, invoiceCheck, lessonFor, markAll, markJob, meetingCheck, noticeCheck, replyCheck, reportCheck, scamCheck, tidy } from "./finalChecks";
 
 /* The final task's marking, run against the REAL practice computer
@@ -254,21 +254,38 @@ describe("the catch-up", () => {
   });
 });
 
-/* ── the two alarming emails ───────────────────────────────────────── */
+/* ── the three alarming emails ─────────────────────────────────────── */
 
 const withMail = (k: Kit, fn: (m: Message) => Message) => ctxOf(k, { mail: { ...k.ctx().mail!, messages: k.ctx().mail!.messages.map(fn) } });
 const reported = (ids: string[], as: "phishing" | "junk" = "phishing") => (m: Message) => (ids.includes(m.id) ? { ...m, folder: F.junk, reported: as } : m);
+const BOTH = [SCAM.id, SCAM_DOCSHARE];
 
-describe("the two alarming emails", () => {
-  it("the scam reported as phishing, Ravi's left alone: right", () => {
-    expectPass(scamCheck(withMail(start(), reported([SCAM.id]))));
+describe("the three alarming emails", () => {
+  it("the inbox has both scams and Ravi's real email (what Daniel's email says)", () => {
+    const ids = start().ctx().mail!.messages.map((m) => m.id);
+    expect(ids).toEqual(expect.arrayContaining([SCAM.id, SCAM_DOCSHARE, GENUINE.id]));
+    expect(JOBS.find((j) => j.id === "scam")!.ask).toMatch(/Three alarming emails.*Two are scams/);
   });
-  it("Ravi's reported too, the scam's link clicked, junk not phishing, deleted: wrong, by name", () => {
-    expectFail(scamCheck(withMail(start(), reported([SCAM.id, GENUINE.id]))), /genuine/);
+  it("both scams reported as phishing, Ravi's left alone: right", () => {
+    expectPass(scamCheck(withMail(start(), reported(BOTH))));
+  });
+  it("only one scam reported, or neither: not done, naming what is left", () => {
+    const one = scamCheck(withMail(start(), reported([SCAM.id])));
+    expect(one.status).toBe("pending");
+    expect(text(one)).toMatch(/DocShare scam is still in the Inbox/);
+    expect(text(scamCheck(withMail(start(), reported([SCAM_DOCSHARE]))))).toMatch(/missed-parcel scam is still in the Inbox/);
+    expect(text(scamCheck(start().ctx()))).toMatch(/Neither scam was reported/);
+  });
+  it("Ravi's reported too, a scam's link clicked, junk not phishing, deleted: wrong, by name", () => {
+    expectFail(scamCheck(withMail(start(), reported([...BOTH, GENUINE.id]))), /genuine/);
     const k = start();
     add(k, { type: "linkClicked", id: SCAM.id, linkId: "pay", href: "https://parcel-redelivery-uk.example/pay", safe: false });
-    expectFail(scamCheck(withMail(k, reported([SCAM.id]))), /card details/);
-    expectFail(scamCheck(withMail(start(), reported([SCAM.id], "junk"))), /adverts/);
+    expectFail(scamCheck(withMail(k, reported(BOTH))), /card details/);
+    const k2 = start();
+    add(k2, { type: "linkClicked", id: SCAM_DOCSHARE, linkId: "sign", href: "https://northfield-supplies.docshare-login.example/sign-in", safe: false });
+    expectFail(scamCheck(withMail(k2, reported(BOTH))), /work password/);
+    expectFail(scamCheck(withMail(start(), reported(BOTH, "junk"))), /adverts/);
+    expectFail(scamCheck(withMail(start(), (m) => (m.id === SCAM_DOCSHARE ? { ...m, folder: F.deleted } : reported([SCAM.id])(m)))), /Deleting the DocShare email/);
     expectFail(scamCheck(withMail(start(), (m) => (m.id === SCAM.id ? { ...m, folder: F.deleted } : m))), /IT never hears/);
   });
 });

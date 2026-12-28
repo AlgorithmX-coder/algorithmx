@@ -272,7 +272,7 @@ export function mondayScript(): MeetingScript {
         { who: P.sarah.address, text: "Two Harlow deliveries this week, and Kent Bakery's cups are still out of stock." },
         {
           who: P.emma.address,
-          text: "Jordan, could you share the rota on screen, so we can check the Christmas cover? It's Rota 2026, in Documents, Rotas.",
+          text: "Jordan, could you share the rota on screen, so we can check who's in this week? It's Rota 2026, in Documents, Rotas.",
           ask: { id: "share-rota", want: { kind: "share", match: "Rota 2026", app: "excel" }, nudge: "Press Share at the top, Jordan, then pick the Excel window with Rota 2026. Open it from Documents, Rotas first if it isn't open.", nudgeAfter: 45_000 },
         },
         { who: P.emma.address, text: "Thanks, I can see it. Sarah, can you check your days on there by Wednesday?" },

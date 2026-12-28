@@ -127,9 +127,11 @@ const paperFile = (path: string, doc: PaperDoc): FileNeed => ({ path, content: w
 export const INVOICE_LOG = M10.LOG;
 export const LOG_START = workbookOut(readWorkbook(M10.LOG_NAME, M10.LOG_L2, STORY_DAY).wb, STORY_DAY);
 
-/* ── 7. two alarming emails (Module 11) ────────────────────────────── */
+/* ── 7. three alarming emails (Module 11) ──────────────────────────── */
 
 export const SCAM = M11.SCAM_PARCEL;
+/** The DocShare sign-in scam every practice inbox already holds (win11/seed.ts). */
+export const SCAM_DOCSHARE = "m-docshare";
 export const GENUINE = M11.REAL_IT;
 
 /* ── 8. a draft from Copilot (Module 12) ───────────────────────────── */
@@ -216,7 +218,7 @@ export const JOBS: JobDef[] = [
   {
     id: "report",
     title: "Finish the delivery report",
-    ask: `Finish this week's delivery report, ${REPORT_NAME.replace(/\.xlsx$/, "")} in Documents > Deliveries. Work out Number missing on each row with a formula, put the total missing in E${TOTAL_ROW} with SUM, filter Supplier to show only ${FILTER_SUPPLIER} for my call, and save it.`,
+    ask: `Finish the delivery report for the week of 7 December, ${REPORT_NAME.replace(/\.xlsx$/, "")} in Documents > Deliveries. Work out Number missing on each row with a formula, put the total missing in E${TOTAL_ROW} with SUM, filter Supplier to show only ${FILTER_SUPPLIER} for my call, and save it.`,
     hint: `In E${FIRST_ROW} type =C${FIRST_ROW}-D${FIRST_ROW} and fill it down; the total is a SUM of the column; the filter is on the Data tab.`,
     lesson: LESSONS.m6Sum,
     cv: "Completed a weekly delivery report in Excel with formulas, a total and a filter",
@@ -247,11 +249,11 @@ export const JOBS: JobDef[] = [
   },
   {
     id: "scam",
-    title: "Two alarming emails",
-    ask: "Two alarming emails came in over the weekend. One is a scam: report it as phishing. The other is real: leave it where it is. Don't click anything in the scam.",
-    hint: "Check who really sent each one, and whether it asks for money. Report, then Report phishing.",
+    title: "Three alarming emails",
+    ask: "Three alarming emails are waiting in the inbox. Two are scams: report each one as phishing. The third is real: leave it where it is. Don't click anything in the scams.",
+    hint: "Check who really sent each one, and what it asks you to do. Report, then Report phishing, for each scam.",
     lesson: LESSONS.m11Scam,
-    cv: "Spotted and reported a phishing email, and kept a genuine one",
+    cv: "Spotted and reported phishing emails, and kept a genuine one",
   },
   {
     id: "copilot",
