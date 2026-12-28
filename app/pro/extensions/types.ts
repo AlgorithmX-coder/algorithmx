@@ -64,12 +64,18 @@ export interface TreatTask {
   kind: "treat";
   /** The register task whose items are treated (their codes and sentences show here). */
   from: string;
+  /** The learner's own top risks (their `count` highest on their grid in the
+   *  register task, ranked by marking.ts rankRisks) each need `layers`
+   *  layers, whichever risks those are. Every item must have at least that
+   *  many fitting controls. */
+  top?: { count: number; layers: number };
   treatments: { id: string; label: string; note: string }[];
   items: {
     id: string;
     accept: string[];
     /** Overrides a treatment's general note for this item. */
     notes?: Record<string, string>;
+    /** Layers it needs when it is not one of the learner's top risks. */
     minLayers: number;
     controls: {
       id: string;
