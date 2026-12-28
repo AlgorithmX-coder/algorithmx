@@ -70,7 +70,7 @@ export default function CyberConsole({ tracks }: { tracks: CatalogueTrack[] }) {
   };
 
   const homeTracks = AX.streams.cyber.tracks;
-  const A = AX.accreditations, S = AX.stats.closing;
+  const A = AX.accreditations;
   const total = two(tracks.length);
 
   return (
@@ -174,16 +174,6 @@ export default function CyberConsole({ tracks }: { tracks: CatalogueTrack[] }) {
                 <div><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p></div>
               </article>
             ))}
-          </div>
-        </section>
-
-        <section className="s wrap" id="next" aria-label="Choose a track">
-          <div className="glass close" data-reveal>
-            <p>{S.lead}<b>{S.brand}</b>{S.tail}</p>
-            <div className="ctas">
-              <a className="btn" href="#tracks">Choose by age<Icon name="chevron" size={14} /></a>
-              <Link className="btn ghost" href="/schools">For Schools<Icon name="arrow" /></Link>
-            </div>
           </div>
         </section>
       </main>
