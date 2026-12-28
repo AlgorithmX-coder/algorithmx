@@ -127,19 +127,30 @@ export function withTipGap(pts: [number, number][], box: [number, number, number
 }
 
 /** Spread labels along one side so none overlap, as close to their part as possible. */
-export function spread(wants: number[], min: number, lo: number, hi: number): number[] {
+export function spread(wants: number[], min: number, lo: number, hi: number, sizes?: { of: number[]; from: number; to: number }): number[] {
   const order = wants.map((w, i) => ({ w, i })).sort((a, b) => a.w - b.w);
-  const pos = order.map((o) => Math.max(lo, Math.min(hi, o.w)));
-  for (let i = 1; i < pos.length; i++) pos[i] = Math.max(pos[i], pos[i - 1] + min);
+  /* with sizes (labels centred on their spot), a label also stays wholly
+   * inside from..to, and two neighbours are far enough apart never to touch */
+  const half = (j: number) => (sizes ? sizes.of[order[j].i] / 2 : 0);
+  const loOf = (j: number) => (sizes ? Math.max(lo, sizes.from + half(j)) : lo);
+  const hiOf = (j: number) => (sizes ? Math.min(hi, sizes.to - half(j)) : hi);
+  const gap = (j: number) => (sizes ? Math.max(min, half(j - 1) + half(j) + 12) : min);
+  const pos = order.map((o, j) => Math.max(loOf(j), Math.min(hiOf(j), o.w)));
+  for (let i = 1; i < pos.length; i++) pos[i] = Math.max(pos[i], pos[i - 1] + gap(i));
   /* pushed past the end: slide the run back */
-  if (pos.length && pos[pos.length - 1] > hi) {
-    pos[pos.length - 1] = hi;
-    for (let i = pos.length - 2; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - min);
+  const last = pos.length - 1;
+  if (pos.length && pos[last] > hiOf(last)) {
+    pos[last] = hiOf(last);
+    for (let i = last - 1; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - gap(i + 1));
   }
   const out = new Array<number>(wants.length);
   order.forEach((o, j) => (out[o.i] = pos[j]));
   return out;
 }
+
+/** About how wide a label above or below the picture is: the number disc,
+ *  the gap, and the bold name (15px, roughly 8.4px a letter). */
+export const labelWidth = (name: string) => 26 + 7 + 6 + Math.ceil(name.length * 8.4);
 
 export function Figure({
   caption,
@@ -207,12 +218,14 @@ export function Figure({
       } else {
         const min = tight ? 32 : 150;
         const edge = tight ? 16 : 64;
-        const xs = spread(ps.map((p) => ((p.route ?? route) === "elbow" && p.via?.length ? p.via[0][0] : p.at[0]) + padL), min, padL + edge, padL + width - edge);
+        /* long names (shown only when there is room) are spaced by their width */
+        const sizes = tight ? undefined : { of: ps.map((p) => labelWidth(p.name)), from: 4, to: padL + width + padR - 4 };
+        const xs = spread(ps.map((p) => ((p.route ?? route) === "elbow" && p.via?.length ? p.via[0][0] : p.at[0]) + padL), min, padL + edge, padL + width - edge, sizes);
         ps.forEach((p, i) => out.push({ ...p, lx: xs[i], ly: s === "top" ? padT - 12 : padT + height + 12, ax: p.at[0] + padL, ay: p.at[1] + padT }));
       }
     }
     return out;
-  }, [parts, padL, padT, width, height, tight, route]);
+  }, [parts, padL, padR, padT, width, height, tight, route]);
 
   /* a tapped row lights just its own part, even in a picture that already
    * lights a few (or tapping one of those would change nothing) */
