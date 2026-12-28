@@ -131,7 +131,7 @@ export default function Footer({ tone = "night", variant = "site" }: { tone?: Fo
                 { name: "AI Fluent", href: "/ai-fluent" },
                 { name: "Cyber Awareness", href: "/cyber-awareness" },
                 { name: "Pricing", href: "/corporate#pricing" },
-                { name: "Buy seats", href: "/corporate/buy" },
+                { name: "Get in touch", href: "/corporate#enquiry" },
               ]}
             />
           ) : (

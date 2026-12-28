@@ -384,7 +384,6 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
             <div className="enq" data-reveal>
               <Pill>{EN.eyebrow}</Pill><h2 className="h2"><Grad h={EN.headline} span={EN.headlineGradientSpan} /></h2><p className="lede">{EN.sub}</p>
               <p className="line">{EN.emailLine.prefix}<a href={EN.emailLine.href}>{EN.emailLine.link}</a></p>
-              <p className="line">{EN.cardLine.prefix}<Link href={EN.cardLine.href}>{EN.cardLine.link}</Link>{EN.cardLine.suffix}</p>
             </div>
             <div data-reveal style={{ "--d": ".12s" } as React.CSSProperties}><HoloEnquiryForm defaultPhase={phase === "college" ? "secondary" : phase} /></div>
           </div>

@@ -406,7 +406,7 @@ export const AXC = {
       plain: "Four steps. ",
       gradient: "Live the same day."
     },
-    lede: "Seats the moment payment clears, one invite for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.",
+    lede: "Seats the day your invoice is paid, one invite for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.",
     photo: {
       ariaLabel: "An open-plan office, people working desk by desk",
       webp: "/corporate/aisle.webp",
@@ -419,8 +419,8 @@ export const AXC = {
       {
         n: "01",
         colour: "#0a7085",
-        title: "Buy your seats",
-        text: "Choose how many people and pay by card. Your admin invite lands within a minute, ready to use the same day."
+        title: "Get in touch",
+        text: "Tell us how many people. We agree the plan with you and send an invoice, and your admin invite goes out the day it is paid."
       },
       {
         n: "02",
@@ -740,8 +740,8 @@ export const AXC = {
             href: "/corporate#pricing"
           },
           {
-            name: "Buy seats",
-            href: "/corporate/buy"
+            name: "Get in touch",
+            href: "/corporate#enquiry"
           }
         ]
       },

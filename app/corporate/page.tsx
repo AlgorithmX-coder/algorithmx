@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CorporateHolo from "./holo/CorporateHolo";
 import { stripeConfigured } from "@/app/lib/stripe";
+import { ORG_CARD_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 
 /**
  * /corporate - Cyber Secured by AlgorithmX: one seat per person opens AI
@@ -36,5 +37,7 @@ export const metadata: Metadata = {
 };
 
 export default function CorporatePage() {
-  return <CorporateHolo checkoutLive={stripeConfigured()} />;
+  /* Card buying is off for companies (launchSwitch.ts): every button is
+     "Get in touch" and leads to the enquiry form. */
+  return <CorporateHolo checkoutLive={ORG_CARD_CHECKOUT_OPEN && stripeConfigured()} />;
 }

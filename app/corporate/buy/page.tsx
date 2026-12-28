@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ORG_CARD_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 import { stripeConfigured, vatMode, vatPercentShown } from "@/app/lib/stripe";
 import { VAT_LINE } from "@/app/lib/corporateProducts";
 import { SECURED_SEAT_MIN, clampSeats } from "@/app/lib/cyberSecuredPricing";
@@ -25,6 +27,9 @@ export const metadata: Metadata = {
 };
 
 export default async function BuyPage({ searchParams }: { searchParams: Promise<{ seats?: string }> }) {
+  /* Card buying is off (launchSwitch.ts, owner 2026-12-28): a company
+     enquires, we talk, and it is invoiced and onboarded once paid. */
+  if (!ORG_CARD_CHECKOUT_OPEN) redirect("/corporate#enquiry");
   const sp = await searchParams;
   const live = stripeConfigured();
   const seats = clampSeats(Number(sp.seats) || SECURED_SEAT_MIN);
