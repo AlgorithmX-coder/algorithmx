@@ -249,6 +249,21 @@
   text-overflow: ellipsis;
   opacity: 0.8;
 }
+/* A short meeting (under 45 minutes) is too low for two lines: one line,
+ * the title only, centred in the block, as Outlook shows it. */
+.w11 .olc-ev[data-short="true"] {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.w11 .olc-ev[data-short="true"] b {
+  line-height: 16px;
+  min-width: 0;
+}
+.w11 .olc-ev[data-short="true"] span {
+  display: none;
+}
 .w11 .olc-ev[data-resp="none"],
 .w11 .olc-ev[data-resp="tentative"] {
   background: repeating-linear-gradient(135deg, #fff 0 4px, #cfe4fa 4px 8px);
