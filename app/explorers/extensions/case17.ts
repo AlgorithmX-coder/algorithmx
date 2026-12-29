@@ -231,7 +231,7 @@ export const CASE17_EXTENSION: ExplorersExtension = {
         },
       ],
       solved:
-        "Sorted. Four finds that proved nothing, two leads, and three real checks. Every real check said the same thing. Nobody real is reporting it, so the claim is empty.",
+        "Sorted. Four things that proved nothing, two leads, and three real checks. Every real check said the same thing. Nobody real is reporting it, so the claim is empty.",
     },
 
     /* --------------------------------------------- stage 3: still the mill */
@@ -427,7 +427,7 @@ export const CASE17_EXTENSION: ExplorersExtension = {
   debrief: {
     proved: [
       "You found six things made to order, three in the feeds and three in the reviews, by asking who benefits.",
-      "You read sideways: four finds that proved nothing, two leads, and three real checks that left the claim empty.",
+      "You read sideways: four things that proved nothing, two leads, and three real checks that left the claim empty.",
       "You helped Grace still the mill: nothing forwarded, a lead checked, a kind correction, and a teacher told.",
     ],
     text: "Mill stilled, Agent. You asked who benefits, read sideways, and stopped a fake without spreading it or shaming anyone. GHOSTWRITER can write anything he likes. You check it in a second tab. Extension done.",
