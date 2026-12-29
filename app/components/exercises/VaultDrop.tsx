@@ -741,7 +741,7 @@ export default function VaultDrop({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/cyberheroes/icons/share-board.png" alt="" style={{ width: 74, height: 74, objectFit: "contain", transform: "rotate(-4deg)", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.5))" }} />
               <div>
-                <div style={{ fontSize: 21, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
+                <div className="vd-dest-h" style={{ fontSize: 21, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
                   SHARE BOARD
                 </div>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: "#b9a8f5" }}>Safe things get pinned here</div>
@@ -797,7 +797,7 @@ export default function VaultDrop({
             }}
           >
             <div>
-              <div style={{ fontSize: 21, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
+              <div className="vd-dest-h" style={{ fontSize: 21, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
                 THE VAULT
               </div>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: "#7fe6c3" }}>
@@ -881,9 +881,10 @@ export default function VaultDrop({
         </div>
 
         {/* ── Action row: glossy buttons + Layla's moment ── */}
-        <div style={{ position: "relative", zIndex: 3, display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 20, alignItems: "end" }}>
+        <div className="vd-act" style={{ position: "relative", zIndex: 3, display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 20, alignItems: "end" }}>
           <motion.button
             ref={pinBtnRef}
+            className="vd-btn"
             onClick={() => sortCurrent(false)}
             disabled={!item || finished || !!feedback || showIntro}
             whileHover={reduce ? undefined : { scale: 1.03, y: -2 }}
@@ -900,15 +901,16 @@ export default function VaultDrop({
           >
             <PixIcon emoji="📌" size={30} />
             <span>
-              <span style={{ display: "block", fontSize: 17.5, fontWeight: 900, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>Pin to board</span>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 700, opacity: 0.9 }}>Share with friends</span>
+              <span className="vd-btn-t" style={{ display: "block", fontSize: 17.5, fontWeight: 900, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>Pin to board</span>
+              <span className="vd-btn-s" style={{ display: "block", fontSize: 12, fontWeight: 700, opacity: 0.9 }}>Share with friends</span>
             </span>
           </motion.button>
 
           {/* Layla: you decide! (wide enough for the nowrap pill; bottom-aligned
               with the buttons so the head never pokes into the motto strip) */}
-          <div style={{ position: "relative", textAlign: "center", minWidth: 136, padding: "0 6px" }}>
+          <div className="vd-layla" style={{ position: "relative", textAlign: "center", minWidth: 136, padding: "0 6px" }}>
             <div
+              className="vd-pill"
               style={{
                 display: "inline-block", marginBottom: 4, padding: "4px 12px", borderRadius: 999, borderBottomLeftRadius: 3,
                 background: "linear-gradient(180deg, #7c5cff, #5b3fd4)", border: "1.5px solid #b39dff",
@@ -924,6 +926,7 @@ export default function VaultDrop({
 
           <motion.button
             ref={lockBtnRef}
+            className="vd-btn"
             onClick={() => sortCurrent(true)}
             disabled={!item || finished || !!feedback || showIntro}
             whileHover={reduce ? undefined : { scale: 1.03, y: -2 }}
@@ -940,8 +943,8 @@ export default function VaultDrop({
           >
             <PixIcon emoji="🔒" size={30} />
             <span>
-              <span style={{ display: "block", fontSize: 17.5, fontWeight: 900, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>Lock in vault</span>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 700, opacity: 0.9 }}>Keep it safe</span>
+              <span className="vd-btn-t" style={{ display: "block", fontSize: 17.5, fontWeight: 900, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>Lock in vault</span>
+              <span className="vd-btn-s" style={{ display: "block", fontSize: 12, fontWeight: 700, opacity: 0.9 }}>Keep it safe</span>
             </span>
           </motion.button>
         </div>
@@ -961,6 +964,20 @@ export default function VaultDrop({
         </div>
 
         <style>{`
+          /* Phone width (Power-Up UAT 12-29): the two buttons got about 77px each,
+             so the labels wrapped word by word and Lock in vault ran into the
+             frame. Under 480px only: icon above a one-line label, a slimmer
+             Layla column. Wider screens keep the look above untouched. */
+          @media (max-width: 480px) {
+            .vd-act { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; gap: 8px !important; }
+            .vd-act .vd-layla { min-width: 0 !important; padding: 0 !important; }
+            .vd-act .vd-pill { display: none !important; }
+            .vd-act .vd-layla img { width: 44px !important; height: 44px !important; }
+            .vd-act .vd-btn { flex-direction: column; gap: 4px !important; padding: 10px 6px !important; text-align: center !important; min-width: 0; }
+            .vd-act .vd-btn-t { font-size: 15.5px !important; white-space: nowrap; }
+            .vd-act .vd-btn-s { font-size: 11px !important; }
+            .vd-dest-h { font-size: 16px !important; }
+          }
           @keyframes vdTwinkle {
             0%, 100% { opacity: 0.25; transform: scale(0.9); }
             50% { opacity: 1; transform: scale(1.15); }
