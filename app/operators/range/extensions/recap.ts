@@ -9,8 +9,8 @@
  * result: a sort gives one group per bucket, a pick its right option, a
  * pick-all its right options, a typed answer the answer (or its own recap
  * lines), a probe its own recap lines, a log its flagged lines (with their
- * time when the log keeps clock times). Other kinds
- * of part are left out.
+ * time when the log keeps clock times), an order its cards in the right
+ * order with the word for each place. A compose part is left out.
  * Pure, so it is tested on its own (recap.test.ts). */
 
 import type { BucketKey, ExtensionDef } from "./types";
@@ -53,6 +53,10 @@ export function stageRecap(ext: ExtensionDef, before: number = Infinity): RecapG
         // The flagged lines, each with what it broke or leaks. A clock time goes
         // in front, because a later finding cites it; a bare line number does not.
         const items = p.lines.filter((ln) => ln.rule).map((ln) => `${/^\d+$/.test(ln.time) ? "" : `${ln.time} `}${ln.text.trim()} (${ln.rule})`);
+        if (items.length) out.push({ title: p.title, items, stage: si });
+      } else if (p.kind === "order") {
+        // The cards in their right order, numbered, with the word for each place.
+        const items = [...p.cards].sort((a, b) => a.step - b.step).map((c, i) => `${i + 1}. ${c.text} (${c.tag})`);
         if (items.length) out.push({ title: p.title, items, stage: si });
       } else if (p.kind === "probe" && p.recap?.length) {
         out.push({ title: p.title, items: p.recap, stage: si });
