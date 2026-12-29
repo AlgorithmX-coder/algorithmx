@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCourse } from "@/app/lib/courseAccess";
 import { getPortfolio } from "@/app/lib/opsPortfolio.actions";
+import { extensionsDoneFor } from "@/app/lib/opsExtensions";
 import { CURRICULUM } from "@/app/operators/range/curriculum";
 import { EXTENSION_MODULES, extensionFor } from "@/app/operators/range/extensions";
 import { extensionOpen } from "@/app/operators/range/extensions/lock";
@@ -23,7 +24,8 @@ export const metadata: Metadata = {
  * by the account's own records (the same findings the portfolio shows), so
  * nobody runs ahead of the course; before that this page says which module
  * opens it. Finishing it is kept under its own key (app/lib/opsExtensions.ts)
- * and never counts towards rank, reputation or the certificate.
+ * and never counts towards rank, reputation or the certificate. A finished
+ * extension opens again on its debrief (`done`, see ExtensionPlayClient).
  */
 export default async function OperatorsExtensionPage({ params }: { params: Promise<{ module: string }> }) {
   const { module } = await params;
@@ -32,9 +34,12 @@ export default async function OperatorsExtensionPage({ params }: { params: Promi
   const ext = extensionFor(moduleNo);
   if (!ext) notFound();
 
-  await requireCourse("cyberstart", `/operators/extension/${moduleNo}`);
+  const { userId } = await requireCourse("cyberstart", `/operators/extension/${moduleNo}`);
 
-  const p = await getPortfolio().catch(() => null);
+  const [p, finished] = await Promise.all([
+    getPortfolio().catch(() => null),
+    extensionsDoneFor(userId).catch(() => new Set<number>()),
+  ]);
   const done = new Set((p?.findings ?? []).map((f) => f.module));
   const title = CURRICULUM.find((m) => m.no === moduleNo)?.title ?? `Module ${moduleNo}`;
   const code = `M${String(moduleNo).padStart(2, "0")}`;
@@ -61,5 +66,5 @@ export default async function OperatorsExtensionPage({ params }: { params: Promi
     );
   }
 
-  return <ExtensionPlayClient moduleNo={moduleNo} callsign={p?.callsign ?? "OPERATOR"} />;
+  return <ExtensionPlayClient moduleNo={moduleNo} callsign={p?.callsign ?? "OPERATOR"} done={finished.has(moduleNo)} />;
 }
