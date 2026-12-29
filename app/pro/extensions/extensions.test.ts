@@ -38,6 +38,7 @@ describe("the extension registry", () => {
     expect(extensionFor(2)?.title).toBe("What the internet can see");
     expect(extensionFor(3)?.title).toBe("After the leak");
     expect(extensionFor(4)?.title).toBe("Which lock for which job");
+    expect(extensionFor(5)?.title).toBe("Before Monday's test");
     expect(extensionFor(22)).toBeNull();
     expect(extensionHref(1)).toBe("/pro/extension/1");
   });
