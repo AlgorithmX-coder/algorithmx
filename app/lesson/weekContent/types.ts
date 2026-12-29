@@ -1001,6 +1001,10 @@ export type ScreenDef = (
       introTitle?: string;
       introSubtitle?: string;
       introIcon?: string;
+      /** `device` presentation only: complete-beat title and line overrides
+       *  (a week extension's own words; the weeks keep the defaults). */
+      completeTitle?: string;
+      completeLine?: string;
     }
   | {
       /**

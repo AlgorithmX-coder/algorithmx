@@ -49,6 +49,10 @@ export const CHALLENGE_ENGINES = [
   "nameTagCheck",
   "firewallBuilder",
   "stringsAttached",
+  // Week 7: in-game spending
+  "oddsJar",
+  "truePriceLever",
+  "chooseYourPath",
 ] as const;
 export type ChallengeEngine = (typeof CHALLENGE_ENGINES)[number];
 

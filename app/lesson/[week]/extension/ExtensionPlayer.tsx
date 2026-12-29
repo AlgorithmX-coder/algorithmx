@@ -57,6 +57,9 @@ import ChatSimulator from "@/app/components/exercises/ChatSimulator";
 import NameTagCheck from "@/app/components/exercises/NameTagCheck";
 import FirewallBuilder from "@/app/components/exercises/FirewallBuilder";
 import StringsAttached from "@/app/components/exercises/StringsAttached";
+import OddsJar from "@/app/components/exercises/OddsJar";
+import TruePriceLever from "@/app/components/exercises/signatures/TruePriceLever";
+import PauseDecide from "@/app/components/exercises/PauseDecide";
 import QuickCheck from "@/app/components/exercises/QuickCheck";
 import { WorldBackdrop } from "@/app/components/game/missionWorldStyles";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
@@ -574,6 +577,80 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
           introNarration={screen.narration}
           coachLines={screen.coachLines}
           threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "oddsJar") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0a2e 0%, #2d1245 100%)">
+        <OddsJar
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          openLabel={screen.openLabel}
+          spentLabel={screen.spentLabel}
+          costPerOpen={screen.costPerOpen}
+          coinWord={screen.coinWord}
+          marbleTotal={screen.marbleTotal}
+          jarNote={screen.jarNote}
+          trueToast={screen.trueToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "truePriceLever") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0a2e 0%, #2d1245 100%)">
+        <TruePriceLever
+          deals={screen.deals}
+          startCoins={screen.startCoins}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          shopLabel={screen.shopLabel}
+          leverHint={screen.leverHint}
+          buyLabel={screen.buyLabel}
+          walkLabel={screen.walkLabel}
+          fakeStamp={screen.fakeStamp}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          narration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "chooseYourPath") {
+    // Only the device presentation (PauseDecide) is used in an extension.
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0a0a2a 0%, #12163a 100%)">
+        <PauseDecide
+          scenarios={screen.scenarios}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          introNarration={screen.narration}
+          threat={screen.threat}
+          speakScenarios={screen.speakScenarios}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
           completeNarration={screen.completeNarration}
           onComplete={onDone}
         />

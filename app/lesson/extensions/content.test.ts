@@ -259,6 +259,45 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
             for (const o of g.options) expect(o.feedback.trim()).not.toBe("");
           }
         }
+        if (screen.type === "oddsJar") {
+          expect(new Set(screen.rounds.map((r) => r.id)).size).toBe(screen.rounds.length);
+          for (const r of screen.rounds) {
+            expect(r.readAloud.trim()).not.toBe("");
+            expect(r.why.trim()).not.toBe("");
+            expect(r.opens).toBeGreaterThan(0);
+            expect(r.cards).toHaveLength(3);
+            expect(r.cards.filter((c) => c.isTrue)).toHaveLength(1);
+            // Every fib teaches its own reason; the true card speaks the round's why.
+            for (const c of r.cards) if (!c.isTrue) expect(c.whyWrong.trim()).not.toBe("");
+          }
+        }
+        if (screen.type === "truePriceLever") {
+          expect(screen.deals.some((d) => d.rightMove === "buy")).toBe(true);
+          expect(screen.deals.some((d) => d.rightMove === "walk")).toBe(true);
+          for (const d of screen.deals) {
+            expect(d.readAloud.trim()).not.toBe("");
+            expect(d.why.trim()).not.toBe("");
+            expect(d.teach.body.trim()).not.toBe("");
+            expect(d.why).not.toBe(d.teach.body);
+            // The stamp agrees with the right move, and a fair deal costs what its tag says.
+            expect(d.stamp === "FAIR!").toBe(d.rightMove === "buy");
+            if (d.rightMove === "buy") expect(d.trueCost).toBe(d.advertised);
+            else expect(d.receipt.some((l) => l.bad)).toBe(true);
+          }
+        }
+        if (screen.type === "chooseYourPath") {
+          // Only the device presentation, with every moment read aloud.
+          expect(screen.presentation).toBe("device");
+          expect(screen.speakScenarios).toBe(true);
+          for (const sc of screen.scenarios) {
+            expect(sc.setup.trim()).not.toBe("");
+            expect(sc.choices).toHaveLength(2);
+            expect(sc.choices.filter((c) => c.isSafe)).toHaveLength(1);
+            for (const c of sc.choices) expect(c.consequence.trim()).not.toBe("");
+            expect(sc.wrongTitle?.trim()).toBeTruthy();
+            expect(sc.wrongTip?.trim()).toBeTruthy();
+          }
+        }
       }
     });
 
