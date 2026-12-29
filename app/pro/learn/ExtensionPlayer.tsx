@@ -863,7 +863,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
         {finished && (
           <section className="pxt-done" ref={doneRef} aria-labelledby="pxt-done-h" data-ext-done="">
             <div className="pxt-done-k">Extension complete</div>
-            <h2 id="pxt-done-h">A one-page risk summary, written by you</h2>
+            <h2 id="pxt-done-h">{ext.deliverable.heading ?? "A one-page risk summary, written by you"}</h2>
             <p>All {ext.tasks.length} tasks checked, your opening written and the reflection answered. The page below is built from your own answers, ready to download or print. {ext.doneLine}</p>
             {sheet.feedback.length > 0 && (
               <div className="pxt-sheet-fb" data-sheet-fb="">
@@ -902,18 +902,33 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                 )}
               </div>
             </div>
-            <div className="pxt-sheet" data-sheet="">
+            <div className="pxt-sheet" data-sheet="" data-layout={sheet.rows.length ? undefined : "stack"}>
               <div>
                 <h3>{sheet.title}</h3>
                 <div className="pxt-sheet-s">{sheet.subtitle}</div>
-                <table>
-                  <thead><tr><th scope="col">Risk</th><th scope="col">Level</th><th scope="col">First action</th></tr></thead>
-                  <tbody>
-                    {sheet.rows.map((r) => (
-                      <tr key={r.code}><td>{r.risk}</td><td><span className="pxt-lvl" data-lvl={r.level}>{r.level}</span></td><td>{r.action}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
+                {sheet.rows.length > 0 && (
+                  <table>
+                    <thead><tr><th scope="col">Risk</th><th scope="col">Level</th><th scope="col">First action</th></tr></thead>
+                    <tbody>
+                      {sheet.rows.map((r) => (
+                        <tr key={r.code}><td>{r.risk}</td><td><span className="pxt-lvl" data-lvl={r.level}>{r.level}</span></td><td>{r.action}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                {sheet.tables.map((t) => (
+                  <section key={t.heading} className="pxt-sheet-t" aria-label={t.heading}>
+                    <h4>{t.heading}</h4>
+                    <table>
+                      <thead><tr>{t.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+                      <tbody>
+                        {t.rows.map((r) => (
+                          <tr key={r[0]}>{r.map((c, ci) => <td key={ci} data-col={ci > 0 ? t.columns[ci] : undefined}>{c}</td>)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </section>
+                ))}
               </div>
               <div>
                 <div className="pxt-ex"><b>Summary</b>{sheet.opening}</div>

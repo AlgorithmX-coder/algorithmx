@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ExtensionTask } from "./types";
-import { classifyLine, classifyNote, emptyAnswer, markClassify, markTask, notYetLine, NOT_YET_DEFAULT, type ClassifyAnswer } from "./marking";
+import module01 from "./module01";
+import { buildOnePager, classifyLine, classifyNote, emptyAnswer, markClassify, markTask, notYetLine, NOT_YET_DEFAULT, type ClassifyAnswer } from "./marking";
 
 /* The classify kind on a small made-up task of its own, so these rules hold
  * for any module that uses it. */
@@ -111,5 +112,30 @@ describe("classify: the not-yet line counts what is left", () => {
   });
   it("falls back to the general line otherwise", () => {
     expect(notYetLine(task, right())).toBe(NOT_YET_DEFAULT);
+  });
+});
+
+describe("classify: the one-pager table carries only the learner's own choices", () => {
+  const ext = {
+    ...module01,
+    tasks: [task, ...module01.tasks.filter((t) => t.kind === "write")],
+    deliverable: { ...module01.deliverable, register: undefined, treat: undefined, tables: [{ from: "sort", heading: "The doors" }] },
+  };
+  it("builds one row per item: its sheet wording, then the short wording of each choice", () => {
+    const sheet = buildOnePager(ext, { sort: right() });
+    expect(sheet.rows).toEqual([]);
+    expect(sheet.tables).toEqual([{
+      heading: "The doors",
+      columns: ["Door", "What it is", "What to do"],
+      rows: [["Port 443", "Web", "Keep"], ["Port 25", "Mail", "Close"], ["Port 3389", "Remote control", "VPN only"]],
+    }]);
+  });
+  it("prints the accepted alternative the learner chose, and leaves a blank choice blank", () => {
+    const a = right();
+    a.c.act = "close";
+    a.b.what = null;
+    const rows = buildOnePager(ext, { sort: a }).tables[0].rows;
+    expect(rows[2]).toEqual(["Port 3389", "Remote control", "Close"]);
+    expect(rows[1]).toEqual(["Port 25", "", "Close"]);
   });
 });
