@@ -28,9 +28,9 @@ import type { HeroesExtension } from "./types";
  *     Bubble Racers (game): name and address match; ending .co, not .com.
  *       One swap: copycat.
  *     Lantern Lane Library: every piece matches. Real.
- *     Comet Kart (game): name C0met Kart (a zero for the O); address and
+ *     Wobble Wheels (game): name W0bble Wheels (a zero for the O); address and
  *       ending match. One swap: copycat.
- *     Pebble Bay School: name matches; address office@pebble-bay (an extra
+ *     Puddle Hill School: name matches; address office@puddle-hill (an extra
  *       dash); ending .win, not .org. Two swaps: copycat.
  *   Bricks: safe (6) stop and take a breath; check who really sent it; ask
  *     what does it want; notice if it rushes you; compare names letter by
@@ -139,25 +139,25 @@ export const WEEK_4_EXTENSION: HeroesExtension = {
             rightWhy: "Every piece matched the real tag, letter for letter. No swaps, so it really is the library.",
           },
           {
-            id: "w4x-comet",
-            realChunks: ["Comet Kart", "team@cometkart", ".com"],
+            id: "w4x-wobble",
+            realChunks: ["Wobble Wheels", "team@wobblewheels", ".com"],
             chunks: [
-              { text: "C0met Kart", isWrong: true, teach: "Look at the name. There is a zero where the O should be. One tiny swap makes a copycat." },
-              { text: "team@cometkart", isWrong: false, teach: "The address matches the real one letter for letter. Lift that mark." },
+              { text: "W0bble Wheels", isWrong: true, teach: "Look at the name. There is a zero where the O should be. One tiny swap makes a copycat." },
+              { text: "team@wobblewheels", isWrong: false, teach: "The address matches the real one letter for letter. Lift that mark." },
               { text: ".com", isWrong: false, teach: "The ending, dot com, matches the real one. Lift that mark." },
             ],
-            readAloud: "A message says it's from Comet Kart, your racing game. Compare its name, its address and its ending with the real tag above. Look very closely.",
+            readAloud: "A message says it's from Wobble Wheels, your racing game. Compare its name, its address and its ending with the real tag above. Look very closely.",
             rightWhy: "Just one swap, a zero hiding where the O should be. One swapped piece is enough to make a copycat.",
           },
           {
             id: "w4x-school",
-            realChunks: ["Pebble Bay School", "office@pebblebay", ".org"],
+            realChunks: ["Puddle Hill School", "office@puddlehill", ".org"],
             chunks: [
-              { text: "Pebble Bay School", isWrong: false, teach: "The name matches the real one exactly. Lift that mark." },
-              { text: "office@pebble-bay", isWrong: true, teach: "Look at the address. There is an extra dash in it. Different from the real one means swapped." },
+              { text: "Puddle Hill School", isWrong: false, teach: "The name matches the real one exactly. Lift that mark." },
+              { text: "office@puddle-hill", isWrong: true, teach: "Look at the address. There is an extra dash in it. Different from the real one means swapped." },
               { text: ".win", isWrong: true, teach: "Look at the ending. The real one is dot org. Dot win is a weird ending, so it is swapped." },
             ],
-            readAloud: "A message says it's from Pebble Bay School. Compare its name, its address and its ending with the real tag above, piece by piece.",
+            readAloud: "A message says it's from Puddle Hill School. Compare its name, its address and its ending with the real tag above, piece by piece.",
             rightWhy: "The name was perfect, but the address had an extra dash and the ending was dot win. Almost-right is all-wrong.",
           },
         ],
