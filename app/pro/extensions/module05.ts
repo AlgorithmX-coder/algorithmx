@@ -493,8 +493,8 @@ const module05Extension: ExtensionManifest = {
         wrongLine: "does not follow the order above",
         answer: "stop",
         options: [
-          { id: "count", label: "Count them all first, so the report to Greenway is complete", reason: "That breaks the first step: opening more pages goes past the least proof and into other customers' details. Greenway can count from its own records." },
-          { id: "stop", label: "Keep to the one screenshot and report: Greenway can count them", reason: "Right. The first step is to stop at the least proof. Greenway holds the records, so it can count who was affected without anyone opening more pages." },
+          { id: "count", label: "Count them all first, so the report to Greenway is complete", reason: "That breaks the stop at one screenshot: opening more pages goes past the least proof and into other customers' details. Greenway can count from its own records." },
+          { id: "stop", label: "Keep to the one screenshot and report: Greenway can count them", reason: "Right. Fernhill stops at the least proof before anything else. Greenway holds the records, so it can count who was affected without anyone opening more pages." },
           { id: "post", label: "Post a warning on Fernhill's own social pages, then report it", reason: "Going public before the report and the fix tells anyone looking where the data is. The order keeps everything private until after the fix." },
           { id: "text", label: "Text the customers on the screenshot to warn them, then report", reason: "That uses their details from the leak, and warns them before any fix exists. The order puts the private report to Greenway first." },
         ],
