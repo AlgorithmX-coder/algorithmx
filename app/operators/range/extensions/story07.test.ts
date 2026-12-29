@@ -87,7 +87,7 @@ describe("the pages", () => {
     expect(pages.fields[0].options).toEqual(["/portal/home", "/instructor/diary", "/office/staff"]);
     expect(replyFor(pages, { path: "/instructor/diary" })?.status).toBe(200);
     expect(replyFor(pages, { path: "/office/staff" })?.status).toBe(403);
-    for (const p of ["/portal/home", "/instructor/diary", "/office/staff"]) expect(email + ext.stages[1].parts[0].prompt).toContain(p);
+    for (const p of ["/portal/home", "/instructor/diary", "/office/staff"]) expect(email + pages.prompt).toContain(p);
   });
   it("every path the copy names is on the site map", () => {
     for (const t of copy) for (const m of t.matchAll(/\/(portal|instructor|office)\/[a-z]+/g)) expect(pages.fields[0].options, t.slice(0, 60)).toContain(m[0]);
