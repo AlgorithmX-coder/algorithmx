@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the one-pager PDF > keeps Module 1's PDF exactly as it was 1`] = `"c19ab659312f543fbae92500d2cc86ef845f85daa9711c99760f73303be72976"`;
