@@ -188,7 +188,9 @@ describe.each(EXTENSION_MODULES.map((n) => [n, extensionFor(n) as ExtensionDef] 
     const bad = (re: RegExp) => allStrings(ext).filter((t) => re.test(t));
     expect(bad(/\u2014/), "em-dash").toEqual([]);
     expect(bad(/\bfirms?\b/i), "firm").toEqual([]);
-    expect(bad(/[£$€¥]|\b(GBP|USD|EUR)\b/), "money").toEqual([]);
+    // A bcrypt hash ("$2b$12$...", or just its "$2b$" prefix) is evidence, not a price.
+    const noBcrypt = (t: string) => t.replace(/\$2[aby]\$(\d{2}\$[./A-Za-z0-9]*)?/g, "");
+    expect(allStrings(ext).filter((t) => /[£$€¥]|\b(GBP|USD|EUR)\b/.test(noBcrypt(t))), "money").toEqual([]);
     expect(bad(/\\/), "backslash (Tailwind scans every file)").toEqual([]);
   });
 
