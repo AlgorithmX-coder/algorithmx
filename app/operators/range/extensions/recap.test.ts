@@ -36,3 +36,23 @@ describe("the agreed scope recap (Module 1 extension)", () => {
     expect(recapShowsOn({ ...ext, recap: undefined }, 1)).toBe(false);
   });
 });
+
+describe("a log in the recap", () => {
+  const withLog = (time: string) => ({
+    ...ext,
+    recap: { title: "So far", stage: 0 },
+    stages: [
+      {
+        ...ext.stages[0],
+        parts: [{ kind: "log" as const, id: "l", title: "The log", file: "f", window: "w", rules: ["R"], lines: [{ time, text: "flagged line", rule: "R", note: "n" }, { time, text: "fine line", note: "n" }], hints: ["first hint, long enough", "second hint, long enough"] as [string, string], solved: "s" }],
+      },
+      ...ext.stages.slice(1),
+    ],
+  });
+  it("shows each flagged line with its clock time, so a later finding's time can be found", () => {
+    expect(stageRecap(withLog("10:24:03"))).toEqual([{ title: "The log", items: ["10:24:03 flagged line (R)"], stage: 0 }]);
+  });
+  it("leaves out a bare line number, which means nothing once the log is gone", () => {
+    expect(stageRecap(withLog("08"))).toEqual([{ title: "The log", items: ["flagged line (R)"], stage: 0 }]);
+  });
+});
