@@ -57,6 +57,13 @@ export const CHALLENGE_ENGINES = [
   "undoTest",
   "askRing",
   "believeOMeter",
+  // Week 13: screen time
+  "nightFall",
+  "setTheDial",
+  "powerPanel",
+  // Week 14: smart devices
+  "lensCheck",
+  "settingsSwitch",
 ] as const;
 export type ChallengeEngine = (typeof CHALLENGE_ENGINES)[number];
 
