@@ -32,3 +32,18 @@ export const TESTER_FREE_ACCESS: boolean = true;
  * Client-safe: plain constants, no imports.
  */
 export const CONSUMER_CHECKOUT_OPEN: boolean = false;
+
+/**
+ * THE ORGANISATION CARD CHECKOUT. Whether a company (Cyber Secured seats)
+ * or a club, provider or other learning group (pupil places) can pay by
+ * card on the site without talking to us first.
+ *
+ * Off by owner decision, 2026-12-28: every customer who is not an
+ * individual goes the same way as a school. They fill in an enquiry, we
+ * talk, we send an invoice, and they are onboarded once it is paid. While
+ * false, /corporate/buy and /organisations/buy send people to the enquiry
+ * forms, the card buttons on /corporate become "Get in touch", and the two
+ * checkout APIs refuse to start a payment. The checkout code is untouched,
+ * so flipping this back to true restores card buying as it was.
+ */
+export const ORG_CARD_CHECKOUT_OPEN: boolean = false;

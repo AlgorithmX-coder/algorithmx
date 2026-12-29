@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ORG_CARD_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 
 /**
  * /organisations was a 404 while /organisations/buy existed.
@@ -12,7 +13,11 @@ import { redirect } from "next/navigation";
  * A redirect rather than a landing page of its own. A second marketing page
  * for organisations is a real piece of work with real copy decisions in it,
  * and this is not that: it is the missing front door, so the address works.
+ *
+ * Since 2026-12-28 (owner) clubs, providers and other learning groups are
+ * treated as schools: while card buying is off they land on the schools
+ * enquiry form.
  */
 export default function OrganisationsPage() {
-  redirect("/organisations/buy");
+  redirect(ORG_CARD_CHECKOUT_OPEN ? "/organisations/buy" : "/schools#enquiry");
 }

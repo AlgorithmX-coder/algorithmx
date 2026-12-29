@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { ORG_CARD_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 import { vatPercentShown } from "@/app/lib/stripe";
 import { MAX_BLOCKS } from "@/app/lib/learnerPlacesPricing";
 import OrderDesk from "@/app/components/order-desk/OrderDesk";
@@ -28,6 +30,9 @@ export default async function OrganisationsBuyPage({
 }: {
   searchParams: Promise<{ blocks?: string }>;
 }) {
+  /* Card buying is off (launchSwitch.ts, owner 2026-12-28): a club or
+     provider enquires through the schools form and is invoiced. */
+  if (!ORG_CARD_CHECKOUT_OPEN) redirect("/schools#enquiry");
   /* Carried back from a cancelled checkout so nobody has to pick again. */
   const asked = Number((await searchParams).blocks);
   const blocks0 = Number.isInteger(asked) && asked >= 1 && asked <= MAX_BLOCKS ? asked : 1;

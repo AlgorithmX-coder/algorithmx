@@ -196,7 +196,6 @@ export const AXS = {
     headlineGradientSpan: "registering?",
     sub: "We’ll explain the onboarding process, from the agreement to the first lesson, and reply within two working days. We bring the processing agreement and a data-protection summary to the first conversation so your DPO has what they need.",
     emailLine: { prefix: "Prefer email? ", link: "admissions@algorithmx.co.uk", href: "mailto:admissions@algorithmx.co.uk" },
-    cardLine: { prefix: "Clubs, charities and training providers can also ", link: "buy places by card", href: "/organisations/buy", suffix: "." },
     formAriaLabel: "Enquiry form",
   },
 

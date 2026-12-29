@@ -90,7 +90,7 @@ export const SECURED_FORM = {
   invited: "Been invited? Open the link in your invite email first.",
   buyLead: "Buying for your company?",
   buyLink: "See Cyber Secured",
-  buyHref: "/corporate/buy",
+  buyHref: "/corporate",
   back: "AlgorithmX for companies",
   trust: ["Encrypted", "UK hosted", "Practice chats never stored"],
 } as const;
