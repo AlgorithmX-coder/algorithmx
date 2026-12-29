@@ -89,6 +89,9 @@ export function lineTempo(cardTempo, rawLineRate, nWords) {
   return Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, t));
 }
 const MAX_TAKES = Number(process.env.LINETAKE_MAX_TAKES) || 5;
+/* With noRetake: one take, plus one more only when the first had no usable
+ * audio (it could not be cut cleanly), so a whole block is not lost to it. */
+const NO_RETAKE_MAX_TAKES = 2;
 /* Shortest final t/s/k a take may keep, measured on the raw take. CI's
  * audit-consonant-integrity wants 0.08s on the SHIPPED clip, and the card
  * tempo (up to 1.1x) shortens a tail after this check, so a follow-up run can
@@ -371,7 +374,12 @@ function windowCut(raw, before, last) {
 export async function recordLine(ctx, line, prev, next, tmp) {
   let best = null;
   const seen = new Map();
-  for (let take = 1; take <= MAX_TAKES; take++) {
+  /* ctx.noRetake (the recorder's --no-retake): a take whose words do not match
+   * is KEPT and flagged for a person to judge from its transcript, never
+   * bought again; only a take with no usable audio at all (no clean cut) gets
+   * one more try. Default behaviour is unchanged. */
+  const maxTakes = ctx.noRetake ? NO_RETAKE_MAX_TAKES : MAX_TAKES;
+  for (let take = 1; take <= maxTakes; take++) {
     const raw = `${tmp}.t${take}.raw.mp3`;
     /* A line with no closing punctuation ("I waited to tell", an answer
      * label) runs straight on into the filler ("tell okay") with no gap to
@@ -428,6 +436,7 @@ export async function recordLine(ctx, line, prev, next, tmp) {
     }
     await unlink(probeMp3).catch(() => {});
     ctx.log(`t${take} ${probs.join("; ").slice(0, 1200)}`);
+    if (ctx.noRetake && words.length) return { ...info, failed: true };
     seen.set(probs.join("|"), true);
     if (!best && words.length) best = info; else await unlink(wav).catch(() => {});
   }
@@ -457,7 +466,7 @@ export function shapeLine(t, tempo, out) {
  * Returns { ok, notes[], transcript } - ok=false means a line never came out
  * clean; the clip is still written (best take) and the caller reports it.
  */
-export async function recordBlockLineTake({ key, voiceId, model, settings, lines, outFile, sttCacheDir = ".stt-cache", targetWpm = TARGET_WPM }) {
+export async function recordBlockLineTake({ key, voiceId, model, settings, lines, outFile, sttCacheDir = ".stt-cache", targetWpm = TARGET_WPM, noRetake = false }) {
   const clean = lines.map(cleanLine).filter((l) => /[a-z0-9]/i.test(l));
   if (!clean.length) throw new Error("block has no speakable text");
   const tmp = `${outFile}.lt${process.pid}${Math.random().toString(36).slice(2, 7)}`;
@@ -465,7 +474,7 @@ export async function recordBlockLineTake({ key, voiceId, model, settings, lines
   const takes = [];
   try {
     for (let i = 0; i < clean.length; i++) {
-      const ctx = { key, voiceId, model, settings, log: (s) => notes.push(`L${i + 1}: ${s}`) };
+      const ctx = { key, voiceId, model, settings, noRetake, log: (s) => notes.push(`L${i + 1}: ${s}`) };
       let t;
       try { t = await recordLine(ctx, clean[i], clean[i - 1], clean[i + 1], `${tmp}.L${i}`); }
       catch (e) { e.message += ` [${notes.filter((s) => s.startsWith(`L${i + 1}:`)).join("; ").slice(0, 400)}]`; throw e; }
