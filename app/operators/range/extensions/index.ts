@@ -8,9 +8,11 @@
 
 import type { ExtensionDef } from "./types";
 import { EXT01 } from "./ext01";
+import { EXT02 } from "./ext02";
 
 export const EXTENSIONS: Record<number, ExtensionDef> = {
   1: EXT01,
+  2: EXT02,
 };
 
 export function extensionFor(moduleNo: number): ExtensionDef | null {
@@ -31,3 +33,8 @@ export function extensionCode(moduleNo: number): string {
 export function extensionHref(moduleNo: number): string {
   return `/operators/extension/${moduleNo}`;
 }
+
+/** About how long the reflection and the debrief take, for the stages overview.
+ *  An extension's `minutes` is its stages' minutes plus these two. */
+export const REFLECT_MINUTES = 5;
+export const DEBRIEF_MINUTES = 3;

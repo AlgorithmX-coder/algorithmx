@@ -15,26 +15,23 @@
  * `onFinish`, which records it under the extension's own key: it never files
  * a finding, adds reputation or counts towards the certificate. */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import "./extension.css";
 import { useSidePanel } from "./sidePanel";
+import { useFollowNewest } from "./follow";
 import { KeepScope, useFrameLabel, useKeep } from "../keep";
 import { worldOf } from "../Engagement";
 import { CURRICULUM } from "../curriculum";
 import { ExtensionPartView, ReflectionResult, ReflectionRun } from "./surfaces";
-import { extensionCode } from "./index";
-import { recapShowsOn, stageRecap } from "./recap";
+import { DEBRIEF_MINUTES, REFLECT_MINUTES, extensionCode } from "./index";
+import { recapFrom, recapShowsOn, recapStages, stageRecap } from "./recap";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import type { ExtensionDef } from "./types";
 
 export type ExtensionFiling = "saving" | "saved" | "failed";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-
-/** About how long the reflection and the debrief take, for the stages overview. */
-const REFLECT_MINUTES = 5;
-const DEBRIEF_MINUTES = 3;
 
 /** Bold the text up to the first full stop ("Stage 2 · Audit the log."), as the goal boxes do. */
 function Goal({ text }: { text: string }) {
@@ -75,6 +72,21 @@ function GlossTerm({ term, definition }: { term: string; definition: string }) {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  // The meaning opens from the start of the term. A term near the right of
+  // the card would push it past the card and the screen, so slide it left
+  // until it fits (and never past the left edge).
+  const tipRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (!open || !tip) return;
+    tip.style.transform = "";
+    const card = tip.closest(".oxt-dossier, .oxt-card")?.getBoundingClientRect();
+    const right = Math.min(card?.right ?? window.innerWidth, window.innerWidth) - 8;
+    const left = Math.max(card?.left ?? 0, 0) + 8;
+    const r = tip.getBoundingClientRect();
+    const shift = Math.max(Math.min(0, right - r.right), left - r.left);
+    if (shift !== 0) tip.style.transform = `translateX(${Math.round(shift)}px)`;
+  }, [open]);
   return (
     <span ref={ref} className="oxt-gl" onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
       <button
@@ -99,7 +111,7 @@ function GlossTerm({ term, definition }: { term: string; definition: string }) {
         {term}
       </button>
       {open && (
-        <span role="tooltip">
+        <span role="tooltip" ref={tipRef}>
           <b>{term.toUpperCase()}</b>
           {definition}
         </span>
@@ -248,25 +260,24 @@ function SourceNote({ ext, where }: { ext: ExtensionDef; where: "side" | "inline
   );
 }
 
-/** The agreed result of an earlier stage (ExtensionDef.recap), in a panel the
- *  learner can open and close. Open on the stage straight after it (stage 2
- *  checks Kit's log against the scope), closed further on. */
+/** The agreed result of earlier stages (ExtensionDef.recap), in a panel the
+ *  learner can open and close. Open on the stage straight after a recapped
+ *  one (stage 2 checks Kit's log against the scope), closed further on. */
 function StageRecap({ ext, si }: { ext: ExtensionDef; si: number }) {
-  const from = ext.recap?.stage ?? 0;
-  const [open, setOpen] = useState(si === from + 1);
+  const [open, setOpen] = useState(recapStages(ext).includes(si - 1));
   if (!ext.recap || !recapShowsOn(ext, si)) return null;
   const id = `oxt-recap-s${si}`;
   return (
     <section className="oxt-recap" aria-label={ext.recap.title}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        <span className="k">From stage {from + 1}</span>
+        <span className="k">{recapFrom(ext, si)}</span>
         <b>{ext.recap.title}</b>
         <span className="tg" aria-hidden="true">{open ? "Hide" : "Show"}</span>
       </button>
       {open && (
         <div id={id} className="bd">
-          {stageRecap(ext).map((g) => (
-            <div key={g.title}>
+          {stageRecap(ext, si).map((g) => (
+            <div key={`${g.stage}-${g.title}`}>
               <h4>{g.title}</h4>
               <ul>
                 {g.items.map((it) => (
@@ -290,6 +301,9 @@ function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: num
   const cleared = open < 0;
   const last = si === ext.stages.length - 1;
   useFrameLabel(`Stage ${si + 1} of ${ext.stages.length}: ${stage.title}`);
+  const partsRef = useRef<HTMLDivElement>(null);
+  // The newest open part (or the stage-cleared box) comes into view.
+  useFollowNewest(partsRef, cleared ? shown + 1 : shown);
   return (
     <>
       <div className="oxt-pills">
@@ -303,7 +317,7 @@ function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: num
       <Goal text={stage.goal} />
       {si === 0 && <SourceNote ext={ext} where="inline" />}
       <StageRecap ext={ext} si={si} />
-      <div className="oxt-parts">
+      <div className="oxt-parts" ref={partsRef}>
         {stage.parts.slice(0, shown).map((p, pi) => (
           <KeepScope key={p.id} id={p.id}>
             <ExtensionPartView

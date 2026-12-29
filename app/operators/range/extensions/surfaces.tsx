@@ -9,10 +9,11 @@
  * module's help pattern: two hints, then "stuck? reveal". Options are shown in
  * a kept shuffled order so the right answer never sits in a fixed place. */
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
+import { useFollowNewest } from "./follow";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
-import type { BucketKey, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
+import type { BucketKey, EvidenceDoc, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
 import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
 
 const BUCKETS: BucketKey[] = ["in", "out", "ask"];
@@ -169,6 +170,7 @@ function PickSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kin
   }
   return (
     <PartCard n={n} title={part.title} prompt={part.prompt} solved={solved}>
+      {part.docs && part.docs.length > 0 && <DocViewer docs={part.docs} />}
       <Options options={part.options} order={order} wrong={wrong} solved={solved} onPick={pick} />
       {!solved && wrong.length > 0 && (
         <p className="oxt-msg" data-tone="warn" style={{ margin: "10px 0 0" }} role="status">
@@ -236,6 +238,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
   }
   return (
     <PartCard n={n} title={part.title} prompt={part.prompt} solved={solved}>
+      {part.docs && part.docs.length > 0 && <DocViewer docs={part.docs} />}
       <div className="oxt-all">{"//"} pick ALL that apply</div>
       <div className="oxt-opts">
         {order.map((i) => {
@@ -316,13 +319,15 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
     }
   }
   const bad = checked && !m.solved;
+  const t = { rule: part.terms?.rule ?? "rule", ruleLabel: part.terms?.ruleLabel ?? "rule broken:", slips: part.terms?.slips ?? "slips", source: part.terms?.source ?? "the log" };
+  const wrongCount = m.wrongFlags.length + m.wrongRules.length;
   const msg = !bad
     ? null
     : m.unnamed > 0
-      ? "Name the rule for every line you flag."
-      : m.wrongFlags.length + m.wrongRules.length > 0
-        ? `${m.wrongFlags.length + m.wrongRules.length} of your flags ${m.wrongFlags.length + m.wrongRules.length === 1 ? "is" : "are"} not right (marked amber, with a note on each).${m.missed > 0 ? " And the log has more slips than that." : ""}`
-        : "Good so far, but the log has more slips than that.";
+      ? `Name the ${t.rule} for every line you flag.`
+      : wrongCount > 0
+        ? `${wrongCount} of your flags ${wrongCount === 1 ? "is" : "are"} not right (marked amber, with a note on each).${m.missed > 0 ? ` And ${t.source} has more ${t.slips} than that.` : ""}`
+        : `Good so far, but ${t.source} has more ${t.slips} than that.`;
   // Under each wrong flag: "not a slip" and why, or "right to flag, wrong rule" and a clue.
   const feedback = bad ? logFeedback(part.lines, flags) : {};
   return (
@@ -345,12 +350,12 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
             <div key={i} className="oxt-ln" data-flag={state} data-mark={wrong ? "wrong" : undefined}>
               <span className="ts">{ln.time}</span>
               <span className="tx">{ln.text}</span>
-              <button type="button" className="fl" aria-pressed={on} disabled={solved} onClick={() => toggle(i)} aria-label={`${on ? "Unflag" : "Flag"} the ${ln.time} line`}>
+              <button type="button" className="fl" aria-pressed={on} disabled={solved} onClick={() => toggle(i)} aria-label={/^\d+$/.test(ln.time) ? `${on ? "Unflag" : "Flag"} line ${ln.time}` : `${on ? "Unflag" : "Flag"} the ${ln.time} line`}>
                 {solved ? (ln.rule ? "⚑ caught" : "✓ fine") : on ? "⚑ flagged" : "flag"}
               </button>
               {(on || (solved && ln.rule)) && (
-                <div className="oxt-rules" role="group" aria-label={`Rule broken at ${ln.time}`}>
-                  <em>rule broken:</em>
+                <div className="oxt-rules" role="group" aria-label={part.terms?.ruleLabel ? `${t.ruleLabel.replace(/:$/, "")}, line ${ln.time}` : `Rule broken at ${ln.time}`}>
+                  <em>{t.ruleLabel}</em>
                   {part.rules.map((r) => (
                     <button key={r} type="button" data-on={f === r ? "" : undefined} aria-pressed={f === r} disabled={solved} onClick={() => rule(i, r)}>
                       {r}
@@ -360,7 +365,7 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
               )}
               {!solved && fb && (
                 <div className="why" data-tone="warn">
-                  <b>{fb.kind === "fine" ? "NOT A SLIP" : "RIGHT TO FLAG, WRONG RULE"}</b>
+                  <b>{fb.kind === "fine" ? `NOT ${/^[aeiou]/i.test(t.slips) ? "AN" : "A"} ${t.slips.replace(/s$/, "").toUpperCase()}` : `RIGHT TO FLAG, WRONG ${t.rule.toUpperCase()}`}</b>
                   {fb.text}
                 </div>
               )}
@@ -609,6 +614,311 @@ function SlotPicker({ index, label, options, picked, mark, locked, onPick }: { i
   );
 }
 
+/* ---------- work it out from the documents and type it ---------- */
+import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probePath, probeProof, probeReveal, probeSent, probeStart, PROBE_MANY, type AnswerMark } from "./marking";
+
+/** The documents a part is worked out from, one open at a time, with a tick on
+ *  each one read. Every line is shown: nothing a question needs is hidden. */
+function DocViewer({ docs }: { docs: EvidenceDoc[] }) {
+  const [tab, setTab] = useKeep("tab", 0);
+  const [seen, setSeen] = useKeep<number[]>("seen", [0]);
+  const at = Number.isInteger(tab) && tab >= 0 && tab < docs.length ? tab : 0;
+  const doc = docs[at];
+  return (
+    <div className="oxt-docs">
+      <div className="oxt-docs-k">
+        {seen.filter((i) => i < docs.length).length} of {docs.length} sources read · open each one
+      </div>
+      <div className="oxt-doctabs" role="tablist" aria-label="Sources">
+        {docs.map((d, i) => (
+          <button
+            key={d.title}
+            type="button"
+            role="tab"
+            aria-selected={i === at}
+            data-on={i === at ? "" : undefined}
+            data-seen={seen.includes(i) ? "" : undefined}
+            onClick={() => {
+              setTab(i);
+              setSeen((s) => (s.includes(i) ? s : [...s, i]));
+            }}
+          >
+            <span className="tg">
+              {seen.includes(i) && <i aria-hidden="true">✓ </i>}
+              {d.tag}
+            </span>
+            <span className="tt">{d.title}</span>
+          </button>
+        ))}
+      </div>
+      <div className="oxt-doc" role="tabpanel" aria-label={doc.title}>
+        <div className="hd">
+          <b>{doc.tag}</b>
+          <span>{doc.via}</span>
+        </div>
+        <div className="bd">
+          <div className="t">{doc.title}</div>
+          {doc.lines.map((l, i) => (
+            <div key={i} className="ln">
+              {l || " "}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+function AnswerSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "answer" }>; n: string; onSolved: () => void }) {
+  const [value, setValue] = useKeep("value", "");
+  const [mark, setMark] = useKeep<AnswerMark | null>("mark", null);
+  const [solved, setSolved] = useKeep("solved", false);
+  const blank = value.trim() === "";
+  const inputId = `oxt-ans-${part.id}`;
+  function check() {
+    const m = markAnswer(part, value);
+    setMark(m);
+    if (m.state === "right") {
+      setSolved(true);
+      onSolved();
+    }
+  }
+  return (
+    <PartCard n={n} title={part.title} prompt={part.prompt} solved={solved}>
+      <DocViewer docs={part.docs} />
+      <div className="oxt-ans" data-mark={solved ? "right" : mark && mark.state !== "right" && mark.state !== "blank" ? "wrong" : undefined}>
+        <label htmlFor={inputId}>{part.label}</label>
+        <div className="row">
+          <input
+            id={inputId}
+            type="text"
+            value={value}
+            placeholder={part.placeholder}
+            disabled={solved}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setMark(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !blank && !solved) check();
+            }}
+          />
+          {!solved && (
+            <button type="button" className="oxt-btn" onClick={check} disabled={blank}>
+              CHECK →
+            </button>
+          )}
+        </div>
+        {!solved && blank && (
+          <p className="oxt-msg" data-tone="warn">
+            {part.label ? `Not answered yet: type ${lowerFirst(part.label)}, then check it.` : ANSWER_BLANK}
+          </p>
+        )}
+        {!solved && mark && mark.state !== "right" && mark.state !== "blank" && (
+          <div className="oxt-why" role="status">
+            <b>{mark.state === "case" ? "NEARLY" : "NOT YET"}</b>
+            {mark.note}
+          </div>
+        )}
+      </div>
+      {solved && (
+        <p className="oxt-msg" data-tone="ok" role="status" style={{ margin: "12px 0 0" }}>
+          ✓ {part.solved}
+        </p>
+      )}
+      <Hints
+        hints={part.hints}
+        done={solved}
+        onReveal={() => {
+          setValue(part.accept[0] ?? "");
+          setMark({ state: "right" });
+          setSolved(true);
+          onSolved();
+        }}
+      />
+    </PartCard>
+  );
+}
+
+/* ---------- send a request to the practice system and read the reply ---------- */
+
+type Sent = { v: Record<string, string>; r: number };
+
+/** What changed from the starting values, for the list of requests sent. */
+function sentSummary(part: Extract<ExtensionPart, { kind: "probe" }>, v: Record<string, string>): string {
+  const changed = probeChanged(part, v);
+  if (changed.length === 0) return part.fields.map((f) => `${f.label} ${v[f.key]}`).join(" · ");
+  return part.fields
+    .filter((f) => changed.includes(f.key))
+    .map((f) => `${f.label} ${v[f.key]}`)
+    .join(" · ");
+}
+
+function ProbeReplyView({ part, r }: { part: Extract<ExtensionPart, { kind: "probe" }>; r: number }) {
+  if (r === PROBE_MANY) {
+    return (
+      <div className="oxt-reply" data-kind="blocked" role="status">
+        <div className="st">Not sent</div>
+        <div className="nt">{part.oneAtATime}</div>
+      </div>
+    );
+  }
+  const rep = r >= 0 ? part.replies[r] : undefined;
+  const body = rep ?? part.fallback;
+  if (rep?.blocked) {
+    return (
+      <div className="oxt-reply" data-kind="blocked" role="status">
+        <div className="st">Not sent: outside this job</div>
+        <div className="nt">{rep.note}</div>
+      </div>
+    );
+  }
+  const ok = body.status >= 200 && body.status < 300;
+  return (
+    <div className="oxt-reply" data-kind={rep?.needed ? "proof" : ok ? "ok" : "no"} role="status">
+      <div className="st">
+        HTTP {body.status} · {body.title}
+      </div>
+      {body.lines.map((l, i) => (
+        <div key={i} className="ln">
+          {l || " "}
+        </div>
+      ))}
+      <div className="nt">
+        {rep?.needed && <b>PROVED · </b>}
+        {body.note}
+      </div>
+    </div>
+  );
+}
+
+function ProbeSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "probe" }>; n: string; onSolved: () => void }) {
+  const [values, setValues] = useKeep<Record<string, string>>("values", () => probeStart(part));
+  const [sent, setSent] = useKeep<Sent[]>("sent", []);
+  const [solved, setSolved] = useKeep("solved", false);
+  const v = { ...probeStart(part), ...values };
+  const proof = probeProof(
+    part,
+    sent.map((s) => s.r),
+  );
+  const last = sent[sent.length - 1];
+  const changed = probeChanged(part, v);
+  function send() {
+    if (solved) return;
+    const next = [...sent, { v, r: probeAnswer(part, v) }];
+    setSent(next);
+    if (probeProof(part, next.map((s) => s.r)).solved) {
+      setSolved(true);
+      onSolved();
+    }
+  }
+  const bar = (
+    <div className="tb">
+      <i style={{ background: "#f26d72" }} aria-hidden="true" />
+      <i style={{ background: "#e8a33d" }} aria-hidden="true" />
+      <i style={{ background: "#55d98c" }} aria-hidden="true" />
+      <span>{part.host}</span>
+      <em>practice range</em>
+    </div>
+  );
+  return (
+    <PartCard n={n} title={part.title} prompt={part.prompt} solved={solved} bar={bar}>
+      <div className="oxt-req">
+        <div className="rl">
+          <b data-m={part.method}>{part.method}</b> {probePath(part, v)}
+        </div>
+        {part.fields.map((f) => (
+          <div key={f.key} className="fd">
+            <div className="lb">{f.label}</div>
+            <div className="ch" role="radiogroup" aria-label={f.label}>
+              {f.options.map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  role="radio"
+                  aria-checked={v[f.key] === o}
+                  data-on={v[f.key] === o ? "" : undefined}
+                  disabled={solved}
+                  onClick={() => setValues((x) => ({ ...probeStart(part), ...x, [f.key]: o }))}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+            {f.encode && (
+              <div className="enc">
+                sent as: <span>{probeSent(f, v[f.key])}</span>
+              </div>
+            )}
+          </div>
+        ))}
+        {!solved && (
+          <div className="oxt-checkrow">
+            <button type="button" className="oxt-btn" onClick={send}>
+              SEND REQUEST →
+            </button>
+            {changed.length > 0 && (
+              <button type="button" className="oxt-btn" data-tone="ghost" onClick={() => setValues(probeStart(part))}>
+                Back to the starting values
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      {last && <ProbeReplyView part={part} r={last.r} />}
+      <p className="oxt-msg" data-tone={solved ? "ok" : sent.length ? "warn" : undefined} role="status" style={{ margin: "12px 0 0" }}>
+        {solved
+          ? `✓ ${part.solved}`
+          : sent.length === 0
+            ? "Nothing sent yet: pick the values, then send the request."
+            : `Proved so far: ${proof.found} of ${proof.needed}. Keep testing, one change at a time.`}
+      </p>
+      {sent.length > 0 && (
+        <div className="oxt-sentlist">
+          <div className="k">Requests sent · newest first</div>
+          <ol>
+            {[...sent]
+              .map((s, i) => ({ s, i }))
+              .reverse()
+              .slice(0, 10)
+              .map(({ s, i }) => {
+                const rep = s.r >= 0 ? part.replies[s.r] : undefined;
+                const out = s.r === PROBE_MANY || rep?.blocked ? "not sent" : `${(rep ?? part.fallback).status} ${(rep ?? part.fallback).title}`;
+                return (
+                  <li key={i} data-proof={rep?.needed ? "" : undefined}>
+                    <span className="q">{sentSummary(part, s.v)}</span>
+                    <span className="a">
+                      {rep?.needed ? "✓ " : ""}
+                      {out}
+                    </span>
+                  </li>
+                );
+              })}
+          </ol>
+        </div>
+      )}
+      <Hints
+        hints={part.hints}
+        done={solved}
+        onReveal={() => {
+          const extra = probeReveal(part).filter((x) => !sent.some((s) => s.r === x.reply));
+          const next = [...sent, ...extra.map((x) => ({ v: x.values, r: x.reply }))];
+          setSent(next);
+          if (extra.length) setValues(extra[extra.length - 1].values);
+          setSolved(true);
+          onSolved();
+        }}
+      />
+    </PartCard>
+  );
+}
+
 /** One part of a stage, whatever its kind. `n` numbers it inside the stage ("1 of 5"). */
 export function ExtensionPartView({ part, n, callsign, onSolved }: { part: ExtensionPart; n: string; callsign: string; onSolved: () => void }) {
   switch (part.kind) {
@@ -624,6 +934,10 @@ export function ExtensionPartView({ part, n, callsign, onSolved }: { part: Exten
       return <OrderSurface part={part} n={n} onSolved={onSolved} />;
     case "compose":
       return <ComposeSurface part={part} n={n} callsign={callsign} onSolved={onSolved} />;
+    case "answer":
+      return <AnswerSurface part={part} n={n} onSolved={onSolved} />;
+    case "probe":
+      return <ProbeSurface part={part} n={n} onSolved={onSolved} />;
   }
 }
 
@@ -662,8 +976,11 @@ export function ReflectionRun({ questions, moduleNo, onDone }: { questions: Refl
   const open = questions.findIndex((_, i) => !answered(i));
   const shown = open < 0 ? questions.length : open + 1;
   const score = reflectionScore(questions, tries);
+  const listRef = useRef<HTMLDivElement>(null);
+  // The newest open question (or the done box) comes into view.
+  useFollowNewest(listRef, score.done ? shown + 1 : shown);
   return (
-    <div className="oxt-parts">
+    <div className="oxt-parts" ref={listRef}>
       {questions.slice(0, shown).map((q, i) => (
         <ReflectQuestion
           key={i}
