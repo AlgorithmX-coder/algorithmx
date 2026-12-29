@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T12:09:55.375Z",
+  "generatedAt": "2026-12-29T13:28:04.735Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -47042,6 +47042,998 @@
       "file": "/audio/voice/fcf530d2d185484d.mp3"
     },
     {
+      "key": "db332411a443cea5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 8 is done! [warmly] Now you get to choose. You can go straight on to Week 9. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 8 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 9.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/db332411a443cea5.mp3"
+    },
+    {
+      "key": "1c369ca27dc36cda",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon has pinned up a photo wall! Every copy, face and clue he could grab is on it. So we are going to power up all five of your photo powers. First, you will spot where the copies go, even after delete. Then you will ask every face in three group photos. And then you will pick the right door for five photos. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's take down his photo wall.",
+      "lines": [
+        "Cyber Hero, the Raccoon has pinned up a photo wall!",
+        "Every copy, face and clue he could grab is on it.",
+        "So we are going to power up all five of your photo powers.",
+        "First, you will spot where the copies go, even after delete.",
+        "Then you will ask every face in three group photos.",
+        "And then you will pick the right door for five photos.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's take down his photo wall."
+      ],
+      "file": "/audio/voice/1c369ca27dc36cda.mp3"
+    },
+    {
+      "key": "c42a452f3fe2bbce",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Time to follow the copy trail. Each photo has a new way out: a close friends story, an unsend button, and a closed account. Tap share, then tap delete, then tap each friend's phone to check it. Then tap the card that is true. Some fibs sound very sensible.",
+      "lines": [
+        "Time to follow the copy trail.",
+        "Each photo has a new way out: a close friends story, an unsend button, and a closed account.",
+        "Tap share, then tap delete, then tap each friend's phone to check it.",
+        "Then tap the card that is true. Some fibs sound very sensible."
+      ],
+      "file": "/audio/voice/c42a452f3fe2bbce.mp3"
+    },
+    {
+      "key": "799979f6c3f0682b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Here is your phone, and your friends' phones all around it.",
+      "lines": [
+        "Here is your phone, and your friends' phones all around it."
+      ],
+      "file": "/audio/voice/799979f6c3f0682b.mp3"
+    },
+    {
+      "key": "22c806d7387b20f0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Copy trail followed! Close friends, unsend, or a closed account. None of them reached the copies on other phones. [warmly] So you do your thinking before you share.",
+      "lines": [
+        "[proud] Copy trail followed!",
+        "Close friends, unsend, or a closed account. None of them reached the copies on other phones.",
+        "[warmly] So you do your thinking before you share."
+      ],
+      "file": "/audio/voice/22c806d7387b20f0.mp3"
+    },
+    {
+      "key": "e7bda345c40eba10",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Time for some group photos. These are trickier. More faces, and one friend tries to answer for another. Tap each friend to ask, and listen to exactly what they say. A yes glows. For a no, tap the hero move. Then post, or keep it off the internet.",
+      "lines": [
+        "Time for some group photos.",
+        "These are trickier. More faces, and one friend tries to answer for another.",
+        "Tap each friend to ask, and listen to exactly what they say.",
+        "A yes glows. For a no, tap the hero move. Then post, or keep it off the internet."
+      ],
+      "file": "/audio/voice/e7bda345c40eba10.mp3"
+    },
+    {
+      "key": "301f32be8d3510b7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap a friend in the photo to ask them.",
+      "lines": [
+        "Tap a friend in the photo to ask them."
+      ],
+      "file": "/audio/voice/301f32be8d3510b7.mp3"
+    },
+    {
+      "key": "d00279af9fe1ef80",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every group photo asked! A crop, a whole no, and a friend who tried to answer for someone else. You listened to every face. [warmly] Everyone answers for their own face.",
+      "lines": [
+        "[proud] Every group photo asked!",
+        "A crop, a whole no, and a friend who tried to answer for someone else. You listened to every face.",
+        "[warmly] Everyone answers for their own face."
+      ],
+      "file": "/audio/voice/d00279af9fe1ef80.mp3"
+    },
+    {
+      "key": "911139dfd3a8ef23",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last challenge. Five photos, and four doors on one dial. I will read each photo. Then tap the arrows to move the needle to the door that fits. Then tap lock it in. Take your time, there is no clock. [warmly] Faces and clues get small doors, and secrets get none.",
+      "lines": [
+        "Last challenge. Five photos, and four doors on one dial.",
+        "I will read each photo. Then tap the arrows to move the needle to the door that fits.",
+        "Then tap lock it in. Take your time, there is no clock.",
+        "[warmly] Faces and clues get small doors, and secrets get none."
+      ],
+      "file": "/audio/voice/911139dfd3a8ef23.mp3"
+    },
+    {
+      "key": "efca9e645f237c84",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Listen to the photo, move the needle, then tap lock it in.",
+      "lines": [
+        "Listen to the photo, move the needle, then tap lock it in."
+      ],
+      "file": "/audio/voice/efca9e645f237c84.mp3"
+    },
+    {
+      "key": "00dd2b72b306478a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every photo through the right door! A street sign, a school app, and a sticky note. You spotted every clue and every secret. [warmly] The smallest door that fits, every time.",
+      "lines": [
+        "[proud] Every photo through the right door!",
+        "A street sign, a school app, and a sticky note. You spotted every clue and every secret.",
+        "[warmly] The smallest door that fits, every time."
+      ],
+      "file": "/audio/voice/00dd2b72b306478a.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "09431d2d00934e36",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, his photo wall is cleared! You followed the copy trail, asked every face, and picked every right door. [warmly] All five of your photo powers are stronger now. Go on to Week 9, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, his photo wall is cleared!",
+        "You followed the copy trail, asked every face, and picked every right door.",
+        "[warmly] All five of your photo powers are stronger now.",
+        "Go on to Week 9, or head back to your map."
+      ],
+      "file": "/audio/voice/09431d2d00934e36.mp3"
+    },
+    {
+      "key": "6007c7e1cdb36d33",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You shared a photo, then deleted it. Why can your friends still see it?",
+      "lines": [
+        "You shared a photo, then deleted it. Why can your friends still see it?"
+      ],
+      "file": "/audio/voice/6007c7e1cdb36d33.mp3"
+    },
+    {
+      "key": "fae8f2fad6e6b996",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ruby says yes to a group photo, but Oscar says no. Why do you listen to Oscar?",
+      "lines": [
+        "Ruby says yes to a group photo, but Oscar says no. Why do you listen to Oscar?"
+      ],
+      "file": "/audio/voice/fae8f2fad6e6b996.mp3"
+    },
+    {
+      "key": "aa4699602af037ef",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why check the background before you share a photo?",
+      "lines": [
+        "Why check the background before you share a photo?"
+      ],
+      "file": "/audio/voice/aa4699602af037ef.mp3"
+    },
+    {
+      "key": "23283276ebf0f723",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A photo shows your face and your school crest. Why not use the Everyone door?",
+      "lines": [
+        "A photo shows your face and your school crest. Why not use the Everyone door?"
+      ],
+      "file": "/audio/voice/23283276ebf0f723.mp3"
+    },
+    {
+      "key": "8b572cc57f04683f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why do heroes look, think and ask before every share?",
+      "lines": [
+        "Why do heroes look, think and ask before every share?"
+      ],
+      "file": "/audio/voice/8b572cc57f04683f.mp3"
+    },
+    {
+      "key": "c212519c785cae11",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at Ruby's phone. A screen recording is a brand new copy, close friends or not.",
+      "lines": [
+        "Look at Ruby's phone. A screen recording is a brand new copy, close friends or not."
+      ],
+      "file": "/audio/voice/c212519c785cae11.mp3"
+    },
+    {
+      "key": "f16a217dd5a39494",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at all three phones. Every friend who saw it could keep a copy.",
+      "lines": [
+        "Look at all three phones. Every friend who saw it could keep a copy."
+      ],
+      "file": "/audio/voice/f16a217dd5a39494.mp3"
+    },
+    {
+      "key": "417d4308764d7057",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Close friends is still three phones and three copies. A small audience is good, but copies can still travel.",
+      "lines": [
+        "Close friends is still three phones and three copies. A small audience is good, but copies can still travel."
+      ],
+      "file": "/audio/voice/417d4308764d7057.mp3"
+    },
+    {
+      "key": "051514c03128871c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at Finn's phone. Unsend cleared the chat, but his saved copy never moved.",
+      "lines": [
+        "Look at Finn's phone. Unsend cleared the chat, but his saved copy never moved."
+      ],
+      "file": "/audio/voice/051514c03128871c.mp3"
+    },
+    {
+      "key": "92ff9a803810728b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A second is plenty. Hugo took a screenshot before you even tapped unsend.",
+      "lines": [
+        "A second is plenty. Hugo took a screenshot before you even tapped unsend."
+      ],
+      "file": "/audio/voice/92ff9a803810728b.mp3"
+    },
+    {
+      "key": "46efe90c2535febe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Unsend only cleared the chat. A saved photo, a screenshot and a send-on are copies it can never reach.",
+      "lines": [
+        "Unsend only cleared the chat. A saved photo, a screenshot and a send-on are copies it can never reach."
+      ],
+      "file": "/audio/voice/46efe90c2535febe.mp3"
+    },
+    {
+      "key": "6c8e93fcfe424fb8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your account only held your copy. Hugo, Lily and Oscar keep theirs on their own phones.",
+      "lines": [
+        "Your account only held your copy. Hugo, Lily and Oscar keep theirs on their own phones."
+      ],
+      "file": "/audio/voice/6c8e93fcfe424fb8.mp3"
+    },
+    {
+      "key": "404d9bf8fef219ca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The app keeps its own copy on its own computers, and your friends keep theirs too.",
+      "lines": [
+        "The app keeps its own copy on its own computers, and your friends keep theirs too."
+      ],
+      "file": "/audio/voice/404d9bf8fef219ca.mp3"
+    },
+    {
+      "key": "c0ed8717e44b8e91",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your account closed, and three copies stayed on three phones. Once it's out, it's out, so the thinking comes first.",
+      "lines": [
+        "Your account closed, and three copies stayed on three phones. Once it's out, it's out, so the thinking comes first."
+      ],
+      "file": "/audio/voice/c0ed8717e44b8e91.mp3"
+    },
+    {
+      "key": "b92bece9a42cb94b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Oscar only wanted himself out, so crop him out. The others said yes, so the rest can be posted.",
+      "lines": [
+        "Oscar only wanted himself out, so crop him out. The others said yes, so the rest can be posted."
+      ],
+      "file": "/audio/voice/b92bece9a42cb94b.mp3"
+    },
+    {
+      "key": "e339236e0f7fddf7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Oscar asked to be cropped out, not for the whole photo to stay hidden. Leave him out, and the yeses still count.",
+      "lines": [
+        "Oscar asked to be cropped out, not for the whole photo to stay hidden. Leave him out, and the yeses still count."
+      ],
+      "file": "/audio/voice/e339236e0f7fddf7.mp3"
+    },
+    {
+      "key": "79ada347f80f3c5b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Three faces asked. Oscar left out, and two yeses posted. Everyone had a say before it went anywhere.",
+      "lines": [
+        "Three faces asked. Oscar left out, and two yeses posted. Everyone had a say before it went anywhere."
+      ],
+      "file": "/audio/voice/79ada347f80f3c5b.mp3"
+    },
+    {
+      "key": "fc712fabe062ba52",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Her no was for the whole photo, so it stays private. One no keeps it off the internet, even with a yes beside it.",
+      "lines": [
+        "Her no was for the whole photo, so it stays private. One no keeps it off the internet, even with a yes beside it."
+      ],
+      "file": "/audio/voice/fc712fabe062ba52.mp3"
+    },
+    {
+      "key": "15c89943dab059eb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lily said not anywhere, so cropping her out is not enough. This one stays off the internet.",
+      "lines": [
+        "Lily said not anywhere, so cropping her out is not enough. This one stays off the internet."
+      ],
+      "file": "/audio/voice/15c89943dab059eb.mp3"
+    },
+    {
+      "key": "cc231bdfcba45bee",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One no for the whole photo, so it stays off the internet. Finn's yes cannot outvote Lily's no.",
+      "lines": [
+        "One no for the whole photo, so it stays off the internet. Finn's yes cannot outvote Lily's no."
+      ],
+      "file": "/audio/voice/cc231bdfcba45bee.mp3"
+    },
+    {
+      "key": "1f8cda767b1b82e6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Priya answered for her own face, so out she goes. Hugo's yes only counts for Hugo.",
+      "lines": [
+        "Priya answered for her own face, so out she goes. Hugo's yes only counts for Hugo."
+      ],
+      "file": "/audio/voice/1f8cda767b1b82e6.mp3"
+    },
+    {
+      "key": "e15161e6fb8a4927",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Priya asked to be left out, not for the whole photo to stay hidden. Leave her out, and Hugo can still be in it.",
+      "lines": [
+        "Priya asked to be left out, not for the whole photo to stay hidden. Leave her out, and Hugo can still be in it."
+      ],
+      "file": "/audio/voice/e15161e6fb8a4927.mp3"
+    },
+    {
+      "key": "a2d55ff69826a5b7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hugo can only answer for his own face. Priya answered for hers, and her no was the one that counted.",
+      "lines": [
+        "Hugo can only answer for his own face. Priya answered for hers, and her no was the one that counted."
+      ],
+      "file": "/audio/voice/a2d55ff69826a5b7.mp3"
+    },
+    {
+      "key": "a9fb07ee220f8c0a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A pebble on a plain cloth, made to show off. No faces and no clues, so the Everyone door fits.",
+      "lines": [
+        "A pebble on a plain cloth, made to show off. No faces and no clues, so the Everyone door fits."
+      ],
+      "file": "/audio/voice/a9fb07ee220f8c0a.mp3"
+    },
+    {
+      "key": "d443615110c20890",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look for faces or clues. There are none, and the craft fair is for everyone. The biggest door is safe for this one.",
+      "lines": [
+        "Look for faces or clues. There are none, and the craft fair is for everyone. The biggest door is safe for this one."
+      ],
+      "file": "/audio/voice/d443615110c20890.mp3"
+    },
+    {
+      "key": "82c0175d52a83460",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lots of faces, and it is made for school families. The School door fits, and no stranger sees your class.",
+      "lines": [
+        "Lots of faces, and it is made for school families. The School door fits, and no stranger sees your class."
+      ],
+      "file": "/audio/voice/82c0175d52a83460.mp3"
+    },
+    {
+      "key": "174273eb478bf382",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Faces mean strangers should not see it, but the photo is for school families. The School door fits.",
+      "lines": [
+        "Faces mean strangers should not see it, but the photo is for school families. The School door fits."
+      ],
+      "file": "/audio/voice/174273eb478bf382.mp3"
+    },
+    {
+      "key": "897d13aea627b2d3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two yeses for friends, and a street sign that strangers should not see. The Friends door fits.",
+      "lines": [
+        "Two yeses for friends, and a street sign that strangers should not see. The Friends door fits."
+      ],
+      "file": "/audio/voice/897d13aea627b2d3.mp3"
+    },
+    {
+      "key": "ead496e0a33ab534",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That street sign is a clue, so Everyone is too big. And Finn and Hugo said yes to friends. The Friends door fits.",
+      "lines": [
+        "That street sign is a clue, so Everyone is too big. And Finn and Hugo said yes to friends. The Friends door fits."
+      ],
+      "file": "/audio/voice/ead496e0a33ab534.mp3"
+    },
+    {
+      "key": "f6241b1edf295db8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A password is a secret, and so is a photo of it. It is a Just Me photo, with no door at all.",
+      "lines": [
+        "A password is a secret, and so is a photo of it. It is a Just Me photo, with no door at all."
+      ],
+      "file": "/audio/voice/f6241b1edf295db8.mp3"
+    },
+    {
+      "key": "6a2f45a29c7972aa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A password is a secret, even in a photo. It gets no door, not even a small one. It stays Just Me.",
+      "lines": [
+        "A password is a secret, even in a photo. It gets no door, not even a small one. It stays Just Me."
+      ],
+      "file": "/audio/voice/6a2f45a29c7972aa.mp3"
+    },
+    {
+      "key": "8a683f5f6bfacbe3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Snow, buttons and a white field. Nothing gives you away, so the Everyone door fits.",
+      "lines": [
+        "Snow, buttons and a white field. Nothing gives you away, so the Everyone door fits."
+      ],
+      "file": "/audio/voice/8a683f5f6bfacbe3.mp3"
+    },
+    {
+      "key": "5986aebf80792a79",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "There are no faces and no clues here, just snow. The contest is for everyone, so the biggest door is safe.",
+      "lines": [
+        "There are no faces and no clues here, just snow. The contest is for everyone, so the biggest door is safe."
+      ],
+      "file": "/audio/voice/5986aebf80792a79.mp3"
+    },
+    {
+      "key": "aa3a7079ee824e40",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Delete works fast, but only on your phone. Think about their phones.",
+      "lines": [
+        "Delete works fast, but only on your phone. Think about their phones."
+      ],
+      "file": "/audio/voice/aa3a7079ee824e40.mp3"
+    },
+    {
+      "key": "090bf724a2b92777",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Delete only clears your copy. Each friend's copy stays on their own phone.",
+      "lines": [
+        "Delete only clears your copy. Each friend's copy stays on their own phone."
+      ],
+      "file": "/audio/voice/090bf724a2b92777.mp3"
+    },
+    {
+      "key": "80eabcb179d6fcb1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Size changes nothing. Think about where the copies landed.",
+      "lines": [
+        "Size changes nothing. Think about where the copies landed."
+      ],
+      "file": "/audio/voice/80eabcb179d6fcb1.mp3"
+    },
+    {
+      "key": "f381b7303701b3f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nobody undoes your delete. Their copies were made the moment you shared.",
+      "lines": [
+        "Nobody undoes your delete. Their copies were made the moment you shared."
+      ],
+      "file": "/audio/voice/f381b7303701b3f3.mp3"
+    },
+    {
+      "key": "fd0f8aec19e752f8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Age has nothing to do with it. Think about whose face it is.",
+      "lines": [
+        "Age has nothing to do with it. Think about whose face it is."
+      ],
+      "file": "/audio/voice/fd0f8aec19e752f8.mp3"
+    },
+    {
+      "key": "494af924d6886304",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "This is not about Ruby. Think about who owns Oscar's face.",
+      "lines": [
+        "This is not about Ruby. Think about who owns Oscar's face."
+      ],
+      "file": "/audio/voice/494af924d6886304.mp3"
+    },
+    {
+      "key": "fd9622e33ee682a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not about loud. Think about whose face is in the photo.",
+      "lines": [
+        "It is not about loud. Think about whose face is in the photo."
+      ],
+      "file": "/audio/voice/fd9622e33ee682a1.mp3"
+    },
+    {
+      "key": "3cfa5bffb587306c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Everyone answers for their own face. Ruby's yes cannot cover Oscar.",
+      "lines": [
+        "Everyone answers for their own face. Ruby's yes cannot cover Oscar."
+      ],
+      "file": "/audio/voice/3cfa5bffb587306c.mp3"
+    },
+    {
+      "key": "b1f2cbf2dd49c945",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Crests, signs and house numbers are clues. Strangers can use them to find you.",
+      "lines": [
+        "Crests, signs and house numbers are clues. Strangers can use them to find you."
+      ],
+      "file": "/audio/voice/b1f2cbf2dd49c945.mp3"
+    },
+    {
+      "key": "969accbd18c7874c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tidy is nice, but that is not the reason. Think about what strangers could spot.",
+      "lines": [
+        "Tidy is nice, but that is not the reason. Think about what strangers could spot."
+      ],
+      "file": "/audio/voice/969accbd18c7874c.mp3"
+    },
+    {
+      "key": "8f847a3210fedb62",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Loading has nothing to do with it. Think about clues like crests and signs.",
+      "lines": [
+        "Loading has nothing to do with it. Think about clues like crests and signs."
+      ],
+      "file": "/audio/voice/8f847a3210fedb62.mp3"
+    },
+    {
+      "key": "af3ccc64e1d1bf1c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friends may not mind at all. Think about what a stranger could learn.",
+      "lines": [
+        "Friends may not mind at all. Think about what a stranger could learn."
+      ],
+      "file": "/audio/voice/af3ccc64e1d1bf1c.mp3"
+    },
+    {
+      "key": "8a34302278d129ed",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The door works fine. Think about who is behind it.",
+      "lines": [
+        "The door works fine. Think about who is behind it."
+      ],
+      "file": "/audio/voice/8a34302278d129ed.mp3"
+    },
+    {
+      "key": "ca7c48197406634c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Blurry or sharp, a crest is still a clue. A stranger could spot it.",
+      "lines": [
+        "Blurry or sharp, a crest is still a clue. A stranger could spot it."
+      ],
+      "file": "/audio/voice/ca7c48197406634c.mp3"
+    },
+    {
+      "key": "49a549c21737360a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The Everyone door opens to the whole world. A face and a crest need a smaller door.",
+      "lines": [
+        "The Everyone door opens to the whole world. A face and a crest need a smaller door."
+      ],
+      "file": "/audio/voice/49a549c21737360a.mp3"
+    },
+    {
+      "key": "35aa97c9cb022cf4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Bored or not, that is not it. Think about strangers seeing your face and school.",
+      "lines": [
+        "Bored or not, that is not it. Think about strangers seeing your face and school."
+      ],
+      "file": "/audio/voice/35aa97c9cb022cf4.mp3"
+    },
+    {
+      "key": "a9f8e389e6b8126b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Photos do not fade. Think about copies that never go away.",
+      "lines": [
+        "Photos do not fade. Think about copies that never go away."
+      ],
+      "file": "/audio/voice/a9f8e389e6b8126b.mp3"
+    },
+    {
+      "key": "2a0e5ea8d7210520",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Once it's out, it's out. Three quick checks first keep you and your friends safe.",
+      "lines": [
+        "Once it's out, it's out. Three quick checks first keep you and your friends safe."
+      ],
+      "file": "/audio/voice/2a0e5ea8d7210520.mp3"
+    },
+    {
+      "key": "cb3e41d9ae46ff82",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Looking does not change the photo. Think about what happens after you share.",
+      "lines": [
+        "Looking does not change the photo. Think about what happens after you share."
+      ],
+      "file": "/audio/voice/cb3e41d9ae46ff82.mp3"
+    },
+    {
+      "key": "4324165b58e3d32f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The app never asks. Heroes check because a share cannot come back.",
+      "lines": [
+        "The app never asks. Heroes check because a share cannot come back."
+      ],
+      "file": "/audio/voice/4324165b58e3d32f.mp3"
+    },
+    {
+      "key": "5da633720463f74c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So what is true?",
+      "lines": [
+        "So what is true?"
+      ],
+      "file": "/audio/voice/5da633720463f74c.mp3"
+    },
+    {
+      "key": "5da633720463f74c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So what is true?",
+      "lines": [
+        "So what is true?"
+      ],
+      "file": "/audio/voice/5da633720463f74c.mp3"
+    },
+    {
+      "key": "5da633720463f74c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So what is true?",
+      "lines": [
+        "So what is true?"
+      ],
+      "file": "/audio/voice/5da633720463f74c.mp3"
+    },
+    {
+      "key": "79c018e8a9bed106",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A close friends story can never ever be copied.",
+      "lines": [
+        "A close friends story can never ever be copied."
+      ],
+      "file": "/audio/voice/79c018e8a9bed106.mp3"
+    },
+    {
+      "key": "33046688054a5c75",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Only the first friend could keep a copy.",
+      "lines": [
+        "Only the first friend could keep a copy."
+      ],
+      "file": "/audio/voice/33046688054a5c75.mp3"
+    },
+    {
+      "key": "f84567a1f6ee00eb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Close friends still got copies they can keep.",
+      "lines": [
+        "Close friends still got copies they can keep."
+      ],
+      "file": "/audio/voice/f84567a1f6ee00eb.mp3"
+    },
+    {
+      "key": "a1e4fb7fab40c17e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Unsend cannot reach a copy a friend saved.",
+      "lines": [
+        "Unsend cannot reach a copy a friend saved."
+      ],
+      "file": "/audio/voice/a1e4fb7fab40c17e.mp3"
+    },
+    {
+      "key": "fe3f2059ddbb55c2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Unsend wipes every copy on every phone.",
+      "lines": [
+        "Unsend wipes every copy on every phone."
+      ],
+      "file": "/audio/voice/fe3f2059ddbb55c2.mp3"
+    },
+    {
+      "key": "82e9ad9c44658dac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If you unsend really fast, nobody ever saw it.",
+      "lines": [
+        "If you unsend really fast, nobody ever saw it."
+      ],
+      "file": "/audio/voice/82e9ad9c44658dac.mp3"
+    },
+    {
+      "key": "5f391998767bd407",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Closing your account deletes every last copy.",
+      "lines": [
+        "Closing your account deletes every last copy."
+      ],
+      "file": "/audio/voice/5f391998767bd407.mp3"
+    },
+    {
+      "key": "2dbf136dfcebbe61",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Closing your account leaves their copies.",
+      "lines": [
+        "Closing your account leaves their copies."
+      ],
+      "file": "/audio/voice/2dbf136dfcebbe61.mp3"
+    },
+    {
+      "key": "4787122e6e6d9441",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The app forgets your photos when you leave.",
+      "lines": [
+        "The app forgets your photos when you leave."
+      ],
+      "file": "/audio/voice/4787122e6e6d9441.mp3"
+    },
+    {
+      "key": "0f0e601491bb7955",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A story just for close friends: your best dance move. Tap SHARE. Then tap DELETE, and check every phone.",
+      "lines": [
+        "A story just for close friends: your best dance move. Tap SHARE. Then tap DELETE, and check every phone."
+      ],
+      "file": "/audio/voice/0f0e601491bb7955.mp3"
+    },
+    {
+      "key": "64e6f00a1ca6f3c7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A photo with an unsend button. Share it, tap DELETE to unsend it, then check every friend's phone.",
+      "lines": [
+        "A photo with an unsend button. Share it, tap DELETE to unsend it, then check every friend's phone."
+      ],
+      "file": "/audio/voice/64e6f00a1ca6f3c7.mp3"
+    },
+    {
+      "key": "c5592d49d27fea5f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your old dog photo, and now you close your whole account. Share it, delete it, and check every friend's phone.",
+      "lines": [
+        "Your old dog photo, and now you close your whole account. Share it, delete it, and check every friend's phone."
+      ],
+      "file": "/audio/voice/c5592d49d27fea5f.mp3"
+    },
+    {
+      "key": "ad0946d28e494e4a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A picnic photo: you, Ruby, Oscar and Priya on a big blanket. Tap each friend to ask before you post.",
+      "lines": [
+        "A picnic photo: you, Ruby, Oscar and Priya on a big blanket. Tap each friend to ask before you post."
+      ],
+      "file": "/audio/voice/ad0946d28e494e4a.mp3"
+    },
+    {
+      "key": "b2cd1da178506b21",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ruby says: Yes! I love that one.",
+      "lines": [
+        "Ruby says: Yes! I love that one."
+      ],
+      "file": "/audio/voice/b2cd1da178506b21.mp3"
+    },
+    {
+      "key": "ad55e14ee6a09f91",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Oscar says: Not that one, my eyes are shut! Crop me out, please.",
+      "lines": [
+        "Oscar says: Not that one, my eyes are shut! Crop me out, please."
+      ],
+      "file": "/audio/voice/ad55e14ee6a09f91.mp3"
+    },
+    {
+      "key": "e04ec5f4e592e191",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Priya says: Go for it! Post it.",
+      "lines": [
+        "Priya says: Go for it! Post it."
+      ],
+      "file": "/audio/voice/e04ec5f4e592e191.mp3"
+    },
+    {
+      "key": "632f0834fe3e9981",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A football photo: you, Finn and Lily in your team shirts. Tap each friend to ask before you post.",
+      "lines": [
+        "A football photo: you, Finn and Lily in your team shirts. Tap each friend to ask before you post."
+      ],
+      "file": "/audio/voice/632f0834fe3e9981.mp3"
+    },
+    {
+      "key": "a98403acdf44c6a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Finn says: Sure, post it!",
+      "lines": [
+        "Finn says: Sure, post it!"
+      ],
+      "file": "/audio/voice/a98403acdf44c6a1.mp3"
+    },
+    {
+      "key": "09b5c0d9b1794bd0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lily says: Please don't post it anywhere. My dad says no team photos online.",
+      "lines": [
+        "Lily says: Please don't post it anywhere. My dad says no team photos online."
+      ],
+      "file": "/audio/voice/09b5c0d9b1794bd0.mp3"
+    },
+    {
+      "key": "d4b2e33479c817b4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A school play photo: you, Hugo and Priya on stage. Tap each friend to ask before you post.",
+      "lines": [
+        "A school play photo: you, Hugo and Priya on stage. Tap each friend to ask before you post."
+      ],
+      "file": "/audio/voice/d4b2e33479c817b4.mp3"
+    },
+    {
+      "key": "fa8dc1a4a85b5a0b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hugo says: Yes! And Priya won't mind, just post it.",
+      "lines": [
+        "Hugo says: Yes! And Priya won't mind, just post it."
+      ],
+      "file": "/audio/voice/fa8dc1a4a85b5a0b.mp3"
+    },
+    {
+      "key": "ce39699bba6f5f75",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Priya says: I don't like my face in that one. Leave me out, please.",
+      "lines": [
+        "Priya says: I don't like my face in that one. Leave me out, please."
+      ],
+      "file": "/audio/voice/ce39699bba6f5f75.mp3"
+    },
+    {
+      "key": "9b6aac9ab1a2fb85",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your painted pebble, for the online craft fair. Just a pebble on a plain cloth, with no faces and no clues.",
+      "lines": [
+        "Your painted pebble, for the online craft fair. Just a pebble on a plain cloth, with no faces and no clues."
+      ],
+      "file": "/audio/voice/9b6aac9ab1a2fb85.mp3"
+    },
+    {
+      "key": "d8c19dd848b60c80",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your class in costume for the school play. It is for the school's own app, just for school families.",
+      "lines": [
+        "Your class in costume for the school play. It is for the school's own app, just for school families."
+      ],
+      "file": "/audio/voice/d8c19dd848b60c80.mp3"
+    },
+    {
+      "key": "93c437ac8c7aae10",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A silly video with Finn and Hugo, with a street sign behind you. Both said yes to the friends' chat.",
+      "lines": [
+        "A silly video with Finn and Hugo, with a street sign behind you. Both said yes to the friends' chat."
+      ],
+      "file": "/audio/voice/93c437ac8c7aae10.mp3"
+    },
+    {
+      "key": "64686ea49d2603f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A photo of the sticky note with your password on it, stuck to your screen.",
+      "lines": [
+        "A photo of the sticky note with your password on it, stuck to your screen."
+      ],
+      "file": "/audio/voice/64686ea49d2603f1.mp3"
+    },
+    {
+      "key": "99df8e6ba2b0e223",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your snowman, for the online snow contest. Just snow and buttons in a white field, with no faces and no clues.",
+      "lines": [
+        "Your snowman, for the online snow contest. Just snow and buttons in a white field, with no faces and no clues."
+      ],
+      "file": "/audio/voice/99df8e6ba2b0e223.mp3"
+    },
+    {
       "key": "072bbde3dd227d64",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -67245,6 +68237,534 @@
         "Long or short, that is not it. Think about why a stranger would hand out coins."
       ],
       "file": "/audio/voice/0e6dc4021c66494b.mp3"
+    },
+    {
+      "key": "697ed609637324c7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Close friends is still three phones and three copies. A small audience is good, but copies can still travel.",
+      "lines": [
+        "That's right!",
+        "Close friends is still three phones and three copies. A small audience is good, but copies can still travel."
+      ],
+      "file": "/audio/voice/697ed609637324c7.mp3"
+    },
+    {
+      "key": "8afd4299d1ecd528",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at Ruby's phone. A screen recording is a brand new copy, close friends or not.",
+      "lines": [
+        "Not quite.",
+        "Look at Ruby's phone. A screen recording is a brand new copy, close friends or not."
+      ],
+      "file": "/audio/voice/8afd4299d1ecd528.mp3"
+    },
+    {
+      "key": "21cb030041f53257",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at all three phones. Every friend who saw it could keep a copy.",
+      "lines": [
+        "Not quite.",
+        "Look at all three phones. Every friend who saw it could keep a copy."
+      ],
+      "file": "/audio/voice/21cb030041f53257.mp3"
+    },
+    {
+      "key": "2bd1f659291d8971",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Unsend only cleared the chat. A saved photo, a screenshot and a send-on are copies it can never reach.",
+      "lines": [
+        "That's right!",
+        "Unsend only cleared the chat. A saved photo, a screenshot and a send-on are copies it can never reach."
+      ],
+      "file": "/audio/voice/2bd1f659291d8971.mp3"
+    },
+    {
+      "key": "d6bd41941061b687",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at Finn's phone. Unsend cleared the chat, but his saved copy never moved.",
+      "lines": [
+        "Not quite.",
+        "Look at Finn's phone. Unsend cleared the chat, but his saved copy never moved."
+      ],
+      "file": "/audio/voice/d6bd41941061b687.mp3"
+    },
+    {
+      "key": "0a69d4a27b7bca5e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A second is plenty. Hugo took a screenshot before you even tapped unsend.",
+      "lines": [
+        "Not quite.",
+        "A second is plenty. Hugo took a screenshot before you even tapped unsend."
+      ],
+      "file": "/audio/voice/0a69d4a27b7bca5e.mp3"
+    },
+    {
+      "key": "cf9648e90cf5cb51",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your account closed, and three copies stayed on three phones. Once it's out, it's out, so the thinking comes first.",
+      "lines": [
+        "That's right!",
+        "Your account closed, and three copies stayed on three phones. Once it's out, it's out, so the thinking comes first."
+      ],
+      "file": "/audio/voice/cf9648e90cf5cb51.mp3"
+    },
+    {
+      "key": "7d11242c76b6728f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your account only held your copy. Hugo, Lily and Oscar keep theirs on their own phones.",
+      "lines": [
+        "Not quite.",
+        "Your account only held your copy. Hugo, Lily and Oscar keep theirs on their own phones."
+      ],
+      "file": "/audio/voice/7d11242c76b6728f.mp3"
+    },
+    {
+      "key": "9cb26718291e1993",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The app keeps its own copy on its own computers, and your friends keep theirs too.",
+      "lines": [
+        "Not quite.",
+        "The app keeps its own copy on its own computers, and your friends keep theirs too."
+      ],
+      "file": "/audio/voice/9cb26718291e1993.mp3"
+    },
+    {
+      "key": "3409fd06f6e77a7b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Three faces asked. Oscar left out, and two yeses posted. Everyone had a say before it went anywhere.",
+      "lines": [
+        "That's right!",
+        "Three faces asked. Oscar left out, and two yeses posted. Everyone had a say before it went anywhere."
+      ],
+      "file": "/audio/voice/3409fd06f6e77a7b.mp3"
+    },
+    {
+      "key": "308dc999726bf1fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Oscar only wanted himself out, so crop him out. The others said yes, so the rest can be posted.",
+      "lines": [
+        "That's right!",
+        "Oscar only wanted himself out, so crop him out. The others said yes, so the rest can be posted."
+      ],
+      "file": "/audio/voice/308dc999726bf1fc.mp3"
+    },
+    {
+      "key": "18c10e53e370a1dc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Oscar asked to be cropped out, not for the whole photo to stay hidden. Leave him out, and the yeses still count.",
+      "lines": [
+        "Not quite.",
+        "Oscar asked to be cropped out, not for the whole photo to stay hidden. Leave him out, and the yeses still count."
+      ],
+      "file": "/audio/voice/18c10e53e370a1dc.mp3"
+    },
+    {
+      "key": "31adc18a48e2c68d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! One no for the whole photo, so it stays off the internet. Finn's yes cannot outvote Lily's no.",
+      "lines": [
+        "That's right!",
+        "One no for the whole photo, so it stays off the internet. Finn's yes cannot outvote Lily's no."
+      ],
+      "file": "/audio/voice/31adc18a48e2c68d.mp3"
+    },
+    {
+      "key": "d09168ada8084c07",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Her no was for the whole photo, so it stays private. One no keeps it off the internet, even with a yes beside it.",
+      "lines": [
+        "That's right!",
+        "Her no was for the whole photo, so it stays private. One no keeps it off the internet, even with a yes beside it."
+      ],
+      "file": "/audio/voice/d09168ada8084c07.mp3"
+    },
+    {
+      "key": "371521ab32ac96f5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Lily said not anywhere, so cropping her out is not enough. This one stays off the internet.",
+      "lines": [
+        "Not quite.",
+        "Lily said not anywhere, so cropping her out is not enough. This one stays off the internet."
+      ],
+      "file": "/audio/voice/371521ab32ac96f5.mp3"
+    },
+    {
+      "key": "486447cfecae8aa7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Hugo can only answer for his own face. Priya answered for hers, and her no was the one that counted.",
+      "lines": [
+        "That's right!",
+        "Hugo can only answer for his own face. Priya answered for hers, and her no was the one that counted."
+      ],
+      "file": "/audio/voice/486447cfecae8aa7.mp3"
+    },
+    {
+      "key": "34257042a393ac1b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Priya answered for her own face, so out she goes. Hugo's yes only counts for Hugo.",
+      "lines": [
+        "That's right!",
+        "Priya answered for her own face, so out she goes. Hugo's yes only counts for Hugo."
+      ],
+      "file": "/audio/voice/34257042a393ac1b.mp3"
+    },
+    {
+      "key": "69d192be361669af",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Priya asked to be left out, not for the whole photo to stay hidden. Leave her out, and Hugo can still be in it.",
+      "lines": [
+        "Not quite.",
+        "Priya asked to be left out, not for the whole photo to stay hidden. Leave her out, and Hugo can still be in it."
+      ],
+      "file": "/audio/voice/69d192be361669af.mp3"
+    },
+    {
+      "key": "112cbb0e1dc8fb7e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A pebble on a plain cloth, made to show off. No faces and no clues, so the Everyone door fits.",
+      "lines": [
+        "That's right!",
+        "A pebble on a plain cloth, made to show off. No faces and no clues, so the Everyone door fits."
+      ],
+      "file": "/audio/voice/112cbb0e1dc8fb7e.mp3"
+    },
+    {
+      "key": "48a52892ca951d2c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look for faces or clues. There are none, and the craft fair is for everyone. The biggest door is safe for this one.",
+      "lines": [
+        "Not quite.",
+        "Look for faces or clues. There are none, and the craft fair is for everyone. The biggest door is safe for this one."
+      ],
+      "file": "/audio/voice/48a52892ca951d2c.mp3"
+    },
+    {
+      "key": "df1b1ebc68ee05da",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Lots of faces, and it is made for school families. The School door fits, and no stranger sees your class.",
+      "lines": [
+        "That's right!",
+        "Lots of faces, and it is made for school families. The School door fits, and no stranger sees your class."
+      ],
+      "file": "/audio/voice/df1b1ebc68ee05da.mp3"
+    },
+    {
+      "key": "ae1d861561125c79",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Faces mean strangers should not see it, but the photo is for school families. The School door fits.",
+      "lines": [
+        "Not quite.",
+        "Faces mean strangers should not see it, but the photo is for school families. The School door fits."
+      ],
+      "file": "/audio/voice/ae1d861561125c79.mp3"
+    },
+    {
+      "key": "25cb4c4736d16b30",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Two yeses for friends, and a street sign that strangers should not see. The Friends door fits.",
+      "lines": [
+        "That's right!",
+        "Two yeses for friends, and a street sign that strangers should not see. The Friends door fits."
+      ],
+      "file": "/audio/voice/25cb4c4736d16b30.mp3"
+    },
+    {
+      "key": "30dcc39af922df0f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That street sign is a clue, so Everyone is too big. And Finn and Hugo said yes to friends. The Friends door fits.",
+      "lines": [
+        "Not quite.",
+        "That street sign is a clue, so Everyone is too big. And Finn and Hugo said yes to friends. The Friends door fits."
+      ],
+      "file": "/audio/voice/30dcc39af922df0f.mp3"
+    },
+    {
+      "key": "2a844f53bd226b7d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A password is a secret, and so is a photo of it. It is a Just Me photo, with no door at all.",
+      "lines": [
+        "That's right!",
+        "A password is a secret, and so is a photo of it. It is a Just Me photo, with no door at all."
+      ],
+      "file": "/audio/voice/2a844f53bd226b7d.mp3"
+    },
+    {
+      "key": "48fe8cf801714099",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A password is a secret, even in a photo. It gets no door, not even a small one. It stays Just Me.",
+      "lines": [
+        "Not quite.",
+        "A password is a secret, even in a photo. It gets no door, not even a small one. It stays Just Me."
+      ],
+      "file": "/audio/voice/48fe8cf801714099.mp3"
+    },
+    {
+      "key": "b8424df5ae1f3cb2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Snow, buttons and a white field. Nothing gives you away, so the Everyone door fits.",
+      "lines": [
+        "That's right!",
+        "Snow, buttons and a white field. Nothing gives you away, so the Everyone door fits."
+      ],
+      "file": "/audio/voice/b8424df5ae1f3cb2.mp3"
+    },
+    {
+      "key": "8b2be8f6c90d79e9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. There are no faces and no clues here, just snow. The contest is for everyone, so the biggest door is safe.",
+      "lines": [
+        "Not quite.",
+        "There are no faces and no clues here, just snow. The contest is for everyone, so the biggest door is safe."
+      ],
+      "file": "/audio/voice/8b2be8f6c90d79e9.mp3"
+    },
+    {
+      "key": "584a24a0f66fcf2f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Delete works fast, but only on your phone. Think about their phones.",
+      "lines": [
+        "Not quite.",
+        "Delete works fast, but only on your phone. Think about their phones."
+      ],
+      "file": "/audio/voice/584a24a0f66fcf2f.mp3"
+    },
+    {
+      "key": "177adc6c3844cf84",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Delete only clears your copy. Each friend's copy stays on their own phone.",
+      "lines": [
+        "That's right!",
+        "Delete only clears your copy. Each friend's copy stays on their own phone."
+      ],
+      "file": "/audio/voice/177adc6c3844cf84.mp3"
+    },
+    {
+      "key": "ca4757a64ce70539",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Size changes nothing. Think about where the copies landed.",
+      "lines": [
+        "Not quite.",
+        "Size changes nothing. Think about where the copies landed."
+      ],
+      "file": "/audio/voice/ca4757a64ce70539.mp3"
+    },
+    {
+      "key": "26ccea96cca1bd3a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Nobody undoes your delete. Their copies were made the moment you shared.",
+      "lines": [
+        "Not quite.",
+        "Nobody undoes your delete. Their copies were made the moment you shared."
+      ],
+      "file": "/audio/voice/26ccea96cca1bd3a.mp3"
+    },
+    {
+      "key": "b839dad5bffa6daf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Age has nothing to do with it. Think about whose face it is.",
+      "lines": [
+        "Not quite.",
+        "Age has nothing to do with it. Think about whose face it is."
+      ],
+      "file": "/audio/voice/b839dad5bffa6daf.mp3"
+    },
+    {
+      "key": "a3e6fca6bfa30f81",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. This is not about Ruby. Think about who owns Oscar's face.",
+      "lines": [
+        "Not quite.",
+        "This is not about Ruby. Think about who owns Oscar's face."
+      ],
+      "file": "/audio/voice/a3e6fca6bfa30f81.mp3"
+    },
+    {
+      "key": "e83affb7300a0b7a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not about loud. Think about whose face is in the photo.",
+      "lines": [
+        "Not quite.",
+        "It is not about loud. Think about whose face is in the photo."
+      ],
+      "file": "/audio/voice/e83affb7300a0b7a.mp3"
+    },
+    {
+      "key": "83ee922d6bb92688",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Everyone answers for their own face. Ruby's yes cannot cover Oscar.",
+      "lines": [
+        "That's right!",
+        "Everyone answers for their own face. Ruby's yes cannot cover Oscar."
+      ],
+      "file": "/audio/voice/83ee922d6bb92688.mp3"
+    },
+    {
+      "key": "352a84e04de6ce07",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Crests, signs and house numbers are clues. Strangers can use them to find you.",
+      "lines": [
+        "That's right!",
+        "Crests, signs and house numbers are clues. Strangers can use them to find you."
+      ],
+      "file": "/audio/voice/352a84e04de6ce07.mp3"
+    },
+    {
+      "key": "74e399007c464055",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Tidy is nice, but that is not the reason. Think about what strangers could spot.",
+      "lines": [
+        "Not quite.",
+        "Tidy is nice, but that is not the reason. Think about what strangers could spot."
+      ],
+      "file": "/audio/voice/74e399007c464055.mp3"
+    },
+    {
+      "key": "3b84f78867711bec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Loading has nothing to do with it. Think about clues like crests and signs.",
+      "lines": [
+        "Not quite.",
+        "Loading has nothing to do with it. Think about clues like crests and signs."
+      ],
+      "file": "/audio/voice/3b84f78867711bec.mp3"
+    },
+    {
+      "key": "eed3f335af54a7a4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Friends may not mind at all. Think about what a stranger could learn.",
+      "lines": [
+        "Not quite.",
+        "Friends may not mind at all. Think about what a stranger could learn."
+      ],
+      "file": "/audio/voice/eed3f335af54a7a4.mp3"
+    },
+    {
+      "key": "fa10bec077f5410b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The door works fine. Think about who is behind it.",
+      "lines": [
+        "Not quite.",
+        "The door works fine. Think about who is behind it."
+      ],
+      "file": "/audio/voice/fa10bec077f5410b.mp3"
+    },
+    {
+      "key": "04e81bb25994836c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Blurry or sharp, a crest is still a clue. A stranger could spot it.",
+      "lines": [
+        "Not quite.",
+        "Blurry or sharp, a crest is still a clue. A stranger could spot it."
+      ],
+      "file": "/audio/voice/04e81bb25994836c.mp3"
+    },
+    {
+      "key": "624eb9ffec5f46de",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The Everyone door opens to the whole world. A face and a crest need a smaller door.",
+      "lines": [
+        "That's right!",
+        "The Everyone door opens to the whole world. A face and a crest need a smaller door."
+      ],
+      "file": "/audio/voice/624eb9ffec5f46de.mp3"
+    },
+    {
+      "key": "933372e55129dd06",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Bored or not, that is not it. Think about strangers seeing your face and school.",
+      "lines": [
+        "Not quite.",
+        "Bored or not, that is not it. Think about strangers seeing your face and school."
+      ],
+      "file": "/audio/voice/933372e55129dd06.mp3"
+    },
+    {
+      "key": "2208039c61e9a1e2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Photos do not fade. Think about copies that never go away.",
+      "lines": [
+        "Not quite.",
+        "Photos do not fade. Think about copies that never go away."
+      ],
+      "file": "/audio/voice/2208039c61e9a1e2.mp3"
+    },
+    {
+      "key": "bdfb407be61b1841",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Once it's out, it's out. Three quick checks first keep you and your friends safe.",
+      "lines": [
+        "That's right!",
+        "Once it's out, it's out. Three quick checks first keep you and your friends safe."
+      ],
+      "file": "/audio/voice/bdfb407be61b1841.mp3"
+    },
+    {
+      "key": "ea46bf7b004b9c92",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Looking does not change the photo. Think about what happens after you share.",
+      "lines": [
+        "Not quite.",
+        "Looking does not change the photo. Think about what happens after you share."
+      ],
+      "file": "/audio/voice/ea46bf7b004b9c92.mp3"
+    },
+    {
+      "key": "2ab7d9cce484ce01",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The app never asks. Heroes check because a share cannot come back.",
+      "lines": [
+        "Not quite.",
+        "The app never asks. Heroes check because a share cannot come back."
+      ],
+      "file": "/audio/voice/2ab7d9cce484ce01.mp3"
     }
   ]
 }
