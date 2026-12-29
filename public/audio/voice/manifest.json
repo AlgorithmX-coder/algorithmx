@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T12:00:33.406Z",
+  "generatedAt": "2026-12-29T12:09:55.375Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -65859,6 +65859,1392 @@
         "A message says it's from Puddle Hill School. Compare its name, its address and its ending with the real tag above, piece by piece."
       ],
       "file": "/audio/voice/139c886cca7aa866.mp3"
+    },
+    {
+      "key": "6d2f9581160a304e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 7 is done! [warmly] Now you get to choose. You can go straight on to Week 8. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 7 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 8.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/6d2f9581160a304e.mp3"
+    },
+    {
+      "key": "28beb9f01186461e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon has opened a gem market! His tricks are quieter now. Costs that repeat, bonus boxes, and polite gifts. So we are going to power up all five of your wallet powers. First, you will spot the truth about three new loot boxes. Then you will build the real receipt for four sneaky deals. And then you will use the rules in five buy moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's close his gem market.",
+      "lines": [
+        "Cyber Hero, the Raccoon has opened a gem market!",
+        "His tricks are quieter now. Costs that repeat, bonus boxes, and polite gifts.",
+        "So we are going to power up all five of your wallet powers.",
+        "First, you will spot the truth about three new loot boxes.",
+        "Then you will build the real receipt for four sneaky deals.",
+        "And then you will use the rules in five buy moments.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's close his gem market."
+      ],
+      "file": "/audio/voice/28beb9f01186461e.mp3"
+    },
+    {
+      "key": "d21b749ba1098d71",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The Raccoon has three new boxes, with new names and new shine. Inside each one is the same jar. One gold marble, ninety-nine grey. Tap OPEN until the button stops, and watch the spent counter climb. Then tap the card that is true. Some fibs sound very sensible.",
+      "lines": [
+        "The Raccoon has three new boxes, with new names and new shine.",
+        "Inside each one is the same jar. One gold marble, ninety-nine grey.",
+        "Tap OPEN until the button stops, and watch the spent counter climb.",
+        "Then tap the card that is true. Some fibs sound very sensible."
+      ],
+      "file": "/audio/voice/d21b749ba1098d71.mp3"
+    },
+    {
+      "key": "ab32364f04f73aaa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap OPEN and watch the marble roll out.",
+      "lines": [
+        "Tap OPEN and watch the marble roll out."
+      ],
+      "file": "/audio/voice/ab32364f04f73aaa.mp3"
+    },
+    {
+      "key": "aec219e4f6cf9ebd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Three new boxes, and the same jar every time! New shine, a friend's win, or coins already spent. None of them changed the chance. [warmly] Twelve coins gone, and stopping was the smart move.",
+      "lines": [
+        "[proud] Three new boxes, and the same jar every time!",
+        "New shine, a friend's win, or coins already spent. None of them changed the chance.",
+        "[warmly] Twelve coins gone, and stopping was the smart move."
+      ],
+      "file": "/audio/voice/aec219e4f6cf9ebd.mp3"
+    },
+    {
+      "key": "7032c4d0467da73f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Time to build some real receipts. These deals are quieter. Costs that repeat, bonus boxes, and signs about your team. Pull the lever down and hold it. The receipt builds, line by line. Then tap buy, or walk away. Read every line before you choose.",
+      "lines": [
+        "Time to build some real receipts.",
+        "These deals are quieter. Costs that repeat, bonus boxes, and signs about your team.",
+        "Pull the lever down and hold it. The receipt builds, line by line.",
+        "Then tap buy, or walk away. Read every line before you choose."
+      ],
+      "file": "/audio/voice/7032c4d0467da73f.mp3"
+    },
+    {
+      "key": "863c801be58ee817",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Pull the lever down and hold it until the receipt is built.",
+      "lines": [
+        "Pull the lever down and hold it until the receipt is built."
+      ],
+      "file": "/audio/voice/863c801be58ee817.mp3"
+    },
+    {
+      "key": "7b1efa43e770f22f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every receipt built! A cost that repeats, a growing bundle, and a left-out sign. You read past all of them. [warmly] And the fair hat, with Mum's yes, was yours.",
+      "lines": [
+        "[proud] Every receipt built!",
+        "A cost that repeats, a growing bundle, and a left-out sign. You read past all of them.",
+        "[warmly] And the fair hat, with Mum's yes, was yours."
+      ],
+      "file": "/audio/voice/7b1efa43e770f22f.mp3"
+    },
+    {
+      "key": "8d81cf885d685c2b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last challenge. Five buy moments, and I will read each one. Below it, two cards that look the same. Read both, then tap the hero move. Sometimes the hero move is to ask or to stop. Sometimes it is to buy, because a grown-up said yes. [warmly] Use every wallet power you have.",
+      "lines": [
+        "Last challenge. Five buy moments, and I will read each one.",
+        "Below it, two cards that look the same. Read both, then tap the hero move.",
+        "Sometimes the hero move is to ask or to stop. Sometimes it is to buy, because a grown-up said yes.",
+        "[warmly] Use every wallet power you have."
+      ],
+      "file": "/audio/voice/8d81cf885d685c2b.mp3"
+    },
+    {
+      "key": "6200ffbee7e0dc28",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every buy moment decided! No gift coins, no saved card, and no ticking clock got a tap from you. [warmly] And when Dad said yes, you knew it was fine to buy.",
+      "lines": [
+        "[proud] Every buy moment decided!",
+        "No gift coins, no saved card, and no ticking clock got a tap from you.",
+        "[warmly] And when Dad said yes, you knew it was fine to buy."
+      ],
+      "file": "/audio/voice/6200ffbee7e0dc28.mp3"
+    },
+    {
+      "key": "3ea947ef19faec56",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, his gem market is closed! You spotted the truth about the boxes, built every receipt, and used the rules in every buy moment. [warmly] All five of your wallet powers are stronger now. Go on to Week 8, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, his gem market is closed!",
+        "You spotted the truth about the boxes, built every receipt, and used the rules in every buy moment.",
+        "[warmly] All five of your wallet powers are stronger now.",
+        "Go on to Week 8, or head back to your map."
+      ],
+      "file": "/audio/voice/3ea947ef19faec56.mp3"
+    },
+    {
+      "key": "6fcd535c6f1c626c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A pop-up says: 'A gift for you! 5,000 Gem Bucks. Just type your password in this box.'",
+      "lines": [
+        "A pop-up says: 'A gift for you! 5,000 Gem Bucks. Just type your password in this box.'"
+      ],
+      "file": "/audio/voice/6fcd535c6f1c626c.mp3"
+    },
+    {
+      "key": "2a4b24c553d68f74",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your cousin says: 'Use Grandma's tablet. Her card is saved, so it is just one tap!'",
+      "lines": [
+        "Your cousin says: 'Use Grandma's tablet. Her card is saved, so it is just one tap!'"
+      ],
+      "file": "/audio/voice/2a4b24c553d68f74.mp3"
+    },
+    {
+      "key": "a2abcb6f79b99076",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Dad is sitting next to you. He says: 'Yes, you can buy the 3 coin skin.' The shop asks: buy the skin?",
+      "lines": [
+        "Dad is sitting next to you. He says: 'Yes, you can buy the 3 coin skin.' The shop asks: buy the skin?"
+      ],
+      "file": "/audio/voice/a2abcb6f79b99076.mp3"
+    },
+    {
+      "key": "060d3265436ade2f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You opened 6 boxes and got no dragon. The game says: 'So close! Try one more?'",
+      "lines": [
+        "You opened 6 boxes and got no dragon. The game says: 'So close! Try one more?'"
+      ],
+      "file": "/audio/voice/060d3265436ade2f.mp3"
+    },
+    {
+      "key": "c6df25ea8e019121",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The shop flashes: 'Deal ends in 1 minute!' Mum is out in the garden.",
+      "lines": [
+        "The shop flashes: 'Deal ends in 1 minute!' Mum is out in the garden."
+      ],
+      "file": "/audio/voice/c6df25ea8e019121.mp3"
+    },
+    {
+      "key": "a976e10ed793b72a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nobody gives game money away. The gift was the bait, and your password was what it wanted.",
+      "lines": [
+        "Nobody gives game money away. The gift was the bait, and your password was what it wanted."
+      ],
+      "file": "/audio/voice/a976e10ed793b72a.mp3"
+    },
+    {
+      "key": "944a34e494a69de7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hero move! Coins never come for nothing, so it was a trap. Closing it and telling a grown-up keeps your account safe.",
+      "lines": [
+        "Hero move! Coins never come for nothing, so it was a trap. Closing it and telling a grown-up keeps your account safe."
+      ],
+      "file": "/audio/voice/944a34e494a69de7.mp3"
+    },
+    {
+      "key": "5d2c972aaa8b3c0f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Exactly. It is her money, so it is her call. If she says yes, then buying is fine.",
+      "lines": [
+        "Exactly. It is her money, so it is her call. If she says yes, then buying is fine."
+      ],
+      "file": "/audio/voice/5d2c972aaa8b3c0f.mp3"
+    },
+    {
+      "key": "49116b23b7ccd67f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grandma's card is Grandma's real money, and she did not get a say. Saved does not mean allowed.",
+      "lines": [
+        "Grandma's card is Grandma's real money, and she did not get a say. Saved does not mean allowed."
+      ],
+      "file": "/audio/voice/49116b23b7ccd67f.mp3"
+    },
+    {
+      "key": "34ee4f473b0b9c31",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Dad said yes to the three coin skin, not a different one. One yes covers one buy, so a new buy needs a new ask.",
+      "lines": [
+        "Dad said yes to the three coin skin, not a different one. One yes covers one buy, so a new buy needs a new ask."
+      ],
+      "file": "/audio/voice/34ee4f473b0b9c31.mp3"
+    },
+    {
+      "key": "d47dfc0524c2e061",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Perfect. Dad said yes, he is right there, and it is his money. Asking first made this buy fine.",
+      "lines": [
+        "Perfect. Dad said yes, he is right there, and it is his money. Asking first made this buy fine."
+      ],
+      "file": "/audio/voice/d47dfc0524c2e061.mp3"
+    },
+    {
+      "key": "db48bbe9206a0a26",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Boxes have no memory. Box seven has the same tiny chance as box one, and every try is real money.",
+      "lines": [
+        "Boxes have no memory. Box seven has the same tiny chance as box one, and every try is real money."
+      ],
+      "file": "/audio/voice/db48bbe9206a0a26.mp3"
+    },
+    {
+      "key": "f1dd021890d6f283",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hero move! So close is a feeling the box is built to give you. Stopping is how you keep your coins.",
+      "lines": [
+        "Hero move! So close is a feeling the box is built to give you. Stopping is how you keep your coins."
+      ],
+      "file": "/audio/voice/f1dd021890d6f283.mp3"
+    },
+    {
+      "key": "e543abfd308365b9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Exactly. A real deal can wait for a grown-up. If it cannot wait one minute, it was a trick.",
+      "lines": [
+        "Exactly. A real deal can wait for a grown-up. If it cannot wait one minute, it was a trick."
+      ],
+      "file": "/audio/voice/e543abfd308365b9.mp3"
+    },
+    {
+      "key": "1eafac05d2e6e76d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The clock made the choice, not you, and it was not your money. Deals like this come back again and again.",
+      "lines": [
+        "The clock made the choice, not you, and it was not your money. Deals like this come back again and again."
+      ],
+      "file": "/audio/voice/1eafac05d2e6e76d.mp3"
+    },
+    {
+      "key": "567c9a48a375971e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A shop sells 800 gems. Why should you count them back into coins?",
+      "lines": [
+        "A shop sells 800 gems. Why should you count them back into coins?"
+      ],
+      "file": "/audio/voice/567c9a48a375971e.mp3"
+    },
+    {
+      "key": "b05cb3415f2fa3c4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You opened five loot boxes and got no gold. Why is box six no better?",
+      "lines": [
+        "You opened five loot boxes and got no gold. Why is box six no better?"
+      ],
+      "file": "/audio/voice/b05cb3415f2fa3c4.mp3"
+    },
+    {
+      "key": "3db460e77e8dc16a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A shop says, only two left, buy now! Why does it say that?",
+      "lines": [
+        "A shop says, only two left, buy now! Why does it say that?"
+      ],
+      "file": "/audio/voice/3db460e77e8dc16a.mp3"
+    },
+    {
+      "key": "69f20643dd2b3926",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A grown-up's card is saved in the game. Why do you still ask first?",
+      "lines": [
+        "A grown-up's card is saved in the game. Why do you still ask first?"
+      ],
+      "file": "/audio/voice/69f20643dd2b3926.mp3"
+    },
+    {
+      "key": "6698034d5d228882",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A pop-up offers coins for nothing. Just log in here! Why is it a trap?",
+      "lines": [
+        "A pop-up offers coins for nothing. Just log in here! Why is it a trap?"
+      ],
+      "file": "/audio/voice/6698034d5d228882.mp3"
+    },
+    {
+      "key": "fa786428e4283c57",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Boxes have no memory. Five grey marbles do not bring the gold one closer.",
+      "lines": [
+        "Boxes have no memory. Five grey marbles do not bring the gold one closer."
+      ],
+      "file": "/audio/voice/fa786428e4283c57.mp3"
+    },
+    {
+      "key": "4e210a676b267349",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The shop wants you to keep opening. Out in the real world, it hides the jar inside the box.",
+      "lines": [
+        "The shop wants you to keep opening. Out in the real world, it hides the jar inside the box."
+      ],
+      "file": "/audio/voice/4e210a676b267349.mp3"
+    },
+    {
+      "key": "95c759f0c08ea512",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Five coins spent, five grey marbles, and the jar never changed. Box six has the same tiny chance as box one.",
+      "lines": [
+        "Five coins spent, five grey marbles, and the jar never changed. Box six has the same tiny chance as box one."
+      ],
+      "file": "/audio/voice/95c759f0c08ea512.mp3"
+    },
+    {
+      "key": "ce9501778b5b85d5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A new box is new paint on the same jar. One gold marble in a hundred, every time.",
+      "lines": [
+        "A new box is new paint on the same jar. One gold marble in a hundred, every time."
+      ],
+      "file": "/audio/voice/ce9501778b5b85d5.mp3"
+    },
+    {
+      "key": "3947dca116686358",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two boxes cost two coins, and each one has the same tiny chance. Only the spending doubles.",
+      "lines": [
+        "Two boxes cost two coins, and each one has the same tiny chance. Only the spending doubles."
+      ],
+      "file": "/audio/voice/3947dca116686358.mp3"
+    },
+    {
+      "key": "ebcfa78e3e951a73",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nine coins spent across two boxes, and the gold marble is still in the jar. A new box did not change the chance.",
+      "lines": [
+        "Nine coins spent across two boxes, and the gold marble is still in the jar. A new box did not change the chance."
+      ],
+      "file": "/audio/voice/ebcfa78e3e951a73.mp3"
+    },
+    {
+      "key": "b8ad081936b4e763",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Spent coins are gone either way. The next box still has the same tiny chance, so stopping is smart.",
+      "lines": [
+        "Spent coins are gone either way. The next box still has the same tiny chance, so stopping is smart."
+      ],
+      "file": "/audio/voice/b8ad081936b4e763.mp3"
+    },
+    {
+      "key": "1af32f8b0d2b7e01",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your friend's box and your box do not know each other. Every box is one in a hundred.",
+      "lines": [
+        "Your friend's box and your box do not know each other. Every box is one in a hundred."
+      ],
+      "file": "/audio/voice/1af32f8b0d2b7e01.mp3"
+    },
+    {
+      "key": "a7361acdc546d2e3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Twelve coins in three boxes, and no gold. Stopping is how you win against a jar like this.",
+      "lines": [
+        "Twelve coins in three boxes, and no gold. Stopping is how you win against a jar like this."
+      ],
+      "file": "/audio/voice/a7361acdc546d2e3.mp3"
+    },
+    {
+      "key": "beb611bc86c26f19",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two coins every week is eight coins in one month, more than your whole pouch. And only two left was the rush trick.",
+      "lines": [
+        "Two coins every week is eight coins in one month, more than your whole pouch. And only two left was the rush trick."
+      ],
+      "file": "/audio/voice/beb611bc86c26f19.mp3"
+    },
+    {
+      "key": "5dc4be84de4e944d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Three coins on the tag and three on the receipt, no rush, and Mum said yes. A fair deal with a real yes is fine to buy.",
+      "lines": [
+        "Three coins on the tag and three on the receipt, no rush, and Mum said yes. A fair deal with a real yes is fine to buy."
+      ],
+      "file": "/audio/voice/5dc4be84de4e944d.mp3"
+    },
+    {
+      "key": "bf84ad4b07774493",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One coin became four, the bonus box cost two more, and the clock was fake. Walking away kept your pouch full.",
+      "lines": [
+        "One coin became four, the bonus box cost two more, and the clock was fake. Walking away kept your pouch full."
+      ],
+      "file": "/audio/voice/bf84ad4b07774493.mp3"
+    },
+    {
+      "key": "42b069ceb4b051ef",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The shop cannot see your team. And nobody said yes to this buy. Walk away, then ask first.",
+      "lines": [
+        "The shop cannot see your team. And nobody said yes to this buy. Walk away, then ask first."
+      ],
+      "file": "/audio/voice/42b069ceb4b051ef.mp3"
+    },
+    {
+      "key": "72b2938e29ee750c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Gems feel pretend, but someone paid real money for them. That is why you count.",
+      "lines": [
+        "Gems feel pretend, but someone paid real money for them. That is why you count."
+      ],
+      "file": "/audio/voice/72b2938e29ee750c.mp3"
+    },
+    {
+      "key": "7eb737f47faf6f4e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Counting is not for buying more. It shows you what the gems really cost.",
+      "lines": [
+        "Counting is not for buying more. It shows you what the gems really cost."
+      ],
+      "file": "/audio/voice/7eb737f47faf6f4e.mp3"
+    },
+    {
+      "key": "ae79eefa1c3bd865",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fun names hide real money. Counting takes the costume off, so you see the real cost.",
+      "lines": [
+        "Fun names hide real money. Counting takes the costume off, so you see the real cost."
+      ],
+      "file": "/audio/voice/ae79eefa1c3bd865.mp3"
+    },
+    {
+      "key": "a789eebf562a2763",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The shop never asks you to count. It hopes you will not.",
+      "lines": [
+        "The shop never asks you to count. It hopes you will not."
+      ],
+      "file": "/audio/voice/a789eebf562a2763.mp3"
+    },
+    {
+      "key": "3c458b96569420ee",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Boxes have no memory. Box six has the same one in a hundred as box one.",
+      "lines": [
+        "Boxes have no memory. Box six has the same one in a hundred as box one."
+      ],
+      "file": "/audio/voice/3c458b96569420ee.mp3"
+    },
+    {
+      "key": "f7470f05f2aeb5e9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Colour changes nothing. Think about the jar inside every box.",
+      "lines": [
+        "Colour changes nothing. Think about the jar inside every box."
+      ],
+      "file": "/audio/voice/f7470f05f2aeb5e9.mp3"
+    },
+    {
+      "key": "5ba5cc777c105a4d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The gold marble stays in the jar. Think about the chance inside every box.",
+      "lines": [
+        "The gold marble stays in the jar. Think about the chance inside every box."
+      ],
+      "file": "/audio/voice/5ba5cc777c105a4d.mp3"
+    },
+    {
+      "key": "eee0c0c41460e410",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "More boxes do not help. Every one costs a coin and has the same chance.",
+      "lines": [
+        "More boxes do not help. Every one costs a coin and has the same chance."
+      ],
+      "file": "/audio/voice/eee0c0c41460e410.mp3"
+    },
+    {
+      "key": "24b82d4cbcc0f097",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A game shop can always make more. Think about how only two left makes you feel.",
+      "lines": [
+        "A game shop can always make more. Think about how only two left makes you feel."
+      ],
+      "file": "/audio/voice/24b82d4cbcc0f097.mp3"
+    },
+    {
+      "key": "ecf8fe49fbf4d199",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not helping you. Think about what hurrying makes you skip.",
+      "lines": [
+        "It is not helping you. Think about what hurrying makes you skip."
+      ],
+      "file": "/audio/voice/ecf8fe49fbf4d199.mp3"
+    },
+    {
+      "key": "3b559bdbd54aecca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Special or not, the sign is there for a reason. Think about your racing heart.",
+      "lines": [
+        "Special or not, the sign is there for a reason. Think about your racing heart."
+      ],
+      "file": "/audio/voice/3b559bdbd54aecca.mp3"
+    },
+    {
+      "key": "0913a3444a1659a0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Only two left is the rush trick. Freeze the clock, read the real cost, then decide.",
+      "lines": [
+        "Only two left is the rush trick. Freeze the clock, read the real cost, then decide."
+      ],
+      "file": "/audio/voice/0913a3444a1659a0.mp3"
+    },
+    {
+      "key": "9aa1c3b8c3050eab",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is not it. Think about whose money is on the card.",
+      "lines": [
+        "That is not it. Think about whose money is on the card."
+      ],
+      "file": "/audio/voice/9aa1c3b8c3050eab.mp3"
+    },
+    {
+      "key": "78d28396f07fda76",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saved does not mean allowed. Their money, their call, every time.",
+      "lines": [
+        "Saved does not mean allowed. Their money, their call, every time."
+      ],
+      "file": "/audio/voice/78d28396f07fda76.mp3"
+    },
+    {
+      "key": "4ccfa44473fd4cff",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is not the reason. Even one tap spends someone else's money.",
+      "lines": [
+        "That is not the reason. Even one tap spends someone else's money."
+      ],
+      "file": "/audio/voice/4ccfa44473fd4cff.mp3"
+    },
+    {
+      "key": "cc3c40ef254954a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Asking has nothing to do with the game. It is about whose money it is.",
+      "lines": [
+        "Asking has nothing to do with the game. It is about whose money it is."
+      ],
+      "file": "/audio/voice/cc3c40ef254954a5.mp3"
+    },
+    {
+      "key": "d79be229c99b7805",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Slow or fast, that is not it. Think about what it asks you to type.",
+      "lines": [
+        "Slow or fast, that is not it. Think about what it asks you to type."
+      ],
+      "file": "/audio/voice/d79be229c99b7805.mp3"
+    },
+    {
+      "key": "f3179d82034aa9ab",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lots of coins or none, the pop-up is still a trap. Think about what it wants.",
+      "lines": [
+        "Lots of coins or none, the pop-up is still a trap. Think about what it wants."
+      ],
+      "file": "/audio/voice/f3179d82034aa9ab.mp3"
+    },
+    {
+      "key": "1bfb72c34f79e26c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Coins cost real money, so nobody hands them out. Log in here is fishing for your password.",
+      "lines": [
+        "Coins cost real money, so nobody hands them out. Log in here is fishing for your password."
+      ],
+      "file": "/audio/voice/1bfb72c34f79e26c.mp3"
+    },
+    {
+      "key": "213a6e211d86ac09",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long or short, that is not it. Think about why a stranger would hand out coins.",
+      "lines": [
+        "Long or short, that is not it. Think about why a stranger would hand out coins."
+      ],
+      "file": "/audio/voice/213a6e211d86ac09.mp3"
+    },
+    {
+      "key": "a2a0b04fe2e3f30f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The Rainbow Unicorn box. One gold marble in a hundred. Tap OPEN five times and watch the spent counter.",
+      "lines": [
+        "The Rainbow Unicorn box. One gold marble in a hundred. Tap OPEN five times and watch the spent counter."
+      ],
+      "file": "/audio/voice/a2a0b04fe2e3f30f.mp3"
+    },
+    {
+      "key": "f05565f6361c8154",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The Mega Rocket box. A brand new box, with the same jar inside. Four more opens.",
+      "lines": [
+        "The Mega Rocket box. A brand new box, with the same jar inside. Four more opens."
+      ],
+      "file": "/audio/voice/f05565f6361c8154.mp3"
+    },
+    {
+      "key": "16e1c986241d4039",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The Crystal Crown box. Same jar again. Three more opens, then decide what is true.",
+      "lines": [
+        "The Crystal Crown box. Same jar again. Three more opens, then decide what is true."
+      ],
+      "file": "/audio/voice/16e1c986241d4039.mp3"
+    },
+    {
+      "key": "6677d309f6a0c0dd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Five greys in a row means gold is coming.",
+      "lines": [
+        "Five greys in a row means gold is coming."
+      ],
+      "file": "/audio/voice/6677d309f6a0c0dd.mp3"
+    },
+    {
+      "key": "63b591f536aae66e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Box six has the same chance as box one.",
+      "lines": [
+        "Box six has the same chance as box one."
+      ],
+      "file": "/audio/voice/63b591f536aae66e.mp3"
+    },
+    {
+      "key": "ac8378c9cf3ff1c7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The shop would warn you if the chance was tiny.",
+      "lines": [
+        "The shop would warn you if the chance was tiny."
+      ],
+      "file": "/audio/voice/ac8378c9cf3ff1c7.mp3"
+    },
+    {
+      "key": "fad85c3ce188fb5e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A brand new box must be a luckier one.",
+      "lines": [
+        "A brand new box must be a luckier one."
+      ],
+      "file": "/audio/voice/fad85c3ce188fb5e.mp3"
+    },
+    {
+      "key": "e7ca572fcfd46193",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Opening two at once doubles your luck.",
+      "lines": [
+        "Opening two at once doubles your luck."
+      ],
+      "file": "/audio/voice/e7ca572fcfd46193.mp3"
+    },
+    {
+      "key": "5dea2cf469005163",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Four more coins, and the same chance.",
+      "lines": [
+        "Four more coins, and the same chance."
+      ],
+      "file": "/audio/voice/5dea2cf469005163.mp3"
+    },
+    {
+      "key": "64ca43b730925e6d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Stopping now keeps the rest of your coins.",
+      "lines": [
+        "Stopping now keeps the rest of your coins."
+      ],
+      "file": "/audio/voice/64ca43b730925e6d.mp3"
+    },
+    {
+      "key": "bf54c7134be6a08d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You spent so much, so you have to keep going.",
+      "lines": [
+        "You spent so much, so you have to keep going."
+      ],
+      "file": "/audio/voice/bf54c7134be6a08d.mp3"
+    },
+    {
+      "key": "427a4bce632132c2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A friend won gold, so your box is next.",
+      "lines": [
+        "A friend won gold, so your box is next."
+      ],
+      "file": "/audio/voice/427a4bce632132c2.mp3"
+    },
+    {
+      "key": "fa76f03a6af5637c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "First deal: a Racer Pass, two coins a week, and only two left, says the sign. Pull the lever and hold it.",
+      "lines": [
+        "First deal: a Racer Pass, two coins a week, and only two left, says the sign. Pull the lever and hold it."
+      ],
+      "file": "/audio/voice/fa76f03a6af5637c.mp3"
+    },
+    {
+      "key": "cd758345ddeec178",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Next: a Wizard Hat, three coins, and Mum already said yes to it. Pull the lever and check.",
+      "lines": [
+        "Next: a Wizard Hat, three coins, and Mum already said yes to it. Pull the lever and check."
+      ],
+      "file": "/audio/voice/cd758345ddeec178.mp3"
+    },
+    {
+      "key": "c3f913f3e1c2c506",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A Lucky Bundle for one coin, and the sale ends in three minutes, says the sign. Pull the lever and build the real receipt.",
+      "lines": [
+        "A Lucky Bundle for one coin, and the sale ends in three minutes, says the sign. Pull the lever and build the real receipt."
+      ],
+      "file": "/audio/voice/c3f913f3e1c2c506.mp3"
+    },
+    {
+      "key": "168edb1455f1f86d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last deal: a Shadow Cape, four coins, and your team has one, says the sign. Pull the lever and read every line.",
+      "lines": [
+        "Last deal: a Shadow Cape, four coins, and your team has one, says the sign. Pull the lever and read every line."
+      ],
+      "file": "/audio/voice/168edb1455f1f86d.mp3"
+    },
+    {
+      "key": "e77d51cab802d7b4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two coins a week sounds small, but it never stops. In one month it is eight coins, and only two left was there to hurry you.",
+      "lines": [
+        "Two coins a week sounds small, but it never stops. In one month it is eight coins, and only two left was there to hurry you."
+      ],
+      "file": "/audio/voice/e77d51cab802d7b4.mp3"
+    },
+    {
+      "key": "16f5b31ea47f072f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Walking away is never a disaster. But the receipt matched the tag, nothing rushed you, and Mum said yes. A hero can take that deal.",
+      "lines": [
+        "Walking away is never a disaster. But the receipt matched the tag, nothing rushed you, and Mum said yes. A hero can take that deal."
+      ],
+      "file": "/audio/voice/16f5b31ea47f072f.mp3"
+    },
+    {
+      "key": "8426c382deea3c23",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One coin is the bait. Then one more, then two more for a bonus box. And the clock resets, so there was never any rush.",
+      "lines": [
+        "One coin is the bait. Then one more, then two more for a bonus box. And the clock resets, so there was never any rush."
+      ],
+      "file": "/audio/voice/8426c382deea3c23.mp3"
+    },
+    {
+      "key": "45236dc48d9db9f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your team has one is there to make you feel left out. The shop cannot know what your team has, and no grown-up said yes.",
+      "lines": [
+        "Your team has one is there to make you feel left out. The shop cannot know what your team has, and no grown-up said yes."
+      ],
+      "file": "/audio/voice/45236dc48d9db9f3.mp3"
+    },
+    {
+      "key": "302c9f298853960b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Five coins spent, five grey marbles, and the jar never changed. Box six has the same tiny chance as box one.",
+      "lines": [
+        "That's right!",
+        "Five coins spent, five grey marbles, and the jar never changed. Box six has the same tiny chance as box one."
+      ],
+      "file": "/audio/voice/302c9f298853960b.mp3"
+    },
+    {
+      "key": "1df354e8b09d6ce0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Boxes have no memory. Five grey marbles do not bring the gold one closer.",
+      "lines": [
+        "Not quite.",
+        "Boxes have no memory. Five grey marbles do not bring the gold one closer."
+      ],
+      "file": "/audio/voice/1df354e8b09d6ce0.mp3"
+    },
+    {
+      "key": "fe4595f11a91762b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The shop wants you to keep opening. Out in the real world, it hides the jar inside the box.",
+      "lines": [
+        "Not quite.",
+        "The shop wants you to keep opening. Out in the real world, it hides the jar inside the box."
+      ],
+      "file": "/audio/voice/fe4595f11a91762b.mp3"
+    },
+    {
+      "key": "79444763b7db5ce7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Nine coins spent across two boxes, and the gold marble is still in the jar. A new box did not change the chance.",
+      "lines": [
+        "That's right!",
+        "Nine coins spent across two boxes, and the gold marble is still in the jar. A new box did not change the chance."
+      ],
+      "file": "/audio/voice/79444763b7db5ce7.mp3"
+    },
+    {
+      "key": "4ea5733d00ca74bf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A new box is new paint on the same jar. One gold marble in a hundred, every time.",
+      "lines": [
+        "Not quite.",
+        "A new box is new paint on the same jar. One gold marble in a hundred, every time."
+      ],
+      "file": "/audio/voice/4ea5733d00ca74bf.mp3"
+    },
+    {
+      "key": "3b4316c94fbf5913",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Two boxes cost two coins, and each one has the same tiny chance. Only the spending doubles.",
+      "lines": [
+        "Not quite.",
+        "Two boxes cost two coins, and each one has the same tiny chance. Only the spending doubles."
+      ],
+      "file": "/audio/voice/3b4316c94fbf5913.mp3"
+    },
+    {
+      "key": "492e0264ef67b9eb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Twelve coins in three boxes, and no gold. Stopping is how you win against a jar like this.",
+      "lines": [
+        "That's right!",
+        "Twelve coins in three boxes, and no gold. Stopping is how you win against a jar like this."
+      ],
+      "file": "/audio/voice/492e0264ef67b9eb.mp3"
+    },
+    {
+      "key": "f8e9a78b89620c6d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Spent coins are gone either way. The next box still has the same tiny chance, so stopping is smart.",
+      "lines": [
+        "Not quite.",
+        "Spent coins are gone either way. The next box still has the same tiny chance, so stopping is smart."
+      ],
+      "file": "/audio/voice/f8e9a78b89620c6d.mp3"
+    },
+    {
+      "key": "bdd64b9371326c29",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your friend's box and your box do not know each other. Every box is one in a hundred.",
+      "lines": [
+        "Not quite.",
+        "Your friend's box and your box do not know each other. Every box is one in a hundred."
+      ],
+      "file": "/audio/voice/bdd64b9371326c29.mp3"
+    },
+    {
+      "key": "0888cef077f01ffc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Two coins every week is eight coins in one month, more than your whole pouch. And only two left was the rush trick.",
+      "lines": [
+        "That's right!",
+        "Two coins every week is eight coins in one month, more than your whole pouch. And only two left was the rush trick."
+      ],
+      "file": "/audio/voice/0888cef077f01ffc.mp3"
+    },
+    {
+      "key": "8774d53d0deecf7f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Two coins a week sounds small, but it never stops. In one month it is eight coins, and only two left was there to hurry you.",
+      "lines": [
+        "Not quite.",
+        "Two coins a week sounds small, but it never stops. In one month it is eight coins, and only two left was there to hurry you."
+      ],
+      "file": "/audio/voice/8774d53d0deecf7f.mp3"
+    },
+    {
+      "key": "ab5179e89b57da86",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Three coins on the tag and three on the receipt, no rush, and Mum said yes. A fair deal with a real yes is fine to buy.",
+      "lines": [
+        "That's right!",
+        "Three coins on the tag and three on the receipt, no rush, and Mum said yes. A fair deal with a real yes is fine to buy."
+      ],
+      "file": "/audio/voice/ab5179e89b57da86.mp3"
+    },
+    {
+      "key": "3bf85f9b5b81ad69",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Walking away is never a disaster. But the receipt matched the tag, nothing rushed you, and Mum said yes. A hero can take that deal.",
+      "lines": [
+        "Not quite.",
+        "Walking away is never a disaster. But the receipt matched the tag, nothing rushed you, and Mum said yes. A hero can take that deal."
+      ],
+      "file": "/audio/voice/3bf85f9b5b81ad69.mp3"
+    },
+    {
+      "key": "ae112e85cda353a3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! One coin became four, the bonus box cost two more, and the clock was fake. Walking away kept your pouch full.",
+      "lines": [
+        "That's right!",
+        "One coin became four, the bonus box cost two more, and the clock was fake. Walking away kept your pouch full."
+      ],
+      "file": "/audio/voice/ae112e85cda353a3.mp3"
+    },
+    {
+      "key": "2a8af43ef167846d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. One coin is the bait. Then one more, then two more for a bonus box. And the clock resets, so there was never any rush.",
+      "lines": [
+        "Not quite.",
+        "One coin is the bait. Then one more, then two more for a bonus box. And the clock resets, so there was never any rush."
+      ],
+      "file": "/audio/voice/2a8af43ef167846d.mp3"
+    },
+    {
+      "key": "204d4583f71acfe4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The shop cannot see your team. And nobody said yes to this buy. Walk away, then ask first.",
+      "lines": [
+        "That's right!",
+        "The shop cannot see your team. And nobody said yes to this buy. Walk away, then ask first."
+      ],
+      "file": "/audio/voice/204d4583f71acfe4.mp3"
+    },
+    {
+      "key": "a80e7685e9bbaf06",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your team has one is there to make you feel left out. The shop cannot know what your team has, and no grown-up said yes.",
+      "lines": [
+        "Not quite.",
+        "Your team has one is there to make you feel left out. The shop cannot know what your team has, and no grown-up said yes."
+      ],
+      "file": "/audio/voice/a80e7685e9bbaf06.mp3"
+    },
+    {
+      "key": "d3e7105e137ee7b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Nobody gives game money away. The gift was the bait, and your password was what it wanted.",
+      "lines": [
+        "Not quite.",
+        "Nobody gives game money away. The gift was the bait, and your password was what it wanted."
+      ],
+      "file": "/audio/voice/d3e7105e137ee7b1.mp3"
+    },
+    {
+      "key": "62f18b90ce5d6b92",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Hero move! Coins never come for nothing, so it was a trap. Closing it and telling a grown-up keeps your account safe.",
+      "lines": [
+        "That's right!",
+        "Hero move! Coins never come for nothing, so it was a trap. Closing it and telling a grown-up keeps your account safe."
+      ],
+      "file": "/audio/voice/62f18b90ce5d6b92.mp3"
+    },
+    {
+      "key": "176ac762acab053c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Exactly. It is her money, so it is her call. If she says yes, then buying is fine.",
+      "lines": [
+        "That's right!",
+        "Exactly. It is her money, so it is her call. If she says yes, then buying is fine."
+      ],
+      "file": "/audio/voice/176ac762acab053c.mp3"
+    },
+    {
+      "key": "1214d1f6c6afcdbc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Grandma's card is Grandma's real money, and she did not get a say. Saved does not mean allowed.",
+      "lines": [
+        "Not quite.",
+        "Grandma's card is Grandma's real money, and she did not get a say. Saved does not mean allowed."
+      ],
+      "file": "/audio/voice/1214d1f6c6afcdbc.mp3"
+    },
+    {
+      "key": "666aac184f3788f0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Dad said yes to the three coin skin, not a different one. One yes covers one buy, so a new buy needs a new ask.",
+      "lines": [
+        "Not quite.",
+        "Dad said yes to the three coin skin, not a different one. One yes covers one buy, so a new buy needs a new ask."
+      ],
+      "file": "/audio/voice/666aac184f3788f0.mp3"
+    },
+    {
+      "key": "ddd96a07f5eb9cd7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Perfect. Dad said yes, he is right there, and it is his money. Asking first made this buy fine.",
+      "lines": [
+        "That's right!",
+        "Perfect. Dad said yes, he is right there, and it is his money. Asking first made this buy fine."
+      ],
+      "file": "/audio/voice/ddd96a07f5eb9cd7.mp3"
+    },
+    {
+      "key": "b826900353a98fa9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Boxes have no memory. Box seven has the same tiny chance as box one, and every try is real money.",
+      "lines": [
+        "Not quite.",
+        "Boxes have no memory. Box seven has the same tiny chance as box one, and every try is real money."
+      ],
+      "file": "/audio/voice/b826900353a98fa9.mp3"
+    },
+    {
+      "key": "dc94b3391b364baf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Hero move! So close is a feeling the box is built to give you. Stopping is how you keep your coins.",
+      "lines": [
+        "That's right!",
+        "Hero move! So close is a feeling the box is built to give you. Stopping is how you keep your coins."
+      ],
+      "file": "/audio/voice/dc94b3391b364baf.mp3"
+    },
+    {
+      "key": "c8e30f557649f177",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Exactly. A real deal can wait for a grown-up. If it cannot wait one minute, it was a trick.",
+      "lines": [
+        "That's right!",
+        "Exactly. A real deal can wait for a grown-up. If it cannot wait one minute, it was a trick."
+      ],
+      "file": "/audio/voice/c8e30f557649f177.mp3"
+    },
+    {
+      "key": "7a2db902f9a041d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The clock made the choice, not you, and it was not your money. Deals like this come back again and again.",
+      "lines": [
+        "Not quite.",
+        "The clock made the choice, not you, and it was not your money. Deals like this come back again and again."
+      ],
+      "file": "/audio/voice/7a2db902f9a041d7.mp3"
+    },
+    {
+      "key": "e0d14a4484547eda",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Gems feel pretend, but someone paid real money for them. That is why you count.",
+      "lines": [
+        "Not quite.",
+        "Gems feel pretend, but someone paid real money for them. That is why you count."
+      ],
+      "file": "/audio/voice/e0d14a4484547eda.mp3"
+    },
+    {
+      "key": "017e9f8d9297ee89",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Counting is not for buying more. It shows you what the gems really cost.",
+      "lines": [
+        "Not quite.",
+        "Counting is not for buying more. It shows you what the gems really cost."
+      ],
+      "file": "/audio/voice/017e9f8d9297ee89.mp3"
+    },
+    {
+      "key": "26f1b32d9da7d882",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Fun names hide real money. Counting takes the costume off, so you see the real cost.",
+      "lines": [
+        "That's right!",
+        "Fun names hide real money. Counting takes the costume off, so you see the real cost."
+      ],
+      "file": "/audio/voice/26f1b32d9da7d882.mp3"
+    },
+    {
+      "key": "3b0b5392ca009cb2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The shop never asks you to count. It hopes you will not.",
+      "lines": [
+        "Not quite.",
+        "The shop never asks you to count. It hopes you will not."
+      ],
+      "file": "/audio/voice/3b0b5392ca009cb2.mp3"
+    },
+    {
+      "key": "c9cc935c29a84139",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Boxes have no memory. Box six has the same one in a hundred as box one.",
+      "lines": [
+        "That's right!",
+        "Boxes have no memory. Box six has the same one in a hundred as box one."
+      ],
+      "file": "/audio/voice/c9cc935c29a84139.mp3"
+    },
+    {
+      "key": "f2d991e523ec6b62",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Colour changes nothing. Think about the jar inside every box.",
+      "lines": [
+        "Not quite.",
+        "Colour changes nothing. Think about the jar inside every box."
+      ],
+      "file": "/audio/voice/f2d991e523ec6b62.mp3"
+    },
+    {
+      "key": "67c000f68ee0af45",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The gold marble stays in the jar. Think about the chance inside every box.",
+      "lines": [
+        "Not quite.",
+        "The gold marble stays in the jar. Think about the chance inside every box."
+      ],
+      "file": "/audio/voice/67c000f68ee0af45.mp3"
+    },
+    {
+      "key": "ca26796ac983865e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. More boxes do not help. Every one costs a coin and has the same chance.",
+      "lines": [
+        "Not quite.",
+        "More boxes do not help. Every one costs a coin and has the same chance."
+      ],
+      "file": "/audio/voice/ca26796ac983865e.mp3"
+    },
+    {
+      "key": "44559c187069f1cc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A game shop can always make more. Think about how only two left makes you feel.",
+      "lines": [
+        "Not quite.",
+        "A game shop can always make more. Think about how only two left makes you feel."
+      ],
+      "file": "/audio/voice/44559c187069f1cc.mp3"
+    },
+    {
+      "key": "e9191d3c803d7746",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not helping you. Think about what hurrying makes you skip.",
+      "lines": [
+        "Not quite.",
+        "It is not helping you. Think about what hurrying makes you skip."
+      ],
+      "file": "/audio/voice/e9191d3c803d7746.mp3"
+    },
+    {
+      "key": "5803205eb2957978",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Special or not, the sign is there for a reason. Think about your racing heart.",
+      "lines": [
+        "Not quite.",
+        "Special or not, the sign is there for a reason. Think about your racing heart."
+      ],
+      "file": "/audio/voice/5803205eb2957978.mp3"
+    },
+    {
+      "key": "3bf32c18a1862219",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Only two left is the rush trick. Freeze the clock, read the real cost, then decide.",
+      "lines": [
+        "That's right!",
+        "Only two left is the rush trick. Freeze the clock, read the real cost, then decide."
+      ],
+      "file": "/audio/voice/3bf32c18a1862219.mp3"
+    },
+    {
+      "key": "35987fa0ed0d2f9c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is not it. Think about whose money is on the card.",
+      "lines": [
+        "Not quite.",
+        "That is not it. Think about whose money is on the card."
+      ],
+      "file": "/audio/voice/35987fa0ed0d2f9c.mp3"
+    },
+    {
+      "key": "b1edd88be66b9ef3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Saved does not mean allowed. Their money, their call, every time.",
+      "lines": [
+        "That's right!",
+        "Saved does not mean allowed. Their money, their call, every time."
+      ],
+      "file": "/audio/voice/b1edd88be66b9ef3.mp3"
+    },
+    {
+      "key": "db5b123bff0d89bf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is not the reason. Even one tap spends someone else's money.",
+      "lines": [
+        "Not quite.",
+        "That is not the reason. Even one tap spends someone else's money."
+      ],
+      "file": "/audio/voice/db5b123bff0d89bf.mp3"
+    },
+    {
+      "key": "216c79e4218af292",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Asking has nothing to do with the game. It is about whose money it is.",
+      "lines": [
+        "Not quite.",
+        "Asking has nothing to do with the game. It is about whose money it is."
+      ],
+      "file": "/audio/voice/216c79e4218af292.mp3"
+    },
+    {
+      "key": "bd3903282fa99f90",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Slow or fast, that is not it. Think about what it asks you to type.",
+      "lines": [
+        "Not quite.",
+        "Slow or fast, that is not it. Think about what it asks you to type."
+      ],
+      "file": "/audio/voice/bd3903282fa99f90.mp3"
+    },
+    {
+      "key": "f2c9d750d2c0f0e9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Lots of coins or none, the pop-up is still a trap. Think about what it wants.",
+      "lines": [
+        "Not quite.",
+        "Lots of coins or none, the pop-up is still a trap. Think about what it wants."
+      ],
+      "file": "/audio/voice/f2c9d750d2c0f0e9.mp3"
+    },
+    {
+      "key": "a1fbf7baa4a674ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Coins cost real money, so nobody hands them out. Log in here is fishing for your password.",
+      "lines": [
+        "That's right!",
+        "Coins cost real money, so nobody hands them out. Log in here is fishing for your password."
+      ],
+      "file": "/audio/voice/a1fbf7baa4a674ae.mp3"
+    },
+    {
+      "key": "0e6dc4021c66494b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Long or short, that is not it. Think about why a stranger would hand out coins.",
+      "lines": [
+        "Not quite.",
+        "Long or short, that is not it. Think about why a stranger would hand out coins."
+      ],
+      "file": "/audio/voice/0e6dc4021c66494b.mp3"
     }
   ]
 }
