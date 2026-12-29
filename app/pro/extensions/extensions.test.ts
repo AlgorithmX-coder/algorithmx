@@ -46,6 +46,7 @@ describe("the extension registry", () => {
     expect(extensionFor(10)?.title).toBe("Trouble on the network");
     expect(extensionFor(11)?.title).toBe("What we fix first");
     expect(extensionFor(12)?.title).toBe("Ready for Cyber Essentials");
+    expect(extensionFor(13)?.title).toBe("The morning shift");
     expect(extensionFor(22)).toBeNull();
     expect(extensionHref(1)).toBe("/pro/extension/1");
   });
