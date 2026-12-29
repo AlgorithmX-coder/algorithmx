@@ -6,6 +6,7 @@ import { markTask, emptyAnswer } from "./marking";
 import { PRO_MODULE_COUNT, PRO_TOPIC_IDS, isProCourseFinished, moduleTopicIds } from "../learn/proCourse";
 import { unitForModuleN } from "../learn/proSave";
 import { extensionTeaching, TEACHING_LIMIT } from "../learn/askTutorContext";
+import { deepLinkTopic, savedTopicHref } from "../learn/savedTopics";
 
 /* Every module Extension follows the same rules, so adding the next one is
  * only a content file. */
@@ -112,6 +113,14 @@ describe("every extension's content", () => {
         expect(new Set(e.reflection.map((q) => q.topic.id)).size).toBe(Math.min(5, topics.length));
         // The right answer is not always in the same place.
         expect(new Set(e.reflection.map((q) => q.options.findIndex((o) => o.id === q.answer))).size).toBeGreaterThan(1);
+      });
+      it("links each reflection question's topic straight to that topic of its module", () => {
+        const topics = moduleTopicIds(e.module);
+        for (const q of e.reflection) {
+          const href = savedTopicHref(q.topic.id);
+          expect(href, q.id).toBe(`${moduleHref(e.module)}?topic=${q.topic.id}`);
+          expect(deepLinkTopic(topics, href!.slice(href!.indexOf("?"))), q.id).toBe(topics.indexOf(q.topic.id));
+        }
       });
       it("does not pass with nothing answered", () => {
         for (const t of e.tasks) expect(markTask(t, emptyAnswer(t)).ok, t.id).toBe(false);

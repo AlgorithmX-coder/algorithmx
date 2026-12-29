@@ -10,6 +10,7 @@ import { fetchProgressWithRetry, importLegacyDone } from "./legacyDone";
 import { proDoneSync } from "./topicDoneSync";
 import { moduleTopicIds, PRO_MODULE_COUNT } from "./proCourse";
 import { unitForModuleN } from "./proSave";
+import { savedTopicHref } from "./savedTopics";
 import { downloadOnePagerPdf } from "./extensionPdf";
 import { useResumePoint } from "@/app/lib/useResumePoint";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
@@ -579,6 +580,8 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   const reach = frontier === -1 ? ext.tasks.length - 1 : frontier;
   const openIdx = allTasks ? review ?? -1 : Math.min(save.open, reach);
   const topicNo = (id: string) => moduleTopicIds(moduleN).indexOf(id) + 1;
+  /* Reflection questions not right first time: the results link to their topics. */
+  const secondLook = ext.reflection.filter((q) => !refl.questions[q.id].firstTry);
   const steps = ext.tasks.length + 1;
   const stepsDone = passedCount + (refl.done ? 1 : 0);
 
@@ -814,7 +817,24 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                     </li>
                   ))}
                 </ol>
-                <p>{refl.firstTry === refl.total ? `Every call explained first time, across all ${refl.total} Module ${moduleN} topics.` : `All ${refl.total} answered; ${refl.total - refl.firstTry === 1 ? "one took" : `${refl.total - refl.firstTry} took`} a second look. Open its topic again whenever you like.`}</p>
+                {refl.firstTry === refl.total ? (
+                  <p>Every call explained first time, across all {refl.total} Module {moduleN} topics.</p>
+                ) : (
+                  <>
+                    <p>All {refl.total} answered; {secondLook.length === 1 ? "one took" : `${secondLook.length} took`} a second look. To go over {secondLook.length === 1 ? "it" : "them"} again, open {secondLook.length === 1 ? "its topic" : "their topics"} in Module {moduleN}:</p>
+                    <ul className="pxt-rsum-topics" data-reflect-topics="">
+                      {secondLook.map((q) => {
+                        const href = savedTopicHref(q.topic.id) ?? back;
+                        return (
+                          <li key={q.id}>
+                            <span>Question {ext.reflection.indexOf(q) + 1}</span>
+                            <a href={href}>Topic {topicNo(q.topic.id)}: {q.topic.title} <ArrowR s={13} /></a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
               </div>
             </div>
             <div className="pxt-sheet" data-sheet="">
