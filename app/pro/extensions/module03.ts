@@ -390,14 +390,14 @@ const module03Extension: ExtensionManifest = {
       placeholder: "The account most at risk is...",
       minWords: 20,
       mention: {
-        anyOf: ["sam", "tom", "priya", "leila", "email", "inbox", "portal", "password", "passphrase", "passwords.xlsx", "spreadsheet", "xlsx", "bookkeeping", "authenticator", "app code", "master password", "password manager", "md5", "hash", "leak", "client"],
+        anyOf: ["sam's", "sam ", "sam,", "sam.", "tom's", "tom ", "tom,", "tom.", "priya", "leila", "email", "inbox", "portal", "password", "passphrase", "passwords.xlsx", "spreadsheet", "xlsx", "bookkeeping", "authenticator", "app code", "master password", "password manager", "md5", "hash", "leak", "client"],
         hint: "name the account or the place you mean, in the company's own terms: such as Sam's email, passwords.xlsx or the bookkeeping app",
       },
       model: "The account most at risk is Sam's work email: his leaked portal password is also his email password, and nothing else is asked, so anyone who cracks it can read his inbox and email clients as him. Today he changes it to a unique password and turns on an authenticator app; this week passwords.xlsx moves into the password manager and is deleted.",
       checks: [
-        { id: "top", label: "Names Sam's email as the account most at risk", anyOf: ["sam"] },
+        { id: "top", label: "Names Sam's email as the account most at risk", anyOf: ["sam's", "sam ", "sam,", "sam.", "sam:", "sam;"] },
         { id: "first", label: "Says what to do today", anyOf: ["authenticator", "app code", "second step", "second factor", "mfa", "2fa", "two-factor", "unique", "change", "new password"] },
-        { id: "next", label: "Mentions the spreadsheet, the password manager or Tom's bookkeeping app", anyOf: ["passwords.xlsx", "xlsx", "spreadsheet", "password manager", "tom", "bookkeeping", "master password"] },
+        { id: "next", label: "Mentions the spreadsheet, the password manager or Tom's bookkeeping app", anyOf: ["passwords.xlsx", "xlsx", "spreadsheet", "password manager", "tom's", "tom ", "bookkeeping", "master password"] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word hash. Whose account would worry them most, and what would they do today?",
