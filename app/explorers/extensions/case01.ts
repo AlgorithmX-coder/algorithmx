@@ -213,7 +213,7 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           real: true,
           owner: "pixelplay.com",
           reasons: [
-            { text: "The two chunks before the first slash are pixelplay.com", correct: true, why: "Yes. That's the owner, whatever the words around it say." },
+            { text: "Before the first slash, it's pixelplay.com", correct: true, why: "Yes. That's the owner, whatever the words around it say." },
             { text: "It has the word pixelplay in it somewhere", why: "So do plenty of fakes. What matters is where pixelplay sits: right before the first slash." },
             { text: "It starts with help, so it must be the help desk", why: "Anyone can put help at the front. The front is only decoration." },
             { text: "The words after the slash sound official", why: "After the slash, anything goes. Here the words even sound pushy. Only the owner counts." },
@@ -227,7 +227,7 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           real: true,
           owner: "gamehub.com",
           reasons: [
-            { text: "The two chunks before the first slash are gamehub.com", correct: true, why: "Yes. The owner is gamehub.com. The bit that looks like an address comes after the slash, so it's only a page name." },
+            { text: "Before the first slash, it's gamehub.com", correct: true, why: "Yes. The owner is gamehub.com. The bit that looks like an address comes after the slash, so it's only a page name." },
             { text: "It has the word gamehub in it twice", why: "Counting the brand name proves nothing, because fakes repeat it too. Only the owner counts." },
             { text: "It looks like two addresses, so one must be real", why: "Looks don't decide it. The rule does: the two chunks before the first slash are gamehub.com." },
             { text: "The words after the slash say verify", why: "Words after the slash never decide the owner, good or bad." },
@@ -262,7 +262,7 @@ export const CASE01_EXTENSION: ExplorersExtension = {
           prompt: "Leo's password is now in the copycat's hands. What should Leo do first?",
           options: [
             {
-              text: "Change his PixelPlay password in the real app, now",
+              text: "Change his PixelPlay password in the real app",
               correct: true,
               outcome: "Leo opens the PixelPlay app himself and changes his password. The one the copycat stole stops working.",
               why: "Right. The stolen password works until it's changed, so locking the door comes first.",
@@ -390,7 +390,7 @@ export const CASE01_EXTENSION: ExplorersExtension = {
               why: "Blame makes people hide their slips. The copycat is to blame, not Leo.",
             },
             {
-              text: "Start a new account and forget about the old one",
+              text: "Start a brand new account and forget about the old one",
               outcome: "Leo's old account, with all his things, is left for the copycat.",
               why: "There's no need to start again. The account is safe now, and a trusted adult can help check.",
             },
