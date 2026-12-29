@@ -220,17 +220,21 @@
 .xoff-back{display:block;margin:16px auto 0;font-family:var(--font-geist-mono),ui-monospace,monospace;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#34E1FF;background:transparent;border:1px solid rgba(52,225,255,.55);border-radius:4px;padding:11px 20px;cursor:pointer}
 
 /* ============================================================ the case board's extension clip */
-/* A closed case with an extension: the card and a dashed clip under it, one
- * grid cell. The card is its own button (open the case again); the clip is
- * a second button (open the extension). */
+/* A closed case with an extension: the card and a clip under it, one grid
+ * cell. The card is its own button (open the case again); the clip is a
+ * second button (open the extension). The clip is filled with the board's
+ * cyan (UAT 12-28, option C) so it stands apart from the dark card, in dark
+ * ink (--xk). Done keeps the fill and inverts the frame (a dark square, cyan
+ * tick). Focus is a dark inset ring on the fill. */
 .ch6 .xcx-wrap{display:flex;flex-direction:column;min-width:0}
 .ch6 .xcx-wrap > .ch6-card{flex:1 1 auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
-.ch6 .xcx{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;width:100%;min-height:40px;text-align:left;cursor:pointer;
-  padding:8px 12px 9px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);border-top:1px dashed color-mix(in srgb,var(--c) 60%,transparent);
-  border-radius:0 0 var(--cr) var(--cr);background:color-mix(in srgb,var(--c) 8%,var(--card));
-  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c);transition:background .2s}
-.ch6 .xcx:hover{background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.ch6 .xcx{--xk:#06101a;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;width:100%;min-height:40px;text-align:left;cursor:pointer;
+  padding:8px 12px 9px;border:1px solid var(--acc);
+  border-radius:0 0 var(--cr) var(--cr);background:var(--acc);
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--xk);transition:background .2s}
+.ch6 .xcx:hover{background:color-mix(in srgb,var(--acc) 78%,#fff)}
+.ch6 .xcx:focus-visible{outline:2px solid var(--xk);outline-offset:-4px;border-radius:0 0 var(--cr) var(--cr)}
 .ch6 .xcx .pl{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;border:1px solid currentColor;font-size:11px;line-height:1}
-.ch6 .xcx .t{flex-basis:100%;padding-left:22px;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:10.5px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch6 .xcx[data-ext="done"]{color:var(--green);border-top-color:color-mix(in srgb,var(--green) 55%,transparent);background:color-mix(in srgb,var(--green) 7%,var(--card))}
+.ch6 .xcx .t{flex-basis:100%;padding-left:22px;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:10.5px;color:var(--xk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch6 .xcx[data-ext="done"] .pl{background:var(--xk);border-color:var(--xk);color:var(--acc)}
 @media (max-width:640px){.ch6 .xcx{min-height:46px}}

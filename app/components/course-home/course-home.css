@@ -410,19 +410,20 @@ to{transform:translateY(240px)}}
 .ch6 .ch6-tlink::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
 .ch6 .ch6-tlink:focus-visible{outline:none}
 .ch6 .ch6-tlink:focus-visible::after{outline:2px solid var(--acc);outline-offset:3px}
-.ch6 .ch6-ext{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin:10px -13px -12px;padding:8px 12px 9px;border-top:1px dashed rgba(232,163,61,.45);border-radius:0 0 11px 11px;background:rgba(232,163,61,.07);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f3c27a;transition:background .2s}
-.ch6 a.ch6-ext:hover{background:rgba(232,163,61,.14)}
-.ch6 .ch6-ext .pl{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;border:1px solid rgba(232,163,61,.7);font-size:11px;line-height:1;color:#f3c27a}
+/* The clip is filled with the course violet (UAT 12-28, option C) so it stands apart from the dark tile
+ * above it, in dark ink (--xk) that holds AA contrast on the fill. Ready and done share the fill; done
+ * inverts the frame (a dark square, violet tick). "Opens after" is not a link yet, so it takes a deeper
+ * violet with light text. Focus is a dark inset ring on the fill. */
+.ch6 .ch6-ext{--xk:#0d0a1b;position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin:10px -13px -12px;padding:8px 12px 9px;border-top:1px solid var(--acc);border-radius:0 0 11px 11px;background:var(--acc);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--xk);transition:background .2s}
+.ch6 a.ch6-ext:hover{background:color-mix(in srgb,var(--acc) 80%,#fff)}
+.ch6 a.ch6-ext:focus-visible{outline:2px solid var(--xk);outline-offset:-4px;border-radius:0 0 11px 11px}
+.ch6 .ch6-ext .pl{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;border:1px solid var(--xk);font-size:11px;line-height:1;color:var(--xk)}
 .ch6 .ch6-ext .pl svg{width:9px;height:9px}
-.ch6 .ch6-ext .t{flex-basis:100%;padding-left:22px;color:#cfa76a;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch6 .ch6-ext[data-ext="ready"]{box-shadow:inset 0 0 18px -8px rgba(232,163,61,.6)}
-.ch6 .ch6-ext[data-ext="done"]{background:rgba(85,217,140,.07);border-top-color:rgba(85,217,140,.45);color:var(--green)}
-.ch6 .ch6-ext[data-ext="done"] .pl{border-color:rgba(85,217,140,.7);color:var(--green)}
-.ch6 .ch6-ext[data-ext="done"] .t{color:color-mix(in srgb,var(--green) 70%,var(--body))}
-.ch6 a.ch6-ext[data-ext="done"]:hover{background:rgba(85,217,140,.12)}
-.ch6 .ch6-ext[data-ext="after"]{background:transparent;border-top-color:var(--line2);color:var(--dim)}
-.ch6 .ch6-ext[data-ext="after"] .pl{border-color:var(--line2);color:var(--dim)}
-.ch6 .ch6-ext[data-ext="after"] .t{color:var(--dim)}
+.ch6 .ch6-ext .t{flex-basis:100%;padding-left:22px;color:var(--xk);font-weight:600;letter-spacing:.04em;text-transform:none;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch6 .ch6-ext[data-ext="done"] .pl{background:var(--xk);color:var(--acc)}
+.ch6 .ch6-ext[data-ext="after"]{border-top:1px dashed color-mix(in srgb,var(--acc) 75%,transparent);background:color-mix(in srgb,var(--acc) 26%,var(--bg1));color:var(--ink)}
+.ch6 .ch6-ext[data-ext="after"] .pl{border-color:color-mix(in srgb,var(--acc) 70%,var(--ink));color:var(--ink)}
+.ch6 .ch6-ext[data-ext="after"] .t{color:var(--acc2)}
 .ch6 .ch6-next-ext{display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 13px;border-radius:9px;border:1px dashed rgba(232,163,61,.55);background:rgba(232,163,61,.06)}
 .ch6 .ch6-next-ext .k{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f3c27a}
 .ch6 .ch6-next-ext .d{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--body)}
