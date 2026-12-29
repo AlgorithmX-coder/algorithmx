@@ -98,6 +98,16 @@ export function isExtSnapFor(ext: ExplorersExtension) {
   };
 }
 
+/** Where the player opens. A saved place carries on. An extension this
+ *  learner already finished opens on its summary, "What you proved", with a
+ *  way to play it again (UAT 2026-12-28: it used to reopen on the briefing,
+ *  with no way back to the summary). Finished comes from the account, so it
+ *  holds for every account that finished before this change too. */
+export function openingStep(resume: ExtSnap | null, finished: boolean): ExtStep | "brief" | "done" {
+  if (resume) return resume.step;
+  return finished ? "done" : "brief";
+}
+
 /** What the "Welcome back" screen says the learner was on. */
 export function snapLabel(ext: ExplorersExtension, s: ExtSnap): string {
   const name = (k: "inbox" | "forensics" | "response") => ext.stages.find((x) => x.kind === k)?.title.toLowerCase() ?? k;
