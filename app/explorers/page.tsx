@@ -638,7 +638,7 @@ export default function ExplorersPage() {
         again="Start this extension again"
         isValid={isExtSnapFor(ext)}
       >
-        {(mode, save) => (
+        {(mode, save, chose) => (
           <ExtensionRuntime
             key={extensionUnit(ext.caseNo)}
             ext={ext}
@@ -649,6 +649,9 @@ export default function ExplorersPage() {
             onNextCase={next ? () => { refreshStatus(); openCase(next); } : undefined}
             nextCaseLabel={next ? `${caseLabel(ext.caseNo + 1)} · ${next.title}` : undefined}
             onFinished={(n) => setExtDone((s) => new Set(s).add(n))}
+            // Reopened after finishing, it opens on "What you proved" (UAT
+            // 2026-12-28), unless the learner just chose to start it again.
+            finished={extDone.has(ext.caseNo) && !chose}
           />
         )}
       </CaseResumeGate>

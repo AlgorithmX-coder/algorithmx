@@ -76,7 +76,9 @@ export default function CaseResumeGate<S>({
   dropLegacy?: () => void;
   /** The start-again button ("Start this extension again" for an extension). */
   again?: string;
-  children: (mode: GateMode, save: CaseSave<S>) => ReactNode;
+  /** `chose` is true when the learner was asked and picked carry on or start
+   *  again, false when there was nothing to ask about. */
+  children: (mode: GateMode, save: CaseSave<S>, chose: boolean) => ReactNode;
 }) {
   const rp = useResumePoint<S>("explorers", caseId, { enabled: !disabled, legacy, dropLegacy });
   const [choice, setChoice] = useState<GateMode | null>(null);
@@ -104,9 +106,9 @@ export default function CaseResumeGate<S>({
   );
   const dev = useMemo(() => noSave<S>(), []);
 
-  if (disabled) return <>{children("fresh", dev)}</>;
-  if (choice) return <>{children(choice, caseSave)}</>;
-  if (rp.status === "ready" && !point) return <>{children("fresh", caseSave)}</>;
+  if (disabled) return <>{children("fresh", dev, false)}</>;
+  if (choice) return <>{children(choice, caseSave, true)}</>;
+  if (rp.status === "ready" && !point) return <>{children("fresh", caseSave, false)}</>;
 
   const loading = rp.status !== "ready";
   const carryOn = () => {

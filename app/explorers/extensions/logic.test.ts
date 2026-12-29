@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXPLORERS_EXTENSIONS } from "./index";
-import { fileMessage, freshSnap, hasTwoPartEnding, inboxStage, isExtSnapFor, ownerOf, snapLabel, splitOwner } from "./logic";
+import { fileMessage, freshSnap, hasTwoPartEnding, inboxStage, isExtSnapFor, openingStep, ownerOf, snapLabel, splitOwner } from "./logic";
 
 const ext = EXPLORERS_EXTENSIONS[1];
 const valid = isExtSnapFor(ext);
@@ -80,5 +80,19 @@ describe("the save", () => {
     expect(snapLabel(ext, { ...s, step: "s2", forensics: { ...s.forensics, idx: 2 } })).toBe("Stage 2, address forensics (address 3 of 6)");
     expect(snapLabel(ext, { ...s, step: "s3" })).toBe("Stage 3, the response (step 1 of 5)");
     expect(snapLabel(ext, { ...s, step: "reflect", reflect: { ...s.reflect, idx: 4 } })).toBe("The agent debrief (question 5 of 5)");
+  });
+});
+
+describe("where the player opens (UAT 2026-12-28)", () => {
+  it("opens a finished extension on its summary, for any account with the finish on record", () => {
+    expect(openingStep(null, true)).toBe("done");
+  });
+  it("opens an unfinished one on the briefing", () => {
+    expect(openingStep(null, false)).toBe("brief");
+  });
+  it("carries on a saved place first, finished or not", () => {
+    const s = { ...freshSnap(ext), step: "s2" as const };
+    expect(openingStep(s, true)).toBe("s2");
+    expect(openingStep(s, false)).toBe("s2");
   });
 });

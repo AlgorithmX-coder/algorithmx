@@ -32,7 +32,7 @@ import type { MissionManifest } from "../engine/types";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { finishExplorersExtension, type FinishExplorersExtensionResult } from "@/app/lib/explorersExtension.actions";
 import { caseLabel, extensionFullTitle } from "./index";
-import { fileMessage, forensicsStage, freshSnap, inOrder, inboxStage, isUrgent, responseStage, snapLabel, splitOwner, type ExtSnap, type ExtStep, type Quadrant } from "./logic";
+import { fileMessage, forensicsStage, freshSnap, inOrder, inboxStage, isUrgent, openingStep, responseStage, snapLabel, splitOwner, type ExtSnap, type ExtStep, type Quadrant } from "./logic";
 import type { ExplorersExtension, InboxMessage } from "./types";
 import "./extension.css";
 
@@ -67,6 +67,7 @@ export default function ExtensionRuntime({
   onNextCase,
   nextCaseLabel,
   onFinished,
+  finished,
 }: {
   ext: ExplorersExtension;
   /** The case this extension belongs to: its accent, backdrop and villain. */
@@ -79,6 +80,8 @@ export default function ExtensionRuntime({
   nextCaseLabel?: string;
   /** Called once the finish is recorded on the account. */
   onFinished?: (caseNo: number) => void;
+  /** This learner has finished this extension before: open on the summary. */
+  finished?: boolean;
 }) {
   const fast = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("fast") === "1";
   const reduced = useReducedMotion() || fast;
@@ -86,8 +89,10 @@ export default function ExtensionRuntime({
   const accent = theme.accent;
 
   const [snap, setSnap] = useState<ExtSnap>(() => (mode === "resume" && save.resume ? save.resume : freshSnap(ext)));
-  const [phase, setPhase] = useState<Phase>(() => (mode === "resume" && save.resume ? save.resume.step : "brief"));
+  const [phase, setPhase] = useState<Phase>(() => openingStep(mode === "resume" ? save.resume : null, !!finished));
   const [filing, setFiling] = useState<Filing | null>(null);
+  /** Opened on the summary of an earlier finish (nothing to save this time). */
+  const [reopened, setReopened] = useState(() => phase === "done");
 
   /** Move on and save, from the click itself. */
   const commit = (next: ExtSnap) => {
@@ -114,6 +119,15 @@ export default function ExtensionRuntime({
       return;
     }
     setFiling("failed");
+  }
+  /** From the summary: the whole extension again, from the briefing. */
+  function playAgain() {
+    stopWren();
+    setReopened(false);
+    setFiling(null);
+    setSnap(freshSnap(ext));
+    setPhase("brief");
+    window.scrollTo({ top: 0 });
   }
   async function retryFinish() {
     setFiling("saving");
@@ -258,7 +272,9 @@ export default function ExtensionRuntime({
                 ext={ext}
                 speaking={speaking && voiceOn}
                 filing={filing}
+                reopened={reopened}
                 onRetry={() => void retryFinish()}
+                onPlayAgain={playAgain}
                 onExit={onExit}
                 onNextCase={onNextCase}
                 nextCaseLabel={nextCaseLabel}
@@ -862,7 +878,9 @@ function DoneScreen({
   ext,
   speaking,
   filing,
+  reopened,
   onRetry,
+  onPlayAgain,
   onExit,
   onNextCase,
   nextCaseLabel,
@@ -870,7 +888,9 @@ function DoneScreen({
   ext: ExplorersExtension;
   speaking: boolean;
   filing: Filing | null;
+  reopened: boolean;
   onRetry: () => void;
+  onPlayAgain: () => void;
   onExit: () => void;
   onNextCase?: () => void;
   nextCaseLabel?: string;
@@ -899,6 +919,7 @@ function DoneScreen({
         Optional practice: your rank, XP and cases are exactly as they were.{" "}
         {filing === "saving" && <span className="xext-saving">Saving to your account…</span>}
         {filing === "saved" && <span className="xext-saved">Saved to your account.</span>}
+        {reopened && <span className="xext-saved">You finished this extension. Play it again whenever you like.</span>}
       </p>
       {filing === "failed" && (
         <Feedback tone="bad">
@@ -910,6 +931,9 @@ function DoneScreen({
       )}
       <div className="xext-row xext-row-end">
         {onNextCase && <Go label={`${(nextCaseLabel ?? "Next case").toUpperCase()} →`} onClick={onNextCase} />}
+        <button type="button" className="xext-ghost" onClick={onPlayAgain}>
+          PLAY IT AGAIN
+        </button>
         <button type="button" className="xext-ghost" onClick={onExit}>
           ← BACK TO THE CASE BOARD
         </button>
