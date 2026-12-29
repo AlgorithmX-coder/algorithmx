@@ -60,6 +60,9 @@ import StringsAttached from "@/app/components/exercises/StringsAttached";
 import OddsJar from "@/app/components/exercises/OddsJar";
 import TruePriceLever from "@/app/components/exercises/signatures/TruePriceLever";
 import PauseDecide from "@/app/components/exercises/PauseDecide";
+import UndoTest from "@/app/components/exercises/UndoTest";
+import AskRing from "@/app/components/exercises/AskRing";
+import BelieveOMeter from "@/app/components/exercises/BelieveOMeter";
 import QuickCheck from "@/app/components/exercises/QuickCheck";
 import { WorldBackdrop } from "@/app/components/game/missionWorldStyles";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
@@ -652,6 +655,90 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
           speakScenarios={screen.speakScenarios}
           completeTitle={screen.completeTitle}
           completeLine={screen.completeLine}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "undoTest") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0d05 0%, #2e1808 100%)">
+        <UndoTest
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          shareLabel={screen.shareLabel}
+          deleteLabel={screen.deleteLabel}
+          goneChip={screen.goneChip}
+          theirCopyChip={screen.theirCopyChip}
+          youLabel={screen.youLabel}
+          trueToast={screen.trueToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "askRing") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0d05 0%, #2e1808 100%)">
+        <AskRing
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          postLabel={screen.postLabel}
+          keepOffLabel={screen.keepOffLabel}
+          leaveOutLabel={screen.leaveOutLabel}
+          dontPostLabel={screen.dontPostLabel}
+          yesChip={screen.yesChip}
+          noChip={screen.noChip}
+          leftOutChip={screen.leftOutChip}
+          postToast={screen.postToast}
+          keptToast={screen.keptToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "believeOMeter") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1c0418 0%, #33082b 100%)">
+        <BelieveOMeter
+          skin={screen.skin}
+          offers={screen.offers}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          stopLabels={screen.stopLabels}
+          lockLabel={screen.lockLabel}
+          itemLabel={screen.itemLabel}
+          fromLabel={screen.fromLabel}
+          doneLabel={screen.doneLabel}
+          dialNote={screen.dialNote}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
           completeNarration={screen.completeNarration}
           onComplete={onDone}
         />

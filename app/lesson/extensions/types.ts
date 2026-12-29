@@ -53,6 +53,10 @@ export const CHALLENGE_ENGINES = [
   "oddsJar",
   "truePriceLever",
   "chooseYourPath",
+  // Week 8: photos and videos
+  "undoTest",
+  "askRing",
+  "believeOMeter",
 ] as const;
 export type ChallengeEngine = (typeof CHALLENGE_ENGINES)[number];
 
