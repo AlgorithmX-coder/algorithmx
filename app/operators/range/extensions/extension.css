@@ -408,6 +408,9 @@
   .oxt-counter .oxt-btn, .oxt-cleared .oxt-btn { margin-left: 0; width: 100%; justify-content: center; }
   .oxt-card .tb em { display: none; }
   .oxt-doctabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A long host name in a tab title breaks inside the tab, not past its border. */
+  .oxt-doctabs button { min-width: 0; }
+  .oxt-doctabs .tt { overflow-wrap: anywhere; }
   .oxt-ans .oxt-btn, .oxt-req .oxt-btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {

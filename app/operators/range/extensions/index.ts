@@ -22,6 +22,11 @@ import { EXT12 } from "./ext12";
 import { EXT13 } from "./ext13";
 import { EXT14 } from "./ext14";
 import { EXT15 } from "./ext15";
+import { EXT16 } from "./ext16";
+import { EXT17 } from "./ext17";
+import { EXT18 } from "./ext18";
+import { EXT19 } from "./ext19";
+import { EXT20 } from "./ext20";
 
 export const EXTENSIONS: Record<number, ExtensionDef> = {
   1: EXT01,
@@ -39,6 +44,11 @@ export const EXTENSIONS: Record<number, ExtensionDef> = {
   13: EXT13,
   14: EXT14,
   15: EXT15,
+  16: EXT16,
+  17: EXT17,
+  18: EXT18,
+  19: EXT19,
+  20: EXT20,
 };
 
 export function extensionFor(moduleNo: number): ExtensionDef | null {
