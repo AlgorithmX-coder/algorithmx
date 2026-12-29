@@ -55,7 +55,7 @@ const module05Extension: ExtensionManifest = {
       { lead: "The building", text: "is Fernhill's own, on Millbrook Retail Park. The retail park's night security patrol answers every alarm, and nobody has told it about the test." },
       { lead: "The tills", text: "run on Ledgerline's cloud system. Ledgerline, the till supplier, owns and runs it; Fernhill pays to use it." },
       { lead: "The office Wi-Fi", text: "is Fernhill's own. On a visit, the tester noticed its password is the garden centre's name." },
-      { lead: "The courier", text: "Greenway Couriers delivers the online orders. On Thursday Priya, who runs the online shop, viewed the page source of the tracking page for one Fernhill order and saw other customers' details in it. She took one screenshot. Greenway's website has a security.txt file naming a security contact." },
+      { lead: "The courier", text: ": Greenway Couriers delivers the online orders. On Thursday Priya, who runs the online shop, viewed the page source of the tracking page for one Fernhill order and saw other customers' details in it. She took one screenshot. Greenway's website has a security.txt file naming a security contact." },
     ],
   },
   tasks: [
