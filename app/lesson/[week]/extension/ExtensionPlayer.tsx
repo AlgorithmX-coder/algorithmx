@@ -628,6 +628,7 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
           fakeStamp={screen.fakeStamp}
           completeTitle={screen.completeTitle}
           completeLine={screen.completeLine}
+          printedLine={screen.printedLine}
           narration={screen.narration}
           coachLines={screen.coachLines}
           threat={screen.threat}

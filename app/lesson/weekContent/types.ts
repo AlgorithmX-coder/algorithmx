@@ -1117,6 +1117,8 @@ export type ScreenDef = (
       fakeStamp?: string;
       completeTitle?: string;
       completeLine?: string;
+      /** The first finish stat line. Default: "<n> true prices printed". */
+      printedLine?: string;
       hints?: { tier1: string; tier2: string };
     }
   | {
