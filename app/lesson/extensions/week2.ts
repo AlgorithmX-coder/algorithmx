@@ -168,7 +168,7 @@ export const WEEK_2_EXTENSION: HeroesExtension = {
             icon: "🐧",
             isPrivate: false,
             explanation: "What you think is funny is safe to share. It leads nobody to you.",
-            why: "Penguin thoughts are safe! Nothing private in there.",
+            why: "Funny animals are safe to talk about! Nothing private in there.",
           },
           {
             id: "w2x-mobile",
