@@ -380,7 +380,8 @@ export function classifyLine(task: ClassifyTask, res: ClassifyResult, ans: Class
   for (const fid of r.wrong) {
     const f = task.fields.find((x) => x.id === fid);
     const note = classifyNote(task, itemId, fid, ans[itemId]?.[fid] ?? "");
-    parts.push(labelled && f ? { label: f.label, text: note } : { text: note });
+    /* A label asked as a question ("Run it like that?") leads its reason without the question mark. */
+    parts.push(labelled && f ? { label: f.label.replace(/\?$/, ""), text: note } : { text: note });
   }
   return { mark: r.wrong.length ? "off" : "blank", text: parts.map((x) => (x.label ? `${x.label}: ${x.text}` : x.text)).join(" "), why: "", parts };
 }
