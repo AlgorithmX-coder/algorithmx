@@ -144,7 +144,7 @@ export const EXT14: ExtensionDef = {
           file: "Freya's test notes · trips.kilnworth.range",
           window: "Test of 1 March",
           rules: ["Critical", "High", "Medium", "Low"],
-          terms: { rule: "severity band", ruleLabel: "severity:", slips: "findings", source: "the notes" },
+          terms: { rule: "severity band", ruleLabel: "severity:", slips: "findings", source: "Freya's record" },
           lines: NOTES,
           hints: [
             "For each note ask: who can do it (anyone, or only someone signed in?), from where, and what do they get? Notes about defences working as they should are not findings.",
