@@ -272,6 +272,8 @@ export interface VerdictStage {
   minutes: number;
   instruction: string;
   voice: string;
+  /** Earlier evidence the calls depend on, shown again above them. */
+  context?: { title: string; lines: string[] };
   /** What an item is called in the count ("duel", "account"). */
   noun: string;
   /** Question 1, the same for every item ("Which key makes the rig work longer?"). */
