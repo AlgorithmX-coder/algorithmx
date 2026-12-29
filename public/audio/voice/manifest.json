@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:25:29.429Z",
+  "generatedAt": "2026-12-29T21:27:00.865Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -85334,20 +85334,6 @@
       "file": "/audio/voice/26ba0080984de40c.mp3"
     },
     {
-      "key": "8d1d9689742c1f7b",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Cyber Hero, Week 20 is done! That was the very last week. [warmly] There is no Week 21, so now you get to choose. You can head back to your map. Or you can power up what you learnt, in one more bonus round with the Raccoon. Tap the one you want.",
-      "lines": [
-        "Cyber Hero, Week 20 is done! That was the very last week.",
-        "[warmly] There is no Week 21, so now you get to choose.",
-        "You can head back to your map.",
-        "Or you can power up what you learnt, in one more bonus round with the Raccoon.",
-        "Tap the one you want."
-      ],
-      "file": "/audio/voice/8d1d9689742c1f7b.mp3"
-    },
-    {
       "key": "7168155a65aed3fc",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -86843,6 +86829,20 @@
         "Looks are not the reason. Think about whose face it is."
       ],
       "file": "/audio/voice/57e94d47ccf72bf8.mp3"
+    },
+    {
+      "key": "7386db375fcb83f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 20 is done! You have finished every single week. [warmly] Now you get to choose. You can head back to your map. Or you can power up what you learnt, in one more bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 20 is done! You have finished every single week.",
+        "[warmly] Now you get to choose.",
+        "You can head back to your map.",
+        "Or you can power up what you learnt, in one more bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/7386db375fcb83f3.mp3"
     }
   ]
 }
