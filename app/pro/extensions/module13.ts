@@ -60,7 +60,7 @@ const module13Extension: ExtensionManifest = {
       { lead: "The desk", text: ": you, the Tier 1 analyst on the morning shift, 06:30 to 14:30. Ravi is the Tier 2 analyst. Morgan does the Tier 3 work: hunting, serious incidents and building detections. Jo runs the desk." },
       { lead: "The escalation path", text: ": Tier 1 to Ravi; Ravi to Morgan and Jo; Jo tells the managing director about a confirmed incident." },
       { lead: "The tools", text: ": a SIEM gathers the logs from staff sign-ins, email, the firewall, the web shop and the servers. EDR runs on every laptop and server, and can isolate one." },
-      { lead: "Last year", text: ", before the desk existed, an attacker was inside the buyer's email from March to November. Nobody was watching, and a supplier's phone call found it." },
+      { lead: "Last year,", text: "before the desk existed, an attacker was inside the buyer's email from March to November. Nobody was watching, and a supplier's phone call found it." },
     ],
   },
   tasks: [
@@ -370,7 +370,7 @@ const module13Extension: ExtensionManifest = {
         question: "Using the order above: the EDR shows the command window downloaded a file from one outside address, and the SIEM shows no other Pellbrook device has contacted it. You judge it real. What do you do with it?",
         noun: "next step",
         cue: "pick what you do with it",
-        wrongLine: "is not the next step for a real alert",
+        wrongLine: "is not what a real alert needs",
         answer: "escalate",
         options: [
           { id: "close", label: "Close it: only one laptop is involved, so it is minor", reason: "One laptop that downloaded a file from an outside address is real, whatever the count. Closing it leaves it in place." },
