@@ -61,6 +61,9 @@ export const CHALLENGE_ENGINES = [
   "nightFall",
   "setTheDial",
   "powerPanel",
+  // Week 14: smart devices
+  "lensCheck",
+  "settingsSwitch",
 ] as const;
 export type ChallengeEngine = (typeof CHALLENGE_ENGINES)[number];
 
