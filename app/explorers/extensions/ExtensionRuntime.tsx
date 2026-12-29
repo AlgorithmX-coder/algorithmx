@@ -444,7 +444,9 @@ function Feedback({ tone, children, reveal }: { tone: "ok" | "bad" | "info"; chi
 /** An address with a line-break chance after each dot, slash, @ and hyphen,
  *  so a long one wraps between its chunks on a phone, never mid-word. */
 function Addr({ text }: { text: string }) {
-  const parts = text.split(/(?<=[./@-])/);
+  // A break may follow a dot, slash, hyphen or a mid-address @, never the
+  // @ that starts a handle (it left "@" alone at a line end on a phone).
+  const parts = text.split(/(?<=[./-]|.@)/);
   return (
     <>
       {parts.map((p, i) => (
