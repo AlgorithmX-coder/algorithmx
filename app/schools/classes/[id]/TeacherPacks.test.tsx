@@ -15,14 +15,19 @@ describe("class page: teacher packs and extensions", () => {
     const heroes = renderToStaticMarkup(<TeacherPackPanel courseSlug="cyber-heroes" />);
     expect(heroes).toContain("Teacher pack");
     expect(heroes).toContain("Week 1: Passwords, The Secret Code");
-    expect(heroes).toContain("A 1-hour lesson plan, with a club extension for 2-hour sessions.");
+    expect(heroes).toContain("A 1-hour lesson plan, plus a resource pack of worksheets and a group game for extra time.");
     expect(heroes).toContain('href="/schools/packs/heroes/1"');
     expect(heroes).toContain("Open the pack");
+    // Week 1 also has a resource pack, so it gets a second way in.
+    expect(heroes).toContain('href="/schools/packs/heroes/1?doc=resources"');
+    expect(heroes).toContain("Resource pack");
     expect(heroes).not.toMatch(/coming soon/i);
 
     const explorers = renderToStaticMarkup(<TeacherPackPanel courseSlug="cyberexplorers" />);
     expect(explorers).toContain("Case 001: Phishing");
     expect(explorers).toContain('href="/schools/packs/explorers/1"');
+    // Case 001 has no resource pack yet, so no button promises one.
+    expect(explorers).not.toContain("?doc=resources");
   });
 
   it("shows no pack panel for Cyber Ops or Cyber Pro", () => {

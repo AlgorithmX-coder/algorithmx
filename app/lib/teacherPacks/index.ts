@@ -2,14 +2,19 @@
  * Cyber Explorers case, served to signed-in staff of a school that runs the
  * course (see app/lib/teacherPackAccess.ts).
  *
+ * A pack is one or two documents. The teacher pack runs the lesson; a pack
+ * may also carry a resource pack (worksheet, group game, answers), the
+ * printed extra work for schools and educational organisations. Both are
+ * served from the same page behind the same check.
+ *
  * Pure data and no HTML, so the class page can list the packs without
- * pulling a megabyte of pack into its bundle. Each pack's document is loaded
- * only when it is asked for.
+ * pulling a megabyte of pack into its bundle. Each document is loaded only
+ * when it is asked for.
  *
  * To add a pack: write its finished HTML, run
- *   node scripts/teacher-pack-module.mjs <pack.html> <heroes|explorers> <n>
+ *   node scripts/teacher-pack-module.mjs <pack.html> <heroes|explorers> <n> [resources]
  * and add one line to PACKS below. The class page panel, the pack page and
- * the printable document all follow this list. */
+ * the printable documents all follow this list. */
 
 /** The two teacher-led courses, as they appear in a pack address. */
 export const PACK_COURSES = ["heroes", "explorers"] as const;
@@ -21,7 +26,16 @@ export const PACK_COURSE_SLUG: Record<PackCourse, string> = {
   explorers: "cyberexplorers",
 };
 
-export interface TeacherPack {
+/** Which of a pack's documents: the lesson plan, or the printed extra work. */
+export type PackDoc = "teacher" | "resources";
+
+export interface PackDocument {
+  /** A4 pages when printed. */
+  pages: number;
+  load: () => Promise<string>;
+}
+
+export interface TeacherPack extends PackDocument {
   course: PackCourse;
   /** The week (Cyber Heroes) or case (Cyber Explorers) it teaches. */
   n: number;
@@ -29,15 +43,19 @@ export interface TeacherPack {
   title: string;
   /** One line, under the title. */
   summary: string;
-  /** A4 pages when printed. */
-  pages: number;
-  load: () => Promise<string>;
+  /** The resource pack, when the lesson has one. */
+  resources?: PackDocument;
 }
 
 const SUMMARY = "A 1-hour lesson plan, with a club extension for 2-hour sessions.";
+const SUMMARY_WITH_RESOURCES = "A 1-hour lesson plan, plus a resource pack of worksheets and a group game for extra time.";
 
 export const PACKS: readonly TeacherPack[] = [
-  { course: "heroes", n: 1, title: "Week 1: Passwords, The Secret Code", summary: SUMMARY, pages: 10, load: () => import("./content/heroes-01").then((m) => m.default) },
+  {
+    course: "heroes", n: 1, title: "Week 1: Passwords, The Secret Code", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-01").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-01-resources").then((m) => m.default) },
+  },
   { course: "explorers", n: 1, title: "Case 001: Phishing", summary: SUMMARY, pages: 11, load: () => import("./content/explorers-01").then((m) => m.default) },
 ];
 
@@ -71,7 +89,17 @@ export function packHref(p: Pick<TeacherPack, "course" | "n">): string {
   return `/schools/packs/${p.course}/${p.n}`;
 }
 
-/** The pack on its own, as printed. */
-export function packDocumentHref(p: Pick<TeacherPack, "course" | "n">): string {
-  return `${packHref(p)}/document`;
+/** The document behind an address's ?doc= value: the teacher pack unless it says resources. */
+export function packDocFrom(v: unknown): PackDoc {
+  return v === "resources" ? "resources" : "teacher";
+}
+
+/** One of a pack's documents, or null when the pack has no resource pack. */
+export function packDocument(p: TeacherPack, doc: PackDoc): PackDocument | null {
+  return doc === "resources" ? (p.resources ?? null) : p;
+}
+
+/** A pack's document on its own, as printed. */
+export function packDocumentHref(p: Pick<TeacherPack, "course" | "n">, doc: PackDoc = "teacher"): string {
+  return `${packHref(p)}/document${doc === "resources" ? "?doc=resources" : ""}`;
 }

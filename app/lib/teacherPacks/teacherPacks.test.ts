@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PACKS, findPack, packCourseFor, packDocumentHref, packHref, packsFor } from "./index";
+import { PACKS, findPack, packCourseFor, packDocFrom, packDocument, packDocumentHref, packHref, packsFor } from "./index";
 
 describe("teacher pack registry", () => {
   it("finds a pack only by its course and a plain number", () => {
@@ -25,14 +25,30 @@ describe("teacher pack registry", () => {
     }
     expect(packHref({ course: "heroes", n: 1 })).toBe("/schools/packs/heroes/1");
     expect(packDocumentHref({ course: "explorers", n: 1 })).toBe("/schools/packs/explorers/1/document");
+    expect(packDocumentHref({ course: "heroes", n: 1 }, "resources")).toBe("/schools/packs/heroes/1/document?doc=resources");
   });
 
-  it.each(PACKS.map((p) => [`${p.course} ${p.n}`, p] as const))("%s is a whole, script-free document with the pages it says", async (_name, p) => {
-    const html = await p.load();
+  it("reads ?doc= as the teacher pack unless it says resources", () => {
+    expect(packDocFrom("resources")).toBe("resources");
+    for (const v of [undefined, null, "", "teacher", "Resources", "anything", ["resources"]]) expect(packDocFrom(v)).toBe("teacher");
+    const heroes = findPack("heroes", "1")!;
+    expect(packDocument(heroes, "teacher")).toBe(heroes);
+    expect(packDocument(heroes, "resources")).toBe(heroes.resources);
+    expect(packDocument(findPack("explorers", "1")!, "resources")).toBeNull();
+  });
+
+  const DOCS = PACKS.flatMap((p) => [
+    [`${p.course} ${p.n} teacher pack`, p, p] as const,
+    ...(p.resources ? [[`${p.course} ${p.n} resource pack`, p, p.resources] as const] : []),
+  ]);
+
+  it.each(DOCS)("%s is a whole, script-free document with the pages it says", async (_name, p, doc) => {
+    const html = await doc.load();
     expect(html.trimStart().slice(0, 15).toUpperCase()).toBe("<!DOCTYPE HTML>");
     expect(html).not.toMatch(/<script\b/i);
     expect(html).not.toContain(String.fromCharCode(0x2014));
-    expect(html.match(/class="page[\s"]/g)?.length).toBe(p.pages);
-    expect(p.summary).toBe("A 1-hour lesson plan, with a club extension for 2-hour sessions.");
+    expect(html.match(/class="page[\s"]/g)?.length).toBe(doc.pages);
+    expect(p.summary.length).toBeGreaterThan(0);
+    expect(p.summary).not.toContain(String.fromCharCode(0x2014));
   });
 });
