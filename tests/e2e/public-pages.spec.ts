@@ -155,20 +155,33 @@ test.describe("Critical UI invariants", () => {
   });
 });
 
-/* Firms buy one product. The buy page names it, shows the one seat price,
- * and no longer offers a course chooser. Old links that still
- * carry ?course= land on the same page. */
-test.describe("Cyber Secured buy page", () => {
-  test("sells Cyber Secured, at £69 a seat however many are bought", async ({ page }) => {
+/* Companies and learning groups enquire first and are invoiced (owner,
+ * 2026-12-28; ORG_CARD_CHECKOUT_OPEN is false). The old card pages,
+ * including old links that still carry ?course=, land on the enquiry
+ * forms, and /corporate offers no way to pay by card. */
+test.describe("No card checkout for organisations", () => {
+  test("/corporate/buy lands on the companies enquiry form", async ({ page }) => {
     const res = await page.goto("/corporate/buy?course=both&seats=49");
     expect(res?.status()).toBeLessThan(500);
+    const url = new URL(page.url());
+    expect(url.pathname).toBe("/corporate");
+    expect(url.hash).toBe("#enquiry");
+  });
+
+  test("/organisations/buy lands on the schools enquiry form", async ({ page }) => {
+    await page.goto("/organisations/buy");
+    const url = new URL(page.url());
+    expect(url.pathname).toBe("/schools");
+    expect(url.hash).toBe("#enquiry");
+  });
+
+  test("/corporate shows the £69 seat but no card buy link", async ({ page }) => {
+    await page.goto("/corporate");
     const text = await page.locator("body").innerText();
-    expect(text).toContain("Cyber Secured for your company");
+    expect(text).toContain("£69");
     expect(text).not.toMatch(/your firm/i);
-    expect(text).toMatch(/Every seat, 10 to 249 seats\s*£69/);
     expect(text).not.toMatch(/£99|£85|Team rate/);
-    expect(text).not.toMatch(/Both courses|Buy both/);
-    expect(text).not.toContain("—");
+    expect(await page.locator('a[href*="/corporate/buy"], a[href*="/organisations/buy"]').count()).toBe(0);
   });
 });
 
