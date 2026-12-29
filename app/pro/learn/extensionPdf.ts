@@ -64,7 +64,11 @@ function drawTable(doc: JsPdf, t: OnePager["tables"][number], top: number): numb
   y += 5;
   doc.setFontSize(9.5);
   for (const r of t.rows) {
-    const cells = r.map((c, i) => doc.splitTextToSize(pdfSafe(c || "-"), ws[i]) as string[]);
+    // Measure each cell in the weight it is drawn in: the bold first column is wider.
+    const cells = r.map((c, i) => {
+      doc.setFont("helvetica", i === 0 ? "bold" : "normal");
+      return doc.splitTextToSize(pdfSafe(c || "-"), ws[i]) as string[];
+    });
     cells.forEach((lines, i) => {
       doc.setFont("helvetica", i === 0 ? "bold" : "normal");
       doc.setTextColor(...INK);
