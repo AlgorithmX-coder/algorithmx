@@ -8,9 +8,11 @@
 
 import type { ExtensionDef } from "./types";
 import { EXT01 } from "./ext01";
+import { EXT02 } from "./ext02";
 
 export const EXTENSIONS: Record<number, ExtensionDef> = {
   1: EXT01,
+  2: EXT02,
 };
 
 export function extensionFor(moduleNo: number): ExtensionDef | null {
