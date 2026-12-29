@@ -27,6 +27,6 @@ describe("name tag piece wrapping", () => {
         ["Puddle Hill School", "office@puddlehill", ".org"],
         ["Puddle Hill School", "office@puddle-hill", ".win"],
       ]),
-    ).toEqual([6, 11, 4]);
+    ).toEqual([8.5, 13.5, 6.5]);
   });
 });

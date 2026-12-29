@@ -20,10 +20,15 @@ export function longestRun(text: string): number {
   return Math.max(0, ...tagPieceWords(text).flat().map((r) => r.length));
 }
 
+/** A piece box's padding and border, in characters of the tag font. */
+export const PIECE_PAD_CHARS = 2.5;
+
 /** Column weights for a tag's pieces on a narrow screen: each column gets room
- *  in proportion to the longest run any row shows in it, so an address keeps
- *  its runs whole instead of being squeezed into an equal third. */
+ *  in proportion to what its longest run needs (the run plus the box's
+ *  padding), so an address keeps its runs whole instead of being squeezed
+ *  into an equal third, and when a tag is too long for the row every piece
+ *  shrinks by about the same amount instead of one shrinking alone. */
 export function tagColumnWeights(rows: string[][]): number[] {
   const cols = Math.max(0, ...rows.map((r) => r.length));
-  return Array.from({ length: cols }, (_, i) => Math.max(4, ...rows.map((r) => longestRun(r[i] ?? ""))));
+  return Array.from({ length: cols }, (_, i) => Math.max(4, ...rows.map((r) => longestRun(r[i] ?? ""))) + PIECE_PAD_CHARS);
 }
