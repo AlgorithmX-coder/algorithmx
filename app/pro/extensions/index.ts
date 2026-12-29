@@ -2,6 +2,7 @@ import type { ExtensionManifest } from "./types";
 import module01 from "./module01";
 import module02 from "./module02";
 import module03 from "./module03";
+import module04 from "./module04";
 
 /* Every Cyber Pro module Extension, by module number. Adding the next one is
  * one data file (module02.ts ...) and one line here: the course home strip,
@@ -12,7 +13,7 @@ import module03 from "./module03";
  * Pure data (no React, no Prisma), so the client player, the server route
  * and the school progress view can all import it. */
 
-const ALL: readonly ExtensionManifest[] = [module01, module02, module03];
+const ALL: readonly ExtensionManifest[] = [module01, module02, module03, module04];
 
 export const EXTENSIONS: ReadonlyMap<number, ExtensionManifest> = new Map(ALL.map((e) => [e.module, e]));
 
