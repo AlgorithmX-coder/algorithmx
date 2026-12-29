@@ -468,7 +468,7 @@ export const WEEK_12_EXTENSION: HeroesExtension = {
       choices: [
         { text: "They delete every single post", isCorrect: false, why: "A trail check keeps the golden prints. Think about the prints you cannot reach." },
         { text: "Some prints you cannot reach", isCorrect: true, why: "Some pointy prints are on somebody else's page. A grown-up can help with those, calmly." },
-        { text: "Grown-ups like reading old posts", isCorrect: false, why: "It is not for fun. Think about the prints you cannot reach on your own." },
+        { text: "Old posts are fun to read", isCorrect: false, why: "It is not for fun. Think about the prints you cannot reach on your own." },
         { text: "Trail checks are only for grown-ups", isCorrect: false, why: "Your trail is yours to check too. Think about the prints you cannot reach." },
       ],
     },
