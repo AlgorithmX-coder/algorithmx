@@ -210,7 +210,7 @@ export const EXT12: ExtensionDef = {
           file: "Rhys's response notes · kept as the morning went",
           window: "Sat 06:45 to 07:15",
           rules: ["Destroys evidence", "Outside Harriet's rules", "Recovers too soon"],
-          terms: { rule: "slip", ruleLabel: "what went wrong:", slips: "slips", source: "the notes" },
+          terms: { rule: "slip", ruleLabel: "what went wrong:", slips: "slips", source: "Rhys's record" },
           lines: RESPONSE_LOG,
           hints: [
             "Hold each line against Harriet's email (keep every log, delete nothing without asking, leave RegattaHub alone) and against the order of a response: contain, then eradicate, then recover.",
