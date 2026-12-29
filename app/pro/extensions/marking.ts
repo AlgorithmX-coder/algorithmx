@@ -282,13 +282,14 @@ export function notYetLine(task: ExtensionTask, ans: unknown): string {
   if (task.kind === "chain") {
     const res = markChain(task, a as ChainAnswer);
     const pick = (a as ChainAnswer).pick;
+    const w = chainWords(task);
     if (!pick) {
       return res.orderOk
-        ? "The order is right. The only thing missing is the control: pick the one that breaks the chain, then check again."
-        : "The steps marked red are in the wrong place, and no control is picked yet. Fix the order, pick a control, then check again.";
+        ? `The order is right. The only thing missing is the ${w.noun}: ${w.cue}, then check again.`
+        : `The steps marked red are in the wrong place, and no ${w.noun} is picked yet. Fix the order, pick ${w.aNoun}, then check again.`;
     }
-    if (res.orderOk && !res.pickOk) return "The order is right. The control you picked does not break the chain for certain: read why above, then try another.";
-    if (!res.orderOk && res.pickOk) return "The control is right. The steps marked red are in the wrong place: move them, then check again.";
+    if (res.orderOk && !res.pickOk) return `The order is right. The ${w.noun} you picked ${w.wrongLine}: read why above, then try another.`;
+    if (!res.orderOk && res.pickOk) return `The ${w.noun} is right. The steps marked red are in the wrong place: move them, then check again.`;
   }
   return NOT_YET_DEFAULT;
 }
@@ -372,6 +373,20 @@ export function markTreat(task: TreatTask, ans: TreatAnswer, top: readonly strin
 /* ---- chain ---- */
 
 export interface ChainResult { complete: boolean; ok: boolean; positions: boolean[]; orderOk: boolean; pickOk: boolean }
+
+export const CHAIN_ORDER_LABEL = "The easiest attack path \u00b7 first step at the top";
+
+/** How a chain task's lines name what is picked: Module 1's wording unless the task sets its own. */
+export function chainWords(task: ChainTask): { orderLabel: string; noun: string; aNoun: string; cue: string; wrongLine: string } {
+  const noun = task.pick.noun ?? "control";
+  return {
+    orderLabel: task.orderLabel ?? CHAIN_ORDER_LABEL,
+    noun,
+    aNoun: `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`,
+    cue: task.pick.cue ?? "pick the one that breaks the chain",
+    wrongLine: task.pick.wrongLine ?? "does not break the chain for certain",
+  };
+}
 
 export function markChain(task: ChainTask, ans: ChainAnswer): ChainResult {
   const positions = task.steps.map((s, i) => ans.order[i] === s.id);
