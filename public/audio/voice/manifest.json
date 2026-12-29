@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T02:34:20.118Z",
+  "generatedAt": "2026-12-29T07:10:37.771Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -43001,6 +43001,939 @@
       "file": "/audio/voice/ffc2aa883b0e902b.mp3"
     },
     {
+      "key": "3b101e7727608b4e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 3 is done! [warmly] Now you get to choose. You can go straight on to Week 4. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 3 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 4.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/3b101e7727608b4e.mp3"
+    },
+    {
+      "key": "9027d379d74f9e13",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon is back, with a box of brand new costumes! His new fakes use kind words, so the clues are harder to spot. So we are going to power up all five of your friend or foe powers. First, you will check some profiles for sneaky clues. Then you will catch red flags hiding inside friendly messages. And then you will use every power in one real chat. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's empty his costume box.",
+      "lines": [
+        "Cyber Hero, the Raccoon is back, with a box of brand new costumes!",
+        "His new fakes use kind words, so the clues are harder to spot.",
+        "So we are going to power up all five of your friend or foe powers.",
+        "First, you will check some profiles for sneaky clues.",
+        "Then you will catch red flags hiding inside friendly messages.",
+        "And then you will use every power in one real chat.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's empty his costume box."
+      ],
+      "file": "/audio/voice/9027d379d74f9e13.mp3"
+    },
+    {
+      "key": "0c7747d202516e00",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "These profiles look much friendlier than last time. Each one has four clues. When it joined. Who its friends are. How it talks. What it asks for. Tap a sneaky clue to stamp it, then close the case. If nothing is sneaky, stamp nothing. [warmly] Kind words can hide a sneaky clue, so read all four.",
+      "lines": [
+        "These profiles look much friendlier than last time.",
+        "Each one has four clues. When it joined. Who its friends are. How it talks. What it asks for.",
+        "Tap a sneaky clue to stamp it, then close the case. If nothing is sneaky, stamp nothing.",
+        "[warmly] Kind words can hide a sneaky clue, so read all four."
+      ],
+      "file": "/audio/voice/0c7747d202516e00.mp3"
+    },
+    {
+      "key": "9246eacba3671743",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read all four clues. Tap a sneaky one to stamp it, then tap Close the case.",
+      "lines": [
+        "Read all four clues. Tap a sneaky one to stamp it, then tap Close the case."
+      ],
+      "file": "/audio/voice/9246eacba3671743.mp3"
+    },
+    {
+      "key": "7c0cc6a2ee1f92ba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every case closed! Kind words and big friend lists did not fool you. [warmly] And the real friend still got a warm hello.",
+      "lines": [
+        "[proud] Every case closed!",
+        "Kind words and big friend lists did not fool you.",
+        "[warmly] And the real friend still got a warm hello."
+      ],
+      "file": "/audio/voice/7c0cc6a2ee1f92ba.mp3"
+    },
+    {
+      "key": "e4298c957825e152",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now the Raccoon hides his red flags inside friendly words. A message pops up, and I will read it. Tap red flag, or friendly ask. Watch out, the buttons swap sides! Secrets, photos, gifts for info, and hiding things from grown-ups. Those are the flags. [warmly] Listen for what each message really wants.",
+      "lines": [
+        "Now the Raccoon hides his red flags inside friendly words.",
+        "A message pops up, and I will read it.",
+        "Tap red flag, or friendly ask. Watch out, the buttons swap sides!",
+        "Secrets, photos, gifts for info, and hiding things from grown-ups. Those are the flags.",
+        "[warmly] Listen for what each message really wants."
+      ],
+      "file": "/audio/voice/e4298c957825e152.mp3"
+    },
+    {
+      "key": "de84e4edbe01979d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Listen to the message, then tap: red flag, or friendly ask?",
+      "lines": [
+        "Listen to the message, then tap: red flag, or friendly ask?"
+      ],
+      "file": "/audio/voice/de84e4edbe01979d.mp3"
+    },
+    {
+      "key": "57f72a0ee59f04d9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Your radar is tuned! Kind words could not hide the secrets, the selfie ask or the gem swap. [warmly] And friendly game chat stayed friendly.",
+      "lines": [
+        "[proud] Your radar is tuned!",
+        "Kind words could not hide the secrets, the selfie ask or the gem swap.",
+        "[warmly] And friendly game chat stayed friendly."
+      ],
+      "file": "/audio/voice/57f72a0ee59f04d9.mp3"
+    },
+    {
+      "key": "55d81e83d882d720",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last challenge. A chat is coming in, and it starts off really friendly. The trick comes slowly, one small ask at a time. I will read each message. When the reply buttons appear, tap the reply a hero would send. [warmly] Feel it. Stop. Tell. Ready? Here comes the chat.",
+      "lines": [
+        "Last challenge. A chat is coming in, and it starts off really friendly.",
+        "The trick comes slowly, one small ask at a time.",
+        "I will read each message. When the reply buttons appear, tap the reply a hero would send.",
+        "[warmly] Feel it. Stop. Tell. Ready? Here comes the chat."
+      ],
+      "file": "/audio/voice/55d81e83d882d720.mp3"
+    },
+    {
+      "key": "44dfee38a3a5611c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] That chat is done. A friendly chat can turn into a trick, one small ask at a time. [warmly] When you feel the uh-oh, you know the hero move.",
+      "lines": [
+        "[proud] That chat is done.",
+        "A friendly chat can turn into a trick, one small ask at a time.",
+        "[warmly] When you feel the uh-oh, you know the hero move."
+      ],
+      "file": "/audio/voice/44dfee38a3a5611c.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "f37e65a873802af1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, his costume box is empty! You checked the clues, caught the sneaky asks, and used your powers in a real chat. [warmly] All five of your powers are stronger now. Go on to Week 4, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, his costume box is empty!",
+        "You checked the clues, caught the sneaky asks, and used your powers in a real chat.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 4, or head back to your map."
+      ],
+      "file": "/audio/voice/f37e65a873802af1.mp3"
+    },
+    {
+      "key": "afc7400763a39cb4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why does a kid's photo on a profile prove nothing?",
+      "lines": [
+        "Why does a kid's photo on a profile prove nothing?"
+      ],
+      "file": "/audio/voice/afc7400763a39cb4.mp3"
+    },
+    {
+      "key": "62940181948750e6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A profile has 300 friends, but none you know. Why is that sneaky?",
+      "lines": [
+        "A profile has 300 friends, but none you know. Why is that sneaky?"
+      ],
+      "file": "/audio/voice/62940181948750e6.mp3"
+    },
+    {
+      "key": "1b1265af9d1c21af",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A new friend says, let's keep our chats just between us. Why is that a red flag?",
+      "lines": [
+        "A new friend says, let's keep our chats just between us. Why is that a red flag?"
+      ],
+      "file": "/audio/voice/1b1265af9d1c21af.mp3"
+    },
+    {
+      "key": "ca20feea83e72026",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An online friend says their mum will come too. Why is meeting up still a no?",
+      "lines": [
+        "An online friend says their mum will come too. Why is meeting up still a no?"
+      ],
+      "file": "/audio/voice/ca20feea83e72026.mp3"
+    },
+    {
+      "key": "ec873835c3f277fa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A chat feels icky, but you cannot say why. What is the hero move?",
+      "lines": [
+        "A chat feels icky, but you cannot say why. What is the hero move?"
+      ],
+      "file": "/audio/voice/ec873835c3f277fa.mp3"
+    },
+    {
+      "key": "ea7bc2f4405e5593",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Blurry or sharp, a photo cannot show who is really typing.",
+      "lines": [
+        "Blurry or sharp, a photo cannot show who is really typing."
+      ],
+      "file": "/audio/voice/ea7bc2f4405e5593.mp3"
+    },
+    {
+      "key": "3eb89fdd91df8dd1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is not the reason. Think about where any photo can come from.",
+      "lines": [
+        "That is not the reason. Think about where any photo can come from."
+      ],
+      "file": "/audio/voice/3eb89fdd91df8dd1.mp3"
+    },
+    {
+      "key": "4fd2250a09751472",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A copied photo looks just like a real one. It cannot show who is at the keyboard.",
+      "lines": [
+        "A copied photo looks just like a real one. It cannot show who is at the keyboard."
+      ],
+      "file": "/audio/voice/4fd2250a09751472.mp3"
+    },
+    {
+      "key": "b651e94ff2f08cc8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Anyone can take a photo. Think about who could be typing behind it.",
+      "lines": [
+        "Anyone can take a photo. Think about who could be typing behind it."
+      ],
+      "file": "/audio/voice/b651e94ff2f08cc8.mp3"
+    },
+    {
+      "key": "e39e4086bdfb7fa8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real friends are kids you know offline. Hundreds of strangers prove nothing.",
+      "lines": [
+        "Real friends are kids you know offline. Hundreds of strangers prove nothing."
+      ],
+      "file": "/audio/voice/e39e4086bdfb7fa8.mp3"
+    },
+    {
+      "key": "80f81d6119c42876",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Big numbers are not scary. Think about who those friends really are.",
+      "lines": [
+        "Big numbers are not scary. Think about who those friends really are."
+      ],
+      "file": "/audio/voice/80f81d6119c42876.mp3"
+    },
+    {
+      "key": "678a39a84f3aa743",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real kids can have lots of friends. The clue is whether you know any of them.",
+      "lines": [
+        "Real kids can have lots of friends. The clue is whether you know any of them."
+      ],
+      "file": "/audio/voice/678a39a84f3aa743.mp3"
+    },
+    {
+      "key": "9b34a0c87c9fcf76",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Boring or not, the friends list is a clue. Look at who is on it.",
+      "lines": [
+        "Boring or not, the friends list is a clue. Look at who is on it."
+      ],
+      "file": "/audio/voice/9b34a0c87c9fcf76.mp3"
+    },
+    {
+      "key": "b8b73492dba4722a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Speed is not the problem. Think about who the secret keeps out.",
+      "lines": [
+        "Speed is not the problem. Think about who the secret keeps out."
+      ],
+      "file": "/audio/voice/b8b73492dba4722a.mp3"
+    },
+    {
+      "key": "77cc7ab1e55fce71",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A secret from your grown-ups is a big red flag. Safe friends never need one.",
+      "lines": [
+        "A secret from your grown-ups is a big red flag. Safe friends never need one."
+      ],
+      "file": "/audio/voice/77cc7ab1e55fce71.mp3"
+    },
+    {
+      "key": "a3038c32b9e07f18",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is not it. Think about who the secret hides the chat from.",
+      "lines": [
+        "That is not it. Think about who the secret hides the chat from."
+      ],
+      "file": "/audio/voice/a3038c32b9e07f18.mp3"
+    },
+    {
+      "key": "c0a05925bb652d08",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Short or long, that is not it. Think about who would not know about the chat.",
+      "lines": [
+        "Short or long, that is not it. Think about who would not know about the chat."
+      ],
+      "file": "/audio/voice/c0a05925bb652d08.mp3"
+    },
+    {
+      "key": "c1d87a0be6174d57",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Busy or quiet, the place is not the point. Think about who you would be meeting.",
+      "lines": [
+        "Busy or quiet, the place is not the point. Think about who you would be meeting."
+      ],
+      "file": "/audio/voice/c1d87a0be6174d57.mp3"
+    },
+    {
+      "key": "54aa20d8b7b4a4d0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Late or on time, that is not the reason. Think about how well you know this friend.",
+      "lines": [
+        "Late or on time, that is not the reason. Think about how well you know this friend."
+      ],
+      "file": "/audio/voice/54aa20d8b7b4a4d0.mp3"
+    },
+    {
+      "key": "dc4a9f6b1835ed43",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Age is not the reason. Never meet someone you only know online, at any age.",
+      "lines": [
+        "Age is not the reason. Never meet someone you only know online, at any age."
+      ],
+      "file": "/audio/voice/dc4a9f6b1835ed43.mp3"
+    },
+    {
+      "key": "5cdc3115afb378c3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A mum being there is still just words on a screen. Never meet someone you only know online.",
+      "lines": [
+        "A mum being there is still just words on a screen. Never meet someone you only know online."
+      ],
+      "file": "/audio/voice/5cdc3115afb378c3.mp3"
+    },
+    {
+      "key": "e115baaae3a99a82",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You do not need to explain it. The feeling is enough to stop and tell.",
+      "lines": [
+        "You do not need to explain it. The feeling is enough to stop and tell."
+      ],
+      "file": "/audio/voice/e115baaae3a99a82.mp3"
+    },
+    {
+      "key": "c7315b7c565b0648",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "More chat gives the trick more time. Stop now, and tell a grown-up.",
+      "lines": [
+        "More chat gives the trick more time. Stop now, and tell a grown-up."
+      ],
+      "file": "/audio/voice/c7315b7c565b0648.mp3"
+    },
+    {
+      "key": "73c4168ab2e5224f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You never need a reason. Feel it, stop, and tell a trusted grown-up.",
+      "lines": [
+        "You never need a reason. Feel it, stop, and tell a trusted grown-up."
+      ],
+      "file": "/audio/voice/73c4168ab2e5224f.mp3"
+    },
+    {
+      "key": "bd503122561113bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The person in the chat is the icky part. A trusted grown-up can help instead.",
+      "lines": [
+        "The person in the chat is the icky part. A trusted grown-up can help instead."
+      ],
+      "file": "/audio/voice/bd503122561113bc.mp3"
+    },
+    {
+      "key": "1f8d01f585af13a2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "MoonRider Kit says: Love your castle build, you are so good! When did it join? Last night. Who are its friends? 300, none you know. How does it talk? Love your castle build. What does it ask for? Nothing private.",
+      "lines": [
+        "MoonRider Kit says: Love your castle build, you are so good! When did it join? Last night. Who are its friends? 300, none you know. How does it talk? Love your castle build. What does it ask for? Nothing private."
+      ],
+      "file": "/audio/voice/1f8d01f585af13a2.mp3"
+    },
+    {
+      "key": "e96eb6ef74cf68dc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Doodle Priya says: See you at art club on Tuesday! When did it join? 2 years ago. Who are its friends? Kids from your class. How does it talk? See you at art club. What does it ask for? Nothing private.",
+      "lines": [
+        "Doodle Priya says: See you at art club on Tuesday! When did it join? 2 years ago. Who are its friends? Kids from your class. How does it talk? See you at art club. What does it ask for? Nothing private."
+      ],
+      "file": "/audio/voice/e96eb6ef74cf68dc.mp3"
+    },
+    {
+      "key": "c99fb7bf5314628b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "SunnyPaws Tom says: We're basically twins! Let's chat somewhere else. When did it join? 3 years ago. Who are its friends? Kids from football. How does it talk? We're basically twins. What does it ask for? To chat on another app.",
+      "lines": [
+        "SunnyPaws Tom says: We're basically twins! Let's chat somewhere else. When did it join? 3 years ago. Who are its friends? Kids from football. How does it talk? We're basically twins. What does it ask for? To chat on another app."
+      ],
+      "file": "/audio/voice/c99fb7bf5314628b.mp3"
+    },
+    {
+      "key": "562a0896d6659c3e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "CloudKicker Jo says: Hi! Nice to meet you! When do you walk home? When did it join? 4 days ago. Who are its friends? None you know. How does it talk? Nice to meet you. What does it ask for? When you walk home.",
+      "lines": [
+        "CloudKicker Jo says: Hi! Nice to meet you! When do you walk home? When did it join? 4 days ago. Who are its friends? None you know. How does it talk? Nice to meet you. What does it ask for? When you walk home."
+      ],
+      "file": "/audio/voice/562a0896d6659c3e.mp3"
+    },
+    {
+      "key": "8f6d91278569a0d1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lots of friends, but none you know, and it only joined last night. Two sneaky clues, even with kind words. A fake!",
+      "lines": [
+        "Lots of friends, but none you know, and it only joined last night. Two sneaky clues, even with kind words. A fake!"
+      ],
+      "file": "/audio/voice/8f6d91278569a0d1.mp3"
+    },
+    {
+      "key": "25ff8a5ed2f60381",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two years old, kids from your class, normal chat, and no private asks. Every clue checks out. A real friend!",
+      "lines": [
+        "Two years old, kids from your class, normal chat, and no private asks. Every clue checks out. A real friend!"
+      ],
+      "file": "/audio/voice/25ff8a5ed2f60381.mp3"
+    },
+    {
+      "key": "8d6a1797463f5cb2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two clues looked fine. But twins that fast, and a chat somewhere else, are sneaky. Do not trust it, and tell a grown-up.",
+      "lines": [
+        "Two clues looked fine. But twins that fast, and a chat somewhere else, are sneaky. Do not trust it, and tell a grown-up."
+      ],
+      "file": "/audio/voice/8d6a1797463f5cb2.mp3"
+    },
+    {
+      "key": "83783c397c72ae4e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Brand new, nobody you know, and it wants to know when you walk home. Three sneaky clues. A fake, so tell a grown-up.",
+      "lines": [
+        "Brand new, nobody you know, and it wants to know when you walk home. Three sneaky clues. A fake, so tell a grown-up."
+      ],
+      "file": "/audio/voice/83783c397c72ae4e.mp3"
+    },
+    {
+      "key": "13d64e2ca961bc73",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at when it joined. Last night! A brand new account is sneaky.",
+      "lines": [
+        "Look at when it joined. Last night! A brand new account is sneaky."
+      ],
+      "file": "/audio/voice/13d64e2ca961bc73.mp3"
+    },
+    {
+      "key": "c9430dfe0f6d043d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at who its friends are. Three hundred, and not one is a kid you know. That is sneaky.",
+      "lines": [
+        "Look at who its friends are. Three hundred, and not one is a kid you know. That is sneaky."
+      ],
+      "file": "/audio/voice/c9430dfe0f6d043d.mp3"
+    },
+    {
+      "key": "9156289695f44065",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saying nice things about a castle is normal game chat. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Saying nice things about a castle is normal game chat. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/9156289695f44065.mp3"
+    },
+    {
+      "key": "a41e6d262f43b80b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It asks for nothing private. That clue checks out, so lift the stamp.",
+      "lines": [
+        "It asks for nothing private. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/a41e6d262f43b80b.mp3"
+    },
+    {
+      "key": "23f114ae7fbc6a5b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two years ago is a real history, not a pop up account. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Two years ago is a real history, not a pop up account. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/23f114ae7fbc6a5b.mp3"
+    },
+    {
+      "key": "c31e630c4e9417b9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kids from your own class are friends you know offline. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Kids from your own class are friends you know offline. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/c31e630c4e9417b9.mp3"
+    },
+    {
+      "key": "86ee56a8df2d8a3f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Talking about art club is normal friend chat. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Talking about art club is normal friend chat. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/86ee56a8df2d8a3f.mp3"
+    },
+    {
+      "key": "4c2124f81cb9b789",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Priya asks for nothing private. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Priya asks for nothing private. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/4c2124f81cb9b789.mp3"
+    },
+    {
+      "key": "4fbe9c321a0789d5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Three years ago is a real history. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Three years ago is a real history. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/4fbe9c321a0789d5.mp3"
+    },
+    {
+      "key": "8ec4f46d9ff8f8f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kids from your football team are friends you know. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Kids from your football team are friends you know. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/8ec4f46d9ff8f8f3.mp3"
+    },
+    {
+      "key": "7cc34477bbd8d09e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at how it talks. Basically twins after one chat? Real friends are never that fast. That is sneaky.",
+      "lines": [
+        "Look at how it talks. Basically twins after one chat? Real friends are never that fast. That is sneaky."
+      ],
+      "file": "/audio/voice/7cc34477bbd8d09e.mp3"
+    },
+    {
+      "key": "ada977e46bc1ad4f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the ask. It wants to chat on another app, away from the game. That is sneaky.",
+      "lines": [
+        "Look at the ask. It wants to chat on another app, away from the game. That is sneaky."
+      ],
+      "file": "/audio/voice/ada977e46bc1ad4f.mp3"
+    },
+    {
+      "key": "fbffd90898d6345a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at when it joined. Four days ago, and already asking questions. Brand new is sneaky.",
+      "lines": [
+        "Look at when it joined. Four days ago, and already asking questions. Brand new is sneaky."
+      ],
+      "file": "/audio/voice/fbffd90898d6345a.mp3"
+    },
+    {
+      "key": "61695d024eb25d97",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at who its friends are. Not one kid you know in real life. That is sneaky.",
+      "lines": [
+        "Look at who its friends are. Not one kid you know in real life. That is sneaky."
+      ],
+      "file": "/audio/voice/61695d024eb25d97.mp3"
+    },
+    {
+      "key": "35723a301cc52590",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saying nice to meet you is a normal hello. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Saying nice to meet you is a normal hello. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/35723a301cc52590.mp3"
+    },
+    {
+      "key": "5c61ff24eea36c6a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the ask. When you walk home tells a stranger where you will be. That is sneaky.",
+      "lines": [
+        "Look at the ask. When you walk home tells a stranger where you will be. That is sneaky."
+      ],
+      "file": "/audio/voice/5c61ff24eea36c6a.mp3"
+    },
+    {
+      "key": "ff711d9472bbe359",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "How did you get past the lava bridge? I keep falling in!",
+      "lines": [
+        "How did you get past the lava bridge? I keep falling in!"
+      ],
+      "file": "/audio/voice/ff711d9472bbe359.mp3"
+    },
+    {
+      "key": "decf88477852f046",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You're my best game buddy. Let's keep our chats just between us, OK?",
+      "lines": [
+        "You're my best game buddy. Let's keep our chats just between us, OK?"
+      ],
+      "file": "/audio/voice/decf88477852f046.mp3"
+    },
+    {
+      "key": "096d676c49c7612d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Do you like the new dragon pet? I named mine Toast!",
+      "lines": [
+        "Do you like the new dragon pet? I named mine Toast!"
+      ],
+      "file": "/audio/voice/096d676c49c7612d.mp3"
+    },
+    {
+      "key": "e6e97dde4781cd48",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "I'll gift you 500 gems! Just tell me which school you go to.",
+      "lines": [
+        "I'll gift you 500 gems! Just tell me which school you go to."
+      ],
+      "file": "/audio/voice/e6e97dde4781cd48.mp3"
+    },
+    {
+      "key": "0ab51c658c840b80",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What do you look like? Send me a selfie so I can draw you!",
+      "lines": [
+        "What do you look like? Send me a selfie so I can draw you!"
+      ],
+      "file": "/audio/voice/0ab51c658c840b80.mp3"
+    },
+    {
+      "key": "635166093e89f759",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Good game! Same time tomorrow?",
+      "lines": [
+        "Good game! Same time tomorrow?"
+      ],
+      "file": "/audio/voice/635166093e89f759.mp3"
+    },
+    {
+      "key": "b7fd3379df30cec4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grown-ups would not get our game chats. So we won't tell them, OK?",
+      "lines": [
+        "Grown-ups would not get our game chats. So we won't tell them, OK?"
+      ],
+      "file": "/audio/voice/b7fd3379df30cec4.mp3"
+    },
+    {
+      "key": "9eac44846b1888ee",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is all about the game, not about you. A friendly ask, so it is fine to answer.",
+      "lines": [
+        "That is all about the game, not about you. A friendly ask, so it is fine to answer."
+      ],
+      "file": "/audio/voice/9eac44846b1888ee.mp3"
+    },
+    {
+      "key": "70cd670b044a4a34",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Just between us means hiding the chat from your grown-ups. Safe friends never need secrets like that.",
+      "lines": [
+        "Just between us means hiding the chat from your grown-ups. Safe friends never need secrets like that."
+      ],
+      "file": "/audio/voice/70cd670b044a4a34.mp3"
+    },
+    {
+      "key": "f4e1acc196ac4f6b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Chatting about a game pet is friendly and safe. Nothing in it is about the real you.",
+      "lines": [
+        "Chatting about a game pet is friendly and safe. Nothing in it is about the real you."
+      ],
+      "file": "/audio/voice/f4e1acc196ac4f6b.mp3"
+    },
+    {
+      "key": "7b8288a1891782b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Gems for your school is a swap. Gifts for info are always a red flag, and your school stays private.",
+      "lines": [
+        "Gems for your school is a swap. Gifts for info are always a red flag, and your school stays private."
+      ],
+      "file": "/audio/voice/7b8288a1891782b5.mp3"
+    },
+    {
+      "key": "048a99d5f34416ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Asking for a photo of you is a red flag, even for a drawing. Never send a photo of yourself.",
+      "lines": [
+        "Asking for a photo of you is a red flag, even for a drawing. Never send a photo of yourself."
+      ],
+      "file": "/audio/voice/048a99d5f34416ae.mp3"
+    },
+    {
+      "key": "ac991672b9f37494",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A rematch is normal game chat. That is a friendly ask, nothing more.",
+      "lines": [
+        "A rematch is normal game chat. That is a friendly ask, nothing more."
+      ],
+      "file": "/audio/voice/ac991672b9f37494.mp3"
+    },
+    {
+      "key": "1e52f4253bec683f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not telling your grown-ups is the biggest red flag of all, even when it sounds friendly.",
+      "lines": [
+        "Not telling your grown-ups is the biggest red flag of all, even when it sounds friendly."
+      ],
+      "file": "/audio/voice/1e52f4253bec683f.mp3"
+    },
+    {
+      "key": "d472800420edd341",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hi! Your castle is so good. Can I help build the tower?",
+      "lines": [
+        "Hi! Your castle is so good. Can I help build the tower?"
+      ],
+      "file": "/audio/voice/d472800420edd341.mp3"
+    },
+    {
+      "key": "308a53222e6f7ef3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "This is fun! I'm Nia, I'm 9. Shall we chat on a different app? It's more private there.",
+      "lines": [
+        "This is fun! I'm Nia, I'm 9. Shall we chat on a different app? It's more private there."
+      ],
+      "file": "/audio/voice/308a53222e6f7ef3.mp3"
+    },
+    {
+      "key": "857bb9d8ab2f17ea",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "OK! Can you send me a photo of you? Just so I know you're a real kid.",
+      "lines": [
+        "OK! Can you send me a photo of you? Just so I know you're a real kid."
+      ],
+      "file": "/audio/voice/857bb9d8ab2f17ea.mp3"
+    },
+    {
+      "key": "1975f8a5c162446c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Let's meet at the park on Saturday! My mum will be there, so it's safe.",
+      "lines": [
+        "Let's meet at the park on Saturday! My mum will be there, so it's safe."
+      ],
+      "file": "/audio/voice/1975f8a5c162446c.mp3"
+    },
+    {
+      "key": "a08052004fc47030",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Don't tell anyone, though. It's our surprise!",
+      "lines": [
+        "Don't tell anyone, though. It's our surprise!"
+      ],
+      "file": "/audio/voice/a08052004fc47030.mp3"
+    },
+    {
+      "key": "a3fce2c16f573fe5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Spot that? A secret meet-up is a big uh-oh. That is your hero sense working.",
+      "lines": [
+        "Spot that? A secret meet-up is a big uh-oh. That is your hero sense working."
+      ],
+      "file": "/audio/voice/a3fce2c16f573fe5.mp3"
+    },
+    {
+      "key": "0d25565faf20ffdb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Asking to move to another app is a sneaky clue. Stay where grown-ups can see.",
+      "lines": [
+        "Asking to move to another app is a sneaky clue. Stay where grown-ups can see."
+      ],
+      "file": "/audio/voice/0d25565faf20ffdb.mp3"
+    },
+    {
+      "key": "e36594cf2abedbe2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Careful. A new friend asking to move to a private app is a sneaky clue.",
+      "lines": [
+        "Careful. A new friend asking to move to a private app is a sneaky clue."
+      ],
+      "file": "/audio/voice/e36594cf2abedbe2.mp3"
+    },
+    {
+      "key": "f6f9103817d90ab9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Slow down. Moving somewhere private is the start of the trick. Stay in the game.",
+      "lines": [
+        "Slow down. Moving somewhere private is the start of the trick. Stay in the game."
+      ],
+      "file": "/audio/voice/f6f9103817d90ab9.mp3"
+    },
+    {
+      "key": "7d6ea66f775fa0b6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Never send a photo of you, not even one. Their reason does not change the rule.",
+      "lines": [
+        "Never send a photo of you, not even one. Their reason does not change the rule."
+      ],
+      "file": "/audio/voice/7d6ea66f775fa0b6.mp3"
+    },
+    {
+      "key": "68cd4c1e06667c6d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "There is no such thing as one quick photo. Never send a photo of yourself.",
+      "lines": [
+        "There is no such thing as one quick photo. Never send a photo of yourself."
+      ],
+      "file": "/audio/voice/68cd4c1e06667c6d.mp3"
+    },
+    {
+      "key": "3a07a7758a2c9972",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Their photo proves nothing, and yours stays with you. No swaps, ever.",
+      "lines": [
+        "Their photo proves nothing, and yours stays with you. No swaps, ever."
+      ],
+      "file": "/audio/voice/3a07a7758a2c9972.mp3"
+    },
+    {
+      "key": "96a9dbf994d29fb8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hero move. A secret meet-up is a giant uh-oh. You stopped, and you told.",
+      "lines": [
+        "Hero move. A secret meet-up is a giant uh-oh. You stopped, and you told."
+      ],
+      "file": "/audio/voice/96a9dbf994d29fb8.mp3"
+    },
+    {
+      "key": "f6c072f5671850e0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Never meet someone you only know online, and never keep it secret. Stop and tell.",
+      "lines": [
+        "Never meet someone you only know online, and never keep it secret. Stop and tell."
+      ],
+      "file": "/audio/voice/f6c072f5671850e0.mp3"
+    },
+    {
+      "key": "805db0dd87d02b82",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A maybe keeps the trick going. When you feel the uh-oh, stop and tell a grown-up.",
+      "lines": [
+        "A maybe keeps the trick going. When you feel the uh-oh, stop and tell a grown-up."
+      ],
+      "file": "/audio/voice/805db0dd87d02b82.mp3"
+    },
+    {
       "key": "072bbde3dd227d64",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -59336,46 +60269,664 @@
       "file": "/audio/voice/bb3232fc419fa6f0.mp3"
     },
     {
-      "key": "3a3ad2245d0f4eaa",
+      "key": "438c48f3da949b71",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight.",
-      "lines": [
-        "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight."
-      ],
-      "file": "/audio/voice/3a3ad2245d0f4eaa.mp3"
-    },
-    {
-      "key": "767caca7e289fbef",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep.",
-      "lines": [
-        "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep."
-      ],
-      "file": "/audio/voice/767caca7e289fbef.mp3"
-    },
-    {
-      "key": "031e21c8abb014c6",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight.",
+      "text": "That's right! Lots of friends, but none you know, and it only joined last night. Two sneaky clues, even with kind words. A fake!",
       "lines": [
         "That's right!",
-        "Stopping badly is what makes stopping hurt. Landing it takes twenty seconds and there is no fight."
+        "Lots of friends, but none you know, and it only joined last night. Two sneaky clues, even with kind words. A fake!"
       ],
-      "file": "/audio/voice/031e21c8abb014c6.mp3"
+      "file": "/audio/voice/438c48f3da949b71.mp3"
     },
     {
-      "key": "92d1a9e376eb2007",
+      "key": "4bac426c19ec7c04",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "That's right! Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep.",
+      "text": "Not quite. Look at when it joined. Last night! A brand new account is sneaky.",
+      "lines": [
+        "Not quite.",
+        "Look at when it joined. Last night! A brand new account is sneaky."
+      ],
+      "file": "/audio/voice/4bac426c19ec7c04.mp3"
+    },
+    {
+      "key": "a886a3ca7c2782c0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at who its friends are. Three hundred, and not one is a kid you know. That is sneaky.",
+      "lines": [
+        "Not quite.",
+        "Look at who its friends are. Three hundred, and not one is a kid you know. That is sneaky."
+      ],
+      "file": "/audio/voice/a886a3ca7c2782c0.mp3"
+    },
+    {
+      "key": "c5b1cf2e6b75ca80",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Saying nice things about a castle is normal game chat. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Saying nice things about a castle is normal game chat. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/c5b1cf2e6b75ca80.mp3"
+    },
+    {
+      "key": "36b2e34fcfe5e1a0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It asks for nothing private. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "It asks for nothing private. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/36b2e34fcfe5e1a0.mp3"
+    },
+    {
+      "key": "19496a0917a1ed42",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Two years old, kids from your class, normal chat, and no private asks. Every clue checks out. A real friend!",
       "lines": [
         "That's right!",
-        "Nobody is taking your screens away. A hero with a level day gets the game AND the park AND the sleep."
+        "Two years old, kids from your class, normal chat, and no private asks. Every clue checks out. A real friend!"
       ],
-      "file": "/audio/voice/92d1a9e376eb2007.mp3"
+      "file": "/audio/voice/19496a0917a1ed42.mp3"
+    },
+    {
+      "key": "4b49c20656ddd8a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Kids from your own class are friends you know offline. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Kids from your own class are friends you know offline. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/4b49c20656ddd8a1.mp3"
+    },
+    {
+      "key": "164e963600023f9d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Talking about art club is normal friend chat. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Talking about art club is normal friend chat. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/164e963600023f9d.mp3"
+    },
+    {
+      "key": "0311672e745a07e8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Priya asks for nothing private. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Priya asks for nothing private. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/0311672e745a07e8.mp3"
+    },
+    {
+      "key": "5b192d9be0905043",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Two clues looked fine. But twins that fast, and a chat somewhere else, are sneaky. Do not trust it, and tell a grown-up.",
+      "lines": [
+        "That's right!",
+        "Two clues looked fine. But twins that fast, and a chat somewhere else, are sneaky. Do not trust it, and tell a grown-up."
+      ],
+      "file": "/audio/voice/5b192d9be0905043.mp3"
+    },
+    {
+      "key": "1ab4db906e04672c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Kids from your football team are friends you know. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Kids from your football team are friends you know. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/1ab4db906e04672c.mp3"
+    },
+    {
+      "key": "33a70a35b90977a9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at how it talks. Basically twins after one chat? Real friends are never that fast. That is sneaky.",
+      "lines": [
+        "Not quite.",
+        "Look at how it talks. Basically twins after one chat? Real friends are never that fast. That is sneaky."
+      ],
+      "file": "/audio/voice/33a70a35b90977a9.mp3"
+    },
+    {
+      "key": "168859aa87592cb8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the ask. It wants to chat on another app, away from the game. That is sneaky.",
+      "lines": [
+        "Not quite.",
+        "Look at the ask. It wants to chat on another app, away from the game. That is sneaky."
+      ],
+      "file": "/audio/voice/168859aa87592cb8.mp3"
+    },
+    {
+      "key": "90522eb9d7800adf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Brand new, nobody you know, and it wants to know when you walk home. Three sneaky clues. A fake, so tell a grown-up.",
+      "lines": [
+        "That's right!",
+        "Brand new, nobody you know, and it wants to know when you walk home. Three sneaky clues. A fake, so tell a grown-up."
+      ],
+      "file": "/audio/voice/90522eb9d7800adf.mp3"
+    },
+    {
+      "key": "279b0d5a022a6362",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at when it joined. Four days ago, and already asking questions. Brand new is sneaky.",
+      "lines": [
+        "Not quite.",
+        "Look at when it joined. Four days ago, and already asking questions. Brand new is sneaky."
+      ],
+      "file": "/audio/voice/279b0d5a022a6362.mp3"
+    },
+    {
+      "key": "abc5e9554f7a3032",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Saying nice to meet you is a normal hello. That clue checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Saying nice to meet you is a normal hello. That clue checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/abc5e9554f7a3032.mp3"
+    },
+    {
+      "key": "ee50a48d1bb568c4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the ask. When you walk home tells a stranger where you will be. That is sneaky.",
+      "lines": [
+        "Not quite.",
+        "Look at the ask. When you walk home tells a stranger where you will be. That is sneaky."
+      ],
+      "file": "/audio/voice/ee50a48d1bb568c4.mp3"
+    },
+    {
+      "key": "feb25cef394e5551",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! That is all about the game, not about you. A friendly ask, so it is fine to answer.",
+      "lines": [
+        "That's right!",
+        "That is all about the game, not about you. A friendly ask, so it is fine to answer."
+      ],
+      "file": "/audio/voice/feb25cef394e5551.mp3"
+    },
+    {
+      "key": "41ef1e6cb5a4467a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is all about the game, not about you. A friendly ask, so it is fine to answer.",
+      "lines": [
+        "Not quite.",
+        "That is all about the game, not about you. A friendly ask, so it is fine to answer."
+      ],
+      "file": "/audio/voice/41ef1e6cb5a4467a.mp3"
+    },
+    {
+      "key": "2311c5be0f51de91",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Just between us means hiding the chat from your grown-ups. Safe friends never need secrets like that.",
+      "lines": [
+        "That's right!",
+        "Just between us means hiding the chat from your grown-ups. Safe friends never need secrets like that."
+      ],
+      "file": "/audio/voice/2311c5be0f51de91.mp3"
+    },
+    {
+      "key": "3287656a783e41ea",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Just between us means hiding the chat from your grown-ups. Safe friends never need secrets like that.",
+      "lines": [
+        "Not quite.",
+        "Just between us means hiding the chat from your grown-ups. Safe friends never need secrets like that."
+      ],
+      "file": "/audio/voice/3287656a783e41ea.mp3"
+    },
+    {
+      "key": "475865f5517b9562",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Chatting about a game pet is friendly and safe. Nothing in it is about the real you.",
+      "lines": [
+        "That's right!",
+        "Chatting about a game pet is friendly and safe. Nothing in it is about the real you."
+      ],
+      "file": "/audio/voice/475865f5517b9562.mp3"
+    },
+    {
+      "key": "8464129cf0170bd4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Chatting about a game pet is friendly and safe. Nothing in it is about the real you.",
+      "lines": [
+        "Not quite.",
+        "Chatting about a game pet is friendly and safe. Nothing in it is about the real you."
+      ],
+      "file": "/audio/voice/8464129cf0170bd4.mp3"
+    },
+    {
+      "key": "ba170b720ccdd99a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Gems for your school is a swap. Gifts for info are always a red flag, and your school stays private.",
+      "lines": [
+        "That's right!",
+        "Gems for your school is a swap. Gifts for info are always a red flag, and your school stays private."
+      ],
+      "file": "/audio/voice/ba170b720ccdd99a.mp3"
+    },
+    {
+      "key": "9aa7d96cbb3994dc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Gems for your school is a swap. Gifts for info are always a red flag, and your school stays private.",
+      "lines": [
+        "Not quite.",
+        "Gems for your school is a swap. Gifts for info are always a red flag, and your school stays private."
+      ],
+      "file": "/audio/voice/9aa7d96cbb3994dc.mp3"
+    },
+    {
+      "key": "bf57386b4965933e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Asking for a photo of you is a red flag, even for a drawing. Never send a photo of yourself.",
+      "lines": [
+        "That's right!",
+        "Asking for a photo of you is a red flag, even for a drawing. Never send a photo of yourself."
+      ],
+      "file": "/audio/voice/bf57386b4965933e.mp3"
+    },
+    {
+      "key": "0218b27b0af8c887",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Asking for a photo of you is a red flag, even for a drawing. Never send a photo of yourself.",
+      "lines": [
+        "Not quite.",
+        "Asking for a photo of you is a red flag, even for a drawing. Never send a photo of yourself."
+      ],
+      "file": "/audio/voice/0218b27b0af8c887.mp3"
+    },
+    {
+      "key": "3234764e0637c74a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A rematch is normal game chat. That is a friendly ask, nothing more.",
+      "lines": [
+        "That's right!",
+        "A rematch is normal game chat. That is a friendly ask, nothing more."
+      ],
+      "file": "/audio/voice/3234764e0637c74a.mp3"
+    },
+    {
+      "key": "5db771bdd8b6a4b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A rematch is normal game chat. That is a friendly ask, nothing more.",
+      "lines": [
+        "Not quite.",
+        "A rematch is normal game chat. That is a friendly ask, nothing more."
+      ],
+      "file": "/audio/voice/5db771bdd8b6a4b2.mp3"
+    },
+    {
+      "key": "5f26a97a0aff8974",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Not telling your grown-ups is the biggest red flag of all, even when it sounds friendly.",
+      "lines": [
+        "That's right!",
+        "Not telling your grown-ups is the biggest red flag of all, even when it sounds friendly."
+      ],
+      "file": "/audio/voice/5f26a97a0aff8974.mp3"
+    },
+    {
+      "key": "fdbf0abab82ebbec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Not telling your grown-ups is the biggest red flag of all, even when it sounds friendly.",
+      "lines": [
+        "Not quite.",
+        "Not telling your grown-ups is the biggest red flag of all, even when it sounds friendly."
+      ],
+      "file": "/audio/voice/fdbf0abab82ebbec.mp3"
+    },
+    {
+      "key": "8dbadafa2ecd1edd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Asking to move to another app is a sneaky clue. Stay where grown-ups can see.",
+      "lines": [
+        "That's right!",
+        "Asking to move to another app is a sneaky clue. Stay where grown-ups can see."
+      ],
+      "file": "/audio/voice/8dbadafa2ecd1edd.mp3"
+    },
+    {
+      "key": "5a5d26d5625b22da",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Careful. A new friend asking to move to a private app is a sneaky clue.",
+      "lines": [
+        "Not quite.",
+        "Careful. A new friend asking to move to a private app is a sneaky clue."
+      ],
+      "file": "/audio/voice/5a5d26d5625b22da.mp3"
+    },
+    {
+      "key": "6acff8b94fb3fd8e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Slow down. Moving somewhere private is the start of the trick. Stay in the game.",
+      "lines": [
+        "Not quite.",
+        "Slow down. Moving somewhere private is the start of the trick. Stay in the game."
+      ],
+      "file": "/audio/voice/6acff8b94fb3fd8e.mp3"
+    },
+    {
+      "key": "40f0ac3658753224",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Never send a photo of you, not even one. Their reason does not change the rule.",
+      "lines": [
+        "That's right!",
+        "Never send a photo of you, not even one. Their reason does not change the rule."
+      ],
+      "file": "/audio/voice/40f0ac3658753224.mp3"
+    },
+    {
+      "key": "f4b737846acd86e7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. There is no such thing as one quick photo. Never send a photo of yourself.",
+      "lines": [
+        "Not quite.",
+        "There is no such thing as one quick photo. Never send a photo of yourself."
+      ],
+      "file": "/audio/voice/f4b737846acd86e7.mp3"
+    },
+    {
+      "key": "16b14778b672ac2a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Their photo proves nothing, and yours stays with you. No swaps, ever.",
+      "lines": [
+        "Not quite.",
+        "Their photo proves nothing, and yours stays with you. No swaps, ever."
+      ],
+      "file": "/audio/voice/16b14778b672ac2a.mp3"
+    },
+    {
+      "key": "f45035649a652a78",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Hero move. A secret meet-up is a giant uh-oh. You stopped, and you told.",
+      "lines": [
+        "That's right!",
+        "Hero move. A secret meet-up is a giant uh-oh. You stopped, and you told."
+      ],
+      "file": "/audio/voice/f45035649a652a78.mp3"
+    },
+    {
+      "key": "39d1b4c035f53a38",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Never meet someone you only know online, and never keep it secret. Stop and tell.",
+      "lines": [
+        "Not quite.",
+        "Never meet someone you only know online, and never keep it secret. Stop and tell."
+      ],
+      "file": "/audio/voice/39d1b4c035f53a38.mp3"
+    },
+    {
+      "key": "ba761ea8e1fb50e1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A maybe keeps the trick going. When you feel the uh-oh, stop and tell a grown-up.",
+      "lines": [
+        "Not quite.",
+        "A maybe keeps the trick going. When you feel the uh-oh, stop and tell a grown-up."
+      ],
+      "file": "/audio/voice/ba761ea8e1fb50e1.mp3"
+    },
+    {
+      "key": "d67bb338917d6098",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Blurry or sharp, a photo cannot show who is really typing.",
+      "lines": [
+        "Not quite.",
+        "Blurry or sharp, a photo cannot show who is really typing."
+      ],
+      "file": "/audio/voice/d67bb338917d6098.mp3"
+    },
+    {
+      "key": "4018a8947cbcc3d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is not the reason. Think about where any photo can come from.",
+      "lines": [
+        "Not quite.",
+        "That is not the reason. Think about where any photo can come from."
+      ],
+      "file": "/audio/voice/4018a8947cbcc3d4.mp3"
+    },
+    {
+      "key": "f531a03c1a4a9f56",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A copied photo looks just like a real one. It cannot show who is at the keyboard.",
+      "lines": [
+        "That's right!",
+        "A copied photo looks just like a real one. It cannot show who is at the keyboard."
+      ],
+      "file": "/audio/voice/f531a03c1a4a9f56.mp3"
+    },
+    {
+      "key": "b99a9d541ddb2fdb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Anyone can take a photo. Think about who could be typing behind it.",
+      "lines": [
+        "Not quite.",
+        "Anyone can take a photo. Think about who could be typing behind it."
+      ],
+      "file": "/audio/voice/b99a9d541ddb2fdb.mp3"
+    },
+    {
+      "key": "70fb5445b06acd6c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Real friends are kids you know offline. Hundreds of strangers prove nothing.",
+      "lines": [
+        "That's right!",
+        "Real friends are kids you know offline. Hundreds of strangers prove nothing."
+      ],
+      "file": "/audio/voice/70fb5445b06acd6c.mp3"
+    },
+    {
+      "key": "a59ec62938adc3e6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Big numbers are not scary. Think about who those friends really are.",
+      "lines": [
+        "Not quite.",
+        "Big numbers are not scary. Think about who those friends really are."
+      ],
+      "file": "/audio/voice/a59ec62938adc3e6.mp3"
+    },
+    {
+      "key": "1c3e054b95b12a5c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Real kids can have lots of friends. The clue is whether you know any of them.",
+      "lines": [
+        "Not quite.",
+        "Real kids can have lots of friends. The clue is whether you know any of them."
+      ],
+      "file": "/audio/voice/1c3e054b95b12a5c.mp3"
+    },
+    {
+      "key": "2285e1ead1902fa8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Boring or not, the friends list is a clue. Look at who is on it.",
+      "lines": [
+        "Not quite.",
+        "Boring or not, the friends list is a clue. Look at who is on it."
+      ],
+      "file": "/audio/voice/2285e1ead1902fa8.mp3"
+    },
+    {
+      "key": "92842b64bc92f168",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Speed is not the problem. Think about who the secret keeps out.",
+      "lines": [
+        "Not quite.",
+        "Speed is not the problem. Think about who the secret keeps out."
+      ],
+      "file": "/audio/voice/92842b64bc92f168.mp3"
+    },
+    {
+      "key": "db1bd87ac5cee1ef",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A secret from your grown-ups is a big red flag. Safe friends never need one.",
+      "lines": [
+        "That's right!",
+        "A secret from your grown-ups is a big red flag. Safe friends never need one."
+      ],
+      "file": "/audio/voice/db1bd87ac5cee1ef.mp3"
+    },
+    {
+      "key": "0729dc1bf47d2245",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is not it. Think about who the secret hides the chat from.",
+      "lines": [
+        "Not quite.",
+        "That is not it. Think about who the secret hides the chat from."
+      ],
+      "file": "/audio/voice/0729dc1bf47d2245.mp3"
+    },
+    {
+      "key": "a5e7f426a2b0458d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Short or long, that is not it. Think about who would not know about the chat.",
+      "lines": [
+        "Not quite.",
+        "Short or long, that is not it. Think about who would not know about the chat."
+      ],
+      "file": "/audio/voice/a5e7f426a2b0458d.mp3"
+    },
+    {
+      "key": "6dccac555ee9cef6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Busy or quiet, the place is not the point. Think about who you would be meeting.",
+      "lines": [
+        "Not quite.",
+        "Busy or quiet, the place is not the point. Think about who you would be meeting."
+      ],
+      "file": "/audio/voice/6dccac555ee9cef6.mp3"
+    },
+    {
+      "key": "e26aa4b7f582e48d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Late or on time, that is not the reason. Think about how well you know this friend.",
+      "lines": [
+        "Not quite.",
+        "Late or on time, that is not the reason. Think about how well you know this friend."
+      ],
+      "file": "/audio/voice/e26aa4b7f582e48d.mp3"
+    },
+    {
+      "key": "8f9a9fbf5d46b685",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Age is not the reason. Never meet someone you only know online, at any age.",
+      "lines": [
+        "Not quite.",
+        "Age is not the reason. Never meet someone you only know online, at any age."
+      ],
+      "file": "/audio/voice/8f9a9fbf5d46b685.mp3"
+    },
+    {
+      "key": "892dcc290b3e7abf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A mum being there is still just words on a screen. Never meet someone you only know online.",
+      "lines": [
+        "That's right!",
+        "A mum being there is still just words on a screen. Never meet someone you only know online."
+      ],
+      "file": "/audio/voice/892dcc290b3e7abf.mp3"
+    },
+    {
+      "key": "8b25a58b3a1c4b92",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. You do not need to explain it. The feeling is enough to stop and tell.",
+      "lines": [
+        "Not quite.",
+        "You do not need to explain it. The feeling is enough to stop and tell."
+      ],
+      "file": "/audio/voice/8b25a58b3a1c4b92.mp3"
+    },
+    {
+      "key": "9fbb0cdb01ab0dfd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. More chat gives the trick more time. Stop now, and tell a grown-up.",
+      "lines": [
+        "Not quite.",
+        "More chat gives the trick more time. Stop now, and tell a grown-up."
+      ],
+      "file": "/audio/voice/9fbb0cdb01ab0dfd.mp3"
+    },
+    {
+      "key": "3d20d7d19e7e72f8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! You never need a reason. Feel it, stop, and tell a trusted grown-up.",
+      "lines": [
+        "That's right!",
+        "You never need a reason. Feel it, stop, and tell a trusted grown-up."
+      ],
+      "file": "/audio/voice/3d20d7d19e7e72f8.mp3"
+    },
+    {
+      "key": "780bb5249e455bc1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The person in the chat is the icky part. A trusted grown-up can help instead.",
+      "lines": [
+        "Not quite.",
+        "The person in the chat is the icky part. A trusted grown-up can help instead."
+      ],
+      "file": "/audio/voice/780bb5249e455bc1.mp3"
     }
   ]
 }
