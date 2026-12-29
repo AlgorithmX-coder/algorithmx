@@ -121,7 +121,7 @@ export const WEEK_17_EXTENSION: HeroesExtension = {
         introIcon: "💎",
         headerLabel: "💎 The Follow Pile",
         boardPrompt: "Can I say where I know them from?",
-        cardBadge: "NEW FOLLOW",
+        cardBadge: "NEW",
         counterLabel: "REQUEST",
         fineIcon: "💎",
         flagIcon: "✨",
