@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T18:29:22.270Z",
+  "generatedAt": "2026-12-29T18:29:53.387Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -76491,6 +76491,1366 @@
         "Warm eyes are not the reason. Think about the light, and what your brain thinks it means."
       ],
       "file": "/audio/voice/0ef30ead81f1b492.mp3"
+    },
+    {
+      "key": "b8c051df980d101e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 14 is done! [warmly] Now you get to choose. You can go straight on to Week 15. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 14 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 15.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/b8c051df980d101e.mp3"
+    },
+    {
+      "key": "78172f94b31a7df5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, your family is staying in a holiday cottage, and it is full of gadgets! But the Raccoon got there first, and every switch is wide open. So we are going to power up all five of your Settings Scout powers. First, you will spot the little glass eyes waking up, room by room. Then you will flip the cottage switches, with a grown-up. And then you will pick the right moment for four tricky questions. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's make this cottage behave.",
+      "lines": [
+        "Cyber Hero, your family is staying in a holiday cottage, and it is full of gadgets!",
+        "But the Raccoon got there first, and every switch is wide open.",
+        "So we are going to power up all five of your Settings Scout powers.",
+        "First, you will spot the little glass eyes waking up, room by room.",
+        "Then you will flip the cottage switches, with a grown-up.",
+        "And then you will pick the right moment for four tricky questions.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's make this cottage behave."
+      ],
+      "file": "/audio/voice/78172f94b31a7df5.mp3"
+    },
+    {
+      "key": "a546b16ec466de98",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your first challenge. Cottage Eyes! You get each corner of the cottage twice: a moment ago, and right now. One thing has woken up. Tap the thing that changed. [warmly] Some lenses hide in places you would not expect. Take your time.",
+      "lines": [
+        "Your first challenge. Cottage Eyes!",
+        "You get each corner of the cottage twice: a moment ago, and right now.",
+        "One thing has woken up. Tap the thing that changed.",
+        "[warmly] Some lenses hide in places you would not expect. Take your time."
+      ],
+      "file": "/audio/voice/a546b16ec466de98.mp3"
+    },
+    {
+      "key": "d05bbc979268b143",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Compare the two pictures, then tap what woke up.",
+      "lines": [
+        "Compare the two pictures, then tap what woke up."
+      ],
+      "file": "/audio/voice/d05bbc979268b143.mp3"
+    },
+    {
+      "key": "a344afde06704347",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every cottage corner checked! A telly camera, a tablet cover, and even a robot toy's eye. [warmly] And the tablet pointing at the beds got told to a grown-up. Every time.",
+      "lines": [
+        "[proud] Every cottage corner checked!",
+        "A telly camera, a tablet cover, and even a robot toy's eye.",
+        "[warmly] And the tablet pointing at the beds got told to a grown-up. Every time."
+      ],
+      "file": "/audio/voice/a344afde06704347.mp3"
+    },
+    {
+      "key": "f502cf662df76175",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Next, the cottage switches. Six switches on the plate, and you flip them with a grown-up. Tap a switch to look at it. Flip the ones still wide open. [warmly] Two of them are already doing their job, so leave those be.",
+      "lines": [
+        "Next, the cottage switches.",
+        "Six switches on the plate, and you flip them with a grown-up.",
+        "Tap a switch to look at it. Flip the ones still wide open.",
+        "[warmly] Two of them are already doing their job, so leave those be."
+      ],
+      "file": "/audio/voice/f502cf662df76175.mp3"
+    },
+    {
+      "key": "89914f92ed590d84",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap a switch to look at it, then flip the ones still wide open.",
+      "lines": [
+        "Tap a switch to look at it, then flip the ones still wide open."
+      ],
+      "file": "/audio/voice/89914f92ed590d84.mp3"
+    },
+    {
+      "key": "e5f17ea059b33e9a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every cottage switch checked! Toy camera off, diary tidying itself, telly cover shut, and the headset muted. [warmly] And the smoke alarm and the garden light stayed just as they were.",
+      "lines": [
+        "[proud] Every cottage switch checked!",
+        "Toy camera off, diary tidying itself, telly cover shut, and the headset muted.",
+        "[warmly] And the smoke alarm and the garden light stayed just as they were."
+      ],
+      "file": "/audio/voice/e5f17ea059b33e9a.mp3"
+    },
+    {
+      "key": "9230b9250ae22319",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last challenge. Pick your moment. The cottage speaker is on the side, half-awake as always. A moment happens, and three cards come up. Tap what you would do right here. [warmly] Watch out, because not every answer needs moving.",
+      "lines": [
+        "Last challenge. Pick your moment.",
+        "The cottage speaker is on the side, half-awake as always.",
+        "A moment happens, and three cards come up. Tap what you would do right here.",
+        "[warmly] Watch out, because not every answer needs moving."
+      ],
+      "file": "/audio/voice/9230b9250ae22319.mp3"
+    },
+    {
+      "key": "59c709a28929a886",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap what you would do right here.",
+      "lines": [
+        "Tap what you would do right here."
+      ],
+      "file": "/audio/voice/59c709a28929a886.mp3"
+    },
+    {
+      "key": "55a66be65ceb84f6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every moment picked! A form written, a park saved for school, and a nod for the hiding place. [warmly] And Grandad got his answer about tea, because that one never needed moving.",
+      "lines": [
+        "[proud] Every moment picked!",
+        "A form written, a park saved for school, and a nod for the hiding place.",
+        "[warmly] And Grandad got his answer about tea, because that one never needed moving."
+      ],
+      "file": "/audio/voice/55a66be65ceb84f6.mp3"
+    },
+    {
+      "key": "9c6db851b59ff7c1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, the gadget cottage behaves itself now! You spotted every glass eye, flipped the switches, and picked every moment. [warmly] All five of your Settings Scout powers are stronger now. Go on to Week 15, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, the gadget cottage behaves itself now!",
+        "You spotted every glass eye, flipped the switches, and picked every moment.",
+        "[warmly] All five of your Settings Scout powers are stronger now.",
+        "Go on to Week 15, or head back to your map."
+      ],
+      "file": "/audio/voice/9c6db851b59ff7c1.mp3"
+    },
+    {
+      "key": "34b9423859a21f93",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why does a talking robot toy count as having ears?",
+      "lines": [
+        "Why does a talking robot toy count as having ears?"
+      ],
+      "file": "/audio/voice/34b9423859a21f93.mp3"
+    },
+    {
+      "key": "23065d116eff8a14",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is it worth knowing that the speaker keeps a diary?",
+      "lines": [
+        "Why is it worth knowing that the speaker keeps a diary?"
+      ],
+      "file": "/audio/voice/23065d116eff8a14.mp3"
+    },
+    {
+      "key": "5586638a89b7eca9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A tablet by the beds has its camera light on. Why tell a grown-up?",
+      "lines": [
+        "A tablet by the beds has its camera light on. Why tell a grown-up?"
+      ],
+      "file": "/audio/voice/5586638a89b7eca9.mp3"
+    },
+    {
+      "key": "9973fe912bfc30c9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why move a room to say a secret, and not just whisper?",
+      "lines": [
+        "Why move a room to say a secret, and not just whisper?"
+      ],
+      "file": "/audio/voice/9973fe912bfc30c9.mp3"
+    },
+    {
+      "key": "5aadbd8052794aba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why do you leave the smoke alarm switch just as it is?",
+      "lines": [
+        "Why do you leave the smoke alarm switch just as it is?"
+      ],
+      "file": "/audio/voice/5aadbd8052794aba.mp3"
+    },
+    {
+      "key": "96ed2512e48a8492",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "In the front room, the little camera on the telly has its light on. Its lens woke up for a video call.",
+      "lines": [
+        "In the front room, the little camera on the telly has its light on. Its lens woke up for a video call."
+      ],
+      "file": "/audio/voice/96ed2512e48a8492.mp3"
+    },
+    {
+      "key": "ccf9678eaf5b41b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "In the kitchen, the tablet's little cover has slid back off its lens. A cover moving is a clear sign.",
+      "lines": [
+        "In the kitchen, the tablet's little cover has slid back off its lens. A cover moving is a clear sign."
+      ],
+      "file": "/audio/voice/ccf9678eaf5b41b1.mp3"
+    },
+    {
+      "key": "b6987304ea3cea70",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "In the playroom, the robot toy's eye has lit up. Some toys have a lens as well as ears.",
+      "lines": [
+        "In the playroom, the robot toy's eye has lit up. Some toys have a lens as well as ears."
+      ],
+      "file": "/audio/voice/b6987304ea3cea70.mp3"
+    },
+    {
+      "key": "478a18252a3b5615",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That tablet's camera light came on, and it faces the beds. Tell a grown-up straight away, every time.",
+      "lines": [
+        "That tablet's camera light came on, and it faces the beds. Tell a grown-up straight away, every time."
+      ],
+      "file": "/audio/voice/478a18252a3b5615.mp3"
+    },
+    {
+      "key": "53b7603964e544f6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The robot toy's camera was always on. Off unless you play means its eye only wakes when you want it to.",
+      "lines": [
+        "The robot toy's camera was always on. Off unless you play means its eye only wakes when you want it to."
+      ],
+      "file": "/audio/voice/53b7603964e544f6.mp3"
+    },
+    {
+      "key": "a6469ab8de79272b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The speaker's diary was keeping everything forever. Now it tidies itself often, and the speaker helps just the same.",
+      "lines": [
+        "The speaker's diary was keeping everything forever. Now it tidies itself often, and the speaker helps just the same."
+      ],
+      "file": "/audio/voice/a6469ab8de79272b.mp3"
+    },
+    {
+      "key": "3a699cd48f900c59",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The telly camera's cover was open all day. Slid shut, the lens only opens when somebody wants a call.",
+      "lines": [
+        "The telly camera's cover was open all day. Slid shut, the lens only opens when somebody wants a call."
+      ],
+      "file": "/audio/voice/3a699cd48f900c59.mp3"
+    },
+    {
+      "key": "d272598c1d0d8832",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The headset microphone was on, even in the menus. Muted when you are not chatting, it only hears you when you want.",
+      "lines": [
+        "The headset microphone was on, even in the menus. Muted when you are not chatting, it only hears you when you want."
+      ],
+      "file": "/audio/voice/d272598c1d0d8832.mp3"
+    },
+    {
+      "key": "874007afefb5e783",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Same answer, written down, and the speaker hears nothing. Grandad gets it, and the diary does not.",
+      "lines": [
+        "Same answer, written down, and the speaker hears nothing. Grandad gets it, and the diary does not."
+      ],
+      "file": "/audio/voice/874007afefb5e783.mp3"
+    },
+    {
+      "key": "c235bb85172c59ef",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Waiting is one of the quiet moves. Tomorrow, face to face, and nothing lands in the speaker's diary.",
+      "lines": [
+        "Waiting is one of the quiet moves. Tomorrow, face to face, and nothing lands in the speaker's diary."
+      ],
+      "file": "/audio/voice/c235bb85172c59ef.mp3"
+    },
+    {
+      "key": "775d39cdcae55b4e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A nod answers Mum, and the hiding place stays a secret. Show her where, away from the speaker.",
+      "lines": [
+        "A nod answers Mum, and the hiding place stays a secret. Show her where, away from the speaker."
+      ],
+      "file": "/audio/voice/775d39cdcae55b4e.mp3"
+    },
+    {
+      "key": "26dbdf03a916112d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tea is not a secret. Not every answer needs moving, so this one just gets said.",
+      "lines": [
+        "Tea is not a secret. Not every answer needs moving, so this one just gets said."
+      ],
+      "file": "/audio/voice/26dbdf03a916112d.mp3"
+    },
+    {
+      "key": "4edccde949d5550f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A face does not mean ears. Think about what the toy does when you talk to it.",
+      "lines": [
+        "A face does not mean ears. Think about what the toy does when you talk to it."
+      ],
+      "file": "/audio/voice/4edccde949d5550f.mp3"
+    },
+    {
+      "key": "38f80730ab5f0ac2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Toys can be switched off. Think about how it answers you.",
+      "lines": [
+        "Toys can be switched off. Think about how it answers you."
+      ],
+      "file": "/audio/voice/38f80730ab5f0ac2.mp3"
+    },
+    {
+      "key": "8c0c517b58b34bd2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Anything that answers you has to hear you first. That means a microphone.",
+      "lines": [
+        "Anything that answers you has to hear you first. That means a microphone."
+      ],
+      "file": "/audio/voice/8c0c517b58b34bd2.mp3"
+    },
+    {
+      "key": "9f4ecdd39d263657",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Plastic hears nothing. Think about the answering part.",
+      "lines": [
+        "Plastic hears nothing. Think about the answering part."
+      ],
+      "file": "/audio/voice/9f4ecdd39d263657.mp3"
+    },
+    {
+      "key": "5a7f5b586ccc937b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Knowing it is there means a grown-up can read it and empty it. That takes the spooky out.",
+      "lines": [
+        "Knowing it is there means a grown-up can read it and empty it. That takes the spooky out."
+      ],
+      "file": "/audio/voice/5a7f5b586ccc937b.mp3"
+    },
+    {
+      "key": "956eeff9eab7ba19",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Reading it every night is not the point. Think about who can empty it.",
+      "lines": [
+        "Reading it every night is not the point. Think about who can empty it."
+      ],
+      "file": "/audio/voice/956eeff9eab7ba19.mp3"
+    },
+    {
+      "key": "96db2a6b87d9222a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It only keeps what comes after its name. Think about what a grown-up can do with it.",
+      "lines": [
+        "It only keeps what comes after its name. Think about what a grown-up can do with it."
+      ],
+      "file": "/audio/voice/96db2a6b87d9222a.mp3"
+    },
+    {
+      "key": "5826b726728c45e2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You can still talk at home. Think about who holds the key to the diary.",
+      "lines": [
+        "You can still talk at home. Think about who holds the key to the diary."
+      ],
+      "file": "/audio/voice/5826b726728c45e2.mp3"
+    },
+    {
+      "key": "d597f7ae52d5cc82",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The light is not the problem. Think about where that lens is pointing.",
+      "lines": [
+        "The light is not the problem. Think about where that lens is pointing."
+      ],
+      "file": "/audio/voice/d597f7ae52d5cc82.mp3"
+    },
+    {
+      "key": "c1f6c60421230f5f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It will not break. Think about a lens that faces a bed.",
+      "lines": [
+        "It will not break. Think about a lens that faces a bed."
+      ],
+      "file": "/audio/voice/c1f6c60421230f5f.mp3"
+    },
+    {
+      "key": "42fb06dc8d421d70",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Charging is not the reason. Think about the bedroom rule.",
+      "lines": [
+        "Charging is not the reason. Think about the bedroom rule."
+      ],
+      "file": "/audio/voice/42fb06dc8d421d70.mp3"
+    },
+    {
+      "key": "320e9bd3d0ed3b25",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A lens pointing at a bed always gets told to a grown-up, straight away, every time.",
+      "lines": [
+        "A lens pointing at a bed always gets told to a grown-up, straight away, every time."
+      ],
+      "file": "/audio/voice/320e9bd3d0ed3b25.mp3"
+    },
+    {
+      "key": "cb513ed0371d9c92",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Manners are not the reason. Think about how well a microphone hears.",
+      "lines": [
+        "Manners are not the reason. Think about how well a microphone hears."
+      ],
+      "file": "/audio/voice/cb513ed0371d9c92.mp3"
+    },
+    {
+      "key": "e401b99df8d04960",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A whisper still reaches the speaker. Another room, a note, or waiting keeps it off the record.",
+      "lines": [
+        "A whisper still reaches the speaker. Another room, a note, or waiting keeps it off the record."
+      ],
+      "file": "/audio/voice/e401b99df8d04960.mp3"
+    },
+    {
+      "key": "56eff2d8da6522f8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Speakers hear normal and quiet voices too. Think about where the diary is.",
+      "lines": [
+        "Speakers hear normal and quiet voices too. Think about where the diary is."
+      ],
+      "file": "/audio/voice/56eff2d8da6522f8.mp3"
+    },
+    {
+      "key": "9f38cd7f48593f93",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Warmth has nothing to do with it. Think about which room has ears.",
+      "lines": [
+        "Warmth has nothing to do with it. Think about which room has ears."
+      ],
+      "file": "/audio/voice/9f38cd7f48593f93.mp3"
+    },
+    {
+      "key": "0d422e8155831d2e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It keeps everyone safe, and it has no ears or lens. Not every switch needs flipping.",
+      "lines": [
+        "It keeps everyone safe, and it has no ears or lens. Not every switch needs flipping."
+      ],
+      "file": "/audio/voice/0d422e8155831d2e.mp3"
+    },
+    {
+      "key": "99e9b790c89b8c27",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Height is not the reason. Think about what the alarm is for.",
+      "lines": [
+        "Height is not the reason. Think about what the alarm is for."
+      ],
+      "file": "/audio/voice/99e9b790c89b8c27.mp3"
+    },
+    {
+      "key": "56e7e0b9591e2e31",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grown-ups flip switches with you. Think about the job this one does.",
+      "lines": [
+        "Grown-ups flip switches with you. Think about the job this one does."
+      ],
+      "file": "/audio/voice/56e7e0b9591e2e31.mp3"
+    },
+    {
+      "key": "83338ca2ebe037d9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It would not break. Think about whether it listens or watches at all.",
+      "lines": [
+        "It would not break. Think about whether it listens or watches at all."
+      ],
+      "file": "/audio/voice/83338ca2ebe037d9.mp3"
+    },
+    {
+      "key": "ad855a6f8539ea46",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The board games in the front room have no lens, and they look the same in both pictures.",
+      "lines": [
+        "The board games in the front room have no lens, and they look the same in both pictures."
+      ],
+      "file": "/audio/voice/ad855a6f8539ea46.mp3"
+    },
+    {
+      "key": "ca3cb84b6fae90bd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That lamp is lit in both front room pictures. A bulb makes light, but it is not a lens.",
+      "lines": [
+        "That lamp is lit in both front room pictures. A bulb makes light, but it is not a lens."
+      ],
+      "file": "/audio/voice/ca3cb84b6fae90bd.mp3"
+    },
+    {
+      "key": "45bc441951ae683d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The dog basket has not woken up. It looks the same in both pictures, with no glass eye in it.",
+      "lines": [
+        "The dog basket has not woken up. It looks the same in both pictures, with no glass eye in it."
+      ],
+      "file": "/audio/voice/45bc441951ae683d.mp3"
+    },
+    {
+      "key": "f46bca240719719d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The pizza box in the kitchen has no lens, and it has not moved at all.",
+      "lines": [
+        "The pizza box in the kitchen has no lens, and it has not moved at all."
+      ],
+      "file": "/audio/voice/f46bca240719719d.mp3"
+    },
+    {
+      "key": "a469eab76ff8bb93",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Those clock hands in the kitchen moved a little, which is just a clock doing its job. No lens, no light.",
+      "lines": [
+        "Those clock hands in the kitchen moved a little, which is just a clock doing its job. No lens, no light."
+      ],
+      "file": "/audio/voice/a469eab76ff8bb93.mp3"
+    },
+    {
+      "key": "c56107d0e636ada6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The fruit bowl looks the same in both pictures, and a banana has no lens.",
+      "lines": [
+        "The fruit bowl looks the same in both pictures, and a banana has no lens."
+      ],
+      "file": "/audio/voice/c56107d0e636ada6.mp3"
+    },
+    {
+      "key": "462e6447a45ed857",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That jigsaw in the playroom is the same in both pictures, and puzzle pieces have no lens.",
+      "lines": [
+        "That jigsaw in the playroom is the same in both pictures, and puzzle pieces have no lens."
+      ],
+      "file": "/audio/voice/462e6447a45ed857.mp3"
+    },
+    {
+      "key": "90e4d22ee4c72dfe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The paint set looks the same in both pictures, and there is no glass eye in a paint box.",
+      "lines": [
+        "The paint set looks the same in both pictures, and there is no glass eye in a paint box."
+      ],
+      "file": "/audio/voice/90e4d22ee4c72dfe.mp3"
+    },
+    {
+      "key": "5fead40977b60987",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The toy rocket looks the same in both pictures. It has no lens to wake.",
+      "lines": [
+        "The toy rocket looks the same in both pictures. It has no lens to wake."
+      ],
+      "file": "/audio/voice/5fead40977b60987.mp3"
+    },
+    {
+      "key": "5c6126a59a393aea",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The books in the bunk room have no lens, and they have not moved.",
+      "lines": [
+        "The books in the bunk room have no lens, and they have not moved."
+      ],
+      "file": "/audio/voice/5c6126a59a393aea.mp3"
+    },
+    {
+      "key": "cf394785e447c285",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bunk room night light glows in both pictures. A light that only makes light is not a lens.",
+      "lines": [
+        "The bunk room night light glows in both pictures. A light that only makes light is not a lens."
+      ],
+      "file": "/audio/voice/cf394785e447c285.mp3"
+    },
+    {
+      "key": "560a01e28609c29d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bunk room clock has no lens, and nothing about it changed.",
+      "lines": [
+        "The bunk room clock has no lens, and nothing about it changed."
+      ],
+      "file": "/audio/voice/560a01e28609c29d.mp3"
+    },
+    {
+      "key": "b49274a3606be066",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The smoke alarm beeps if there is smoke, and that keeps everyone safe. It has no ears and no lens. Leave it be.",
+      "lines": [
+        "The smoke alarm beeps if there is smoke, and that keeps everyone safe. It has no ears and no lens. Leave it be."
+      ],
+      "file": "/audio/voice/b49274a3606be066.mp3"
+    },
+    {
+      "key": "1b7412b560d2dcc9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The garden light comes on when it gets dark. It only makes light, with no ears and no lens. Not every switch needs flipping.",
+      "lines": [
+        "The garden light comes on when it gets dark. It only makes light, with no ears and no lens. Not every switch needs flipping."
+      ],
+      "file": "/audio/voice/1b7412b560d2dcc9.mp3"
+    },
+    {
+      "key": "75ea3748101cc2de",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Slow and clear is exactly what the speaker hears best. The answer is fine, but the room is wrong.",
+      "lines": [
+        "Slow and clear is exactly what the speaker hears best. The answer is fine, but the room is wrong."
+      ],
+      "file": "/audio/voice/75ea3748101cc2de.mp3"
+    },
+    {
+      "key": "41e677c4ce9ccdb1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Half of it out loud is still half of it on the record. Write it down, and it all stays off the air.",
+      "lines": [
+        "Half of it out loud is still half of it on the record. Write it down, and it all stays off the air."
+      ],
+      "file": "/audio/voice/41e677c4ce9ccdb1.mp3"
+    },
+    {
+      "key": "4fffa29869ede391",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A place you go at the same time every day is the private sort. Out loud here, it goes on the record.",
+      "lines": [
+        "A place you go at the same time every day is the private sort. Out loud here, it goes on the record."
+      ],
+      "file": "/audio/voice/4fffa29869ede391.mp3"
+    },
+    {
+      "key": "20f1b753e07dd526",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That hands the place over on purpose. Handy, but it is the one thing to keep out of this room.",
+      "lines": [
+        "That hands the place over on purpose. Handy, but it is the one thing to keep out of this room."
+      ],
+      "file": "/audio/voice/20f1b753e07dd526.mp3"
+    },
+    {
+      "key": "842a5bcf0baf957b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saying where it is, out loud, puts the hiding place on the record. A nod does the job.",
+      "lines": [
+        "Saying where it is, out loud, puts the hiding place on the record. A nod does the job."
+      ],
+      "file": "/audio/voice/842a5bcf0baf957b.mp3"
+    },
+    {
+      "key": "86314730c25acfe4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A microphone is better at quiet voices than people think. Whispering is not the fix, picking your moment is.",
+      "lines": [
+        "A microphone is better at quiet voices than people think. Whispering is not the fix, picking your moment is."
+      ],
+      "file": "/audio/voice/86314730c25acfe4.mp3"
+    },
+    {
+      "key": "b3bffe1e4efc7181",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You do not need to move rooms for tea. The rule is for the private sort, not for everything.",
+      "lines": [
+        "You do not need to move rooms for tea. The rule is for the private sort, not for everything."
+      ],
+      "file": "/audio/voice/b3bffe1e4efc7181.mp3"
+    },
+    {
+      "key": "d71e5f52c103cf1a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Writing is for the private sort. Fish or pasta can be said out loud, right here.",
+      "lines": [
+        "Writing is for the private sort. Fish or pasta can be said out loud, right here."
+      ],
+      "file": "/audio/voice/d71e5f52c103cf1a.mp3"
+    },
+    {
+      "key": "f6a9dc33dafd151e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The front room, a moment ago and right now. Something in here has woken up.",
+      "lines": [
+        "The front room, a moment ago and right now. Something in here has woken up."
+      ],
+      "file": "/audio/voice/f6a9dc33dafd151e.mp3"
+    },
+    {
+      "key": "2f3ab01d5743d7da",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The kitchen now. Two pictures, a moment apart.",
+      "lines": [
+        "The kitchen now. Two pictures, a moment apart."
+      ],
+      "file": "/audio/voice/2f3ab01d5743d7da.mp3"
+    },
+    {
+      "key": "56f15edf57c4a0e5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The playroom. Look carefully at both pictures.",
+      "lines": [
+        "The playroom. Look carefully at both pictures."
+      ],
+      "file": "/audio/voice/56f15edf57c4a0e5.mp3"
+    },
+    {
+      "key": "66ce13b02bc9742a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last corner, and this one matters most. The bunk room, a moment ago and right now.",
+      "lines": [
+        "Last corner, and this one matters most. The bunk room, a moment ago and right now."
+      ],
+      "file": "/audio/voice/66ce13b02bc9742a.mp3"
+    },
+    {
+      "key": "3a826ff888919b03",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grandad is filling in a form, and asks: what is your full name and birthday, love?",
+      "lines": [
+        "Grandad is filling in a form, and asks: what is your full name and birthday, love?"
+      ],
+      "file": "/audio/voice/3a826ff888919b03.mp3"
+    },
+    {
+      "key": "1d803dd7d5deb5d2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your friend Ellie asks on a video call: which park do you go to after school, every day?",
+      "lines": [
+        "Your friend Ellie asks on a video call: which park do you go to after school, every day?"
+      ],
+      "file": "/audio/voice/1d803dd7d5deb5d2.mp3"
+    },
+    {
+      "key": "9632b7d1a3ad2ec8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mum asks from the sofa: did you put the spare key back in its hiding place?",
+      "lines": [
+        "Mum asks from the sofa: did you put the spare key back in its hiding place?"
+      ],
+      "file": "/audio/voice/9632b7d1a3ad2ec8.mp3"
+    },
+    {
+      "key": "c646bc061d244054",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grandad calls from the kitchen: fish or pasta for tea tonight?",
+      "lines": [
+        "Grandad calls from the kitchen: fish or pasta for tea tonight?"
+      ],
+      "file": "/audio/voice/c646bc061d244054.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "631c7a4f034dac8d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! In the front room, the little camera on the telly has its light on. Its lens woke up for a video call.",
+      "lines": [
+        "That's right!",
+        "In the front room, the little camera on the telly has its light on. Its lens woke up for a video call."
+      ],
+      "file": "/audio/voice/631c7a4f034dac8d.mp3"
+    },
+    {
+      "key": "5ea5010f442b6a50",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The board games in the front room have no lens, and they look the same in both pictures.",
+      "lines": [
+        "Not quite.",
+        "The board games in the front room have no lens, and they look the same in both pictures."
+      ],
+      "file": "/audio/voice/5ea5010f442b6a50.mp3"
+    },
+    {
+      "key": "c97fe0921af18a7d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That lamp is lit in both front room pictures. A bulb makes light, but it is not a lens.",
+      "lines": [
+        "Not quite.",
+        "That lamp is lit in both front room pictures. A bulb makes light, but it is not a lens."
+      ],
+      "file": "/audio/voice/c97fe0921af18a7d.mp3"
+    },
+    {
+      "key": "15a7aed09b2740ec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The dog basket has not woken up. It looks the same in both pictures, with no glass eye in it.",
+      "lines": [
+        "Not quite.",
+        "The dog basket has not woken up. It looks the same in both pictures, with no glass eye in it."
+      ],
+      "file": "/audio/voice/15a7aed09b2740ec.mp3"
+    },
+    {
+      "key": "c18a1b3d32aa92a8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! In the kitchen, the tablet's little cover has slid back off its lens. A cover moving is a clear sign.",
+      "lines": [
+        "That's right!",
+        "In the kitchen, the tablet's little cover has slid back off its lens. A cover moving is a clear sign."
+      ],
+      "file": "/audio/voice/c18a1b3d32aa92a8.mp3"
+    },
+    {
+      "key": "6aa13a0ecbb26ec7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The pizza box in the kitchen has no lens, and it has not moved at all.",
+      "lines": [
+        "Not quite.",
+        "The pizza box in the kitchen has no lens, and it has not moved at all."
+      ],
+      "file": "/audio/voice/6aa13a0ecbb26ec7.mp3"
+    },
+    {
+      "key": "274d43aff1921235",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Those clock hands in the kitchen moved a little, which is just a clock doing its job. No lens, no light.",
+      "lines": [
+        "Not quite.",
+        "Those clock hands in the kitchen moved a little, which is just a clock doing its job. No lens, no light."
+      ],
+      "file": "/audio/voice/274d43aff1921235.mp3"
+    },
+    {
+      "key": "e58ce75897fe9721",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The fruit bowl looks the same in both pictures, and a banana has no lens.",
+      "lines": [
+        "Not quite.",
+        "The fruit bowl looks the same in both pictures, and a banana has no lens."
+      ],
+      "file": "/audio/voice/e58ce75897fe9721.mp3"
+    },
+    {
+      "key": "b71ad6d649699f91",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! In the playroom, the robot toy's eye has lit up. Some toys have a lens as well as ears.",
+      "lines": [
+        "That's right!",
+        "In the playroom, the robot toy's eye has lit up. Some toys have a lens as well as ears."
+      ],
+      "file": "/audio/voice/b71ad6d649699f91.mp3"
+    },
+    {
+      "key": "b182db7a60013253",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That jigsaw in the playroom is the same in both pictures, and puzzle pieces have no lens.",
+      "lines": [
+        "Not quite.",
+        "That jigsaw in the playroom is the same in both pictures, and puzzle pieces have no lens."
+      ],
+      "file": "/audio/voice/b182db7a60013253.mp3"
+    },
+    {
+      "key": "f89e474acf3802af",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The paint set looks the same in both pictures, and there is no glass eye in a paint box.",
+      "lines": [
+        "Not quite.",
+        "The paint set looks the same in both pictures, and there is no glass eye in a paint box."
+      ],
+      "file": "/audio/voice/f89e474acf3802af.mp3"
+    },
+    {
+      "key": "bc7a420fd0b22de4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The toy rocket looks the same in both pictures. It has no lens to wake.",
+      "lines": [
+        "Not quite.",
+        "The toy rocket looks the same in both pictures. It has no lens to wake."
+      ],
+      "file": "/audio/voice/bc7a420fd0b22de4.mp3"
+    },
+    {
+      "key": "99b119ed6237e6e2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! That tablet's camera light came on, and it faces the beds. Tell a grown-up straight away, every time.",
+      "lines": [
+        "That's right!",
+        "That tablet's camera light came on, and it faces the beds. Tell a grown-up straight away, every time."
+      ],
+      "file": "/audio/voice/99b119ed6237e6e2.mp3"
+    },
+    {
+      "key": "3d93c806ff145bae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The books in the bunk room have no lens, and they have not moved.",
+      "lines": [
+        "Not quite.",
+        "The books in the bunk room have no lens, and they have not moved."
+      ],
+      "file": "/audio/voice/3d93c806ff145bae.mp3"
+    },
+    {
+      "key": "2dd07f47c4425122",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The bunk room night light glows in both pictures. A light that only makes light is not a lens.",
+      "lines": [
+        "Not quite.",
+        "The bunk room night light glows in both pictures. A light that only makes light is not a lens."
+      ],
+      "file": "/audio/voice/2dd07f47c4425122.mp3"
+    },
+    {
+      "key": "1d5d8b152ca76253",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The bunk room clock has no lens, and nothing about it changed.",
+      "lines": [
+        "Not quite.",
+        "The bunk room clock has no lens, and nothing about it changed."
+      ],
+      "file": "/audio/voice/1d5d8b152ca76253.mp3"
+    },
+    {
+      "key": "0d9fda94d9a56186",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Slow and clear is exactly what the speaker hears best. The answer is fine, but the room is wrong.",
+      "lines": [
+        "Not quite.",
+        "Slow and clear is exactly what the speaker hears best. The answer is fine, but the room is wrong."
+      ],
+      "file": "/audio/voice/0d9fda94d9a56186.mp3"
+    },
+    {
+      "key": "929abe644f3c26f5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Same answer, written down, and the speaker hears nothing. Grandad gets it, and the diary does not.",
+      "lines": [
+        "That's right!",
+        "Same answer, written down, and the speaker hears nothing. Grandad gets it, and the diary does not."
+      ],
+      "file": "/audio/voice/929abe644f3c26f5.mp3"
+    },
+    {
+      "key": "9cf8b4713a1e84a3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Half of it out loud is still half of it on the record. Write it down, and it all stays off the air.",
+      "lines": [
+        "Not quite.",
+        "Half of it out loud is still half of it on the record. Write it down, and it all stays off the air."
+      ],
+      "file": "/audio/voice/9cf8b4713a1e84a3.mp3"
+    },
+    {
+      "key": "5ca50818c61da6eb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A place you go at the same time every day is the private sort. Out loud here, it goes on the record.",
+      "lines": [
+        "Not quite.",
+        "A place you go at the same time every day is the private sort. Out loud here, it goes on the record."
+      ],
+      "file": "/audio/voice/5ca50818c61da6eb.mp3"
+    },
+    {
+      "key": "8f14358041b1fe81",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That hands the place over on purpose. Handy, but it is the one thing to keep out of this room.",
+      "lines": [
+        "Not quite.",
+        "That hands the place over on purpose. Handy, but it is the one thing to keep out of this room."
+      ],
+      "file": "/audio/voice/8f14358041b1fe81.mp3"
+    },
+    {
+      "key": "27d44cd48cbc30d9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Waiting is one of the quiet moves. Tomorrow, face to face, and nothing lands in the speaker's diary.",
+      "lines": [
+        "That's right!",
+        "Waiting is one of the quiet moves. Tomorrow, face to face, and nothing lands in the speaker's diary."
+      ],
+      "file": "/audio/voice/27d44cd48cbc30d9.mp3"
+    },
+    {
+      "key": "9eb25ceaba2e92f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A nod answers Mum, and the hiding place stays a secret. Show her where, away from the speaker.",
+      "lines": [
+        "That's right!",
+        "A nod answers Mum, and the hiding place stays a secret. Show her where, away from the speaker."
+      ],
+      "file": "/audio/voice/9eb25ceaba2e92f1.mp3"
+    },
+    {
+      "key": "2b55288d2a250aed",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Saying where it is, out loud, puts the hiding place on the record. A nod does the job.",
+      "lines": [
+        "Not quite.",
+        "Saying where it is, out loud, puts the hiding place on the record. A nod does the job."
+      ],
+      "file": "/audio/voice/2b55288d2a250aed.mp3"
+    },
+    {
+      "key": "4a90c4cdf016709b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A microphone is better at quiet voices than people think. Whispering is not the fix, picking your moment is.",
+      "lines": [
+        "Not quite.",
+        "A microphone is better at quiet voices than people think. Whispering is not the fix, picking your moment is."
+      ],
+      "file": "/audio/voice/4a90c4cdf016709b.mp3"
+    },
+    {
+      "key": "45280d0268e56a74",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. You do not need to move rooms for tea. The rule is for the private sort, not for everything.",
+      "lines": [
+        "Not quite.",
+        "You do not need to move rooms for tea. The rule is for the private sort, not for everything."
+      ],
+      "file": "/audio/voice/45280d0268e56a74.mp3"
+    },
+    {
+      "key": "9bb391fc9550bd39",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Writing is for the private sort. Fish or pasta can be said out loud, right here.",
+      "lines": [
+        "Not quite.",
+        "Writing is for the private sort. Fish or pasta can be said out loud, right here."
+      ],
+      "file": "/audio/voice/9bb391fc9550bd39.mp3"
+    },
+    {
+      "key": "97dd45335c72f325",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Tea is not a secret. Not every answer needs moving, so this one just gets said.",
+      "lines": [
+        "That's right!",
+        "Tea is not a secret. Not every answer needs moving, so this one just gets said."
+      ],
+      "file": "/audio/voice/97dd45335c72f325.mp3"
+    },
+    {
+      "key": "e5861907af6e0146",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A face does not mean ears. Think about what the toy does when you talk to it.",
+      "lines": [
+        "Not quite.",
+        "A face does not mean ears. Think about what the toy does when you talk to it."
+      ],
+      "file": "/audio/voice/e5861907af6e0146.mp3"
+    },
+    {
+      "key": "ddaa632cb4d9a51b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Toys can be switched off. Think about how it answers you.",
+      "lines": [
+        "Not quite.",
+        "Toys can be switched off. Think about how it answers you."
+      ],
+      "file": "/audio/voice/ddaa632cb4d9a51b.mp3"
+    },
+    {
+      "key": "2dca644bb33b9a52",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Anything that answers you has to hear you first. That means a microphone.",
+      "lines": [
+        "That's right!",
+        "Anything that answers you has to hear you first. That means a microphone."
+      ],
+      "file": "/audio/voice/2dca644bb33b9a52.mp3"
+    },
+    {
+      "key": "c5ca492f8ec3205f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Plastic hears nothing. Think about the answering part.",
+      "lines": [
+        "Not quite.",
+        "Plastic hears nothing. Think about the answering part."
+      ],
+      "file": "/audio/voice/c5ca492f8ec3205f.mp3"
+    },
+    {
+      "key": "981ce64edf6c2e5d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Knowing it is there means a grown-up can read it and empty it. That takes the spooky out.",
+      "lines": [
+        "That's right!",
+        "Knowing it is there means a grown-up can read it and empty it. That takes the spooky out."
+      ],
+      "file": "/audio/voice/981ce64edf6c2e5d.mp3"
+    },
+    {
+      "key": "7c6bac3372f163ba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Reading it every night is not the point. Think about who can empty it.",
+      "lines": [
+        "Not quite.",
+        "Reading it every night is not the point. Think about who can empty it."
+      ],
+      "file": "/audio/voice/7c6bac3372f163ba.mp3"
+    },
+    {
+      "key": "9bf758e3a3f2d090",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It only keeps what comes after its name. Think about what a grown-up can do with it.",
+      "lines": [
+        "Not quite.",
+        "It only keeps what comes after its name. Think about what a grown-up can do with it."
+      ],
+      "file": "/audio/voice/9bf758e3a3f2d090.mp3"
+    },
+    {
+      "key": "1a8da42ee80acba5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. You can still talk at home. Think about who holds the key to the diary.",
+      "lines": [
+        "Not quite.",
+        "You can still talk at home. Think about who holds the key to the diary."
+      ],
+      "file": "/audio/voice/1a8da42ee80acba5.mp3"
+    },
+    {
+      "key": "ffd7d3ed0d32a8c0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The light is not the problem. Think about where that lens is pointing.",
+      "lines": [
+        "Not quite.",
+        "The light is not the problem. Think about where that lens is pointing."
+      ],
+      "file": "/audio/voice/ffd7d3ed0d32a8c0.mp3"
+    },
+    {
+      "key": "085963a12cead5a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It will not break. Think about a lens that faces a bed.",
+      "lines": [
+        "Not quite.",
+        "It will not break. Think about a lens that faces a bed."
+      ],
+      "file": "/audio/voice/085963a12cead5a5.mp3"
+    },
+    {
+      "key": "92795513b7ffe268",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Charging is not the reason. Think about the bedroom rule.",
+      "lines": [
+        "Not quite.",
+        "Charging is not the reason. Think about the bedroom rule."
+      ],
+      "file": "/audio/voice/92795513b7ffe268.mp3"
+    },
+    {
+      "key": "b34e690f488bda14",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A lens pointing at a bed always gets told to a grown-up, straight away, every time.",
+      "lines": [
+        "That's right!",
+        "A lens pointing at a bed always gets told to a grown-up, straight away, every time."
+      ],
+      "file": "/audio/voice/b34e690f488bda14.mp3"
+    },
+    {
+      "key": "32952fa1787952f9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Manners are not the reason. Think about how well a microphone hears.",
+      "lines": [
+        "Not quite.",
+        "Manners are not the reason. Think about how well a microphone hears."
+      ],
+      "file": "/audio/voice/32952fa1787952f9.mp3"
+    },
+    {
+      "key": "e99eba1b9c65815d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A whisper still reaches the speaker. Another room, a note, or waiting keeps it off the record.",
+      "lines": [
+        "That's right!",
+        "A whisper still reaches the speaker. Another room, a note, or waiting keeps it off the record."
+      ],
+      "file": "/audio/voice/e99eba1b9c65815d.mp3"
+    },
+    {
+      "key": "2aac3caa310e8cd4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Speakers hear normal and quiet voices too. Think about where the diary is.",
+      "lines": [
+        "Not quite.",
+        "Speakers hear normal and quiet voices too. Think about where the diary is."
+      ],
+      "file": "/audio/voice/2aac3caa310e8cd4.mp3"
+    },
+    {
+      "key": "9c24eeb955e23779",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Warmth has nothing to do with it. Think about which room has ears.",
+      "lines": [
+        "Not quite.",
+        "Warmth has nothing to do with it. Think about which room has ears."
+      ],
+      "file": "/audio/voice/9c24eeb955e23779.mp3"
+    },
+    {
+      "key": "4aad504133cde5ba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! It keeps everyone safe, and it has no ears or lens. Not every switch needs flipping.",
+      "lines": [
+        "That's right!",
+        "It keeps everyone safe, and it has no ears or lens. Not every switch needs flipping."
+      ],
+      "file": "/audio/voice/4aad504133cde5ba.mp3"
+    },
+    {
+      "key": "c31d431fd2024abf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Height is not the reason. Think about what the alarm is for.",
+      "lines": [
+        "Not quite.",
+        "Height is not the reason. Think about what the alarm is for."
+      ],
+      "file": "/audio/voice/c31d431fd2024abf.mp3"
+    },
+    {
+      "key": "32bdffce985b07b0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Grown-ups flip switches with you. Think about the job this one does.",
+      "lines": [
+        "Not quite.",
+        "Grown-ups flip switches with you. Think about the job this one does."
+      ],
+      "file": "/audio/voice/32bdffce985b07b0.mp3"
+    },
+    {
+      "key": "6d9cca184b1dd5bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It would not break. Think about whether it listens or watches at all.",
+      "lines": [
+        "Not quite.",
+        "It would not break. Think about whether it listens or watches at all."
+      ],
+      "file": "/audio/voice/6d9cca184b1dd5bc.mp3"
     }
   ]
 }
