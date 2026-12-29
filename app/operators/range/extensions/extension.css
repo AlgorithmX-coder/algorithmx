@@ -227,6 +227,68 @@
 .oxt-letter .gap { color: #8a8494; font-style: italic; }
 .oxt-letter .so { margin-top: 12px; font-family: var(--mono); font-size: 12px; color: #3a3546; }
 
+/* work it out from the documents and type it (answer) */
+.oxt-docs { display: grid; gap: 8px; margin-bottom: 14px; }
+.oxt-docs-k { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.oxt-doctabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.oxt-doctabs button { text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--lineSoft); background: var(--carbon); color: var(--ink); cursor: pointer; display: grid; gap: 3px; }
+.oxt-doctabs button:hover { border-color: var(--indigo); }
+.oxt-doctabs button[data-on] { border-color: var(--indigo); background: rgba(139, 123, 255, 0.08); }
+.oxt-doctabs .tg { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--indigo2); }
+.oxt-doctabs button[data-seen] .tg { color: var(--green); }
+.oxt-doctabs .tg i { font-style: normal; }
+.oxt-doctabs .tt { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.oxt-doc { border-radius: 11px; border: 1px solid var(--line); background: var(--carbon); overflow: hidden; }
+.oxt-doc .hd { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 8px 13px; background: var(--raise); border-bottom: 1px solid var(--lineSoft); }
+.oxt-doc .hd b { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; color: var(--indigo); }
+.oxt-doc .hd span { font-family: var(--mono); font-size: 11.5px; color: var(--mute); overflow-wrap: anywhere; }
+.oxt-doc .bd { padding: 12px 14px; }
+.oxt-doc .t { font-family: var(--disp); font-weight: 700; font-size: 14.5px; color: #fff; margin-bottom: 6px; }
+.oxt-doc .ln { font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: #c9d2ea; white-space: pre-wrap; overflow-wrap: anywhere; }
+.oxt-ans { border-radius: 11px; border: 1px solid var(--lineSoft); padding: 12px 13px; background: rgba(13, 15, 22, 0.45); }
+.oxt-ans[data-mark="wrong"] { border-color: var(--red); }
+.oxt-ans[data-mark="right"] { border-color: rgba(85, 217, 140, 0.5); }
+.oxt-ans label { display: block; margin-bottom: 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber2); }
+.oxt-ans .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.oxt-ans input { flex: 1 1 240px; min-width: 0; min-height: 42px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--carbon); color: var(--amber2); font-family: var(--mono); font-size: 14px; }
+.oxt-ans input:disabled { color: var(--green); border-color: rgba(85, 217, 140, 0.5); }
+.oxt-ans .oxt-msg { margin: 9px 0 0; }
+.oxt-ans .oxt-why { padding: 9px 2px 0; }
+
+/* send a request to the practice system (probe) */
+.oxt-req { border-radius: 11px; border: 1px solid var(--lineSoft); background: var(--carbon); padding: 12px 14px; }
+.oxt-req .rl { font-family: var(--mono); font-size: 13px; color: #9fb0d8; margin-bottom: 10px; overflow-wrap: anywhere; }
+.oxt-req .rl b { color: var(--cyan); margin-right: 4px; }
+.oxt-req .rl b[data-m="POST"] { color: var(--amber); }
+.oxt-req .fd { padding: 9px 0; border-top: 1px solid var(--lineSoft); }
+.oxt-req .lb { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 7px; }
+.oxt-req .ch { display: flex; gap: 6px; flex-wrap: wrap; }
+.oxt-req .ch button { padding: 6px 10px; min-height: 34px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--indigo2); font-family: var(--mono); font-size: 12px; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.oxt-req .ch button:not(:disabled):hover { border-color: var(--indigo); }
+.oxt-req .ch button:disabled { cursor: default; }
+.oxt-req .ch button[data-on] { border-color: var(--amber); color: var(--amber2); background: rgba(232, 163, 61, 0.1); }
+.oxt-req .enc { margin-top: 7px; font-family: var(--mono); font-size: 11px; color: var(--mute); overflow-wrap: anywhere; }
+.oxt-req .enc span { color: var(--soft); }
+.oxt-req .oxt-checkrow { margin-top: 10px; }
+.oxt-reply { margin-top: 12px; border-radius: 11px; border: 1px solid var(--lineSoft); background: var(--carbon); padding: 11px 14px; }
+.oxt-reply .st { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--soft); margin-bottom: 6px; }
+.oxt-reply .ln { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: #c9d2ea; white-space: pre-wrap; overflow-wrap: anywhere; }
+.oxt-reply .nt { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--lineSoft); font-size: 13px; line-height: 1.5; color: var(--soft); }
+.oxt-reply .nt b { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--green); }
+.oxt-reply[data-kind="proof"] { border-color: rgba(85, 217, 140, 0.55); }
+.oxt-reply[data-kind="proof"] .st { color: var(--green); }
+.oxt-reply[data-kind="no"] .st { color: var(--red); }
+.oxt-reply[data-kind="blocked"] { border-color: rgba(232, 163, 61, 0.6); background: rgba(232, 163, 61, 0.06); }
+.oxt-reply[data-kind="blocked"] .st { color: var(--amber); }
+.oxt-reply[data-kind="blocked"] .nt { margin-top: 0; padding-top: 0; border-top: 0; color: #f3dcb6; }
+.oxt-sentlist { margin-top: 12px; }
+.oxt-sentlist .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+.oxt-sentlist ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.oxt-sentlist li { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 6px 10px; border-radius: 7px; background: rgba(13, 15, 22, 0.45); font-family: var(--mono); font-size: 11.5px; color: var(--soft); }
+.oxt-sentlist li .q { min-width: 0; overflow-wrap: anywhere; }
+.oxt-sentlist li .a { color: var(--mute); white-space: nowrap; }
+.oxt-sentlist li[data-proof] .a { color: var(--green); }
+
 /* buttons, checks, hints */
 .oxt-btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; padding: 10px 16px; min-height: 40px; border-radius: 9px; border: 1px solid var(--green); color: #0b1510; background: var(--green); cursor: pointer; text-decoration: none; transition: transform 0.15s ease, filter 0.15s ease; }
 .oxt-btn:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.08); }
@@ -343,6 +405,8 @@
   .oxt-ord .mv { flex-direction: column; }
   .oxt-counter .oxt-btn, .oxt-cleared .oxt-btn { margin-left: 0; width: 100%; justify-content: center; }
   .oxt-card .tb em { display: none; }
+  .oxt-doctabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .oxt-ans .oxt-btn, .oxt-req .oxt-btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .oxt-cleared, .oxt-done { animation: none; }
