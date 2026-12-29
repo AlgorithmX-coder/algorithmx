@@ -11,7 +11,7 @@ vi.mock("@/app/lib/prisma", () => ({
     schoolEnquiry: { count: h.enquiryCount },
   },
 }));
-vi.mock("@/app/lib/schoolEnquiries", () => ({ listSchoolEnquiries: async () => [] }));
+vi.mock("@/app/lib/schoolEnquiries", () => ({ listEnquiries: async () => [] }));
 vi.mock("@/app/lib/cyberSecured", () => ({ INDIVIDUAL_LEARNERS_ORG_SLUG: "individual-learners" }));
 
 import { getPeopleStats, SIGN_UP_WHERE } from "./analyticsData";

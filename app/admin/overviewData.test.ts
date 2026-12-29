@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/app/lib/prisma", () => ({ prisma: {} }));
-vi.mock("@/app/lib/schoolEnquiries", () => ({ listSchoolEnquiries: async () => [] }));
+vi.mock("@/app/lib/schoolEnquiries", () => ({ listEnquiries: async () => [] }));
 vi.mock("@/app/lib/cyberSecured", () => ({ INDIVIDUAL_LEARNERS_ORG_SLUG: "individual-learners" }));
 
 import { hrefFor, sectionOf, tagOf } from "./overviewData";

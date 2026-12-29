@@ -1198,10 +1198,19 @@ model PlacePurchase {
 //
 // Deliberately NOT a relation to Organisation. An enquiry comes from a
 // school that does not exist in the system yet, and most never will.
+//
+// Since 2026-12-28 this holds COMPANY enquiries too (the /corporate form),
+// so every customer who is not an individual starts in one Enquiries list:
+// enquiry, conversation, invoice, paid, onboard (owner). The table keeps
+// its old name so nothing has to be renamed in production; `kind` tells
+// the two apart and `school` holds the organisation's name for both.
 // ---------------------------------------------------------------------------
 
 model SchoolEnquiry {
   id     String @id @default(cuid())
+  /// "school" (the /schools form, which clubs and other learning groups
+  /// use too) or "company" (the /corporate form).
+  kind   String @default("school")
   name   String
   email  String
   school String
@@ -1209,7 +1218,8 @@ model SchoolEnquiry {
   /// other), read back through the same map the email uses, so adding an
   /// option later does not need a migration.
   role    String?
-  phase   String
+  /// Schools only (primary, secondary, both). Empty for a company.
+  phase   String?
   size    String?
   message String?
   /// Optional, so the onboarding officer can ring them (owner, 2026-12-05).
