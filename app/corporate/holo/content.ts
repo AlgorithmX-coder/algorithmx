@@ -506,8 +506,8 @@ export const AXC = {
       plain: "One seat per person. ",
       gradient: "All three courses included."
     },
-    lede: "Per person, per year, plus VAT. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register and each quarterly Threat Briefing the day it is released.",
-    unit: "per person, per year, plus VAT",
+    lede: "Per person, per year. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register and each quarterly Threat Briefing the day it is released.",
+    unit: "per person, per year",
     included: [
       "AI Cleared",
       "AI Fluent",
@@ -524,7 +524,7 @@ export const AXC = {
       }
     ],
     priceLines: [
-      "Every seat: £69 per person, per year, plus VAT"
+      "Every seat: £69 per person, per year"
     ],
     packCta: {
       label: "Get in touch",
@@ -590,7 +590,7 @@ export const AXC = {
       },
       {
         q: "How is it licensed?",
-        a: "One seat per person, per year, and every seat opens all three courses. Every seat is £69, however many you buy; VAT is added on top. Larger companies can group people by team on the register; please get in touch to find out about the onboarding process."
+        a: "One seat per person, per year, and every seat opens all three courses. Every seat is £69, however many you buy. Larger companies can group people by team on the register; please get in touch to find out about the onboarding process."
       }
     ]
   },
