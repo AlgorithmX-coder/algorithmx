@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T07:10:37.771Z",
+  "generatedAt": "2026-12-29T07:49:14.219Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -43934,6 +43934,1098 @@
       "file": "/audio/voice/805db0dd87d02b82.mp3"
     },
     {
+      "key": "4f4cc47f62da2d3b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 4 is done! [warmly] Now you get to choose. You can go straight on to Week 5. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 4 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 5.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/4f4cc47f62da2d3b.mp3"
+    },
+    {
+      "key": "db0d2cfe878386a8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon has opened a night fair! His tricks are quieter now. Polite words, tiny swaps, and small prizes. So we are going to power up all five of your trick-catching powers. First, you will spot copycat senders with the tiniest swaps. Then you will build a stronger no-bite wall. And then you will follow some quiet strings, to see what each message wants. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's switch off his night fair.",
+      "lines": [
+        "Cyber Hero, the Raccoon has opened a night fair!",
+        "His tricks are quieter now. Polite words, tiny swaps, and small prizes.",
+        "So we are going to power up all five of your trick-catching powers.",
+        "First, you will spot copycat senders with the tiniest swaps.",
+        "Then you will build a stronger no-bite wall.",
+        "And then you will follow some quiet strings, to see what each message wants.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's switch off his night fair."
+      ],
+      "file": "/audio/voice/db0d2cfe878386a8.mp3"
+    },
+    {
+      "key": "179aabd200d7b973",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The real sender's tag is on top. The one to check hangs underneath. This time the swaps are tiny. Sometimes just one letter, or one ending. Tap any piece that does not match to mark it swapped, then close the booth. [warmly] If every piece matches, mark nothing. Some senders are real.",
+      "lines": [
+        "The real sender's tag is on top. The one to check hangs underneath.",
+        "This time the swaps are tiny. Sometimes just one letter, or one ending.",
+        "Tap any piece that does not match to mark it swapped, then close the booth.",
+        "[warmly] If every piece matches, mark nothing. Some senders are real."
+      ],
+      "file": "/audio/voice/179aabd200d7b973.mp3"
+    },
+    {
+      "key": "2bce8f48f029c6a2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Compare each piece with the one above it. Tap a piece that does not match, then close the booth.",
+      "lines": [
+        "Compare each piece with the one above it. Tap a piece that does not match, then close the booth."
+      ],
+      "file": "/audio/voice/2bce8f48f029c6a2.mp3"
+    },
+    {
+      "key": "adfb4302a4cf1bd5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every tag checked! A missing letter, a zero for an O, an extra dash. You spotted them all. [warmly] And the real library got through.",
+      "lines": [
+        "[proud] Every tag checked!",
+        "A missing letter, a zero for an O, an extra dash. You spotted them all.",
+        "[warmly] And the real library got through."
+      ],
+      "file": "/audio/voice/adfb4302a4cf1bd5.mp3"
+    },
+    {
+      "key": "1f42e0f55404616e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Time to build a stronger no-bite wall. Some bad habits now sound sensible, so listen closely to every brick. If it is a safe habit, tap a column to lay it in the wall. If not, tap the bin. [warmly] Stop. Check. Show. Every safe brick makes the wall stronger.",
+      "lines": [
+        "Time to build a stronger no-bite wall.",
+        "Some bad habits now sound sensible, so listen closely to every brick.",
+        "If it is a safe habit, tap a column to lay it in the wall. If not, tap the bin.",
+        "[warmly] Stop. Check. Show. Every safe brick makes the wall stronger."
+      ],
+      "file": "/audio/voice/1f42e0f55404616e.mp3"
+    },
+    {
+      "key": "5a7b6d2fe669deb8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Listen to the brick. A safe habit? Tap a column. A bad habit? Tap the bin.",
+      "lines": [
+        "Listen to the brick. A safe habit? Tap a column. A bad habit? Tap the bin."
+      ],
+      "file": "/audio/voice/5a7b6d2fe669deb8.mp3"
+    },
+    {
+      "key": "8f07f71c45e4ccbf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] The wall is built, and it is stronger than ever! Even the bad habits that sounded sensible went in the bin. [warmly] Stop. Check. Show. No bite, no trick.",
+      "lines": [
+        "[proud] The wall is built, and it is stronger than ever!",
+        "Even the bad habits that sounded sensible went in the bin.",
+        "[warmly] Stop. Check. Show. No bite, no trick."
+      ],
+      "file": "/audio/voice/8f07f71c45e4ccbf.mp3"
+    },
+    {
+      "key": "e9a745b8d442cd8b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last challenge. These messages are quiet and polite. Tap a balloon and I will read its offer. Then tap the token its string really leads to. Your password, your money, your tap, or nothing at all. [warmly] Polite words can still hide a string. Follow every one.",
+      "lines": [
+        "Last challenge. These messages are quiet and polite.",
+        "Tap a balloon and I will read its offer.",
+        "Then tap the token its string really leads to. Your password, your money, your tap, or nothing at all.",
+        "[warmly] Polite words can still hide a string. Follow every one."
+      ],
+      "file": "/audio/voice/e9a745b8d442cd8b.mp3"
+    },
+    {
+      "key": "03ccdefc6815235d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap a balloon to hear its offer. Then tap the token its string really leads to.",
+      "lines": [
+        "Tap a balloon to hear its offer. Then tap the token its string really leads to."
+      ],
+      "file": "/audio/voice/03ccdefc6815235d.mp3"
+    },
+    {
+      "key": "506453c344dad5ce",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every string followed! Polite words could not hide a password grab, a delivery payment or a countdown tap. [warmly] And the messages with no strings got a warm welcome.",
+      "lines": [
+        "[proud] Every string followed!",
+        "Polite words could not hide a password grab, a delivery payment or a countdown tap.",
+        "[warmly] And the messages with no strings got a warm welcome."
+      ],
+      "file": "/audio/voice/506453c344dad5ce.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "a11b42fec2ddf206",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, his night fair is closed! You spotted tiny swaps, built a stronger wall, and followed every quiet string. [warmly] All five of your powers are stronger now. Go on to Week 5, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, his night fair is closed!",
+        "You spotted tiny swaps, built a stronger wall, and followed every quiet string.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 5, or head back to your map."
+      ],
+      "file": "/audio/voice/a11b42fec2ddf206.mp3"
+    },
+    {
+      "key": "1684c7acb687f1f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A polite message asks you to type your password. Why is it still a scam?",
+      "lines": [
+        "A polite message asks you to type your password. Why is it still a scam?"
+      ],
+      "file": "/audio/voice/1684c7acb687f1f3.mp3"
+    },
+    {
+      "key": "b6db72ac3a6ecf50",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Someone you do not know says you won a giant prize. Why is it bait?",
+      "lines": [
+        "Someone you do not know says you won a giant prize. Why is it bait?"
+      ],
+      "file": "/audio/voice/b6db72ac3a6ecf50.mp3"
+    },
+    {
+      "key": "00b73442e915a3d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message says, only two minutes left! Why does it rush you?",
+      "lines": [
+        "A message says, only two minutes left! Why does it rush you?"
+      ],
+      "file": "/audio/voice/00b73442e915a3d4.mp3"
+    },
+    {
+      "key": "88cf1e5607862e57",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A sender's name has a zero where the O should be. Why does that matter?",
+      "lines": [
+        "A sender's name has a zero where the O should be. Why does that matter?"
+      ],
+      "file": "/audio/voice/88cf1e5607862e57.mp3"
+    },
+    {
+      "key": "8131a8826dcdaf18",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message has a big button that says claim now. What is the hero move?",
+      "lines": [
+        "A message has a big button that says claim now. What is the hero move?"
+      ],
+      "file": "/audio/voice/8131a8826dcdaf18.mp3"
+    },
+    {
+      "key": "48c7d1e791bc29e8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Stopping first is step one. A trick cannot work while you are still.",
+      "lines": [
+        "Stopping first is step one. A trick cannot work while you are still."
+      ],
+      "file": "/audio/voice/48c7d1e791bc29e8.mp3"
+    },
+    {
+      "key": "26c318a036d13d8a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Stopping first is step one of not biting. That brick belongs in the wall.",
+      "lines": [
+        "Stopping first is step one of not biting. That brick belongs in the wall."
+      ],
+      "file": "/audio/voice/26c318a036d13d8a.mp3"
+    },
+    {
+      "key": "85e6f5d5364f2ea2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Checking the sender is step two. Copycats fall apart when you look.",
+      "lines": [
+        "Checking the sender is step two. Copycats fall apart when you look."
+      ],
+      "file": "/audio/voice/85e6f5d5364f2ea2.mp3"
+    },
+    {
+      "key": "c5fa113223356c7e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Checking who really sent it is a safe habit. Lay it in the wall.",
+      "lines": [
+        "Checking who really sent it is a safe habit. Lay it in the wall."
+      ],
+      "file": "/audio/voice/c5fa113223356c7e.mp3"
+    },
+    {
+      "key": "ab63299bd9133d6c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Asking what it wants shows you the string. That is a safe habit.",
+      "lines": [
+        "Asking what it wants shows you the string. That is a safe habit."
+      ],
+      "file": "/audio/voice/ab63299bd9133d6c.mp3"
+    },
+    {
+      "key": "728528085f371ea0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Asking what it wants is how you spot a scam. It belongs in the wall.",
+      "lines": [
+        "Asking what it wants is how you spot a scam. It belongs in the wall."
+      ],
+      "file": "/audio/voice/728528085f371ea0.mp3"
+    },
+    {
+      "key": "d801bb757b8870b8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Noticing the rush catches the hurry-up trick. That is a safe habit.",
+      "lines": [
+        "Noticing the rush catches the hurry-up trick. That is a safe habit."
+      ],
+      "file": "/audio/voice/d801bb757b8870b8.mp3"
+    },
+    {
+      "key": "812e161d8d549ed9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Feeling rushed is the red flag, so noticing it keeps you safe. Lay it in the wall.",
+      "lines": [
+        "Feeling rushed is the red flag, so noticing it keeps you safe. Lay it in the wall."
+      ],
+      "file": "/audio/voice/812e161d8d549ed9.mp3"
+    },
+    {
+      "key": "b976460bccd7093d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Comparing letter by letter catches the copycats. That is a safe habit.",
+      "lines": [
+        "Comparing letter by letter catches the copycats. That is a safe habit."
+      ],
+      "file": "/audio/voice/b976460bccd7093d.mp3"
+    },
+    {
+      "key": "59e911d775f92700",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Comparing letter by letter is how you catch a swap. It belongs in the wall.",
+      "lines": [
+        "Comparing letter by letter is how you catch a swap. It belongs in the wall."
+      ],
+      "file": "/audio/voice/59e911d775f92700.mp3"
+    },
+    {
+      "key": "37e69734a96072b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Showing a grown-up is step three, and it beats every trick.",
+      "lines": [
+        "Showing a grown-up is step three, and it beats every trick."
+      ],
+      "file": "/audio/voice/37e69734a96072b2.mp3"
+    },
+    {
+      "key": "58b6349d4b603780",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Showing a grown-up is step three of not biting. It belongs in the wall.",
+      "lines": [
+        "Showing a grown-up is step three of not biting. It belongs in the wall."
+      ],
+      "file": "/audio/voice/58b6349d4b603780.mp3"
+    },
+    {
+      "key": "72613b6723f4dd5b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A tap to check is still a tap, and a tap is a bite. Into the bin!",
+      "lines": [
+        "A tap to check is still a tap, and a tap is a bite. Into the bin!"
+      ],
+      "file": "/audio/voice/72613b6723f4dd5b.mp3"
+    },
+    {
+      "key": "549b786e85d857ba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A tap to check is still a bite, and the trick only needs one tap. This one goes in the bin.",
+      "lines": [
+        "A tap to check is still a bite, and the trick only needs one tap. This one goes in the bin."
+      ],
+      "file": "/audio/voice/549b786e85d857ba.mp3"
+    },
+    {
+      "key": "57fca653300f6f43",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Replying tells the trickster you are there. That is a bite, so bin it.",
+      "lines": [
+        "Replying tells the trickster you are there. That is a bite, so bin it."
+      ],
+      "file": "/audio/voice/57fca653300f6f43.mp3"
+    },
+    {
+      "key": "5c8584779f97e6fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Replying to a trick is still biting, because the sender is the trick. This brick goes in the bin.",
+      "lines": [
+        "Replying to a trick is still biting, because the sender is the trick. This brick goes in the bin."
+      ],
+      "file": "/audio/voice/5c8584779f97e6fc.mp3"
+    },
+    {
+      "key": "ad35316622e3bdc4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Deleting it skips the showing. A grown-up cannot help with what they never see. Bin it.",
+      "lines": [
+        "Deleting it skips the showing. A grown-up cannot help with what they never see. Bin it."
+      ],
+      "file": "/audio/voice/ad35316622e3bdc4.mp3"
+    },
+    {
+      "key": "56230e0d5b3f70ed",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Deleting it skips step three, and a grown-up should see it. This brick goes in the bin.",
+      "lines": [
+        "Deleting it skips step three, and a grown-up should see it. This brick goes in the bin."
+      ],
+      "file": "/audio/voice/56230e0d5b3f70ed.mp3"
+    },
+    {
+      "key": "74e75ca6040cd78b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hurrying is exactly what the trick wants. Into the bin!",
+      "lines": [
+        "Hurrying is exactly what the trick wants. Into the bin!"
+      ],
+      "file": "/audio/voice/74e75ca6040cd78b.mp3"
+    },
+    {
+      "key": "8ffe2f6fc58ef32a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hurrying is the trick working on you, and a timer is a red flag. This one goes in the bin.",
+      "lines": [
+        "Hurrying is the trick working on you, and a timer is a red flag. This one goes in the bin."
+      ],
+      "file": "/audio/voice/8ffe2f6fc58ef32a.mp3"
+    },
+    {
+      "key": "96571678d74cbd9c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A sad pet is the costume. Typing your password is the string, and your password is yours alone.",
+      "lines": [
+        "A sad pet is the costume. Typing your password is the string, and your password is yours alone."
+      ],
+      "file": "/audio/voice/96571678d74cbd9c.mp3"
+    },
+    {
+      "key": "3003aa7a091033ad",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at what this message asks you to type. That is where its string is tied.",
+      "lines": [
+        "Look at what this message asks you to type. That is where its string is tied."
+      ],
+      "file": "/audio/voice/3003aa7a091033ad.mp3"
+    },
+    {
+      "key": "d1d0a86ba78f375c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You never entered anything, and paying for delivery is the string. It wants money.",
+      "lines": [
+        "You never entered anything, and paying for delivery is the string. It wants money."
+      ],
+      "file": "/audio/voice/d1d0a86ba78f375c.mp3"
+    },
+    {
+      "key": "e5661f017ed9a344",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Something here needs paying for. Follow the string to that.",
+      "lines": [
+        "Something here needs paying for. Follow the string to that."
+      ],
+      "file": "/audio/voice/e5661f017ed9a344.mp3"
+    },
+    {
+      "key": "6e5112bc1682422f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A countdown pushes you to tap without thinking. The tap is the hook.",
+      "lines": [
+        "A countdown pushes you to tap without thinking. The tap is the hook."
+      ],
+      "file": "/audio/voice/6e5112bc1682422f.mp3"
+    },
+    {
+      "key": "2880e99f909b9a77",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It asks for no password and no money. So what does it want you to do, fast?",
+      "lines": [
+        "It asks for no password and no money. So what does it want you to do, fast?"
+      ],
+      "file": "/audio/voice/2880e99f909b9a77.mp3"
+    },
+    {
+      "key": "8ba7572e1a5221f9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grandad is someone you know, and the message asks for nothing. No strings, so it is real.",
+      "lines": [
+        "Grandad is someone you know, and the message asks for nothing. No strings, so it is real."
+      ],
+      "file": "/audio/voice/8ba7572e1a5221f9.mp3"
+    },
+    {
+      "key": "b1a174075ba387a9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read Grandad's message again. Does it ask you for anything at all?",
+      "lines": [
+        "Read Grandad's message again. Does it ask you for anything at all?"
+      ],
+      "file": "/audio/voice/b1a174075ba387a9.mp3"
+    },
+    {
+      "key": "99735c35558c655a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A real game never asks for your password in a message, even a polite one. The string ties to your password.",
+      "lines": [
+        "A real game never asks for your password in a message, even a polite one. The string ties to your password."
+      ],
+      "file": "/audio/voice/99735c35558c655a.mp3"
+    },
+    {
+      "key": "b6bb3fef999e7d8f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Polite words, but look at what it wants you to type.",
+      "lines": [
+        "Polite words, but look at what it wants you to type."
+      ],
+      "file": "/audio/voice/b6bb3fef999e7d8f.mp3"
+    },
+    {
+      "key": "ff7d8870c557adb5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your swim club is just telling you something. No ask, no string. It is real.",
+      "lines": [
+        "Your swim club is just telling you something. No ask, no string. It is real."
+      ],
+      "file": "/audio/voice/ff7d8870c557adb5.mp3"
+    },
+    {
+      "key": "fa4c6ccf3ad588bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Does the swim club ask you for anything? Check for a string before you tie one.",
+      "lines": [
+        "Does the swim club ask you for anything? Check for a string before you tie one."
+      ],
+      "file": "/audio/voice/fa4c6ccf3ad588bc.mp3"
+    },
+    {
+      "key": "f682405e8eb34194",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lots of polite messages are real. Look at what this one wants from you.",
+      "lines": [
+        "Lots of polite messages are real. Look at what this one wants from you."
+      ],
+      "file": "/audio/voice/f682405e8eb34194.mp3"
+    },
+    {
+      "key": "f26031236f870933",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Polite or loud, a scam always wants something back. Here, it wants your password.",
+      "lines": [
+        "Polite or loud, a scam always wants something back. Here, it wants your password."
+      ],
+      "file": "/audio/voice/f26031236f870933.mp3"
+    },
+    {
+      "key": "b185b9177ae459d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long or short, that is not it. Think about what the message wants.",
+      "lines": [
+        "Long or short, that is not it. Think about what the message wants."
+      ],
+      "file": "/audio/voice/b185b9177ae459d7.mp3"
+    },
+    {
+      "key": "2a69aa3ab559f99c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Please is fine. Look at what the message asks you to hand over.",
+      "lines": [
+        "Please is fine. Look at what the message asks you to hand over."
+      ],
+      "file": "/audio/voice/2a69aa3ab559f99c.mp3"
+    },
+    {
+      "key": "23c80b2dba1cb7d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Big or small, that is not the reason. Think about who would hand it out.",
+      "lines": [
+        "Big or small, that is not the reason. Think about who would hand it out."
+      ],
+      "file": "/audio/voice/23c80b2dba1cb7d7.mp3"
+    },
+    {
+      "key": "5923cab4de025ce3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Prizes can come any day. Think about who is offering this one, and why.",
+      "lines": [
+        "Prizes can come any day. Think about who is offering this one, and why."
+      ],
+      "file": "/audio/voice/5923cab4de025ce3.mp3"
+    },
+    {
+      "key": "740ff2e77b0c3715",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is not it. Think about why a stranger would give you treasure at all.",
+      "lines": [
+        "That is not it. Think about why a stranger would give you treasure at all."
+      ],
+      "file": "/audio/voice/740ff2e77b0c3715.mp3"
+    },
+    {
+      "key": "d236e46aa7b2d157",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A giant prize from a stranger, for nothing, is bait. Too good to be true means not true.",
+      "lines": [
+        "A giant prize from a stranger, for nothing, is bait. Too good to be true means not true."
+      ],
+      "file": "/audio/voice/d236e46aa7b2d157.mp3"
+    },
+    {
+      "key": "be1311f1ad68e942",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A racing heart does not stop to think. Feeling rushed is the red flag.",
+      "lines": [
+        "A racing heart does not stop to think. Feeling rushed is the red flag."
+      ],
+      "file": "/audio/voice/be1311f1ad68e942.mp3"
+    },
+    {
+      "key": "964f80aa33170bae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The clock is not the problem. Think about what hurrying makes you do.",
+      "lines": [
+        "The clock is not the problem. Think about what hurrying makes you do."
+      ],
+      "file": "/audio/voice/964f80aa33170bae.mp3"
+    },
+    {
+      "key": "06c485e6032f48d6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Winning is not the point. Think about what the trick wants you to skip.",
+      "lines": [
+        "Winning is not the point. Think about what the trick wants you to skip."
+      ],
+      "file": "/audio/voice/06c485e6032f48d6.mp3"
+    },
+    {
+      "key": "0364b6bd3c76c7bf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Busy or not, that is not it. Think about why a trick wants you fast.",
+      "lines": [
+        "Busy or not, that is not it. Think about why a trick wants you fast."
+      ],
+      "file": "/audio/voice/0364b6bd3c76c7bf.mp3"
+    },
+    {
+      "key": "fdadd636d69c0a04",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hard or easy to read, look at whether it matches the real name.",
+      "lines": [
+        "Hard or easy to read, look at whether it matches the real name."
+      ],
+      "file": "/audio/voice/fdadd636d69c0a04.mp3"
+    },
+    {
+      "key": "2ee0cbbdd56c9161",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Some real names do have numbers. The clue is the swap: it does not match the real one.",
+      "lines": [
+        "Some real names do have numbers. The clue is the swap: it does not match the real one."
+      ],
+      "file": "/audio/voice/2ee0cbbdd56c9161.mp3"
+    },
+    {
+      "key": "186935a5599258d8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One tiny swap means it is not the real sender. Almost-right is all-wrong.",
+      "lines": [
+        "One tiny swap means it is not the real sender. Almost-right is all-wrong."
+      ],
+      "file": "/audio/voice/186935a5599258d8.mp3"
+    },
+    {
+      "key": "5370b4cd6a497532",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The real sender spells its own name right. Think about who made this one.",
+      "lines": [
+        "The real sender spells its own name right. Think about who made this one."
+      ],
+      "file": "/audio/voice/5370b4cd6a497532.mp3"
+    },
+    {
+      "key": "ebe780021dc4da50",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One tap is a bite, and that is all the trick needs. Stop first.",
+      "lines": [
+        "One tap is a bite, and that is all the trick needs. Stop first."
+      ],
+      "file": "/audio/voice/ebe780021dc4da50.mp3"
+    },
+    {
+      "key": "85bcff790baa8f89",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The sender is the trick, so its answer proves nothing. Stop, and show a grown-up.",
+      "lines": [
+        "The sender is the trick, so its answer proves nothing. Stop, and show a grown-up."
+      ],
+      "file": "/audio/voice/85bcff790baa8f89.mp3"
+    },
+    {
+      "key": "3b43880be5868ab1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Deleting skips the showing. A grown-up cannot help with a message they never see.",
+      "lines": [
+        "Deleting skips the showing. A grown-up cannot help with a message they never see."
+      ],
+      "file": "/audio/voice/3b43880be5868ab1.mp3"
+    },
+    {
+      "key": "e1ca7545ef915632",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Stop, so nothing gets in. Check it. Then show a grown-up. A scam only works if you bite.",
+      "lines": [
+        "Stop, so nothing gets in. Check it. Then show a grown-up. A scam only works if you bite."
+      ],
+      "file": "/audio/voice/e1ca7545ef915632.mp3"
+    },
+    {
+      "key": "c246add89ed21617",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message says it's from Bubble Racers, your game. Compare its name, its address and its ending with the real tag above, piece by piece.",
+      "lines": [
+        "A message says it's from Bubble Racers, your game. Compare its name, its address and its ending with the real tag above, piece by piece."
+      ],
+      "file": "/audio/voice/c246add89ed21617.mp3"
+    },
+    {
+      "key": "707941cd7b86c6bb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message says it's from Lantern Lane Library. Compare its name, its address and its ending with the real tag above, piece by piece.",
+      "lines": [
+        "A message says it's from Lantern Lane Library. Compare its name, its address and its ending with the real tag above, piece by piece."
+      ],
+      "file": "/audio/voice/707941cd7b86c6bb.mp3"
+    },
+    {
+      "key": "f440963ce184f7ec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message says it's from Comet Kart, your racing game. Compare its name, its address and its ending with the real tag above. Look very closely.",
+      "lines": [
+        "A message says it's from Comet Kart, your racing game. Compare its name, its address and its ending with the real tag above. Look very closely."
+      ],
+      "file": "/audio/voice/f440963ce184f7ec.mp3"
+    },
+    {
+      "key": "feadd7b51335d292",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message says it's from Pebble Bay School. Compare its name, its address and its ending with the real tag above, piece by piece.",
+      "lines": [
+        "A message says it's from Pebble Bay School. Compare its name, its address and its ending with the real tag above, piece by piece."
+      ],
+      "file": "/audio/voice/feadd7b51335d292.mp3"
+    },
+    {
+      "key": "7313b2c9c155fb42",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name and the address matched, but the ending was dot co, not dot com. One swapped piece makes a copycat.",
+      "lines": [
+        "The name and the address matched, but the ending was dot co, not dot com. One swapped piece makes a copycat."
+      ],
+      "file": "/audio/voice/7313b2c9c155fb42.mp3"
+    },
+    {
+      "key": "d3fadbece1ed8cb8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every piece matched the real tag, letter for letter. No swaps, so it really is the library.",
+      "lines": [
+        "Every piece matched the real tag, letter for letter. No swaps, so it really is the library."
+      ],
+      "file": "/audio/voice/d3fadbece1ed8cb8.mp3"
+    },
+    {
+      "key": "2b5f82ab6ce9814f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Just one swap, a zero hiding where the O should be. One swapped piece is enough to make a copycat.",
+      "lines": [
+        "Just one swap, a zero hiding where the O should be. One swapped piece is enough to make a copycat."
+      ],
+      "file": "/audio/voice/2b5f82ab6ce9814f.mp3"
+    },
+    {
+      "key": "7cacc31587c26a1f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name was perfect, but the address had an extra dash and the ending was dot win. Almost-right is all-wrong.",
+      "lines": [
+        "The name was perfect, but the address had an extra dash and the ending was dot win. Almost-right is all-wrong."
+      ],
+      "file": "/audio/voice/7cacc31587c26a1f.mp3"
+    },
+    {
+      "key": "8cae6c90124038a2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the name again. Bubble Racers matches the tag above exactly, so lift that mark.",
+      "lines": [
+        "Look at the name again. Bubble Racers matches the tag above exactly, so lift that mark."
+      ],
+      "file": "/audio/voice/8cae6c90124038a2.mp3"
+    },
+    {
+      "key": "550b540520a5b60c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The address matches the real one letter for letter. Lift that mark.",
+      "lines": [
+        "The address matches the real one letter for letter. Lift that mark."
+      ],
+      "file": "/audio/voice/550b540520a5b60c.mp3"
+    },
+    {
+      "key": "e37f9df0c2fcf746",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the ending. The real one ends dot com. This one is dot co, with the M missing. That is swapped.",
+      "lines": [
+        "Look at the ending. The real one ends dot com. This one is dot co, with the M missing. That is swapped."
+      ],
+      "file": "/audio/voice/e37f9df0c2fcf746.mp3"
+    },
+    {
+      "key": "457649d226f0a4f8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name matches the real one exactly. Lift that mark.",
+      "lines": [
+        "The name matches the real one exactly. Lift that mark."
+      ],
+      "file": "/audio/voice/457649d226f0a4f8.mp3"
+    },
+    {
+      "key": "550b540520a5b60c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The address matches the real one letter for letter. Lift that mark.",
+      "lines": [
+        "The address matches the real one letter for letter. Lift that mark."
+      ],
+      "file": "/audio/voice/550b540520a5b60c.mp3"
+    },
+    {
+      "key": "3dac2e890a397d75",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Dot org is the library's real ending, the same as above. Lift that mark.",
+      "lines": [
+        "Dot org is the library's real ending, the same as above. Lift that mark."
+      ],
+      "file": "/audio/voice/3dac2e890a397d75.mp3"
+    },
+    {
+      "key": "1e917913b67ff27b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the name. There is a zero where the O should be. One tiny swap makes a copycat.",
+      "lines": [
+        "Look at the name. There is a zero where the O should be. One tiny swap makes a copycat."
+      ],
+      "file": "/audio/voice/1e917913b67ff27b.mp3"
+    },
+    {
+      "key": "550b540520a5b60c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The address matches the real one letter for letter. Lift that mark.",
+      "lines": [
+        "The address matches the real one letter for letter. Lift that mark."
+      ],
+      "file": "/audio/voice/550b540520a5b60c.mp3"
+    },
+    {
+      "key": "4796292de258ddec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The ending, dot com, matches the real one. Lift that mark.",
+      "lines": [
+        "The ending, dot com, matches the real one. Lift that mark."
+      ],
+      "file": "/audio/voice/4796292de258ddec.mp3"
+    },
+    {
+      "key": "457649d226f0a4f8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name matches the real one exactly. Lift that mark.",
+      "lines": [
+        "The name matches the real one exactly. Lift that mark."
+      ],
+      "file": "/audio/voice/457649d226f0a4f8.mp3"
+    },
+    {
+      "key": "39fef0beb103a10c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the address. There is an extra dash in it. Different from the real one means swapped.",
+      "lines": [
+        "Look at the address. There is an extra dash in it. Different from the real one means swapped."
+      ],
+      "file": "/audio/voice/39fef0beb103a10c.mp3"
+    },
+    {
+      "key": "7faeeb3e32a7ac49",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the ending. The real one is dot org. Dot win is a weird ending, so it is swapped.",
+      "lines": [
+        "Look at the ending. The real one is dot org. Dot win is a weird ending, so it is swapped."
+      ],
+      "file": "/audio/voice/7faeeb3e32a7ac49.mp3"
+    },
+    {
+      "key": "8476f2d7525f267b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Stop and take a breath.",
+      "lines": [
+        "Stop and take a breath."
+      ],
+      "file": "/audio/voice/8476f2d7525f267b.mp3"
+    },
+    {
+      "key": "90ccad05b08829fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Check who really sent it.",
+      "lines": [
+        "Check who really sent it."
+      ],
+      "file": "/audio/voice/90ccad05b08829fc.mp3"
+    },
+    {
+      "key": "6bb9e6639949d6eb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ask: what does it want?",
+      "lines": [
+        "Ask: what does it want?"
+      ],
+      "file": "/audio/voice/6bb9e6639949d6eb.mp3"
+    },
+    {
+      "key": "6ef9e3f33bc35ff3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Notice if it rushes you.",
+      "lines": [
+        "Notice if it rushes you."
+      ],
+      "file": "/audio/voice/6ef9e3f33bc35ff3.mp3"
+    },
+    {
+      "key": "b6190def2fdc9681",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Compare names letter by letter.",
+      "lines": [
+        "Compare names letter by letter."
+      ],
+      "file": "/audio/voice/b6190def2fdc9681.mp3"
+    },
+    {
+      "key": "eaab466e2e84cecf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Show a grown-up every time.",
+      "lines": [
+        "Show a grown-up every time."
+      ],
+      "file": "/audio/voice/eaab466e2e84cecf.mp3"
+    },
+    {
+      "key": "33bca8fde57bdd8c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap the button to check.",
+      "lines": [
+        "Tap the button to check."
+      ],
+      "file": "/audio/voice/33bca8fde57bdd8c.mp3"
+    },
+    {
+      "key": "70cc28cda107128a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Reply to ask the sender.",
+      "lines": [
+        "Reply to ask the sender."
+      ],
+      "file": "/audio/voice/70cc28cda107128a.mp3"
+    },
+    {
+      "key": "618ecd7035c9caf0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Delete it and tell nobody.",
+      "lines": [
+        "Delete it and tell nobody."
+      ],
+      "file": "/audio/voice/618ecd7035c9caf0.mp3"
+    },
+    {
+      "key": "ff183c83519a661a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hurry before the timer ends.",
+      "lines": [
+        "Hurry before the timer ends."
+      ],
+      "file": "/audio/voice/ff183c83519a661a.mp3"
+    },
+    {
+      "key": "14a4daa7bad20a15",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your game pet is sad! Type your password to feed it.",
+      "lines": [
+        "Your game pet is sad! Type your password to feed it."
+      ],
+      "file": "/audio/voice/14a4daa7bad20a15.mp3"
+    },
+    {
+      "key": "1e7383a4616005d6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You won a mystery box! Just pay for the delivery.",
+      "lines": [
+        "You won a mystery box! Just pay for the delivery."
+      ],
+      "file": "/audio/voice/1e7383a4616005d6.mp3"
+    },
+    {
+      "key": "ef300f39ab9997a0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Only 3 minutes left! Tap now to save your castle.",
+      "lines": [
+        "Only 3 minutes left! Tap now to save your castle."
+      ],
+      "file": "/audio/voice/ef300f39ab9997a0.mp3"
+    },
+    {
+      "key": "7cae82e06b8a5bd9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grandad: see you at lunch on Sunday!",
+      "lines": [
+        "Grandad: see you at lunch on Sunday!"
+      ],
+      "file": "/audio/voice/7cae82e06b8a5bd9.mp3"
+    },
+    {
+      "key": "8edb406cd7823bf4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Please check your account is safe. Type your password here.",
+      "lines": [
+        "Please check your account is safe. Type your password here."
+      ],
+      "file": "/audio/voice/8edb406cd7823bf4.mp3"
+    },
+    {
+      "key": "dd2f3e40d7e3afc3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Swim club: the pool is shut on Monday.",
+      "lines": [
+        "Swim club: the pool is shut on Monday."
+      ],
+      "file": "/audio/voice/dd2f3e40d7e3afc3.mp3"
+    },
+    {
       "key": "072bbde3dd227d64",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -60927,6 +62019,699 @@
         "The person in the chat is the icky part. A trusted grown-up can help instead."
       ],
       "file": "/audio/voice/780bb5249e455bc1.mp3"
+    },
+    {
+      "key": "1c386ecafabbeafc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The name and the address matched, but the ending was dot co, not dot com. One swapped piece makes a copycat.",
+      "lines": [
+        "That's right!",
+        "The name and the address matched, but the ending was dot co, not dot com. One swapped piece makes a copycat."
+      ],
+      "file": "/audio/voice/1c386ecafabbeafc.mp3"
+    },
+    {
+      "key": "42795c0fcd74acc0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the name again. Bubble Racers matches the tag above exactly, so lift that mark.",
+      "lines": [
+        "Not quite.",
+        "Look at the name again. Bubble Racers matches the tag above exactly, so lift that mark."
+      ],
+      "file": "/audio/voice/42795c0fcd74acc0.mp3"
+    },
+    {
+      "key": "7097d0c5a1272fcc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the ending. The real one ends dot com. This one is dot co, with the M missing. That is swapped.",
+      "lines": [
+        "Not quite.",
+        "Look at the ending. The real one ends dot com. This one is dot co, with the M missing. That is swapped."
+      ],
+      "file": "/audio/voice/7097d0c5a1272fcc.mp3"
+    },
+    {
+      "key": "0a63efb5149afe43",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Every piece matched the real tag, letter for letter. No swaps, so it really is the library.",
+      "lines": [
+        "That's right!",
+        "Every piece matched the real tag, letter for letter. No swaps, so it really is the library."
+      ],
+      "file": "/audio/voice/0a63efb5149afe43.mp3"
+    },
+    {
+      "key": "9baebbd7efceec3d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Dot org is the library's real ending, the same as above. Lift that mark.",
+      "lines": [
+        "Not quite.",
+        "Dot org is the library's real ending, the same as above. Lift that mark."
+      ],
+      "file": "/audio/voice/9baebbd7efceec3d.mp3"
+    },
+    {
+      "key": "7a181777538e5dfd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Just one swap, a zero hiding where the O should be. One swapped piece is enough to make a copycat.",
+      "lines": [
+        "That's right!",
+        "Just one swap, a zero hiding where the O should be. One swapped piece is enough to make a copycat."
+      ],
+      "file": "/audio/voice/7a181777538e5dfd.mp3"
+    },
+    {
+      "key": "d339b2126b9bebb7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the name. There is a zero where the O should be. One tiny swap makes a copycat.",
+      "lines": [
+        "Not quite.",
+        "Look at the name. There is a zero where the O should be. One tiny swap makes a copycat."
+      ],
+      "file": "/audio/voice/d339b2126b9bebb7.mp3"
+    },
+    {
+      "key": "cea95508c326d4f4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The ending, dot com, matches the real one. Lift that mark.",
+      "lines": [
+        "Not quite.",
+        "The ending, dot com, matches the real one. Lift that mark."
+      ],
+      "file": "/audio/voice/cea95508c326d4f4.mp3"
+    },
+    {
+      "key": "600c323a4f212476",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The name was perfect, but the address had an extra dash and the ending was dot win. Almost-right is all-wrong.",
+      "lines": [
+        "That's right!",
+        "The name was perfect, but the address had an extra dash and the ending was dot win. Almost-right is all-wrong."
+      ],
+      "file": "/audio/voice/600c323a4f212476.mp3"
+    },
+    {
+      "key": "0721fad28a1f4047",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the address. There is an extra dash in it. Different from the real one means swapped.",
+      "lines": [
+        "Not quite.",
+        "Look at the address. There is an extra dash in it. Different from the real one means swapped."
+      ],
+      "file": "/audio/voice/0721fad28a1f4047.mp3"
+    },
+    {
+      "key": "b8ae9e6c95f93a64",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the ending. The real one is dot org. Dot win is a weird ending, so it is swapped.",
+      "lines": [
+        "Not quite.",
+        "Look at the ending. The real one is dot org. Dot win is a weird ending, so it is swapped."
+      ],
+      "file": "/audio/voice/b8ae9e6c95f93a64.mp3"
+    },
+    {
+      "key": "5ee9aa7e6ec28591",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Stopping first is step one. A trick cannot work while you are still.",
+      "lines": [
+        "That's right!",
+        "Stopping first is step one. A trick cannot work while you are still."
+      ],
+      "file": "/audio/voice/5ee9aa7e6ec28591.mp3"
+    },
+    {
+      "key": "8ceab816add9c2d0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Stopping first is step one of not biting. That brick belongs in the wall.",
+      "lines": [
+        "Not quite.",
+        "Stopping first is step one of not biting. That brick belongs in the wall."
+      ],
+      "file": "/audio/voice/8ceab816add9c2d0.mp3"
+    },
+    {
+      "key": "636ea5857fdafd5f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Checking the sender is step two. Copycats fall apart when you look.",
+      "lines": [
+        "That's right!",
+        "Checking the sender is step two. Copycats fall apart when you look."
+      ],
+      "file": "/audio/voice/636ea5857fdafd5f.mp3"
+    },
+    {
+      "key": "b5e5f6cc428f9059",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Checking who really sent it is a safe habit. Lay it in the wall.",
+      "lines": [
+        "Not quite.",
+        "Checking who really sent it is a safe habit. Lay it in the wall."
+      ],
+      "file": "/audio/voice/b5e5f6cc428f9059.mp3"
+    },
+    {
+      "key": "5b08b50ed56467c4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Asking what it wants shows you the string. That is a safe habit.",
+      "lines": [
+        "That's right!",
+        "Asking what it wants shows you the string. That is a safe habit."
+      ],
+      "file": "/audio/voice/5b08b50ed56467c4.mp3"
+    },
+    {
+      "key": "adf5c98075738e3c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Asking what it wants is how you spot a scam. It belongs in the wall.",
+      "lines": [
+        "Not quite.",
+        "Asking what it wants is how you spot a scam. It belongs in the wall."
+      ],
+      "file": "/audio/voice/adf5c98075738e3c.mp3"
+    },
+    {
+      "key": "8ceea29f4e3c3c7d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Noticing the rush catches the hurry-up trick. That is a safe habit.",
+      "lines": [
+        "That's right!",
+        "Noticing the rush catches the hurry-up trick. That is a safe habit."
+      ],
+      "file": "/audio/voice/8ceea29f4e3c3c7d.mp3"
+    },
+    {
+      "key": "282964912676bc6a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Feeling rushed is the red flag, so noticing it keeps you safe. Lay it in the wall.",
+      "lines": [
+        "Not quite.",
+        "Feeling rushed is the red flag, so noticing it keeps you safe. Lay it in the wall."
+      ],
+      "file": "/audio/voice/282964912676bc6a.mp3"
+    },
+    {
+      "key": "351001c7fac227b3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Comparing letter by letter catches the copycats. That is a safe habit.",
+      "lines": [
+        "That's right!",
+        "Comparing letter by letter catches the copycats. That is a safe habit."
+      ],
+      "file": "/audio/voice/351001c7fac227b3.mp3"
+    },
+    {
+      "key": "228754159359bdb8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Comparing letter by letter is how you catch a swap. It belongs in the wall.",
+      "lines": [
+        "Not quite.",
+        "Comparing letter by letter is how you catch a swap. It belongs in the wall."
+      ],
+      "file": "/audio/voice/228754159359bdb8.mp3"
+    },
+    {
+      "key": "4b4785fc659ed546",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Showing a grown-up is step three, and it beats every trick.",
+      "lines": [
+        "That's right!",
+        "Showing a grown-up is step three, and it beats every trick."
+      ],
+      "file": "/audio/voice/4b4785fc659ed546.mp3"
+    },
+    {
+      "key": "274b80c0f9bed817",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Showing a grown-up is step three of not biting. It belongs in the wall.",
+      "lines": [
+        "Not quite.",
+        "Showing a grown-up is step three of not biting. It belongs in the wall."
+      ],
+      "file": "/audio/voice/274b80c0f9bed817.mp3"
+    },
+    {
+      "key": "5b2288c9ae7da672",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A tap to check is still a tap, and a tap is a bite. Into the bin!",
+      "lines": [
+        "That's right!",
+        "A tap to check is still a tap, and a tap is a bite. Into the bin!"
+      ],
+      "file": "/audio/voice/5b2288c9ae7da672.mp3"
+    },
+    {
+      "key": "7795a34a2bf25866",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A tap to check is still a bite, and the trick only needs one tap. This one goes in the bin.",
+      "lines": [
+        "Not quite.",
+        "A tap to check is still a bite, and the trick only needs one tap. This one goes in the bin."
+      ],
+      "file": "/audio/voice/7795a34a2bf25866.mp3"
+    },
+    {
+      "key": "1dfb9a1ad8dc6ccf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Replying tells the trickster you are there. That is a bite, so bin it.",
+      "lines": [
+        "That's right!",
+        "Replying tells the trickster you are there. That is a bite, so bin it."
+      ],
+      "file": "/audio/voice/1dfb9a1ad8dc6ccf.mp3"
+    },
+    {
+      "key": "996a5a8e13f0731d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Replying to a trick is still biting, because the sender is the trick. This brick goes in the bin.",
+      "lines": [
+        "Not quite.",
+        "Replying to a trick is still biting, because the sender is the trick. This brick goes in the bin."
+      ],
+      "file": "/audio/voice/996a5a8e13f0731d.mp3"
+    },
+    {
+      "key": "d036775d7cd873cb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Deleting it skips the showing. A grown-up cannot help with what they never see. Bin it.",
+      "lines": [
+        "That's right!",
+        "Deleting it skips the showing. A grown-up cannot help with what they never see. Bin it."
+      ],
+      "file": "/audio/voice/d036775d7cd873cb.mp3"
+    },
+    {
+      "key": "1d82ace0c1c4c9c1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Deleting it skips step three, and a grown-up should see it. This brick goes in the bin.",
+      "lines": [
+        "Not quite.",
+        "Deleting it skips step three, and a grown-up should see it. This brick goes in the bin."
+      ],
+      "file": "/audio/voice/1d82ace0c1c4c9c1.mp3"
+    },
+    {
+      "key": "9432e8046e74f559",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Hurrying is exactly what the trick wants. Into the bin!",
+      "lines": [
+        "That's right!",
+        "Hurrying is exactly what the trick wants. Into the bin!"
+      ],
+      "file": "/audio/voice/9432e8046e74f559.mp3"
+    },
+    {
+      "key": "2077bc10c6d9135f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Hurrying is the trick working on you, and a timer is a red flag. This one goes in the bin.",
+      "lines": [
+        "Not quite.",
+        "Hurrying is the trick working on you, and a timer is a red flag. This one goes in the bin."
+      ],
+      "file": "/audio/voice/2077bc10c6d9135f.mp3"
+    },
+    {
+      "key": "326d5f9ffdbcca87",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A sad pet is the costume. Typing your password is the string, and your password is yours alone.",
+      "lines": [
+        "That's right!",
+        "A sad pet is the costume. Typing your password is the string, and your password is yours alone."
+      ],
+      "file": "/audio/voice/326d5f9ffdbcca87.mp3"
+    },
+    {
+      "key": "50c64621868c63ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at what this message asks you to type. That is where its string is tied.",
+      "lines": [
+        "Not quite.",
+        "Look at what this message asks you to type. That is where its string is tied."
+      ],
+      "file": "/audio/voice/50c64621868c63ac.mp3"
+    },
+    {
+      "key": "8816223373a7a99c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! You never entered anything, and paying for delivery is the string. It wants money.",
+      "lines": [
+        "That's right!",
+        "You never entered anything, and paying for delivery is the string. It wants money."
+      ],
+      "file": "/audio/voice/8816223373a7a99c.mp3"
+    },
+    {
+      "key": "8d0b6fa5abf5d31b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Something here needs paying for. Follow the string to that.",
+      "lines": [
+        "Not quite.",
+        "Something here needs paying for. Follow the string to that."
+      ],
+      "file": "/audio/voice/8d0b6fa5abf5d31b.mp3"
+    },
+    {
+      "key": "50ef8ccf2fe5b06e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A countdown pushes you to tap without thinking. The tap is the hook.",
+      "lines": [
+        "That's right!",
+        "A countdown pushes you to tap without thinking. The tap is the hook."
+      ],
+      "file": "/audio/voice/50ef8ccf2fe5b06e.mp3"
+    },
+    {
+      "key": "0307681d78add478",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It asks for no password and no money. So what does it want you to do, fast?",
+      "lines": [
+        "Not quite.",
+        "It asks for no password and no money. So what does it want you to do, fast?"
+      ],
+      "file": "/audio/voice/0307681d78add478.mp3"
+    },
+    {
+      "key": "51b18c6e370d0f5e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Grandad is someone you know, and the message asks for nothing. No strings, so it is real.",
+      "lines": [
+        "That's right!",
+        "Grandad is someone you know, and the message asks for nothing. No strings, so it is real."
+      ],
+      "file": "/audio/voice/51b18c6e370d0f5e.mp3"
+    },
+    {
+      "key": "0fafdb7f2af77e32",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Read Grandad's message again. Does it ask you for anything at all?",
+      "lines": [
+        "Not quite.",
+        "Read Grandad's message again. Does it ask you for anything at all?"
+      ],
+      "file": "/audio/voice/0fafdb7f2af77e32.mp3"
+    },
+    {
+      "key": "59a57fa57f8ff221",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A real game never asks for your password in a message, even a polite one. The string ties to your password.",
+      "lines": [
+        "That's right!",
+        "A real game never asks for your password in a message, even a polite one. The string ties to your password."
+      ],
+      "file": "/audio/voice/59a57fa57f8ff221.mp3"
+    },
+    {
+      "key": "fe224914eec2520f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Polite words, but look at what it wants you to type.",
+      "lines": [
+        "Not quite.",
+        "Polite words, but look at what it wants you to type."
+      ],
+      "file": "/audio/voice/fe224914eec2520f.mp3"
+    },
+    {
+      "key": "135fe5d54df218fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your swim club is just telling you something. No ask, no string. It is real.",
+      "lines": [
+        "That's right!",
+        "Your swim club is just telling you something. No ask, no string. It is real."
+      ],
+      "file": "/audio/voice/135fe5d54df218fc.mp3"
+    },
+    {
+      "key": "edc60553de51f958",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Does the swim club ask you for anything? Check for a string before you tie one.",
+      "lines": [
+        "Not quite.",
+        "Does the swim club ask you for anything? Check for a string before you tie one."
+      ],
+      "file": "/audio/voice/edc60553de51f958.mp3"
+    },
+    {
+      "key": "ffec1b83c866edd4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Lots of polite messages are real. Look at what this one wants from you.",
+      "lines": [
+        "Not quite.",
+        "Lots of polite messages are real. Look at what this one wants from you."
+      ],
+      "file": "/audio/voice/ffec1b83c866edd4.mp3"
+    },
+    {
+      "key": "42b67cde6287067e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Polite or loud, a scam always wants something back. Here, it wants your password.",
+      "lines": [
+        "That's right!",
+        "Polite or loud, a scam always wants something back. Here, it wants your password."
+      ],
+      "file": "/audio/voice/42b67cde6287067e.mp3"
+    },
+    {
+      "key": "65292c3ae38187f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Long or short, that is not it. Think about what the message wants.",
+      "lines": [
+        "Not quite.",
+        "Long or short, that is not it. Think about what the message wants."
+      ],
+      "file": "/audio/voice/65292c3ae38187f3.mp3"
+    },
+    {
+      "key": "74087dbced5cd124",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Please is fine. Look at what the message asks you to hand over.",
+      "lines": [
+        "Not quite.",
+        "Please is fine. Look at what the message asks you to hand over."
+      ],
+      "file": "/audio/voice/74087dbced5cd124.mp3"
+    },
+    {
+      "key": "8aa8c7b4faaa6fde",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Big or small, that is not the reason. Think about who would hand it out.",
+      "lines": [
+        "Not quite.",
+        "Big or small, that is not the reason. Think about who would hand it out."
+      ],
+      "file": "/audio/voice/8aa8c7b4faaa6fde.mp3"
+    },
+    {
+      "key": "2122a81224fa4a09",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Prizes can come any day. Think about who is offering this one, and why.",
+      "lines": [
+        "Not quite.",
+        "Prizes can come any day. Think about who is offering this one, and why."
+      ],
+      "file": "/audio/voice/2122a81224fa4a09.mp3"
+    },
+    {
+      "key": "f862ebbf11fb2d06",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is not it. Think about why a stranger would give you treasure at all.",
+      "lines": [
+        "Not quite.",
+        "That is not it. Think about why a stranger would give you treasure at all."
+      ],
+      "file": "/audio/voice/f862ebbf11fb2d06.mp3"
+    },
+    {
+      "key": "78a2d1fd9492db84",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A giant prize from a stranger, for nothing, is bait. Too good to be true means not true.",
+      "lines": [
+        "That's right!",
+        "A giant prize from a stranger, for nothing, is bait. Too good to be true means not true."
+      ],
+      "file": "/audio/voice/78a2d1fd9492db84.mp3"
+    },
+    {
+      "key": "47164d28bacd9efd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A racing heart does not stop to think. Feeling rushed is the red flag.",
+      "lines": [
+        "That's right!",
+        "A racing heart does not stop to think. Feeling rushed is the red flag."
+      ],
+      "file": "/audio/voice/47164d28bacd9efd.mp3"
+    },
+    {
+      "key": "d2a3dfa15f102396",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The clock is not the problem. Think about what hurrying makes you do.",
+      "lines": [
+        "Not quite.",
+        "The clock is not the problem. Think about what hurrying makes you do."
+      ],
+      "file": "/audio/voice/d2a3dfa15f102396.mp3"
+    },
+    {
+      "key": "edbe0e749e5d5db1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Winning is not the point. Think about what the trick wants you to skip.",
+      "lines": [
+        "Not quite.",
+        "Winning is not the point. Think about what the trick wants you to skip."
+      ],
+      "file": "/audio/voice/edbe0e749e5d5db1.mp3"
+    },
+    {
+      "key": "82fd65dce7547427",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Busy or not, that is not it. Think about why a trick wants you fast.",
+      "lines": [
+        "Not quite.",
+        "Busy or not, that is not it. Think about why a trick wants you fast."
+      ],
+      "file": "/audio/voice/82fd65dce7547427.mp3"
+    },
+    {
+      "key": "c5590c177f21cbf0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Hard or easy to read, look at whether it matches the real name.",
+      "lines": [
+        "Not quite.",
+        "Hard or easy to read, look at whether it matches the real name."
+      ],
+      "file": "/audio/voice/c5590c177f21cbf0.mp3"
+    },
+    {
+      "key": "a3f6096bea535b04",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Some real names do have numbers. The clue is the swap: it does not match the real one.",
+      "lines": [
+        "Not quite.",
+        "Some real names do have numbers. The clue is the swap: it does not match the real one."
+      ],
+      "file": "/audio/voice/a3f6096bea535b04.mp3"
+    },
+    {
+      "key": "58a519b8ea0756ff",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! One tiny swap means it is not the real sender. Almost-right is all-wrong.",
+      "lines": [
+        "That's right!",
+        "One tiny swap means it is not the real sender. Almost-right is all-wrong."
+      ],
+      "file": "/audio/voice/58a519b8ea0756ff.mp3"
+    },
+    {
+      "key": "b8c9c4ef14a2c2a4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The real sender spells its own name right. Think about who made this one.",
+      "lines": [
+        "Not quite.",
+        "The real sender spells its own name right. Think about who made this one."
+      ],
+      "file": "/audio/voice/b8c9c4ef14a2c2a4.mp3"
+    },
+    {
+      "key": "960b34083d695398",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. One tap is a bite, and that is all the trick needs. Stop first.",
+      "lines": [
+        "Not quite.",
+        "One tap is a bite, and that is all the trick needs. Stop first."
+      ],
+      "file": "/audio/voice/960b34083d695398.mp3"
+    },
+    {
+      "key": "19d7963683c400ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The sender is the trick, so its answer proves nothing. Stop, and show a grown-up.",
+      "lines": [
+        "Not quite.",
+        "The sender is the trick, so its answer proves nothing. Stop, and show a grown-up."
+      ],
+      "file": "/audio/voice/19d7963683c400ae.mp3"
+    },
+    {
+      "key": "6608b82e06dfc8ab",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Deleting skips the showing. A grown-up cannot help with a message they never see.",
+      "lines": [
+        "Not quite.",
+        "Deleting skips the showing. A grown-up cannot help with a message they never see."
+      ],
+      "file": "/audio/voice/6608b82e06dfc8ab.mp3"
+    },
+    {
+      "key": "67e401616f67cfdc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Stop, so nothing gets in. Check it. Then show a grown-up. A scam only works if you bite.",
+      "lines": [
+        "That's right!",
+        "Stop, so nothing gets in. Check it. Then show a grown-up. A scam only works if you bite."
+      ],
+      "file": "/audio/voice/67e401616f67cfdc.mp3"
     }
   ]
 }
