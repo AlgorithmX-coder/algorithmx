@@ -83,7 +83,7 @@ describe("the extension's own key", () => {
   });
 
   it("refuses a week with no extension", async () => {
-    await expect(recordHeroesExtensionDone("u1", 7, "")).rejects.toThrow();
+    await expect(recordHeroesExtensionDone("u1", 99, "")).rejects.toThrow();
     await expect(recordHeroesExtensionDone("u1", 1.5, "")).rejects.toThrow();
     expect(m.upserts).toHaveLength(0);
   });
@@ -130,7 +130,7 @@ describe("finishHeroesExtension", () => {
 
   it("refuses a week with no extension", async () => {
     m.session = { user: { id: "u1" } };
-    expect(await finishHeroesExtension(9)).toEqual({ ok: false, reason: "invalid" });
+    expect(await finishHeroesExtension(99)).toEqual({ ok: false, reason: "invalid" });
     expect(m.upserts).toHaveLength(0);
   });
 
