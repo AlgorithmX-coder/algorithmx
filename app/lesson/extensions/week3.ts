@@ -118,7 +118,7 @@ export const WEEK_3_EXTENSION: HeroesExtension = {
         fakeToast: "CASE CLOSED: FAKE!",
         wrongTitle: "Check your stamps again!",
         completeTitle: "Costumes off!",
-        completeLine: "Three disguises came off, and one real friend got through.",
+        completeLine: "Four clues checked on every profile.",
         cases: [
           {
             id: "w3x-kit",
@@ -199,7 +199,7 @@ export const WEEK_3_EXTENSION: HeroesExtension = {
           speaker: "adam",
           lines: [
             "[proud] Every case closed!",
-            "Kind words did not fool you. You checked all four clues on every profile.",
+            "Kind words and big friend lists did not fool you.",
             "[warmly] And the real friend still got a warm hello.",
           ],
         },
@@ -376,9 +376,9 @@ export const WEEK_3_EXTENSION: HeroesExtension = {
         completeNarration: {
           speaker: "adam",
           lines: [
-            "[proud] Chat over.",
+            "[proud] That chat is done.",
             "A friendly chat can turn into a trick, one small ask at a time.",
-            "[warmly] Feel the uh-oh, stop, and tell a grown-up. That is the hero move, every time.",
+            "[warmly] When you feel the uh-oh, you know the hero move.",
           ],
         },
       },
