@@ -13,8 +13,8 @@ import type { HeroesExtension } from "./types";
  * THE SENSITIVE WEEK, same rules as week11.ts: warmth first, nothing timed,
  * nothing frightening, the child is never blamed, and the Raccoon stays out of
  * the team beat (Spot it has no threat line). He mocks only his own trick.
- * OWNER RULE: no phone line, no phone number, no named service and no country
- * anywhere. The skill is exactly the lesson's: name your trusted grown-ups now,
+ * OWNER RULE: no outside help service of any kind, nothing to ring, and no place
+ * names anywhere. The skill is exactly the lesson's: name your trusted grown-ups now,
  * before you need them, and tell one of them; it is never your fault.
  *
  * The story: the Raccoon's hush trick. If nobody knows who to tell, everybody
