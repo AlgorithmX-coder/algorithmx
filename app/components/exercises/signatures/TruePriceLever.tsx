@@ -1311,6 +1311,7 @@ function LeverStation({
 
   return (
     <div
+      className="tpl-station"
       style={{
         display: "flex",
         gap: 16,
@@ -1333,6 +1334,7 @@ function LeverStation({
       >
         <button
           type="button"
+          className="tpl-lever"
           aria-label={label}
           aria-pressed={holding}
           disabled={done || disabled}
@@ -1453,6 +1455,7 @@ function LeverStation({
         </button>
         {/* progress bar */}
         <div
+          className="tpl-meter"
           style={{
             width: 100,
             height: 8,
@@ -1495,8 +1498,9 @@ function LeverStation({
            prints "Renews every month" against "15 coins a month", and at 230px
            the paper left about 206px for the pair, so the amount broke into
            stubs - "every" and "month" landing on their own lines. */}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div className="tpl-printer" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
         <div
+          className="tpl-slot"
           style={{
             width: 296,
             height: 16,
@@ -1509,6 +1513,7 @@ function LeverStation({
         <motion.div
           animate={holding && !done && !reduce ? { rotate: [0, -0.6, 0.6, 0] } : { rotate: 0 }}
           transition={holding && !done ? { repeat: Infinity, duration: 0.25 } : undefined}
+          className="tpl-paper"
           style={{ position: "relative", width: 280 }}
         >
           <motion.div
@@ -1522,6 +1527,7 @@ function LeverStation({
             }}
           >
             <div
+              className="tpl-paper-in"
               style={{
                 padding: "10px 12px 14px",
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
@@ -1530,6 +1536,7 @@ function LeverStation({
               {deal.receipt.map((line, i) => (
                 <div
                   key={i}
+                  className={line.note ? "tpl-line tpl-note" : "tpl-line"}
                   style={{
                     display: "flex",
                     alignItems: "baseline",
@@ -1545,6 +1552,7 @@ function LeverStation({
                 >
                   <span>{line.label}</span>
                   <span
+                    className="tpl-dots"
                     style={{
                       flex: 1,
                       minWidth: 12,
@@ -1559,6 +1567,7 @@ function LeverStation({
                 </div>
               ))}
               <div
+                className="tpl-total"
                 style={{
                   marginTop: 6,
                   paddingTop: 8,
@@ -1581,6 +1590,7 @@ function LeverStation({
             {done && (
               <motion.div
                 key="stamp"
+                className="tpl-stamp"
                 initial={{ scale: reduce ? 1 : 2.4, opacity: 0, rotate: -10 }}
                 animate={{ scale: 1, opacity: 1, rotate: -10 }}
                 transition={{ type: "spring", stiffness: 340, damping: 18 }}
@@ -1604,6 +1614,28 @@ function LeverStation({
           </AnimatePresence>
         </motion.div>
       </div>
+      <style>{`
+        /* Phone width (Heroes UAT 12-29, Week 7 Power-Up): the station was a
+           fixed 466px, so at 390px the receipt ran past the frame's right edge
+           and the total wrapped under the stamp. Under 480px only: a smaller
+           lever, a receipt that fills the rest of the row, and the stamp landed
+           on the receipt's torn edge under the total, so the total keeps the
+           full width on one line. Wider screens keep the look above untouched. */
+        @media (max-width: 480px) {
+          .tpl-station { width: 100%; max-width: 100%; box-sizing: border-box; gap: 8px !important; padding: 12px 10px 32px !important; }
+          .tpl-station .tpl-lever { zoom: 0.75; }
+          .tpl-station .tpl-meter { width: 90px !important; }
+          .tpl-station .tpl-printer { flex: 1 1 auto; min-width: 0; }
+          .tpl-station .tpl-slot { width: 100% !important; }
+          .tpl-station .tpl-paper { width: calc(100% - 16px) !important; }
+          .tpl-station .tpl-paper-in { padding: 10px 10px 14px !important; }
+          .tpl-station .tpl-line { font-size: 12.5px !important; }
+          .tpl-station .tpl-line.tpl-note { font-size: 11px !important; }
+          .tpl-station .tpl-dots { min-width: 6px !important; margin: 0 4px 4px !important; }
+          .tpl-station .tpl-total { padding-right: 0 !important; }
+          .tpl-station .tpl-stamp { right: 2px !important; bottom: -26px !important; font-size: 17px !important; padding: 3px 10px !important; }
+        }
+      `}</style>
     </div>
   );
 }
