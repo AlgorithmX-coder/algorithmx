@@ -133,6 +133,9 @@ describe.each(EXTENSION_MODULES.map((n) => [n, extensionFor(n) as ExtensionDef] 
           });
           expect(p.replies.some((r) => r.needed)).toBe(true);
           for (const x of probeReveal(p)) expect(probeAnswer(p, x.values)).toBe(x.reply);
+          // The reply box already heads a refused request "Not sent": the message under it never says it again.
+          if (p.oneAtATime) expect(p.oneAtATime, p.id).not.toMatch(/not sent/i);
+          for (const r of p.replies) if (r.blocked) expect(r.note, `${p.id}: ${r.note.slice(0, 40)}`).not.toMatch(/^not sent/i);
         }
       }
     }
