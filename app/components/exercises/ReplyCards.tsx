@@ -187,6 +187,14 @@ export interface ReplyCardsProps {
 const CARD_TILT = [-4, 0, 4, -2];
 const EMPTY_REPLIES: ReplyOption[] = [];
 
+/** Doors skin: "grown-up" never breaks at its hyphen. On a 390px phone the
+ *  Week 16 door "Barrier out, get a grown-up" printed as "a / grown- / up"
+ *  (Heroes UAT 12-29). The words are unchanged; only the line break moves. */
+const keepGrownUpWhole = (text: string): ReactNode =>
+  text.split(/(grown-ups?)/i).map((part, i) =>
+    i % 2 ? <span key={i} style={{ whiteSpace: "nowrap" }}>{part}</span> : part,
+  );
+
 const KID_FONT = "ui-rounded, 'Fredoka', 'Quicksand', system-ui, -apple-system, sans-serif";
 const LABEL_FONT = "'Space Grotesk', sans-serif";
 /** Geometry (px), speaker skin. */
@@ -839,6 +847,7 @@ export default function ReplyCards({
                     <motion.button
                       key={i}
                       type="button"
+                      className={skin === "doors" ? "rc-door" : undefined}
                       onClick={() => pick(i)}
                       disabled={speaking}
                       onPointerEnter={() => audio.hover()}
@@ -938,6 +947,7 @@ export default function ReplyCards({
                       {skin === "doors" && (
                         <span
                           aria-hidden
+                          className="rc-knob"
                           style={{
                             position: "absolute",
                             right: 12,
@@ -1023,10 +1033,22 @@ export default function ReplyCards({
                           />
                         </span>
                       )}
-                      {r.text}
+                      {skin === "doors" ? keepGrownUpWhole(r.text) : r.text}
                     </motion.button>
                   ))}
                 </div>
+                {skin === "doors" && (
+                  <style>{`
+                    /* Phone width (Heroes UAT 12-29): three doors share about
+                       330px, so a door had about 62px for its words. Under
+                       480px only: slimmer side padding and slightly smaller
+                       type on the doors, the knob nearer the edge. */
+                    @media (max-width: 480px) {
+                      .rc-door { padding: 22px 17px 14px 7px !important; font-size: 13.5px !important; }
+                      .rc-door .rc-knob { right: 5px !important; }
+                    }
+                  `}</style>
+                )}
               </div>
             )}
 
