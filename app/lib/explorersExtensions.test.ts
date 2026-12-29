@@ -63,7 +63,7 @@ describe("the extension's own key", () => {
   });
 
   it("refuses a case with no extension", async () => {
-    await expect(recordExplorersExtensionDone("u1", 7, "")).rejects.toThrow();
+    await expect(recordExplorersExtensionDone("u1", 99, "")).rejects.toThrow();
     expect(m.upserts).toHaveLength(0);
   });
 
@@ -103,7 +103,7 @@ describe("finishExplorersExtension", () => {
   });
   it("refuses a case with no extension", async () => {
     m.session = { user: { id: "u1" } };
-    expect(await finishExplorersExtension(9)).toEqual({ ok: false, reason: "invalid" });
+    expect(await finishExplorersExtension(99)).toEqual({ ok: false, reason: "invalid" });
   });
   it("needs Cyber Explorers on the account", async () => {
     m.session = { user: { id: "u1" } };
