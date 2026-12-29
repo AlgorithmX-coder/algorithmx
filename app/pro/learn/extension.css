@@ -238,6 +238,26 @@ button.pxt-task-h { cursor: pointer; }
 .pxt .pro-head-btn:hover { color: var(--ink); border-color: var(--cyan); }
 .pxt .pro-ask .pro-head-btn { color: var(--muted); border-color: var(--edge); font-family: var(--mono); font-size: 11px; }
 @media (max-width: 559px) { .pxt .pro-ask-btn .pro-ask-word { display: inline; } }
+/* "Ask the tutor" docked: on a wide screen the page moves over to make room
+   for the panel, so the site notes beside the tasks stay in view and
+   readable. Narrower, the notes column is not beside the tasks, so a copy of
+   the notes sits at the top of the panel instead. */
+.pxt .pxt-ask-notes { display: none; }
+@media (min-width: 1001px) {
+  .pxt[data-ask] { padding-right: min(420px, 100vw); }
+  .pxt[data-ask] .pxt-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+}
+@media (max-width: 1000px) {
+  .pxt .pxt-ask-notes { display: block; flex: none; background: var(--term); border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; }
+  .pxt .pxt-ask-notes summary { cursor: pointer; padding: 8px 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; list-style: none; }
+  .pxt .pxt-ask-notes summary::-webkit-details-marker { display: none; }
+  .pxt .pxt-ask-notes summary::after { content: "show"; color: var(--faint); }
+  .pxt .pxt-ask-notes[open] summary::after { content: "hide"; }
+  .pxt .pxt-ask-notes ul { list-style: none; margin: 0; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; max-height: 30vh; overflow-y: auto; scrollbar-width: none; border-top: 1px solid var(--edge); }
+  .pxt .pxt-ask-notes ul::-webkit-scrollbar { display: none; }
+  .pxt .pxt-ask-notes li { font-size: 12.5px; line-height: 1.45; color: var(--body); }
+  .pxt .pxt-ask-notes li b { color: var(--ink); }
+}
 
 /* the locked and loading states */
 .pxt-lock { max-width: 640px; margin: 60px auto 0; background: var(--panel); border: 1.5px dashed rgba(255, 180, 84, 0.6); border-radius: 18px; padding: 30px 28px; }

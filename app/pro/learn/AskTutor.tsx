@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./ask-tutor.css";
 
 /* "Ask the tutor" on a Cyber Pro topic screen (Learn, See and Try). The
@@ -13,6 +13,12 @@ import "./ask-tutor.css";
  * The panel is a dialog: focus moves into it, Tab stays inside, Escape or
  * Close shuts it and focus goes back to the button. The conversation stays
  * while the topic is open and is not saved anywhere.
+ *
+ * Docked (`dock`, the module Extension page): the panel sits at the side
+ * with no dark overlay and does not trap focus or lock the page, so the
+ * learner can keep reading and scrolling the page beside it (the Extension
+ * makes room for it), and `aside` (the site notes) shows inside the panel
+ * where the page cannot make room. Escape and Close still shut it.
  *
  * Cyber Pro only (18+): askTutorScope.test.ts fails if anything outside
  * app/pro imports this file. Styles: ask-tutor.css, prefix pro-ask. */
@@ -30,10 +36,15 @@ export function askTutorError(status: number, serverText?: string | null): { tex
   return { text: ASK_TUTOR_UNAVAILABLE };
 }
 
-export default function AskTutor({ lesson, stage }: {
+export default function AskTutor({ lesson, stage, dock = false, aside, onOpenChange }: {
   lesson: { title: string; teaching: string };
   /** Where in the topic the learner is, such as "Learn, idea 2 of 5: Hashing". */
   stage: string;
+  /** A side panel beside the page (no overlay, no focus trap, page still scrolls). */
+  dock?: boolean;
+  /** Shown at the top of a docked panel, such as notes the learner needs while asking. */
+  aside?: ReactNode;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -45,20 +56,26 @@ export default function AskTutor({ lesson, stage }: {
   const field = useRef<HTMLTextAreaElement | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
 
+  const changed = useRef(onOpenChange);
+  useEffect(() => { changed.current = onOpenChange; });
+  useEffect(() => { changed.current?.(open); }, [open]);
+  /* Gone while open (the task closed under it): tell the page it is shut. */
+  useEffect(() => () => changed.current?.(false), []);
+
   useEffect(() => {
     if (!open) return;
     field.current?.focus();
     const back = trigger.current;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!dock) document.body.style.overflow = "hidden";
     /* Escape closes from anywhere while it is open, even if focus has left the panel. */
     const onEsc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); setOpen(false); } };
     window.addEventListener("keydown", onEsc);
-    return () => { window.removeEventListener("keydown", onEsc); document.body.style.overflow = prevOverflow; back?.focus(); };
-  }, [open]);
+    return () => { window.removeEventListener("keydown", onEsc); if (!dock) document.body.style.overflow = prevOverflow; back?.focus(); };
+  }, [open, dock]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== "Tab" || !panel.current) return;
+    if (dock || e.key !== "Tab" || !panel.current) return;
     const items = Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], textarea:not([disabled])"));
     if (items.length === 0) return;
     const first = items[0], last = items[items.length - 1];
@@ -112,8 +129,8 @@ export default function AskTutor({ lesson, stage }: {
         <span className="pro-ask-glyph" aria-hidden="true">ai</span><span className="pro-ask-word" aria-hidden="true">Ask the tutor</span>
       </button>
       {open && (
-        <div className="pro-ask" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-          <div ref={panel} className="pro-ask-panel" role="dialog" aria-modal="true" aria-labelledby="pro-ask-h" aria-describedby="pro-ask-intro" onKeyDown={onKeyDown}>
+        <div className="pro-ask" data-dock={dock ? "" : undefined} onMouseDown={(e) => { if (!dock && e.target === e.currentTarget) setOpen(false); }}>
+          <div ref={panel} className="pro-ask-panel" role="dialog" aria-modal={dock ? "false" : "true"} aria-labelledby="pro-ask-h" aria-describedby="pro-ask-intro" onKeyDown={onKeyDown}>
             <div className="pro-ask-head">
               <h2 id="pro-ask-h" className="pro-ask-h"><span className="pro-ask-glyph" aria-hidden="true">ai</span>Ask the tutor</h2>
               <button type="button" className="pro-head-btn" onClick={() => setOpen(false)}>
@@ -123,6 +140,7 @@ export default function AskTutor({ lesson, stage }: {
             </div>
             <p className="pro-ask-topic">About: <b>{lesson.title}</b></p>
             <p id="pro-ask-intro" className="pro-ask-intro">{ASK_TUTOR_INTRO}</p>
+            {dock && aside}
 
             <div ref={scroller} className="pro-ask-log" aria-live="polite" aria-busy={streaming}>
               {messages.map((m, i) => (
