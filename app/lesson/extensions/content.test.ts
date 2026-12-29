@@ -1,17 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { EXTENSIONS, EXTENSION_WEEKS, extensionFor, extensionHref, extensionStaffName } from "./index";
-import type { HeroesExtension } from "./types";
+import { CHALLENGE_ENGINES, type HeroesExtension } from "./types";
 
 /* Every Cyber Heroes week extension has the same shape, so Week 2..20 is one
  * content file plus one registry line, and this test holds each new file to
  * it: a spoken opener, three challenges on three DIFFERENT engines (each with
  * a spoken instruction and a spoken payoff, every answer taught), a reflection
  * of exactly five questions (four options, one right, a spoken reason on every
- * option), a spoken finish, and the house copy rules. */
+ * option, the right one never in the same slot more than twice), a spoken
+ * finish, every spoken block recorded, and the house copy rules
+ * (extensions-design-standard rules 2, 8, 10, 15, 29, 30 and 32). */
 
 const DIR = path.join(process.cwd(), "app", "lesson", "extensions");
+const VOICE_DIR = path.join(process.cwd(), "public", "audio", "voice");
 
 function allText(ext: HeroesExtension): string {
   return JSON.stringify(ext);
@@ -30,6 +34,29 @@ function spokenLines(ext: HeroesExtension): string[] {
   };
   walk(ext);
   return out;
+}
+
+/* The recorder's own view of every clip an extension needs: "<file> <source>"
+   per block, the same scan and hashing that records them (--keys needs no
+   API key and writes nothing). A checker that finds nothing must fail, never
+   pass, so an empty list for a registered extension is an error below. */
+let keysCache: Map<string, string[]> | null = null;
+function clipsBySource(): Map<string, string[]> {
+  if (keysCache) return keysCache;
+  const r = spawnSync(process.execPath, ["scripts/elevenlabs-generate-narration.mjs", "--keys"], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const map = new Map<string, string[]>();
+  for (const line of (r.stdout ?? "").split("\n")) {
+    const m = line.trim().match(/^([0-9a-f]{16}\.mp3)\s+(\S+)$/);
+    if (!m) continue;
+    const list = map.get(m[2]) ?? [];
+    list.push(m[1]);
+    map.set(m[2], list);
+  }
+  keysCache = map;
+  return map;
 }
 
 describe("extension registry", () => {
@@ -52,19 +79,23 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
   (week, ext) => {
     it("has a spoken offer, opener and finish", () => {
       expect(ext.offer.narration.lines.length).toBeGreaterThan(1);
+      expect(ext.offer.narration.lines.join(" ")).toContain(`Week ${week + 1}`);
       expect(ext.opener.type).toBe("threat");
       expect(ext.opener.raccoonLine.trim()).not.toBe("");
       expect(ext.opener.narration.lines.length).toBeGreaterThan(2);
       expect(ext.finish.narration.lines.length).toBeGreaterThan(1);
       expect(ext.finish.line.trim()).not.toBe("");
-      expect(ext.powers.length).toBeGreaterThan(0);
+      expect(ext.powers).toHaveLength(5);
+      expect(ext.title.startsWith(`Week ${week} Power-Up: `)).toBe(true);
+      expect(ext.shortTitle).toBe(`Week ${week} Power-Up`);
     });
 
-    it("has exactly three challenges, each on a different engine, each with a spoken instruction and payoff", () => {
+    it("has exactly three challenges, each on a different known engine, each with a spoken instruction and payoff", () => {
       expect(ext.challenges).toHaveLength(3);
       const engines = ext.challenges.map((c) => c.screen.type);
       expect(new Set(engines).size).toBe(3);
       for (const c of ext.challenges) {
+        expect(CHALLENGE_ENGINES as readonly string[]).toContain(c.screen.type);
         expect(c.label.trim()).not.toBe("");
         expect(c.screen.narration?.lines.length ?? 0).toBeGreaterThan(1);
         expect(c.screen.completeNarration?.lines.length ?? 0).toBeGreaterThan(0);
@@ -104,6 +135,77 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
             }
           }
         }
+        if (screen.type === "vaultDrop") {
+          expect(screen.items.some((i) => i.isPrivate)).toBe(true);
+          expect(screen.items.some((i) => !i.isPrivate)).toBe(true);
+          expect(new Set(screen.items.map((i) => i.id)).size).toBe(screen.items.length);
+          for (const i of screen.items) {
+            expect(i.explanation.trim()).not.toBe("");
+            expect(i.why?.trim()).toBeTruthy();
+            expect(i.why).not.toBe(i.explanation);
+          }
+        }
+        if (screen.type === "usernameBuilder") {
+          const slotIds = new Set(screen.slots.map((s) => s.id));
+          for (const p of screen.parts) {
+            expect(slotIds.has(p.slotId)).toBe(true);
+            // A part is either safe (with a spoken reason) or a trap (with its teach).
+            if (p.trap) expect(p.trap.trim()).not.toBe("");
+            else expect(p.why?.trim()).toBeTruthy();
+          }
+          for (const s of screen.slots) {
+            const tray = screen.parts.filter((p) => p.slotId === s.id);
+            expect(tray.some((p) => !p.trap)).toBe(true);
+            expect(tray.some((p) => p.trap)).toBe(true);
+          }
+        }
+        if (screen.type === "requestInspector") {
+          expect(screen.requests.some((r) => r.isNosy)).toBe(true);
+          expect(screen.requests.some((r) => !r.isNosy)).toBe(true);
+          for (const r of screen.requests) {
+            expect(r.zones).toHaveLength(4);
+            expect(r.verdictNote.trim()).not.toBe("");
+            expect(r.why?.trim()).toBeTruthy();
+            // A fair form shows no red clue; a nosy one shows at least one.
+            if (r.isNosy) expect(r.zones.some((z) => z.isRedFlag)).toBe(true);
+            else expect(r.zones.some((z) => z.isRedFlag)).toBe(false);
+            for (const z of r.zones) expect(z.note.trim()).not.toBe("");
+          }
+        }
+        if (screen.type === "popupPanic") {
+          expect(screen.skin).toBe("request");
+          expect(screen.popups.some((p) => p.isRedFlag !== false)).toBe(true);
+          expect(screen.popups.some((p) => p.isRedFlag === false)).toBe(true);
+          for (const p of screen.popups) {
+            expect(p.body?.trim()).toBeTruthy();
+            expect(p.whyTrick.trim()).not.toBe("");
+          }
+        }
+        if (screen.type === "clueStamper") {
+          const real = screen.cases.filter((c) => c.clues.every((k) => !k.isRedFlag));
+          expect(real.length).toBeGreaterThan(0);
+          expect(real.length).toBeLessThan(screen.cases.length);
+          for (const c of screen.cases) {
+            expect(c.clues.map((k) => k.id).sort()).toEqual(["how", "what", "when", "who"]);
+            expect(c.readAloud.trim()).not.toBe("");
+            expect(c.rightWhy.trim()).not.toBe("");
+            for (const k of c.clues) {
+              expect(k.teach.trim()).not.toBe("");
+              // The read-aloud names every clue the board shows.
+              expect(c.readAloud.toLowerCase()).toContain(k.evidence.replace(/^[^:]*:\s*/, "").toLowerCase().replace(/[!?]/g, ""));
+            }
+          }
+        }
+        if (screen.type === "chatSimulator") {
+          for (const g of screen.choices) {
+            expect(g.triggerAfterMessage).toBeGreaterThanOrEqual(0);
+            expect(g.triggerAfterMessage).toBeLessThan(screen.messages.length);
+            expect(g.options.length).toBeGreaterThanOrEqual(2);
+            expect(g.options.some((o) => o.isSafe)).toBe(true);
+            expect(g.options.some((o) => !o.isSafe)).toBe(true);
+            for (const o of g.options) expect(o.feedback.trim()).not.toBe("");
+          }
+        }
       }
     });
 
@@ -111,6 +213,8 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
       expect(ext.reflectionIntro.narration.lines.length).toBeGreaterThan(1);
       expect(ext.reflection).toHaveLength(5);
       expect(new Set(ext.reflection.map((q) => q.prompt)).size).toBe(5);
+      // One question per power, in the powers' order.
+      expect(ext.reflection.map((q) => q.power)).toEqual(ext.powers.map((p) => p.label));
       for (const q of ext.reflection) {
         expect(q.type).toBe("quickCheck");
         expect(q.mode).toBe("recall");
@@ -121,17 +225,36 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
         for (const c of q.choices) expect(c.why.trim().length).toBeGreaterThan(10);
         // A reason never opens with the lead the voice already says.
         for (const c of q.choices) expect(c.why).not.toMatch(/^(That's right|Not quite|Yes\b|Right\b|No\b)/);
+        // Distractors are about as long as the right answer (rule 15).
+        const right = q.choices.find((c) => c.isCorrect)!.text.length;
+        for (const c of q.choices) expect(c.text.length).toBeLessThanOrEqual(right * 2 + 6);
       }
+    });
+
+    it("never keeps the right reflection answer in the same slot more than twice in five", () => {
+      const slots = ext.reflection.map((q) => q.choices.findIndex((c) => c.isCorrect));
+      const counts = new Map<number, number>();
+      for (const s of slots) counts.set(s, (counts.get(s) ?? 0) + 1);
+      for (const n of counts.values()) expect(n).toBeLessThanOrEqual(2);
     });
 
     it("follows the copy rules", () => {
       const t = allText(ext);
-      expect(t).not.toMatch(/\u2014/); // em-dash
-      expect(t).not.toMatch(/£|\bprice\b|\bfree\b/i);
-      expect(t).not.toMatch(/helpline|childline|charity|phone number/i);
-      expect(t).not.toMatch(/\b(color|favorite|behavior|center|realize|practice it)\b/i); // British spelling
-      expect(t).not.toMatch(/\b(star|stars|badge|sticker|XP|points)\b/); // it never counts
-      expect(t).not.toMatch(/real password/i); // only pretend passwords
+      // Each check reports the offending words, not the whole file.
+      const found = (re: RegExp) => t.match(re)?.[0] ?? null;
+      expect(found(/\u2014/)).toBeNull(); // em-dash
+      // No money. A symbol on its own is fine ("Ab3$" is a pretend password).
+      expect(found(/[£$€]\s?\d|\bprice\b|\bfree\b|\bpounds?\b|\bpence\b/i)).toBeNull();
+      expect(found(/helpline|childline|charity|phone number/i)).toBeNull();
+      // No digits that could read as a phone number: no long digit runs, no
+      // emergency or service numbers.
+      expect(found(/(?:\d[\s-]?){7,}/)).toBeNull();
+      expect(found(/\b(999|911|111|0800|0808|116 ?123)\b/)).toBeNull();
+      expect(found(/streak/i)).toBeNull(); // banned in children's copy
+      expect(found(/\b(color|colors|favorite|favorites|behavior|center|realize|practice it|mom|learned)\b/i)).toBeNull(); // British spelling
+      expect(found(/\b(star|stars|badge|sticker|XP|points)\b/)).toBeNull(); // it never counts
+      expect(found(/real password/i)).toBeNull(); // only pretend passwords
+      expect(found(/\bfirm\b/i)).toBeNull();
     });
 
     it("keeps every spoken line recorder-safe and within the voice rules", () => {
@@ -149,6 +272,17 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
         // "Cyber Hero" opens its sentence.
         expect(line).not.toMatch(/[a-z,] Cyber Hero/);
       }
+    });
+
+    it("has every spoken block recorded: a clip on disk and in the manifest", () => {
+      const files = clipsBySource().get(`extensions/week${week}.ts`) ?? [];
+      expect(files.length, "the recorder found no blocks for this extension").toBeGreaterThan(20);
+      const manifest = JSON.parse(readFileSync(path.join(VOICE_DIR, "manifest.json"), "utf8")) as {
+        entries: { file: string }[];
+      };
+      const inManifest = new Set(manifest.entries.map((e) => path.basename(e.file)));
+      const missing = files.filter((f) => !existsSync(path.join(VOICE_DIR, f)) || !inManifest.has(f));
+      expect(missing, "unrecorded clips (run the narration recorder with --ext)").toEqual([]);
     });
   },
 );

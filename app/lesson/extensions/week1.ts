@@ -365,8 +365,8 @@ export const WEEK_1_EXTENSION: HeroesExtension = {
       power: "Your secret key",
       prompt: "What does your password prove to the computer?",
       choices: [
-        { text: "That it is really you", isCorrect: true, why: "Your password is your key. It proves the real you has arrived." },
         { text: "How old you are", isCorrect: false, why: "Your password does not tell anyone your age. Think about what a key does." },
+        { text: "That it is really you", isCorrect: true, why: "Your password is your key. It proves the real you has arrived." },
         { text: "That you are good at games", isCorrect: false, why: "Your password knows nothing about games. What does a key do for a door?" },
         { text: "Which tablet you are using", isCorrect: false, why: "The computer does not need a password for that. What would a key prove?" },
       ],
@@ -377,10 +377,10 @@ export const WEEK_1_EXTENSION: HeroesExtension = {
       power: "Long is strong",
       prompt: "What makes a password harder to crack?",
       choices: [
-        { text: "Making it longer", isCorrect: true, why: "Every extra letter gives his guessing machine more work. Long is strong." },
         { text: "Making it shorter", isCorrect: false, why: "A short password takes him a blink. Think about how hard his machine has to work." },
         { text: "Typing it faster", isCorrect: false, why: "How fast you type makes no difference to him. Think about the password itself." },
         { text: "Saying it out loud", isCorrect: false, why: "Saying it out loud only helps other people hear it. Think about the password itself." },
+        { text: "Making it longer", isCorrect: true, why: "Every extra letter gives his guessing machine more work. Long is strong." },
       ],
     },
     {
@@ -401,9 +401,9 @@ export const WEEK_1_EXTENSION: HeroesExtension = {
       power: "Keep it secret",
       prompt: "Your best friend asks for your password. What do you do?",
       choices: [
-        { text: "Keep it secret, even from them", isCorrect: true, why: "Even a best friend should not know it. A kind no keeps you both safe." },
         { text: "Tell them if they promise", isCorrect: false, why: "A promise cannot stop a secret from leaking out." },
         { text: "Write it on their hand", isCorrect: false, why: "Then anybody who sees their hand knows it too." },
+        { text: "Keep it secret, even from them", isCorrect: true, why: "Even a best friend should not know it. A kind no keeps you both safe." },
         { text: "Tell them just half of it", isCorrect: false, why: "Half a password is still a big clue for the Raccoon." },
       ],
     },
@@ -413,10 +413,10 @@ export const WEEK_1_EXTENSION: HeroesExtension = {
       power: "Nothing obvious",
       prompt: "Which of these would the Raccoon guess first?",
       choices: [
-        { text: "Your pet's name", isCorrect: true, why: "Names, pets and birthdays are the first things on his list." },
         { text: "Three random words", isCorrect: false, why: "Random words are on nobody's list. He would not guess those first." },
         { text: "A random mix of symbols", isCorrect: false, why: "A random mix is hard for him to guess. He starts with what he can find out." },
         { text: "A long silly sentence", isCorrect: false, why: "A long silly sentence would take him ages. He starts with the easy things." },
+        { text: "Your pet's name", isCorrect: true, why: "Names, pets and birthdays are the first things on his list." },
       ],
     },
   ],
