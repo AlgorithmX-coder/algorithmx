@@ -9,6 +9,7 @@ import { ExtensionsNote, TeacherPackPanel, extensionNames } from "./TeacherPacks
 import { EXTENSIONS as OPS } from "@/app/operators/range/extensions";
 import { EXTENSIONS as PRO } from "@/app/pro/extensions";
 import { CASE01_EXTENSION } from "@/app/explorers/extensions/case01";
+import { EXTENSION_WEEKS as HEROES_WEEKS } from "@/app/lesson/extensions";
 
 describe("class page: teacher packs and extensions", () => {
   it("lists the packs that exist for a teacher-led course, each with a way in", () => {
@@ -41,7 +42,9 @@ describe("class page: teacher packs and extensions", () => {
     expect(extensionNames("cyberstart-pro")).toHaveLength(PRO.size);
     expect(extensionNames("cyberstart-pro")[0]).toBe(`Module 1: ${PRO.get(1)!.title}`);
     expect(extensionNames("cyberexplorers")[0]).toBe(`Case 001: ${CASE01_EXTENSION.title}`);
-    expect(extensionNames("cyber-heroes")).toEqual(["Week 1: The Raccoon's Rematch"]);
+    expect(extensionNames("cyber-heroes")).toHaveLength(HEROES_WEEKS.length);
+    expect(extensionNames("cyber-heroes")[0]).toBe("Week 1: The Raccoon's Rematch");
+    expect(extensionNames("cyber-heroes")).toContain("Week 2: The Raccoon's Clue Jar");
   });
 
   it("says once that an extension is optional and never counts", () => {
