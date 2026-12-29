@@ -103,7 +103,7 @@ describe("finishOpsExtension", () => {
   });
   it("refuses a module with no extension", async () => {
     m.session = { user: { id: "u1" } };
-    expect(await finishOpsExtension(9)).toEqual({ ok: false, reason: "invalid" });
+    expect(await finishOpsExtension(99)).toEqual({ ok: false, reason: "invalid" });
   });
   it("records the extension for the session's learner and counts the week", async () => {
     m.session = { user: { id: "u1" } };
