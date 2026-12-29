@@ -1,8 +1,8 @@
 import type { LearnerOrgKind } from "@prisma/client";
-import { schoolMail } from "./schoolMail";
+import { schoolMail, SCHOOLS_EMAIL } from "./schoolMail";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
-import { SCHOOLS_EMAIL } from "@/app/lib/schoolOps";
+import { teacherWelcome } from "./schoolWelcome";
 import { licenceHolder } from "@/app/lib/schoolHead";
 import { closedReason } from "@/app/lib/schoolClosed";
 import {
@@ -198,8 +198,32 @@ export async function joinByStaffLink(args: {
       update: { role: "MANAGER" },
       create: { orgId: verdict.target.orgId, userId: args.userId, role: "MANAGER" },
     });
+    await sendJoinWelcome({ userId: args.userId, target: verdict.target, origin: args.origin });
   }
   return verdict;
+}
+
+/**
+ * The welcome a teacher gets the moment they join by the teacher link.
+ *
+ * Until 2026-12-29 they got nothing: the lead's email told the lead to send
+ * the link, and the teacher who used it landed on an empty classes page with
+ * no guide at all. Owner: every teacher makes their own class, so every
+ * teacher needs the whole setup in their first email. Same guide as the
+ * lead's and the emailed invite's (schoolWelcome.ts).
+ *
+ * Never stands in the way of joining: they are a teacher already by the time
+ * this runs, so a failed send is logged and the join still succeeds.
+ */
+async function sendJoinWelcome(args: { userId: string; target: StaffLinkTarget; origin: string }) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: args.userId }, select: { email: true } });
+    if (!user?.email) return;
+    const mail = teacherWelcome({ schoolName: args.target.orgName, kind: args.target.kind, origin: args.origin });
+    await sendEmail({ to: user.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: SCHOOLS_EMAIL });
+  } catch (err) {
+    console.error("[schools/staff-link] welcome email failed", err instanceof Error ? err.message : err);
+  }
 }
 
 function esc(s: string) {
