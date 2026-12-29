@@ -11,9 +11,26 @@
  * and the client (the player, the case board) all read these files. A new
  * case's extension is one new caseNN.ts built from the parts below, plus one
  * line in index.ts. content.test.ts enforces the shape: three stages, each a
- * different kind, and a reflection of exactly five questions with reasons. */
+ * different kind, and a reflection of exactly five questions with reasons.
+ *
+ * STAGE KINDS are a growing library of generic interactions, each named for
+ * what the learner does, never for one case, and each the same interaction
+ * as one of the case engines (app/explorers/mechanics) so an extension feels
+ * like the case it follows:
+ *   inbox      file each message on two axes (how it feels, who sent it)
+ *   forensics  read a web address: real or a disguise, then why
+ *   response   help a friend, one step at a time (Decide / Build)
+ *   spot       tap every line in a document that gives it away (Inspect / Redact)
+ *   sort       put each item in one of two or three bins (Sort / Trace)
+ *   verdict    make a call between two or more choices, then say why (Unmask / Decide)
+ * Any stage kind can sit in any of the three places. A new kind is added
+ * only when a case's skill cannot be practised with these, and must be as
+ * generic as they are. Where an option order is fixed in the content, put the
+ * right one in different places (content.test.ts checks). */
 
-/* ---------------------------------------------------------- stage 1 */
+export type StageKind = ExtensionStage["kind"];
+
+/* ---------------------------------------------------------- inbox */
 
 /** How a message makes you feel. "calm" means it pushes no feeling at all. */
 export type Feeling = "fear" | "greed" | "rush" | "calm";
@@ -56,9 +73,9 @@ export interface InboxStage {
   solved: string;
 }
 
-/* ---------------------------------------------------------- stage 2 */
+/* ---------------------------------------------------------- forensics */
 
-/** One reason in the "why?" picker. Exactly one per address is right. */
+/** One reason in a "why?" picker. Exactly one per item is right. */
 export interface Reason {
   text: string;
   correct?: boolean;
@@ -92,7 +109,7 @@ export interface ForensicsStage {
   solved: string;
 }
 
-/* ---------------------------------------------------------- stage 3 */
+/* ---------------------------------------------------------- response */
 
 /** One choice at a step of the response. */
 export interface ResponseOption {
@@ -121,14 +138,154 @@ export interface ResponseStage {
   voice: string;
   /** Who the friend is, and what they sent you. */
   friend: string;
-  forwarded: { fromName: string; address: string; body: string; link: string };
+  /** The message the friend forwarded. `link` is shown as one pretend link
+   *  (never tappable); leave it out when the message has none. */
+  forwarded: { fromName: string; address: string; body: string; link?: string };
   /** The friend's own words under the forward. */
   friendSays: string;
   steps: ResponseStep[];
+  /** Shuffle each step's options once per run (kept in the save). Case 001
+   *  was built this way; a new extension leaves it out and puts the right
+   *  option in a different place from step to step instead. */
+  shuffle?: boolean;
   solved: string;
 }
 
-export type ExtensionStage = InboxStage | ForensicsStage | ResponseStage;
+/* ---------------------------------------------------------- spot */
+
+/** One line of a document in a spot stage. Either it gives the game away
+ *  (`tell`) or it is an ordinary part of the document. Every line explains
+ *  itself in `why`, said when it is tapped: why it is a giveaway, or why it
+ *  is fine to leave. */
+export interface SpotLine {
+  id: string;
+  text: string;
+  tell?: boolean;
+  why: string;
+  /** Show it in a code face (a password, a web address). */
+  mono?: boolean;
+}
+
+/** One document to search: a post, an advert, a form. */
+export interface SpotDoc {
+  id: string;
+  /** The bar across the top ("GROUP CHAT · YEAR 7"). */
+  app: string;
+  /** Who or where it is from, on the bar's right. */
+  from: string;
+  /** What to tap in this document, shown above it. */
+  ask: string;
+  /** What a found giveaway is called on its chip ("Bait", "Black it out"). */
+  tellLabel: string;
+  /** What an ordinary line is called once tapped ("Normal", "Harmless"). */
+  fineLabel: string;
+  lines: SpotLine[];
+  /** The web address the document talks about, shown as one pretend link. */
+  link?: string;
+  /** Said once every giveaway in this document is found. The last document
+   *  has none: the stage's `solved` line closes it. */
+  done?: string;
+}
+
+export interface SpotStage {
+  kind: "spot";
+  id: string;
+  title: string;
+  minutes: number;
+  instruction: string;
+  voice: string;
+  docs: SpotDoc[];
+  solved: string;
+}
+
+/* ---------------------------------------------------------- sort */
+
+export interface SortBin {
+  id: string;
+  label: string;
+  /** A few words under the label ("falls in seconds"). */
+  hint: string;
+}
+
+/** One item to sort. Shown as a card: an optional line on top (where it was
+ *  seen, who sent it), then the item itself. */
+export interface SortItem {
+  id: string;
+  /** "SCHOOL CHAT · unknown number". */
+  meta?: string;
+  text: string;
+  /** The web address the item talks about, shown as one pretend link. */
+  link?: string;
+  /** Show the text in a code face (a password). */
+  mono?: boolean;
+  bin: string;
+  /** Said once it is in the right bin: why it belongs there. */
+  why: string;
+  /** Said when it is put in a wrong bin: a nudge back to the rule, never
+   *  the answer. */
+  hint: string;
+}
+
+export interface SortStage {
+  kind: "sort";
+  id: string;
+  title: string;
+  minutes: number;
+  instruction: string;
+  voice: string;
+  /** Earlier evidence the sort depends on, shown again above the items. */
+  context?: { title: string; lines: string[] };
+  /** What the items are called in the count ("cards", "passwords"). */
+  noun: string;
+  bins: SortBin[];
+  items: SortItem[];
+  solved: string;
+}
+
+/* ---------------------------------------------------------- verdict */
+
+export interface VerdictChoice {
+  text: string;
+  correct?: boolean;
+  /** A fact shown under the choice ("a line from a hit song's chorus"). */
+  note?: string;
+  mono?: boolean;
+}
+
+/** One call to make, then the reason for it. */
+export interface VerdictItem {
+  id: string;
+  /** Question 1's options. Exactly one is right. */
+  choices: VerdictChoice[];
+  /** Said when question 1 is answered wrong: back to the rule, never a
+   *  reason from question 2 (UAT 2026-12-28). */
+  hint: string;
+  /** Question 2. In the order written: put the right one in a different
+   *  place from item to item. */
+  reasons: Reason[];
+}
+
+export interface VerdictStage {
+  kind: "verdict";
+  id: string;
+  title: string;
+  minutes: number;
+  instruction: string;
+  voice: string;
+  /** Earlier evidence the calls depend on, shown again above them. */
+  context?: { title: string; lines: string[] };
+  /** What an item is called in the count ("duel", "account"). */
+  noun: string;
+  /** Question 1, the same for every item ("Which key makes the rig work longer?"). */
+  ask: string;
+  /** Said when question 1 is right: confirms the call and nothing more, so
+   *  question 2 is still the learner's to answer ("Right. Now, why?"). */
+  right: string;
+  items: VerdictItem[];
+  solved: string;
+}
+
+export type ExtensionStage = InboxStage | ForensicsStage | ResponseStage | SpotStage | SortStage | VerdictStage;
 
 /* ---------------------------------------------------------- reflection */
 

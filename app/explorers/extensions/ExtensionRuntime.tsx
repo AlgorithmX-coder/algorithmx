@@ -32,9 +32,33 @@ import type { MissionManifest } from "../engine/types";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { finishExplorersExtension, type FinishExplorersExtensionResult } from "@/app/lib/explorersExtension.actions";
 import { caseLabel, extensionFullTitle } from "./index";
-import { fileMessage, forensicsStage, freshSnap, inOrder, inboxStage, isUrgent, openingStep, reflectOrder, responseStage, snapLabel, splitOwner, type ExtSnap, type ExtStep, type Quadrant } from "./logic";
-import type { ExplorersExtension, InboxMessage } from "./types";
-import { TRY_AGAIN, TRY_STEP, answerLine, forensicsSolved, inboxRight, inboxSolved, inboxWrong, questionLine, reasonLine, responseLine, responseSolved, verdictRight, verdictWrong, type Line } from "./voice";
+import { fileMessage, forensicsStage, freshSnap, inOrder, inboxStage, isUrgent, nextToSort, openingStep, reflectOrder, responseStage, snapLabel, sortStage, splitOwner, spotCount, spotDocDone, spotStage, spotTap, verdictStage, type ExtSnap, type ExtStep, type Quadrant } from "./logic";
+import type { ExplorersExtension, InboxMessage, SortItem } from "./types";
+import {
+  TRY_AGAIN,
+  TRY_STEP,
+  answerLine,
+  callReason,
+  callRight,
+  callWrong,
+  forensicsSolved,
+  inboxRight,
+  inboxSolved,
+  inboxWrong,
+  questionLine,
+  reasonLine,
+  responseLine,
+  responseSolved,
+  sortRight,
+  sortSolved,
+  sortWrong,
+  spotDocDoneLine,
+  spotLine,
+  verdictRight,
+  verdictSolved,
+  verdictWrong,
+  type Line,
+} from "./voice";
 import "./extension.css";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -217,6 +241,7 @@ export default function ExtensionRuntime({
     "--x-brass": T.clearanceBrass,
     "--x-mono": MONO,
     "--x-body": BODY,
+    "--x-link": linkInk(theme.surface["--sf-card"], theme.accentHi),
   } as CSSProperties;
 
   return (
@@ -275,9 +300,17 @@ export default function ExtensionRuntime({
                 }}
               />
             )}
-            {phase === "s1" && <InboxView ext={ext} snap={snap} commit={commit} say={say} speaking={speaking && voiceOn} onDone={(s) => goTo("s2", s)} />}
-            {phase === "s2" && <ForensicsView ext={ext} snap={snap} commit={commit} say={say} speaking={speaking && voiceOn} onDone={(s) => goTo("s3", s)} />}
-            {phase === "s3" && <ResponseView ext={ext} snap={snap} commit={commit} say={say} speaking={speaking && voiceOn} onDone={(s) => goTo("reflect", s)} />}
+            {(phase === "s1" || phase === "s2" || phase === "s3") && (
+              <StageView
+                n={Number(phase.slice(1))}
+                ext={ext}
+                snap={snap}
+                commit={commit}
+                say={say}
+                speaking={speaking && voiceOn}
+                onDone={(s) => goTo(phase === "s1" ? "s2" : phase === "s2" ? "s3" : "reflect", s)}
+              />
+            )}
             {phase === "reflect" && <ReflectView ext={ext} snap={snap} commit={commit} say={say} onDone={() => void finish()} />}
             {phase === "done" && (
               <DoneScreen
@@ -309,6 +342,27 @@ export default function ExtensionRuntime({
 
 /* ============================================================ shared bits */
 
+type StageProps = { n: number; ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; speaking: boolean; onDone: (s: ExtSnap) => void };
+
+/** Stage n of 3, played by the view for its kind. Any kind can sit in any place. */
+function StageView(p: StageProps) {
+  const stage = p.ext.stages[p.n - 1];
+  switch (stage.kind) {
+    case "inbox":
+      return <InboxView {...p} />;
+    case "forensics":
+      return <ForensicsView {...p} />;
+    case "response":
+      return <ResponseView {...p} />;
+    case "spot":
+      return <SpotView {...p} />;
+    case "sort":
+      return <SortView {...p} />;
+    case "verdict":
+      return <VerdictView {...p} />;
+  }
+}
+
 function StageHead({ n, title, minutes, count }: { n: number; title: string; minutes: number; count?: string }) {
   return (
     <div className="xext-stagehead">
@@ -320,6 +374,49 @@ function StageHead({ n, title, minutes, count }: { n: number; title: string; min
       </span>
     </div>
   );
+}
+
+/** Earlier evidence a stage depends on, shown again (standard rule 3: what
+ *  a question relies on is on screen when it is asked). */
+function Recap({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <aside className="xext-ctx" aria-label={title}>
+      <div className="k">{title}</div>
+      <ul>
+        {lines.map((l, i) => (
+          <li key={i}>{l}</li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+/** Link ink on the case's exercise surface: the usual link blue on a light
+ *  paper surface (Case 001), the case's bright accent on a dark one, where
+ *  blue would be too dim to read. */
+function linkInk(card: string | undefined, accentHi: string): string {
+  const m = card?.match(/^#([0-9a-f]{6})$/i);
+  if (!m) return accentHi;
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.5 ? "#1a56b8" : accentHi;
+}
+
+/** The button out of stage n: the next stage, or the debrief after stage 3. */
+const nextStageLabel = (n: number) => (n < 3 ? `STAGE ${n + 1} →` : "THE AGENT DEBRIEF →");
+
+/** Bring the new question into view when `key` moves on (UAT 2026-12-28:
+ *  advancing used to leave it below the fold). Not on the first one, so
+ *  opening a stage starts at its top. */
+function useBringIntoView<E extends HTMLElement>(key: unknown) {
+  const ref = useRef<E>(null);
+  const first = useRef(key);
+  useEffect(() => {
+    if (key === first.current) return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ref.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+  }, [key]);
+  return ref;
 }
 
 /** Bring a just-revealed answer or button into view (on a laptop or phone
@@ -347,7 +444,9 @@ function Feedback({ tone, children, reveal }: { tone: "ok" | "bad" | "info"; chi
 /** An address with a line-break chance after each dot, slash, @ and hyphen,
  *  so a long one wraps between its chunks on a phone, never mid-word. */
 function Addr({ text }: { text: string }) {
-  const parts = text.split(/(?<=[./@-])/);
+  // A break may follow a dot, slash, hyphen or a mid-address @, never the
+  // @ that starts a handle (it left "@" alone at a line end on a phone).
+  const parts = text.split(/(?<=[./-]|.@)/);
   return (
     <>
       {parts.map((p, i) => (
@@ -410,10 +509,11 @@ const QUADRANTS: { key: string; q: Quadrant; label: string }[] = [
 ];
 const quadrantOf = (m: InboxMessage) => QUADRANTS.find((x) => x.q.urgent === isUrgent(m.feeling) && x.q.real === m.real)!;
 
-function InboxView({ ext, snap, commit, say, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; speaking: boolean; onDone: (s: ExtSnap) => void }) {
+function InboxView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
   const stage = inboxStage(ext);
-  const list = inOrder(stage.messages, snap.inbox.order);
-  const filed = new Set(snap.inbox.filed);
+  const ib = snap.inbox!;
+  const list = inOrder(stage.messages, ib.order);
+  const filed = new Set(ib.filed);
   const [openId, setOpenId] = useState<string | null>(null);
   const [tried, setTried] = useState<Record<string, string[]>>({});
   const [fb, setFb] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
@@ -429,7 +529,7 @@ function InboxView({ ext, snap, commit, say, speaking, onDone }: { ext: Explorer
       const line = inboxRight(ext, m);
       setFb({ tone: "ok", text: line.text });
       say(line);
-      commit({ ...snap, inbox: { ...snap.inbox, filed: [...snap.inbox.filed, m.id] } });
+      commit({ ...snap, inbox: { ...ib, filed: [...ib.filed, m.id] } });
       return;
     }
     setTried((t) => ({ ...t, [m.id]: [...(t[m.id] ?? []), key] }));
@@ -449,13 +549,13 @@ function InboxView({ ext, snap, commit, say, speaking, onDone }: { ext: Explorer
 
   return (
     <section className="xext-stage">
-      <StageHead n={1} title={stage.title} minutes={stage.minutes} count={`${filed.size} of ${stage.messages.length} filed`} />
+      <StageHead n={n} title={stage.title} minutes={stage.minutes} count={`${filed.size} of ${stage.messages.length} filed`} />
       <Bubble who="wren" speaking={speaking}>
         {stage.instruction}
       </Bubble>
 
       {!open ? (
-        <div className="xext-inbox" role="list" aria-label="Maya's inbox">
+        <div className="xext-inbox" role="list" aria-label="The inbox">
           <div className="xext-inbox-bar">
             <span>{stage.app}</span>
             <span className="dim">{stage.owner}</span>
@@ -484,7 +584,7 @@ function InboxView({ ext, snap, commit, say, speaking, onDone }: { ext: Explorer
           {allFiled && (
             <div className="xext-clear">
               <Feedback tone="ok">{inboxSolved(ext).text}</Feedback>
-              <Go label="STAGE 2 →" onClick={() => onDone(snap)} reveal />
+              <Go label={nextStageLabel(n)} onClick={() => onDone(snap)} reveal />
             </div>
           )}
         </div>
@@ -567,9 +667,9 @@ function InboxView({ ext, snap, commit, say, speaking, onDone }: { ext: Explorer
 
 /* ============================================================ stage 2 */
 
-function ForensicsView({ ext, snap, commit, say, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; speaking: boolean; onDone: (s: ExtSnap) => void }) {
+function ForensicsView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
   const stage = forensicsStage(ext);
-  const fx = snap.forensics;
+  const fx = snap.forensics!;
   const itemIdx = fx.order[fx.idx];
   const item = stage.items[itemIdx];
   const reasons = inOrder(item.reasons, fx.reasonOrders[itemIdx]);
@@ -632,7 +732,7 @@ function ForensicsView({ ext, snap, commit, say, speaking, onDone }: { ext: Expl
 
   return (
     <section className="xext-stage">
-      <StageHead n={2} title={stage.title} minutes={stage.minutes} count={`address ${fx.idx + 1} of ${stage.items.length}`} />
+      <StageHead n={n} title={stage.title} minutes={stage.minutes} count={`address ${fx.idx + 1} of ${stage.items.length}`} />
       <Bubble who="wren" speaking={speaking}>
         {stage.instruction}
       </Bubble>
@@ -701,7 +801,7 @@ function ForensicsView({ ext, snap, commit, say, speaking, onDone }: { ext: Expl
       {solved && (
         <div className="xext-row">
           {last && <Feedback tone="ok">{forensicsSolved(ext).text}</Feedback>}
-          <Go label={last ? "STAGE 3 →" : "NEXT ADDRESS →"} onClick={next} reveal />
+          <Go label={last ? nextStageLabel(n) : "NEXT ADDRESS →"} onClick={next} reveal />
         </div>
       )}
     </section>
@@ -710,9 +810,9 @@ function ForensicsView({ ext, snap, commit, say, speaking, onDone }: { ext: Expl
 
 /* ============================================================ stage 3 */
 
-function ResponseView({ ext, snap, commit, say, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; speaking: boolean; onDone: (s: ExtSnap) => void }) {
+function ResponseView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
   const stage = responseStage(ext);
-  const rs = snap.response;
+  const rs = snap.response!;
   const step = stage.steps[rs.idx];
   const options = inOrder(step.options, rs.orders[rs.idx]);
   const [wrong, setWrong] = useState<number[]>([]);
@@ -757,7 +857,7 @@ function ResponseView({ ext, snap, commit, say, speaking, onDone }: { ext: Explo
 
   return (
     <section className="xext-stage">
-      <StageHead n={3} title={stage.title} minutes={stage.minutes} count={`step ${rs.idx + 1} of ${stage.steps.length}`} />
+      <StageHead n={n} title={stage.title} minutes={stage.minutes} count={`step ${rs.idx + 1} of ${stage.steps.length}`} />
       <Bubble who="wren" speaking={speaking}>
         {stage.instruction}
       </Bubble>
@@ -775,9 +875,11 @@ function ResponseView({ ext, snap, commit, say, speaking, onDone }: { ext: Explo
           <p>{stage.forwarded.body}</p>
           {/* One continuous link, as it looked in Leo's message (UAT
               2026-12-28: each chunk used to sit in its own box). */}
-          <div className="link" aria-label="The link in the message (do not tap)">
-            <span className="tag">LINK</span> <code><Addr text={stage.forwarded.link} /></code>
-          </div>
+          {stage.forwarded.link && (
+            <div className="link" aria-label="The link in the message (do not tap)">
+              <span className="tag">LINK</span> <code><Addr text={stage.forwarded.link} /></code>
+            </div>
+          )}
         </div>
         <div className="xext-say">
           <span className="who">{stage.friend}</span>
@@ -828,7 +930,336 @@ function ResponseView({ ext, snap, commit, say, speaking, onDone }: { ext: Explo
       {solved && (
         <div className="xext-row">
           {last && <Feedback tone="ok">{responseSolved(ext).text}</Feedback>}
-          <Go label={last ? "THE AGENT DEBRIEF →" : "NEXT STEP →"} onClick={next} reveal />
+          <Go label={last ? nextStageLabel(n) : "NEXT STEP →"} onClick={next} reveal />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ============================================================ spot */
+
+/** Tap every line that gives the document away (the case's Inspect and
+ *  Redact). Every tap says why: a giveaway found, or an ordinary line that
+ *  is fine to leave. The document is done once every giveaway is found. */
+function SpotView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
+  const stage = spotStage(ext);
+  const sp = snap.spot!;
+  const doc = stage.docs[sp.doc];
+  const tapped = new Set(sp.tapped);
+  const [lastId, setLastId] = useState<string | null>(null);
+  const [picks, setPicks] = useState(0);
+  const { found, of } = spotCount(stage, sp.doc, sp.tapped);
+  const docDone = spotDocDone(stage, sp.doc, sp.tapped);
+  const lastDoc = sp.doc === stage.docs.length - 1;
+  const docRef = useBringIntoView<HTMLDivElement>(sp.doc);
+
+  const tap = (id: string) => {
+    setPicks((x) => x + 1);
+    setLastId(id);
+    const line = doc.lines.find((l) => l.id === id)!;
+    const wasDone = docDone;
+    const r = spotTap(stage, sp.doc, sp.tapped, id);
+    say(spotLine(ext, line), r.docDone && !wasDone ? spotDocDoneLine(ext, sp.doc) : undefined);
+    if (r.tapped.length !== sp.tapped.length) commit({ ...snap, spot: { ...sp, tapped: r.tapped } });
+  };
+  const next = () => {
+    stopWren();
+    if (lastDoc) {
+      onDone(snap);
+      return;
+    }
+    setLastId(null);
+    commit({ ...snap, spot: { ...sp, doc: sp.doc + 1 } });
+  };
+
+  return (
+    <section className="xext-stage">
+      <StageHead n={n} title={stage.title} minutes={stage.minutes} count={`${stage.docs.length > 1 ? `part ${sp.doc + 1} of ${stage.docs.length} · ` : ""}${found} of ${of} found`} />
+      <Bubble who="wren" speaking={speaking}>
+        {stage.instruction}
+      </Bubble>
+
+      <div className="xext-q" ref={docRef} data-step-q="">
+        <div className="xext-q-k">{doc.ask}</div>
+        <div className="xext-doc" aria-label={`${doc.app}, ${doc.from}`}>
+          <div className="xext-inbox-bar">
+            <span>{doc.app}</span>
+            <span className="dim">{doc.from}</span>
+          </div>
+          <ul className="xext-lines">
+            {doc.lines.map((l) => {
+              const isTapped = tapped.has(l.id);
+              const state = isTapped ? (l.tell ? "tell" : "fine") : undefined;
+              return (
+                <li key={l.id}>
+                  <button type="button" className="xext-line" data-state={state} data-mono={l.mono ? "" : undefined} aria-pressed={isTapped} onClick={() => tap(l.id)}>
+                    <span className="t">{l.text}</span>
+                    {state && <span className="chip">{l.tell ? `✓ ${doc.tellLabel}` : doc.fineLabel}</span>}
+                  </button>
+                  {lastId === l.id && (
+                    <Feedback tone={l.tell ? "ok" : "bad"} reveal={picks}>
+                      {l.why}
+                    </Feedback>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {doc.link && (
+            <p className="xext-msg-link">
+              <span className="lnk" role="img" aria-label={`The link in it: ${doc.link}. It is pretend, so it can't be tapped.`}>
+                <Addr text={doc.link} />
+              </span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      {docDone && (
+        <div className="xext-row">
+          <Feedback tone="ok">{spotDocDoneLine(ext, sp.doc).text}</Feedback>
+          <Go label={lastDoc ? nextStageLabel(n) : `NEXT: ${stage.docs[sp.doc + 1].app} →`} onClick={next} reveal />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ============================================================ sort */
+
+/** Put each item in its bin (the case's Sort and Trace), one at a time. A
+ *  wrong bin says why to look again; the right one says why it belongs. */
+function SortView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
+  const stage = sortStage(ext);
+  const so = snap.sort!;
+  const placed = new Set(so.placed);
+  // The item on screen stays until NEXT, so its reason can be read.
+  const [shownId, setShownId] = useState<string | null>(() => nextToSort(stage, so.order, so.placed)?.id ?? null);
+  const item: SortItem | null = shownId ? stage.items.find((i) => i.id === shownId) ?? null : null;
+  const [wrong, setWrong] = useState<string[]>([]);
+  const [fb, setFb] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [picks, setPicks] = useState(0);
+  const allSorted = so.placed.length === stage.items.length;
+  const cardRef = useBringIntoView<HTMLDivElement>(shownId);
+
+  const drop = (binId: string) => {
+    if (!item || placed.has(item.id)) return;
+    setPicks((x) => x + 1);
+    if (binId === item.bin) {
+      const nextPlaced = [...so.placed, item.id];
+      const line = sortRight(ext, item);
+      setFb({ tone: "ok", text: line.text });
+      say(line, nextPlaced.length === stage.items.length ? sortSolved(ext) : undefined);
+      commit({ ...snap, sort: { ...so, placed: nextPlaced } });
+      return;
+    }
+    setWrong((w) => [...w, binId]);
+    const line = sortWrong(ext, item);
+    setFb({ tone: "bad", text: line.text });
+    say(line);
+  };
+  const next = () => {
+    stopWren();
+    setWrong([]);
+    setFb(null);
+    setShownId(nextToSort(stage, so.order, so.placed)?.id ?? null);
+  };
+
+  return (
+    <section className="xext-stage">
+      <StageHead n={n} title={stage.title} minutes={stage.minutes} count={`${so.placed.length} of ${stage.items.length} sorted`} />
+      <Bubble who="wren" speaking={speaking}>
+        {stage.instruction}
+      </Bubble>
+
+      {stage.context && <Recap {...stage.context} />}
+
+      {item && (
+        <div className="xext-q" ref={cardRef} data-step-q="">
+          <div className="xext-sortcard" data-mono={item.mono ? "" : undefined}>
+            {item.meta && <div className="meta">{item.meta}</div>}
+            <p className="t">{item.text}</p>
+            {item.link && (
+              <p className="xext-msg-link">
+                <span className="lnk" role="img" aria-label={`The link in it: ${item.link}. It is pretend, so it can't be tapped.`}>
+                  <Addr text={item.link} />
+                </span>
+              </p>
+            )}
+          </div>
+          <div className="xext-file-k">Which pile does it go in?</div>
+          <div className="xext-quads" data-bins={stage.bins.length}>
+            {stage.bins.map((b) => {
+              const isDone = placed.has(item.id);
+              const right = isDone && b.id === item.bin;
+              const wasWrong = wrong.includes(b.id);
+              return (
+                <button key={b.id} type="button" className="xext-quad" data-state={right ? "right" : wasWrong ? "wrong" : undefined} disabled={isDone || wasWrong} onClick={() => drop(b.id)}>
+                  {b.label}
+                  <small>{b.hint}</small>
+                </button>
+              );
+            })}
+          </div>
+          {fb && <Feedback tone={fb.tone} reveal={picks}>{fb.text}</Feedback>}
+        </div>
+      )}
+
+      {item && placed.has(item.id) && (
+        <div className="xext-row">
+          {allSorted && <Feedback tone="ok">{sortSolved(ext).text}</Feedback>}
+          <Go label={allSorted ? nextStageLabel(n) : `NEXT ${stage.noun.replace(/s$/, "").toUpperCase()} →`} onClick={allSorted ? () => { stopWren(); onDone(snap); } : next} reveal />
+        </div>
+      )}
+      {!item && allSorted && (
+        <div className="xext-row">
+          <Feedback tone="ok">{sortSolved(ext).text}</Feedback>
+          <Go label={nextStageLabel(n)} onClick={() => onDone(snap)} />
+        </div>
+      )}
+
+      {so.placed.length > 0 && (
+        <div className="xext-piles" aria-label={`Sorted so far: ${so.placed.length} ${stage.noun}`}>
+          {stage.bins.map((b) => {
+            const inBin = stage.items.filter((i) => i.bin === b.id && placed.has(i.id));
+            return (
+              <div key={b.id} className="xext-pile">
+                <div className="k">
+                  {b.label} · {inBin.length}
+                </div>
+                <ul>
+                  {inBin.map((i) => (
+                    <li key={i.id} data-mono={i.mono ? "" : undefined}>
+                      {i.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ============================================================ verdict */
+
+/** Make the call, then say why (the case's Unmask and Decide). Question 1's
+ *  feedback only confirms or nudges; the reason is question 2's answer. */
+function VerdictView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
+  const stage = verdictStage(ext);
+  const vd = snap.verdict!;
+  const item = stage.items[vd.idx];
+  const [callFb, setCallFb] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [wrongCalls, setWrongCalls] = useState<number[]>([]);
+  const [wrongReasons, setWrongReasons] = useState<number[]>([]);
+  const [reasonFb, setReasonFb] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [solved, setSolved] = useState(false);
+  const [picks, setPicks] = useState(0);
+  const last = vd.idx === stage.items.length - 1;
+  const cardRef = useBringIntoView<HTMLDivElement>(vd.idx);
+
+  const call = (i: number) => {
+    if (vd.call) return;
+    setPicks((x) => x + 1);
+    if (item.choices[i].correct) {
+      const line = callRight(ext);
+      setCallFb({ tone: "ok", text: line.text });
+      say(line);
+      commit({ ...snap, verdict: { ...vd, call: true } });
+      return;
+    }
+    setWrongCalls((w) => [...w, i]);
+    const line = callWrong(ext, item);
+    setCallFb({ tone: "bad", text: line.text });
+    say(line);
+  };
+  const pickReason = (i: number) => {
+    if (solved) return;
+    setPicks((x) => x + 1);
+    const line = callReason(ext, item, i);
+    if (item.reasons[i].correct) {
+      setSolved(true);
+      setReasonFb({ tone: "ok", text: line.text });
+      say(line, last ? verdictSolved(ext) : undefined);
+      return;
+    }
+    setWrongReasons((w) => [...w, i]);
+    setReasonFb({ tone: "bad", text: line.text });
+    say(line);
+  };
+  const next = () => {
+    stopWren();
+    if (last) {
+      onDone({ ...snap, verdict: { ...vd, call: false } });
+      return;
+    }
+    setCallFb(null);
+    setWrongCalls([]);
+    setWrongReasons([]);
+    setReasonFb(null);
+    setSolved(false);
+    commit({ ...snap, verdict: { idx: vd.idx + 1, call: false } });
+  };
+  return (
+    <section className="xext-stage">
+      <StageHead n={n} title={stage.title} minutes={stage.minutes} count={`${stage.noun} ${vd.idx + 1} of ${stage.items.length}`} />
+      <Bubble who="wren" speaking={speaking}>
+        {stage.instruction}
+      </Bubble>
+
+      {stage.context && <Recap {...stage.context} />}
+
+      <div className="xext-q" ref={cardRef} data-step-q="">
+        <div className="xext-q-k">
+          1 · {stage.ask}
+        </div>
+        <div className={item.choices.length === 2 ? "xext-two xext-calls" : "xext-opts xext-calls"}>
+          {item.choices.map((c, i) => (
+            <button
+              key={i}
+              type="button"
+              className="xext-opt xext-call"
+              data-mono={c.mono ? "" : undefined}
+              data-state={vd.call && c.correct ? "right" : wrongCalls.includes(i) ? "wrong" : undefined}
+              disabled={vd.call || wrongCalls.includes(i)}
+              onClick={() => call(i)}
+            >
+              <span className="c">{c.text}</span>
+              {c.note && <small>{c.note}</small>}
+            </button>
+          ))}
+        </div>
+        {callFb && <Feedback tone={callFb.tone} reveal={picks}>{callFb.text}</Feedback>}
+      </div>
+
+      {vd.call && (
+        <div className="xext-q">
+          <div className="xext-q-k">2 · Why?</div>
+          <div className="xext-opts">
+            {item.reasons.map((r, i) => (
+              <button
+                key={i}
+                type="button"
+                className="xext-opt"
+                data-state={solved && r.correct ? "right" : wrongReasons.includes(i) ? "wrong" : undefined}
+                disabled={solved || wrongReasons.includes(i)}
+                onClick={() => pickReason(i)}
+              >
+                {r.text}
+              </button>
+            ))}
+          </div>
+          {reasonFb && <Feedback tone={reasonFb.tone} reveal={picks}>{reasonFb.text}</Feedback>}
+        </div>
+      )}
+
+      {solved && (
+        <div className="xext-row">
+          {last && <Feedback tone="ok">{verdictSolved(ext).text}</Feedback>}
+          <Go label={last ? nextStageLabel(n) : `NEXT ${stage.noun.toUpperCase()} →`} onClick={next} reveal />
         </div>
       )}
     </section>
