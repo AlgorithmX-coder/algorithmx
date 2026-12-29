@@ -396,16 +396,73 @@ export async function sendTeacherInvite(args: { to: string; token: string; schoo
   const standing = onTrial
     ? `You are on a ${args.trialDays}-day trial, so everything is open and nothing is charged.`
     : `Your licence covers ${args.seats} pupil place${args.seats === 1 ? "" : "s"}.`;
-  const sub = `You are the first person set up for ${school}. ${standing} Set up your account from the link below and you will land on your classes page, ready to make a class and add children.`;
+  const sub = `You are the lead for ${school}. ${standing} This email has everything you need to get started: what you do first, how your colleagues join, and how the ${isOrg ? "young people" : "children"} sign in.`;
+
+  /* Owner 2026-12-29: "a clear breakdown of how it all works: what the admin
+     does, what link he uses, how all other parties log on. Everything they
+     need to know." A short guide after the button, every address in full,
+     in the order the lead will need it. Words follow the customer's own
+     vocabulary: a club has groups and young people, a school classes and
+     children. */
+  const group = isOrg ? "group" : "class";
+  const groups = isOrg ? "groups" : "classes";
+  const people = isOrg ? "young people" : "children";
+  const staff = isOrg ? "leaders" : "teachers";
+  const u = (path: string) => `${args.origin}${path}`;
+  const a = (href: string) => `<a href="${href}" style="color:#075464;font-weight:600;word-break:break-all">${href}</a>`;
+  const guide = [
+    {
+      title: "1. You, the lead: your first ten minutes",
+      rows: [
+        `Press <b>Set up my account</b> above and create your account with this email address and a password of your choice.`,
+        `You land on your ${groups} page. Make your first ${group} and choose which course it takes.`,
+        `Add the ${people}'s first names. ${onTrial ? "" : `Each one uses one of your ${args.seats} places. `}No email addresses are needed for them.`,
+        `Open <b>Login cards</b> on the ${group} page and print them: one card for each ${isOrg ? "young person" : "child"}.`,
+      ],
+    },
+    {
+      title: `2. How your ${staff} join`,
+      rows: [
+        `Go to your overview page, ${a(u("/schools/overview"))}, and find <b>Your staff link</b> under "Who has access".`,
+        `Send that link to each colleague. They open it, create their own account and make their own ${groups}.`,
+        `You can hand a ${group} to a colleague from its page once they have joined, and remove anyone from the overview page.`,
+      ],
+    },
+    {
+      title: `3. How the ${people} sign in`,
+      rows: [
+        `Each login card has their name, the address of their ${group}, and the ${group} code.`,
+        `They go to the address on the card, <b>tap their name</b>, then <b>tap their three pictures</b>. No email and no password.`,
+        `Their pictures are their secret. If someone forgets theirs, press <b>Reset pictures</b> next to their name on the ${group} page.`,
+      ],
+    },
+    {
+      title: "4. Signing in again",
+      rows: [
+        `You and your ${staff}: ${a(u("/schools/login"))} with your email and password.`,
+        `Forgotten password: ${a(u("/schools/forgot-password"))}`,
+      ],
+    },
+    {
+      title: "5. What else is there",
+      rows: [
+        `Each ${group} page has a <b>Report</b> showing how far every ${isOrg ? "young person" : "child"} has got.`,
+        `Your overview page shows the places you have used and who has access.`,
+        `Need more places, or stuck on anything? Reply to this email, or write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
+      ],
+    },
+  ];
   const html = schoolMail({
     eyebrow: isOrg ? "For organisations" : "For schools",
     headline,
     body: [sub],
     button: "Set up my account",
     link,
+    guide,
     after: `Any questions, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
   });
-  const text = `${args.schoolName} is ready for AlgorithmX.\n\n${onTrial ? `You are on a ${args.trialDays}-day trial, so everything is open and nothing is charged.` : `Your licence covers ${args.seats} pupil place(s).`}\n\nSet up your account: ${link}\n\nAny questions, write to ${SCHOOLS_EMAIL}.\n`;
+  const plain = (html: string) => html.replace(/<a [^>]*>([^<]*)<\/a>/g, "$1").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  const text = `${args.schoolName} is ready for AlgorithmX.\n\n${onTrial ? `You are on a ${args.trialDays}-day trial, so everything is open and nothing is charged.` : `Your licence covers ${args.seats} pupil place(s).`}\n\nSet up your account: ${link}\n\n${guide.map((g) => `${g.title.toUpperCase()}\n${g.rows.map((r) => `- ${plain(r)}`).join("\n")}`).join("\n\n")}\n`;
   return sendEmail({ to: args.to, subject: `Your AlgorithmX account for ${args.schoolName}`, html, text, replyTo: SCHOOLS_EMAIL });
 }
 
