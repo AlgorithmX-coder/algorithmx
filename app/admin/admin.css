@@ -776,6 +776,29 @@
 /* School or Company, above the organisation's name. */
 .admin-ui .ad-enq-kind { display: inline-block; margin-bottom: 4px; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--schools); }
 .admin-ui .ad-enq-kind[data-kind="company"] { color: var(--firms); }
+/* One enquiry's conversation (/admin/enquiries/[id]). Theirs sit on the
+   left on plain paper; ours are indented and tinted with the section. */
+.admin-ui .ad-thread { padding: 0; }
+.admin-ui .ad-msgs { list-style: none; margin: 0; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); }
+.admin-ui .ad-msg { max-width: 760px; padding: 12px 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: #ffffff; min-width: 0; }
+.admin-ui .ad-msg[data-dir="out"] { margin-left: clamp(0px, 8%, 80px); background: color-mix(in srgb, var(--enquiries-glow) 9%, #ffffff); border-color: color-mix(in srgb, var(--enquiries) 22%, transparent); }
+.admin-ui .ad-msg-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.admin-ui .ad-msg-meta b { color: var(--ink); font-size: 13.5px; }
+.admin-ui .ad-msg-meta time { margin-left: auto; font-family: var(--mono); font-size: 11px; }
+.admin-ui .ad-msg-subject { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; overflow-wrap: anywhere; }
+.admin-ui .ad-msg-body { white-space: pre-wrap; line-height: 1.55; font-size: 14px; overflow-wrap: anywhere; }
+.admin-ui .ad-reply { border-top: 1px solid var(--line); }
+.admin-ui .ad-reply .ad-tabs { margin: 0; }
+.admin-ui .ad-reply textarea { width: 100%; resize: vertical; min-height: 120px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: #ffffff; font: inherit; font-family: var(--sans); font-size: 14px; font-weight: 400; letter-spacing: normal; text-transform: none; color: var(--ink); line-height: 1.55; }
+.admin-ui .ad-reply textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18); }
+.admin-ui .ad-reply input[readonly] { background: var(--panel-2); color: var(--muted); }
+.admin-ui .ad-reply-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.admin-ui .ad-ok { font-size: 13.5px; font-weight: 600; color: var(--ok); }
+.admin-ui .ad-enq-open { color: inherit; text-decoration: none; }
+.admin-ui .ad-enq-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.admin-ui .ad-table td a.ad-btn-pri, .admin-ui a.ad-btn-pri { color: #ffffff; text-decoration: none; }
+.admin-ui td small .ad-chip { margin-top: 6px; }
+.admin-ui .ad-enq-open:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .admin-ui .ad-message { white-space: pre-wrap; min-width: 260px; line-height: 1.55; }
 .admin-ui .ad-table td small.ad-flag { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 7px 10px; border-radius: var(--r-xs); font-weight: 700; color: var(--warn); background: var(--warn-soft); white-space: normal; }
 
