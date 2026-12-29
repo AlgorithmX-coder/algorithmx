@@ -656,6 +656,10 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   const reach = frontier === -1 ? ext.tasks.length - 1 : frontier;
   const openIdx = allTasks ? review ?? -1 : Math.min(save.open, reach);
   const topicNo = (id: string) => moduleTopicIds(moduleN).indexOf(id) + 1;
+  /* Module 18, the Code Lab, has one topic and no topic lessons: its
+   * reflection asks five questions about the one module, so the lines that
+   * speak of "each topic" say so in their own words there. */
+  const oneTopic = moduleTopicIds(moduleN).length === 1;
   /* Reflection questions not right first time: the results link to their topics. */
   const secondLook = ext.reflection.filter((q) => !refl.questions[q.id].firstTry);
   const steps = ext.tasks.length + 1;
@@ -692,7 +696,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
           <div className="pxt-lock" data-ext="locked">
             <div className="pxt-eyebrow" style={{ margin: 0 }}><i />Extension &middot; optional</div>
             <h1>{ext.title}</h1>
-            <p>This opens when you finish all {moduleTopicIds(moduleN).length} topics of Module {moduleN}. It puts everything from the module to work on one real-feeling job, and it is yours to keep.</p>
+            <p>This opens when you finish {oneTopic ? `every task in Module ${moduleN}` : `all ${moduleTopicIds(moduleN).length} topics of Module ${moduleN}`}. It puts everything from the module to work on one real-feeling job, and it is yours to keep.</p>
             <a className="pxt-btn" href={back}>Go to Module {moduleN} <ArrowR /></a>
           </div>
         </div>
@@ -816,14 +820,14 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
               <section className="pxt-reflect" ref={reflectRef} aria-labelledby="pxt-reflect-h" data-reflect="" data-state={refl.done ? "done" : "open"}>
                 <div className="pxt-reflect-k">Reflection &middot; {refl.total} questions &middot; ~{ext.reflectionMinutes} min</div>
                 <h2 id="pxt-reflect-h">Look back at the calls you made</h2>
-                <p className="pxt-reflect-p">One question for each Module {moduleN} topic, about why your answers worked. Pick an answer to see the reason; if it is not the best one, try another. Answer all {refl.total} to finish.</p>
+                <p className="pxt-reflect-p">{oneTopic ? `${countWord(refl.total)} questions on what Module ${moduleN} taught` : `One question for each Module ${moduleN} topic`}, about why your answers worked. Pick an answer to see the reason; if it is not the best one, try another. Answer all {refl.total} to finish.</p>
                 <ol className="pxt-qs">
                   {ext.reflection.map((q, qi) => {
                     const st = refl.questions[q.id];
                     const last = q.options.find((o) => o.id === st.picks[st.picks.length - 1]);
                     return (
                       <li key={q.id} className="pxt-q" data-q={q.id} data-state={st.right ? "right" : st.picks.length ? "wrong" : "open"}>
-                        <div className="pxt-q-k">Question {qi + 1} &middot; Topic {topicNo(q.topic.id)}: {q.topic.title}</div>
+                        <div className="pxt-q-k">Question {qi + 1} &middot; {oneTopic ? q.topic.title : `Topic ${topicNo(q.topic.id)}: ${q.topic.title}`}</div>
                         <p className="pxt-q-t" id={`pxt-q-${q.id}`}>{q.question}</p>
                         <div className="pxt-opts" role="group" aria-labelledby={`pxt-q-${q.id}`}>
                           {q.options.map((o, oi) => {
@@ -901,7 +905,17 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                   ))}
                 </ol>
                 {refl.firstTry === refl.total ? (
-                  <p>Every call explained first time, across all {refl.total} Module {moduleN} topics.</p>
+                  <p>Every call explained first time, across all {refl.total} {oneTopic ? "questions" : `Module ${moduleN} topics`}.</p>
+                ) : oneTopic ? (
+                  <>
+                    <p>All {refl.total} answered; {secondLook.length === 1 ? "one took" : `${secondLook.length} took`} a second look. To go over {secondLook.length === 1 ? "it" : "them"} again, open Module {moduleN}:</p>
+                    <ul className="pxt-rsum-topics" data-reflect-topics="">
+                      <li>
+                        <span>{secondLook.length === 1 ? "Question" : "Questions"} {listOf(secondLook.map((q) => String(ext.reflection.indexOf(q) + 1)))}</span>
+                        <a href={back}>{ext.reflection[0].topic.title} <ArrowR s={13} /></a>
+                      </li>
+                    </ul>
+                  </>
                 ) : (
                   <>
                     <p>All {refl.total} answered; {secondLook.length === 1 ? "one took" : `${secondLook.length} took`} a second look. To go over {secondLook.length === 1 ? "it" : "them"} again, open {secondLook.length === 1 ? "its topic" : "their topics"} in Module {moduleN}:</p>

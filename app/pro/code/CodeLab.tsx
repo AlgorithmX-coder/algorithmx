@@ -5,6 +5,11 @@ import { T } from "../learn/tokens";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import CodePlayground, { type RunLine } from "../learn/CodePlayground";
 import SyntaxHelp, { type SyntaxGroup } from "../learn/SyntaxHelp";
+import { extensionFor, extensionHref } from "../extensions";
+
+/* Module 18's optional Extension, once it has one: offered beside "on to
+ * Module 19" when every task is solved, as every other module offers its own. */
+const EXT = extensionFor(18);
 
 /* The free "code area": five small, security-flavoured challenges that build
  * up to a mini project the learner writes themselves. Real JavaScript, run in
@@ -164,6 +169,17 @@ export default function CodeLab() {
   const [active, setActive] = useState(0);
   const [result, setResult] = useState<{ pass: boolean; msg: string } | null>(null);
   const [solved, setSolved] = useState<Set<string>>(new Set());
+  /* Whether the learner has finished the extension (never counted in readiness). */
+  const [extDone, setExtDone] = useState(false);
+  useEffect(() => {
+    if (!EXT) return;
+    let live = true;
+    fetch("/api/pro/extension")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { done?: number[] | null } | null) => { if (live && d?.done) setExtDone(d.done.includes(18)); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
   const ch = CHALLENGES[active];
   const atFirst = active === 0;
   const atLast = active === CHALLENGES.length - 1;
@@ -197,7 +213,9 @@ export default function CodeLab() {
    * topic, so the course hub counts Module 18 and can send the learner on. */
   const allSolved = CHALLENGES.every((c) => solved.has(c.id));
   const leftToSolve = CHALLENGES.length - CHALLENGES.filter((c) => solved.has(c.id)).length;
-  const finishModule = useCallback(() => {
+  /* `to`: where the learner goes next, Module 19 or the extension (which opens
+   * once m18t1 is recorded, so it is recorded first either way). */
+  const finishModule = useCallback((to: string = "/pro/module19") => {
     try {
       localStorage.setItem("pro:lesson:m18t1", JSON.stringify({ id: "m18t1", phase: "done", didTry: true, explainDraft: "", quizAnswers: [] }));
     } catch { /* ignore */ }
@@ -210,7 +228,7 @@ export default function CodeLab() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ moduleId: "module-18", topicIds: ["m18t1"] }),
     }).catch(() => { /* local progress is the source of truth; ignore */ });
-    window.location.href = "/pro/module19";
+    window.location.href = to;
   }, []);
 
   return (
@@ -300,10 +318,19 @@ export default function CodeLab() {
               <div style={{ fontFamily: T.mono, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: T.green, marginBottom: 6 }}>Module complete</div>
               <p style={{ fontSize: 15, lineHeight: 1.6, color: T.body, margin: "0 0 14px", maxWidth: "60ch" }}>You solved all five tasks and built your own tool. That is real, working code you can point at in an interview.</p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <button onClick={finishModule}
+                <button onClick={() => finishModule()}
                   style={{ fontFamily: T.display, fontSize: 14, fontWeight: 700, color: "#fff", background: `linear-gradient(135deg, ${T.primary}, ${T.cyan})`, border: "none", borderRadius: 9, padding: "11px 20px", cursor: "pointer" }}>Finish module, on to Module 19 &rarr;</button>
                 <a href="/pro/course" style={{ fontFamily: T.display, fontSize: 14, fontWeight: 700, color: T.ink, background: T.panel, border: `1px solid ${T.edge}`, borderRadius: 9, padding: "11px 20px", textDecoration: "none", display: "inline-flex", alignItems: "center" }}>Back to all modules</a>
               </div>
+              {EXT && (
+                <div data-pro-choice="" style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 6, borderRadius: 12, padding: "15px 16px", border: `1.5px dashed ${T.amber}99`, background: `linear-gradient(120deg, ${T.amberSoft}, ${T.panel} 70%)` }}>
+                  <span style={{ fontFamily: T.mono, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: T.amber }}>{extDone ? "Extension done" : `Optional \u00b7 ~${EXT.minutes} min`}</span>
+                  <span style={{ fontFamily: T.display, fontSize: 17, fontWeight: 700, color: T.ink, lineHeight: 1.25 }}>Solidify everything you&rsquo;ve learnt</span>
+                  <p style={{ fontSize: 13.5, color: T.muted, lineHeight: 1.5, margin: 0, maxWidth: "62ch" }}><b style={{ color: T.ink }}>{EXT.title}.</b> {EXT.rowSummary} Not counted in readiness or the certificate.</p>
+                  <button type="button" data-kind="ext" onClick={() => finishModule(extensionHref(18))}
+                    style={{ alignSelf: "flex-start", marginTop: 6, fontFamily: T.display, fontSize: 14, fontWeight: 700, color: T.bg, background: T.amber, border: "none", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}>{extDone ? "Review the extension" : "Open the extension"} &rarr;</button>
+                </div>
+              )}
             </div>
           ) : atLast ? (
             <p style={{ marginTop: 18, fontSize: 13.5, color: T.faint, lineHeight: 1.5 }}>Solve every task to finish the module: {leftToSolve} still to go.</p>
