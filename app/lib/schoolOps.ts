@@ -1,5 +1,6 @@
 import { prisma } from "@/app/lib/prisma";
-import { schoolMail } from "./schoolMail";
+import { SCHOOLS_EMAIL } from "./schoolMail";
+import { leadWelcome, teacherWelcome } from "./schoolWelcome";
 import { sendEmail } from "@/app/lib/resend";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { newInviteToken } from "@/app/lib/aiClearedAdmin";
@@ -337,133 +338,31 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 }
 
-/** Where a school writes in. Never a person: staff change, an address does
- *  not, and a teacher should not be replying to whoever happened to set
- *  their school up. */
-export const SCHOOLS_EMAIL = "admissions@algorithmx.co.uk";
+/* Where a school writes in. Lives with the letterhead in schoolMail.ts, and
+   is re-exported here because half the school code already imports it from
+   this file. */
+export { SCHOOLS_EMAIL };
 
 /**
- * The first teacher's invite.
+ * The first teacher's invite, or (`colleague`) a teacher the lead added by
+ * email from the overview page.
  *
- * Says nothing about which course. A school picks a course per class, and
- * naming one in the welcome email is both wrong for a school that bought
- * something else and the reason the whole product used to read as a single
- * course. The same email has to work for a primary school running Cyber
- * Heroes and a secondary running Cyber Explorers.
+ * Both are now the full how-it-works guide with pictures of each screen
+ * (owner, 2026-12-29: every teacher makes their own class, so every teacher
+ * needs the whole setup in their first email). The words and the guide live
+ * in schoolWelcome.ts, which also writes the welcome a teacher gets on
+ * joining by the school's teacher link, so all three say the same thing.
  *
- * On a trial it leads with the trial rather than with a number of places.
- * It used to announce however many places were posted, which on a trial was
- * a hardcoded 30 that nobody had agreed to buy.
- *
- * `colleague` switches it to the other kind of invite: one teacher adding
- * another from the head's own screen. That reader does not need to be told
- * what their school bought, and should not be. Announcing a licence to
- * somebody down the corridor reads as a letter from a supplier.
+ * Says nothing about which course: a school picks a course per class. On a
+ * trial the lead's email leads with the trial rather than a number of
+ * places. The colleague's says nothing about what the school bought.
  */
 export async function sendTeacherInvite(args: { to: string; token: string; schoolName: string; kind?: LearnerOrgKind; seats: number; trialDays?: number | null; origin: string; colleague?: boolean }) {
   const link = `${args.origin}/schools/join/${args.token}`;
-  const school = esc(args.schoolName);
-  const isOrg = args.kind === "ORGANISATION";
-  const onTrial = Boolean(args.trialDays && args.trialDays > 0);
-
-  if (args.colleague) {
-    const group = isOrg ? "group" : "class";
-    const groups = isOrg ? "groups" : "classes";
-    const people = isOrg ? "young people" : "children";
-    const head = isOrg ? "whoever runs AlgorithmX for" : "whoever holds the licence at";
-    const cHeadline = `You have been added to AlgorithmX at ${school}.`;
-    const cSub = `Set up your account from the link below and you land on your own ${groups}, ready to make one and add your ${people}. Each one gets a login card with the ${group} code on it, so nobody has to remember an email address.`;
-    const cHtml = schoolMail({
-      eyebrow: isOrg ? "For organisations" : "For schools",
-      headline: cHeadline,
-      body: [cSub],
-      button: "Set up my account",
-      link,
-      after: `This invite was sent by ${head} ${school}. Anything we can help with, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
-    });
-    const cText = `You have been added to AlgorithmX at ${args.schoolName}.\n\nSet up your account: ${link}\n\nYou land on your own ${groups}, ready to make one and add your ${people}.\n\nAnything we can help with, write to ${SCHOOLS_EMAIL}.\n`;
-    return sendEmail({ to: args.to, subject: `You have been added to AlgorithmX at ${args.schoolName}`, html: cHtml, text: cText, replyTo: SCHOOLS_EMAIL });
-  }
-
-  /* ONE HEADLINE, for every school, every organisation and every course.
-     It used to lead with either a course name or a number of places, and
-     both are wrong to lead with: a course name is wrong for a school that
-     bought something else, and a number of places on a trial was a figure
-     nobody had agreed to buy. What the reader wants to know first is that
-     the thing they signed for exists and is theirs. The standing goes in
-     the line underneath, where a wrong guess cannot be the first words. */
-  const headline = `${school} is ready for AlgorithmX.`;
-  const standing = onTrial
-    ? `You are on a ${args.trialDays}-day trial, so everything is open and nothing is charged.`
-    : `Your licence covers ${args.seats} pupil place${args.seats === 1 ? "" : "s"}.`;
-  const sub = `You are the lead for ${school}. ${standing} This email has everything you need to get started: what you do first, how your colleagues join, and how the ${isOrg ? "young people" : "children"} sign in.`;
-
-  /* Owner 2026-12-29: "a clear breakdown of how it all works: what the admin
-     does, what link he uses, how all other parties log on. Everything they
-     need to know." A short guide after the button, every address in full,
-     in the order the lead will need it. Words follow the customer's own
-     vocabulary: a club has groups and young people, a school classes and
-     children. */
-  const group = isOrg ? "group" : "class";
-  const groups = isOrg ? "groups" : "classes";
-  const people = isOrg ? "young people" : "children";
-  const staff = isOrg ? "leaders" : "teachers";
-  const u = (path: string) => `${args.origin}${path}`;
-  const a = (href: string) => `<a href="${href}" style="color:#075464;font-weight:600;word-break:break-all">${href}</a>`;
-  const guide = [
-    {
-      title: "1. You, the lead: your first ten minutes",
-      rows: [
-        `Press <b>Set up my account</b> above and create your account with this email address and a password of your choice.`,
-        `You land on your ${groups} page. Make your first ${group} and choose which course it takes.`,
-        `Add the ${people}'s first names. ${onTrial ? "" : `Each one uses one of your ${args.seats} places. `}No email addresses are needed for them.`,
-        `Open <b>Login cards</b> on the ${group} page and print them: one card for each ${isOrg ? "young person" : "child"}.`,
-      ],
-    },
-    {
-      title: `2. How your ${staff} join`,
-      rows: [
-        `Go to your overview page, ${a(u("/schools/overview"))}, and find <b>Your staff link</b> under "Who has access".`,
-        `Send that link to each colleague. They open it, create their own account and make their own ${groups}.`,
-        `You can hand a ${group} to a colleague from its page once they have joined, and remove anyone from the overview page.`,
-      ],
-    },
-    {
-      title: `3. How the ${people} sign in`,
-      rows: [
-        `Each login card has their name, the address of their ${group}, and the ${group} code.`,
-        `They go to the address on the card, <b>tap their name</b>, then <b>tap their three pictures</b>. No email and no password.`,
-        `Their pictures are their secret. If someone forgets theirs, press <b>Reset pictures</b> next to their name on the ${group} page.`,
-      ],
-    },
-    {
-      title: "4. Signing in again",
-      rows: [
-        `You and your ${staff}: ${a(u("/schools/login"))} with your email and password.`,
-        `Forgotten password: ${a(u("/schools/forgot-password"))}`,
-      ],
-    },
-    {
-      title: "5. What else is there",
-      rows: [
-        `Each ${group} page has a <b>Report</b> showing how far every ${isOrg ? "young person" : "child"} has got.`,
-        `Your overview page shows the places you have used and who has access.`,
-        `Need more places, or stuck on anything? Reply to this email, or write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
-      ],
-    },
-  ];
-  const html = schoolMail({
-    eyebrow: isOrg ? "For organisations" : "For schools",
-    headline,
-    body: [sub],
-    button: "Set up my account",
-    link,
-    guide,
-    after: `Any questions, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
-  });
-  const plain = (html: string) => html.replace(/<a [^>]*>([^<]*)<\/a>/g, "$1").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
-  const text = `${args.schoolName} is ready for AlgorithmX.\n\n${onTrial ? `You are on a ${args.trialDays}-day trial, so everything is open and nothing is charged.` : `Your licence covers ${args.seats} pupil place(s).`}\n\nSet up your account: ${link}\n\n${guide.map((g) => `${g.title.toUpperCase()}\n${g.rows.map((r) => `- ${plain(r)}`).join("\n")}`).join("\n\n")}\n`;
-  return sendEmail({ to: args.to, subject: `Your AlgorithmX account for ${args.schoolName}`, html, text, replyTo: SCHOOLS_EMAIL });
+  const mail = args.colleague
+    ? teacherWelcome({ schoolName: args.schoolName, kind: args.kind, origin: args.origin, joinLink: link })
+    : leadWelcome({ schoolName: args.schoolName, kind: args.kind, seats: args.seats, trialDays: args.trialDays, link, origin: args.origin });
+  return sendEmail({ to: args.to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: SCHOOLS_EMAIL });
 }
 
 /**
