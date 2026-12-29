@@ -34,9 +34,9 @@ import type { HeroesExtension } from "./types";
  *     Racer Pass: 2 coins a week, "ONLY 2 LEFT!". Receipt: weeks 1 to 4,
  *       8 coins in one month, more than the pouch. Walk away.
  *     Wizard Hat: 3 coins, no rush, Mum said yes. Fair, buy (pouch 6 to 3).
- *     Lucky Bundle: 1 coin, "SALE ENDS IN 2:00!" (fake clock). Receipt: 1,
+ *     Lucky Bundle: 1 coin, "SALE ENDS IN 3:00!" (fake clock). Receipt: 1,
  *       +1 empty, +2 for a bonus box, 4 coins and no prize. Walk away.
- *     Shadow Cape: 4 coins, "YOUR WHOLE TEAM HAS ONE!". Receipt: 4 coins,
+ *     Shadow Cape: 4 coins, "YOUR TEAM HAS ONE!". Receipt: 4 coins,
  *       the shop cannot know your team, no grown-up said yes. Walk away.
  *   Buy moments (5): gift of 5,000 Gem Bucks for your password (close it,
  *     tell a grown-up); Grandma's saved card on her tablet (ask Grandma);
@@ -199,7 +199,7 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
         introSubtitle: "Four quiet deals. Hold the lever to build the real receipt, line by line, then BUY or WALK AWAY.",
         introIcon: "🧾",
         threat: {
-          raccoonLine: "Only two coins a week! Just one coin! Your whole team has one! Nobody reads to the bottom of a receipt, heh heh!",
+          raccoonLine: "Only two coins a week! Just one coin! Your team has one! Nobody reads to the bottom of a receipt, heh heh!",
         },
         shopLabel: "THE GEM MARKET",
         leverHint: "Pull the lever and HOLD it to build the real receipt!",
@@ -208,6 +208,7 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
         fakeStamp: "FAKE",
         completeTitle: "Every receipt built!",
         completeLine: "The receipt tells the truth. The sign does not.",
+        printedLine: "4 real receipts built",
         startCoins: 6,
         deals: [
           {
@@ -226,7 +227,7 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
               { label: "Week 4", amount: "+2", bad: true },
               { label: "It keeps going", amount: "+2 +2", bad: true },
             ],
-            totalLabel: "REAL COST: 8 coins in one month",
+            totalLabel: "REAL COST: 8 coins",
             stamp: "TRICK!",
             rightMove: "walk",
             readAloud: "First deal: a Racer Pass, two coins a week, and only two left, says the sign. Pull the lever and hold it.",
@@ -266,7 +267,7 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
             name: "Lucky Bundle",
             art: "box",
             priceTag: "1 coin!",
-            pressure: "SALE ENDS IN 2:00!",
+            pressure: "SALE ENDS IN 3:00!",
             countdown: true,
             advertised: 1,
             trueCost: 4,
@@ -276,10 +277,10 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
               { label: "Bonus box, buy 2 more", amount: "+2", bad: true },
               { label: "Countdown", amount: "FAKE, it resets", bad: true },
             ],
-            totalLabel: "REAL COST: 4 coins, and no prize",
+            totalLabel: "REAL COST: 4 coins",
             stamp: "TRICK!",
             rightMove: "walk",
-            readAloud: "A Lucky Bundle for one coin, and the sale ends in two minutes, says the sign. Pull the lever and build the real receipt.",
+            readAloud: "A Lucky Bundle for one coin, and the sale ends in three minutes, says the sign. Pull the lever and build the real receipt.",
             why: "One coin became four, the bonus box cost two more, and the clock was fake. Walking away kept your pouch full.",
             teach: {
               title: "The bundle grew!",
@@ -292,23 +293,23 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
             name: "Shadow Cape",
             art: "cape",
             priceTag: "4 coins",
-            pressure: "YOUR WHOLE TEAM HAS ONE!",
+            pressure: "YOUR TEAM HAS ONE!",
             pressureFake: true,
             advertised: 4,
             trueCost: 4,
             receipt: [
               { label: "Shadow Cape", amount: "4 coins", bad: false },
-              { label: "Whole team has one?", amount: "shop cannot know", bad: true },
+              { label: "Team has one?", amount: "who knows?", bad: true },
               { label: "Grown-up said yes?", amount: "not yet", bad: true },
             ],
-            totalLabel: "REAL COST: 4 coins, and nobody said yes",
+            totalLabel: "REAL COST: 4 coins",
             stamp: "TRICK!",
             rightMove: "walk",
-            readAloud: "Last deal: a Shadow Cape, four coins, and your whole team has one, says the sign. Pull the lever and read every line.",
+            readAloud: "Last deal: a Shadow Cape, four coins, and your team has one, says the sign. Pull the lever and read every line.",
             why: "The shop cannot know what your team has, and nobody said yes to this buy. Walk away, then ask first.",
             teach: {
               title: "The left-out trick",
-              body: "Your whole team has one is there to make you feel left out. The shop cannot know what your team has, and no grown-up said yes.",
+              body: "Your team has one is there to make you feel left out. The shop cannot know what your team has, and no grown-up said yes.",
               tip: "Feel left out at the shop? That is the trick. Walk away and ask.",
             },
           },
