@@ -24,6 +24,7 @@ import { worldOf } from "../Engagement";
 import { CURRICULUM } from "../curriculum";
 import { ExtensionPartView, ReflectionResult, ReflectionRun } from "./surfaces";
 import { extensionCode } from "./index";
+import { recapShowsOn, stageRecap } from "./recap";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import type { ExtensionDef } from "./types";
 
@@ -247,6 +248,39 @@ function SourceNote({ ext, where }: { ext: ExtensionDef; where: "side" | "inline
   );
 }
 
+/** The agreed result of an earlier stage (ExtensionDef.recap), in a panel the
+ *  learner can open and close. Open on the stage straight after it (stage 2
+ *  checks Kit's log against the scope), closed further on. */
+function StageRecap({ ext, si }: { ext: ExtensionDef; si: number }) {
+  const from = ext.recap?.stage ?? 0;
+  const [open, setOpen] = useState(si === from + 1);
+  if (!ext.recap || !recapShowsOn(ext, si)) return null;
+  const id = `oxt-recap-s${si}`;
+  return (
+    <section className="oxt-recap" aria-label={ext.recap.title}>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        <span className="k">From stage {from + 1}</span>
+        <b>{ext.recap.title}</b>
+        <span className="tg" aria-hidden="true">{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && (
+        <div id={id} className="bd">
+          {stageRecap(ext).map((g) => (
+            <div key={g.title}>
+              <h4>{g.title}</h4>
+              <ul>
+                {g.items.map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** One stage: its parts in order, each opening once the one before is solved. */
 function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: number; callsign: string; onCleared: () => void }) {
   const stage = ext.stages[si];
@@ -268,6 +302,7 @@ function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: num
       </div>
       <Goal text={stage.goal} />
       {si === 0 && <SourceNote ext={ext} where="inline" />}
+      <StageRecap ext={ext} si={si} />
       <div className="oxt-parts">
         {stage.parts.slice(0, shown).map((p, pi) => (
           <KeepScope key={p.id} id={p.id}>

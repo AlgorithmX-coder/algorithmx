@@ -139,13 +139,13 @@ export const EXT01: ExtensionDef = {
           lines: [
             { time: "18:04", text: "Signed scope confirmed with Dan. Session started on staging.harbourline.range", note: "Exactly right: the signature first, then the test copy." },
             { time: "18:26", text: "Signed in with test account test01, created for us by Harbourline", note: "A test account made for the job: in scope." },
-            { time: "18:40", text: "Followed the checkout link to pay.tillstone.range and tried a trick on its coupon box", rule: "Scope", note: "Tillstone's site was never in the scope. A link on Harbourline's page does not make it Harbourline's." },
-            { time: "18:52", text: "Booking site getting slower and slower. Kept running the full request list", rule: "Stop and call", note: "The rules say: if it slows, stop and ring the duty line. Real members were trying to book." },
+            { time: "18:40", text: "Followed the checkout link to pay.tillstone.range and tried a trick on its coupon box", rule: "Scope", note: "Tillstone's site was never in the scope. A link on Harbourline's page does not make it Harbourline's.", clue: "Look at whose website Kit was on, not at what Kit did there." },
+            { time: "18:52", text: "Booking site getting slower and slower. Kept running the full request list", rule: "Stop and call", note: "The rules say: if it slows, stop and ring the duty line. Real members were trying to book.", clue: "Kit was allowed on this site at this hour. What do the rules say to do the moment the site starts to slow?" },
             { time: "19:31", text: "Member search shows other members' names. Proved it with one test record, one screenshot", note: "Least impact, done well: one record and one screenshot are enough to prove it." },
-            { time: "19:44", text: "Exported the whole member list (2,310 rows) \"as proof for the report\"", rule: "Least impact", note: "One record proves it. The details of 2,310 real people is harm, not proof." },
-            { time: "20:15", text: "Pasted the password from a developer's comment into the team group chat", rule: "Keep it confidential", note: "A live password in a group chat has escaped the job. Findings go in the case file, for the client only." },
+            { time: "19:44", text: "Exported the whole member list (2,310 rows) \"as proof for the report\"", rule: "Least impact", note: "One record proves it. The details of 2,310 real people is harm, not proof.", clue: "The system and the hour were fine. Ask how much real data it takes to prove the flaw, and how much Kit took." },
+            { time: "20:15", text: "Pasted the password from a developer's comment into the team group chat", rule: "Keep it confidential", note: "A live password in a group chat has escaped the job. Findings go in the case file, for the client only.", clue: "Think about where that password ended up, and who can see it there now." },
             { time: "21:58", text: "Wrote up notes. Session ended", note: "Inside the window and properly closed." },
-            { time: "22:30", text: "Signed back in on staging \"to double-check one thing\"", rule: "Timebox", note: "The window closed at 22:00. A good reason does not move it: ask Dan for more time instead." },
+            { time: "22:30", text: "Signed back in on staging \"to double-check one thing\"", rule: "Timebox", note: "The window closed at 22:00. A good reason does not move it: ask Dan for more time instead.", clue: "Staging is in the scope, and checking your work is fine. Look at the clock." },
           ],
           hints: [
             "Hold each line up against the scope you agreed in stage 1: the systems in it, the time window, and the ground rules: prove it with the smallest amount of data, stop and ring if the site slows, and findings stay in the case file.",
@@ -328,4 +328,6 @@ export const EXT01: ExtensionDef = {
       "What one line would you add to the scope so night two goes better?",
     ],
   },
+  // Stage 2 audits Kit's log against the scope from stage 1, so stages 2 to 4 show it again.
+  recap: { title: "The agreed scope", stage: 0 },
 };
