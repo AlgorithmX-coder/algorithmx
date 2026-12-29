@@ -101,20 +101,20 @@ async function finishWithRetry(week: number): Promise<FinishHeroesExtensionResul
   return last;
 }
 
-export default function ExtensionPlayer({ week, finishedBefore = false }: { week: number; finishedBefore?: boolean }) {
+export default function ExtensionPlayer({ week, finishedBefore = false, staleSave = false }: { week: number; finishedBefore?: boolean; staleSave?: boolean }) {
   const ext = extensionFor(week);
   return (
     <ComfortModeProvider>
       <LessonThemeContext.Provider value={WEEK_THEMES[week] ?? null}>
         <LessonWeekContext.Provider value={week}>
-          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} finishedBefore={finishedBefore} /> : null}</BonusPlayProvider>
+          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} finishedBefore={finishedBefore} staleSave={staleSave} /> : null}</BonusPlayProvider>
         </LessonWeekContext.Provider>
       </LessonThemeContext.Provider>
     </ComfortModeProvider>
   );
 }
 
-function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtension; finishedBefore: boolean }) {
+function Player({ week, ext, finishedBefore, staleSave }: { week: number; ext: HeroesExtension; finishedBefore: boolean; staleSave: boolean }) {
   const router = useRouter();
   const theme = WEEK_THEMES[week] ?? null;
   const accent = theme?.accent ?? "#7df0ff";
@@ -164,7 +164,13 @@ function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtens
       if (next >= FIRST_CHALLENGE && next < FINISH) {
         saveRef.current({ hx: 1, v: fingerprint, step: next } satisfies Stored, stepLabel(ext, next));
       }
-      if (next === FINISH) void finish();
+      if (next === FINISH) {
+        /* Mark the place as finished at once (a save at FINISH is never
+           offered back), so a reload before the finish call returns opens on
+           the finish view, not the resume card. A closing tab still sends it. */
+        saveRef.current({ hx: 1, v: fingerprint, step: FINISH } satisfies Stored, stepLabel(ext, FINISH));
+        void finish();
+      }
       if (typeof window !== "undefined") window.scrollTo({ top: 0 });
     },
     [ext, fingerprint, finish],
@@ -174,7 +180,7 @@ function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtens
     return <div className="hxt" data-busy="" aria-busy="true" style={{ background: theme?.deepBg ?? "#05061a" }} />;
   }
 
-  const savedStep = rp.point ? resumeStepToOffer({ choice, started, state: rp.point.state, fingerprint }) : null;
+  const savedStep = rp.point ? resumeStepToOffer({ choice, started, state: rp.point.state, fingerprint, staleAfterFinish: staleSave }) : null;
   if (savedStep !== null) {
     return (
       <div className="hxt" data-view="resume" style={{ background: theme?.deepBg ?? "#05061a", ["--hxt-acc" as string]: accent }}>

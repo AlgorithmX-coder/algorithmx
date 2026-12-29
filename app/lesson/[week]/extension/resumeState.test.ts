@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WEEK_1_EXTENSION } from "@/app/lesson/extensions/week1";
-import { FINISH, FIRST_CHALLENGE, contentFingerprint, readStoredStep, resumeStepToOffer } from "./resumeState";
+import { FINISH, FIRST_CHALLENGE, contentFingerprint, readStoredStep, resumeStepToOffer, saveIsFromBeforeFinish } from "./resumeState";
 
 const fp = contentFingerprint(WEEK_1_EXTENSION);
 
@@ -34,5 +34,30 @@ describe("extension save and resume", () => {
   it("changes the fingerprint when the content changes", () => {
     const changed = { ...WEEK_1_EXTENSION, title: `${WEEK_1_EXTENSION.title}!` };
     expect(contentFingerprint(changed)).not.toBe(fp);
+  });
+
+  it("never offers a place left over from the play that finished (closed before the save was cleared)", () => {
+    // The last question was saved, the finish was recorded, then the tab closed.
+    const savedAt = new Date("2026-12-29T10:00:00Z");
+    const finishedAt = new Date("2026-12-29T10:00:02Z");
+    expect(saveIsFromBeforeFinish(savedAt, finishedAt)).toBe(true);
+    expect(
+      resumeStepToOffer({ choice: null, started: false, state: { hx: 1, v: fp, step: 9 }, fingerprint: fp, staleAfterFinish: true }),
+    ).toBeNull();
+  });
+
+  it("still offers a replay left part-way after the first finish", () => {
+    const finishedAt = new Date("2026-12-29T10:00:00Z");
+    const replaySavedAt = new Date("2026-12-30T09:00:00Z");
+    expect(saveIsFromBeforeFinish(replaySavedAt, finishedAt)).toBe(false);
+    expect(saveIsFromBeforeFinish(replaySavedAt, null)).toBe(false);
+    expect(saveIsFromBeforeFinish(null, finishedAt)).toBe(false);
+    expect(
+      resumeStepToOffer({ choice: null, started: false, state: { hx: 1, v: fp, step: 2 }, fingerprint: fp, staleAfterFinish: false }),
+    ).toBe(2);
+  });
+
+  it("treats the place marked at the moment of finishing as no place to resume", () => {
+    expect(resumeStepToOffer({ choice: null, started: false, state: { hx: 1, v: fp, step: FINISH }, fingerprint: fp })).toBeNull();
   });
 });

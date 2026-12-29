@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
     create: { course: string };
   }[],
   rows: [] as { userId: string; learner: string; unit: number; completedAt: Date; course: string }[],
+  saves: [] as { userId: string; course: string; unit: string; updatedAt: Date }[],
   findArgs: [] as unknown[],
   session: null as null | { user: { id: string } },
   child: null as null | string,
@@ -34,6 +35,20 @@ vi.mock("@/app/lib/prisma", () => ({
         m.findArgs.push(args);
         return m.rows.filter((r) => r.course === args.where.course);
       }),
+      findUnique: vi.fn(
+        async (args: { where: { userId_course_learner_unit: { userId: string; course: string; learner: string; unit: number } } }) => {
+          const k = args.where.userId_course_learner_unit;
+          m.findArgs.push(args);
+          return m.rows.find((r) => r.userId === k.userId && r.course === k.course && r.learner === k.learner && r.unit === k.unit) ?? null;
+        },
+      ),
+    },
+    // Read only: the saved place in a Power-Up (never a reward table).
+    resumePoint: {
+      findUnique: vi.fn(async (args: { where: { userId_course_unit: { userId: string; course: string; unit: string } } }) => {
+        const k = args.where.userId_course_unit;
+        return m.saves.find((r) => r.userId === k.userId && r.course === k.course && r.unit === k.unit) ?? null;
+      }),
     },
   },
 }));
@@ -46,6 +61,7 @@ vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => m.session) }));
 
 import {
   HEROES_EXT_COURSE,
+  heroesExtensionFinishAndSave,
   heroesExtensionsDoneByPupil,
   heroesExtensionsDoneFor,
   recordHeroesExtensionDone,
@@ -56,6 +72,7 @@ import { UNIT_COURSES } from "./unitCourses";
 beforeEach(() => {
   m.upserts = [];
   m.rows = [];
+  m.saves = [];
   m.findArgs = [];
   m.session = null;
   m.child = null;
@@ -97,6 +114,31 @@ describe("the extension's own key", () => {
 
   it("reads nothing for no account", async () => {
     expect((await heroesExtensionsDoneFor("")).size).toBe(0);
+    expect(m.findArgs).toHaveLength(0);
+  });
+});
+
+describe("finish and save times (a finished Power-Up beats a left-over save)", () => {
+  it("reads the active child's first finish and the account's saved place for that week", async () => {
+    m.child = "kid1";
+    const finishedAt = new Date("2026-12-29T10:00:02Z");
+    const savedAt = new Date("2026-12-29T10:00:00Z");
+    m.rows = [
+      { userId: "u1", learner: "kid1", unit: 2, completedAt: finishedAt, course: "heroes-ext" },
+      { userId: "u1", learner: "kid2", unit: 2, completedAt: new Date("2027-01-01T00:00:00Z"), course: "heroes-ext" },
+    ];
+    m.saves = [
+      { userId: "u1", course: "heroes-ext", unit: "ext-2", updatedAt: savedAt },
+      { userId: "u1", course: "heroes-ext", unit: "ext-3", updatedAt: new Date("2027-01-01T00:00:00Z") },
+    ];
+    expect(await heroesExtensionFinishAndSave("u1", 2)).toEqual({ finishedAt, savedAt });
+  });
+
+  it("gives nulls when never finished or never saved, and reads nothing for no account", async () => {
+    m.child = "kid1";
+    expect(await heroesExtensionFinishAndSave("u1", 2)).toEqual({ finishedAt: null, savedAt: null });
+    m.findArgs = [];
+    expect(await heroesExtensionFinishAndSave("", 2)).toEqual({ finishedAt: null, savedAt: null });
     expect(m.findArgs).toHaveLength(0);
   });
 });
