@@ -142,6 +142,15 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-selects select[data-mark="right"] { border-color: var(--green); }
 .pxt-sentence { margin: 9px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 
+/* classify: each item a card with one choice per field; its checked line sits inside the card */
+.pxt-risk[data-mark="blank"] { border-color: rgba(255, 180, 84, 0.55); }
+.pxt-cls-d { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.pxt-selects[data-fields="1"] { grid-template-columns: 1fr; max-width: 560px; }
+.pxt-selects[data-fields="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pxt-selects select[data-mark="blank"] { border-color: var(--amber); }
+.pxt-cls .pxt-fb { margin-top: 10px; }
+.pxt-fb[data-mark="blank"] { color: var(--amber); }
+
 /* register: the risk grid */
 .pxt-rg { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(96px, auto)) 26px; gap: 6px; }
 .pxt-rg-yl, .pxt-rg-xl { font-family: var(--mono); font-size: 10.5px; color: var(--faint); display: flex; align-items: center; }
@@ -367,7 +376,7 @@ button.pxt-task-h { cursor: pointer; }
   .pxt-rate .pxt-seg { display: flex; width: 100%; }
   .pxt-rate .pxt-seg button { flex: 1; min-width: 0; }
   .pxt-seg button { min-width: 28px; padding: 6px 6px; font-size: 11px; }
-  .pxt-selects { grid-template-columns: 1fr; }
+  .pxt-selects, .pxt-selects[data-fields] { grid-template-columns: 1fr; }
   .pxt-rg { grid-template-columns: 34px repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(84px, auto)) 22px; gap: 4px; }
   .pxt-rg-yl { font-size: 9px; writing-mode: vertical-rl; transform: rotate(180deg); justify-content: center; }
   .pxt-rg-xl { font-size: 9.5px; }
