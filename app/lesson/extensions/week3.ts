@@ -336,13 +336,13 @@ export const WEEK_3_EXTENSION: HeroesExtension = {
           { sender: "stranger", text: "OK! Can you send me a photo of you? Just so I know you're a real kid." },
           { sender: "stranger", text: "Let's meet at the park on Saturday! My mum will be there, so it's safe." },
           { sender: "stranger", text: "Don't tell anyone, though. It's our surprise!" },
-          { sender: "narrator", text: "Feel that? A secret meet-up is a big uh-oh. That is your hero sense working." },
+          { sender: "narrator", text: "Spot that? A secret meet-up is a big uh-oh. That is your hero sense working." },
         ],
         choices: [
           {
             triggerAfterMessage: 1,
             options: [
-              { text: "I'll stay here in the game.", isSafe: true, feedback: "Asking to move somewhere private is a sneaky clue. Stay where grown-ups can see." },
+              { text: "I'll stay here in the game.", isSafe: true, feedback: "Asking to move to another app is a sneaky clue. Stay where grown-ups can see." },
               { text: "OK! Which app do you use?", isSafe: false, feedback: "Careful. A new friend asking to move to a private app is a sneaky clue." },
               { text: "Sure, I will get that app now.", isSafe: false, feedback: "Slow down. Moving somewhere private is the start of the trick. Stay in the game." },
             ],
