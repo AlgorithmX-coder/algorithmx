@@ -162,7 +162,10 @@
 .xext-lines{list-style:none;margin:0;padding:6px 0}
 .xext-lines li{display:flex;flex-direction:column;gap:8px;padding:0 10px 8px}
 .xext-lines li:first-child{padding-top:4px}
-.xext-lines .xext-fb{margin:0 4px 6px;color:var(--x-text)}
+/* Feedback under a tapped line sits on the document itself, so it takes the
+   document's ink: dark on a light paper or pinboard surface (Case 004), white
+   on a dark neon one (Case 002). */
+.xext-lines .xext-fb{margin:0 4px 6px;color:var(--sf-ink,var(--x-text))}
 .xext-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;width:100%;text-align:left;
   font-size:15.5px;line-height:1.55;color:inherit;background:transparent;border:1.5px dashed transparent;border-radius:5px;padding:9px 10px;transition:background .14s,border-color .14s}
 .xext-line:hover{background:rgba(0,0,0,.04);border-color:var(--sf-edge)}
