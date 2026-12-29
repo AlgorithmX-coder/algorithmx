@@ -72,7 +72,7 @@ import { useResumePoint } from "@/app/lib/useResumePoint";
 import { finishHeroesExtension, type FinishHeroesExtensionResult } from "@/app/lib/heroesExtension.actions";
 import { extensionFor, extensionResumeUnit } from "@/app/lesson/extensions";
 import type { ChallengeScreen, HeroesExtension } from "@/app/lesson/extensions/types";
-import { OPENER, FIRST_CHALLENGE, REFLECTION_INTRO, FIRST_QUESTION, FINISH, contentFingerprint, resumeStepToOffer, type Stored } from "./resumeState";
+import { OPENER, FIRST_CHALLENGE, REFLECTION_INTRO, FIRST_QUESTION, FINISH, contentFingerprint, isFinishMark, resumeStepToOffer, type Stored } from "./resumeState";
 import "./extension.css";
 
 const LAST_WEEK = 20;
@@ -101,20 +101,20 @@ async function finishWithRetry(week: number): Promise<FinishHeroesExtensionResul
   return last;
 }
 
-export default function ExtensionPlayer({ week, finishedBefore = false }: { week: number; finishedBefore?: boolean }) {
+export default function ExtensionPlayer({ week, finishedBefore = false, staleSave = false }: { week: number; finishedBefore?: boolean; staleSave?: boolean }) {
   const ext = extensionFor(week);
   return (
     <ComfortModeProvider>
       <LessonThemeContext.Provider value={WEEK_THEMES[week] ?? null}>
         <LessonWeekContext.Provider value={week}>
-          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} finishedBefore={finishedBefore} /> : null}</BonusPlayProvider>
+          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} finishedBefore={finishedBefore} staleSave={staleSave} /> : null}</BonusPlayProvider>
         </LessonWeekContext.Provider>
       </LessonThemeContext.Provider>
     </ComfortModeProvider>
   );
 }
 
-function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtension; finishedBefore: boolean }) {
+function Player({ week, ext, finishedBefore, staleSave }: { week: number; ext: HeroesExtension; finishedBefore: boolean; staleSave: boolean }) {
   const router = useRouter();
   const theme = WEEK_THEMES[week] ?? null;
   const accent = theme?.accent ?? "#7df0ff";
@@ -164,17 +164,36 @@ function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtens
       if (next >= FIRST_CHALLENGE && next < FINISH) {
         saveRef.current({ hx: 1, v: fingerprint, step: next } satisfies Stored, stepLabel(ext, next));
       }
-      if (next === FINISH) void finish();
+      if (next === FINISH) {
+        /* Mark the place as finished at once (a save at FINISH is never
+           offered back), so a reload before the finish call returns opens on
+           the finish view, not the resume card. A closing tab still sends it. */
+        saveRef.current({ hx: 1, v: fingerprint, step: FINISH } satisfies Stored, stepLabel(ext, FINISH));
+        void finish();
+      }
       if (typeof window !== "undefined") window.scrollTo({ top: 0 });
     },
     [ext, fingerprint, finish],
   );
 
-  if (rp.status === "loading") {
+  /* A reload that beat the finish call to the server: the mark saved at the
+     moment of finishing opens the finish view, and the finish is sent again.
+     Only on arrival, before play starts. */
+  const arrivedOnMark = rp.status === "ready" && !started && choice === null && !!rp.point && isFinishMark(rp.point.state, fingerprint);
+  useEffect(() => {
+    if (!arrivedOnMark) return;
+    setStarted(true);
+    setStep(FINISH);
+    setReopened(true);
+    if (finishedBefore) void rp.clear();
+    else void finish();
+  }, [arrivedOnMark, finishedBefore, finish, rp]);
+
+  if (rp.status === "loading" || (arrivedOnMark && !finishedBefore)) {
     return <div className="hxt" data-busy="" aria-busy="true" style={{ background: theme?.deepBg ?? "#05061a" }} />;
   }
 
-  const savedStep = rp.point ? resumeStepToOffer({ choice, started, state: rp.point.state, fingerprint }) : null;
+  const savedStep = rp.point ? resumeStepToOffer({ choice, started, state: rp.point.state, fingerprint, staleAfterFinish: staleSave }) : null;
   if (savedStep !== null) {
     return (
       <div className="hxt" data-view="resume" style={{ background: theme?.deepBg ?? "#05061a", ["--hxt-acc" as string]: accent }}>

@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCourse } from "@/app/lib/courseAccess";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
-import { heroesExtensionsDoneFor, heroesWeekFinished } from "@/app/lib/heroesExtensions";
+import { heroesExtensionFinishAndSave, heroesExtensionsDoneFor, heroesWeekFinished } from "@/app/lib/heroesExtensions";
 import { extensionFor } from "@/app/lesson/extensions";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
 import { MISSION_MAP_HREF } from "@/app/lib/lessonLeave";
 import ExtensionPlayer from "./ExtensionPlayer";
+import { saveIsFromBeforeFinish } from "./resumeState";
 import "./extension.css";
 
 export const metadata: Metadata = {
@@ -35,10 +36,11 @@ export default async function HeroesExtensionPage({ params }: { params: Promise<
 
   const { session } = await requireCourse("cyber-heroes", `/lesson/${w}/extension`);
   const userId = session.user.id;
-  const [finished, done, staff] = await Promise.all([
+  const [finished, done, staff, times] = await Promise.all([
     heroesWeekFinished(userId, w).catch(() => false),
     heroesExtensionsDoneFor(userId).catch(() => new Set<number>()),
     isStaffUser(userId).catch(() => false),
+    heroesExtensionFinishAndSave(userId, w).catch(() => ({ finishedAt: null, savedAt: null })),
   ]);
 
   if (!finished && !done.has(w) && !staff) {
@@ -62,6 +64,9 @@ export default async function HeroesExtensionPage({ params }: { params: Promise<
     );
   }
 
-  // A Power-Up finished before (even before this build) reopens on its finish view.
-  return <ExtensionPlayer week={w} finishedBefore={done.has(w)} />;
+  // A Power-Up finished before (even before this build) reopens on its finish
+  // view; a saved place left over from that finished play never beats it.
+  const finishedBefore = done.has(w);
+  const staleSave = finishedBefore && saveIsFromBeforeFinish(times.savedAt, times.finishedAt);
+  return <ExtensionPlayer week={w} finishedBefore={finishedBefore} staleSave={staleSave} />;
 }
