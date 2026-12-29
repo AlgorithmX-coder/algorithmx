@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { EXTENSIONS, EXTENSION_WEEKS, extensionFor, extensionHref, extensionStaffName } from "./index";
 import { CHALLENGE_ENGINES, type HeroesExtension } from "./types";
+import { getWeekContent } from "../weekContent";
 
 /* Every Cyber Heroes week extension has the same shape, so Week 2..20 is one
  * content file plus one registry line, and this test holds each new file to
@@ -89,7 +90,11 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
   (week, ext) => {
     it("has a spoken offer, opener and finish", () => {
       expect(ext.offer.narration.lines.length).toBeGreaterThan(1);
-      expect(ext.offer.narration.lines.join(" ")).toContain(`Week ${week + 1}`);
+      // The offer names the next week, unless there is no next week (the last
+      // week of the course): then it must never mention one.
+      const offer = ext.offer.narration.lines.join(" ");
+      if (getWeekContent(week + 1)) expect(offer).toContain(`Week ${week + 1}`);
+      else expect(offer).not.toMatch(new RegExp(`Week\\s*${week + 1}\\b`, "i"));
       expect(ext.opener.type).toBe("threat");
       expect(ext.opener.raccoonLine.trim()).not.toBe("");
       // The opener's title is also its name on the resume card ("Last time you were on ...").

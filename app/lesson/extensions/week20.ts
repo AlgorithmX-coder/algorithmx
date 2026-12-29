@@ -80,8 +80,8 @@ export const WEEK_20_EXTENSION: HeroesExtension = {
     narration: {
       speaker: "adam",
       lines: [
-        "Cyber Hero, Week 20 is done! That was the very last week.",
-        "[warmly] There is no Week 21, so now you get to choose.",
+        "Cyber Hero, Week 20 is done! You have finished every single week.",
+        "[warmly] Now you get to choose.",
         "You can head back to your map.",
         "Or you can power up what you learnt, in one more bonus round with the Raccoon.",
         "Tap the one you want.",
