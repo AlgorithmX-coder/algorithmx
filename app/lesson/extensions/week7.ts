@@ -402,7 +402,7 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
           },
           {
             setup: "The shop flashes: 'Deal ends in 1 minute!' Mum is out in the garden.",
-            frame: { appName: "Gem Market", icon: "⏰" },
+            frame: { appName: "Gem Market", icon: "⏱️" },
             safeKind: "ask",
             wrongTitle: "Hmm, the clock made that choice",
             wrongTip: "A real deal can wait one minute for a grown-up. If it cannot wait, it is a trick.",
