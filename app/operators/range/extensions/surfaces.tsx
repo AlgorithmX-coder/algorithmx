@@ -13,7 +13,7 @@ import { useMemo, useRef, type ReactNode } from "react";
 import { useFollowNewest } from "./follow";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
-import type { BucketKey, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
+import type { BucketKey, EvidenceDoc, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
 import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
 
 const BUCKETS: BucketKey[] = ["in", "out", "ask"];
@@ -170,6 +170,7 @@ function PickSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kin
   }
   return (
     <PartCard n={n} title={part.title} prompt={part.prompt} solved={solved}>
+      {part.docs && part.docs.length > 0 && <DocViewer docs={part.docs} />}
       <Options options={part.options} order={order} wrong={wrong} solved={solved} onPick={pick} />
       {!solved && wrong.length > 0 && (
         <p className="oxt-msg" data-tone="warn" style={{ margin: "10px 0 0" }} role="status">
@@ -237,6 +238,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
   }
   return (
     <PartCard n={n} title={part.title} prompt={part.prompt} solved={solved}>
+      {part.docs && part.docs.length > 0 && <DocViewer docs={part.docs} />}
       <div className="oxt-all">{"//"} pick ALL that apply</div>
       <div className="oxt-opts">
         {order.map((i) => {
@@ -617,7 +619,7 @@ import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probePath, probePr
 
 /** The documents a part is worked out from, one open at a time, with a tick on
  *  each one read. Every line is shown: nothing a question needs is hidden. */
-function DocViewer({ docs }: { docs: Extract<ExtensionPart, { kind: "answer" }>["docs"] }) {
+function DocViewer({ docs }: { docs: EvidenceDoc[] }) {
   const [tab, setTab] = useKeep("tab", 0);
   const [seen, setSeen] = useKeep<number[]>("seen", [0]);
   const at = Number.isInteger(tab) && tab >= 0 && tab < docs.length ? tab : 0;

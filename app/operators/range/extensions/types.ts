@@ -122,8 +122,9 @@ export interface ProbeReply {
 
 export type ExtensionPart =
   | { kind: "buckets"; id: string; title: string; prompt: string; labels: Record<BucketKey, string>; items: BucketItem[]; hints: Hints; solved: string }
-  | { kind: "pick"; id: string; title: string; prompt: string; options: PickOption[]; hints: Hints }
-  | { kind: "pickAll"; id: string; title: string; prompt: string; options: PickOption[]; hints: Hints }
+  /* pick and pickAll may carry the documents the question is read from (`docs`), shown above the options. */
+  | { kind: "pick"; id: string; title: string; prompt: string; options: PickOption[]; hints: Hints; docs?: EvidenceDoc[] }
+  | { kind: "pickAll"; id: string; title: string; prompt: string; options: PickOption[]; hints: Hints; docs?: EvidenceDoc[] }
   | { kind: "log"; id: string; title: string; file: string; window: string; rules: string[]; lines: LogLine[]; hints: Hints; solved: string; terms?: LogTerms }
   | { kind: "order"; id: string; title: string; prompt: string; cards: OrderCard[]; hints: Hints; solved: string }
   | {
