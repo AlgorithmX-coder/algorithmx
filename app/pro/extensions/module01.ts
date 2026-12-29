@@ -328,7 +328,7 @@ const module01Extension: ExtensionManifest = {
   ],
   deliverable: {
     title: "Northgate Dental: top cyber risks",
-    subtitle: "Prepared by you \u00b7 practice exercise \u00b7 Cyber Pro Module 1 Extension",
+    subtitle: "For the practice manager \u00b7 practice exercise \u00b7 Cyber Pro Module 1 Extension",
     fileName: "northgate-dental-risk-summary",
     register: "register",
     treat: "treat",

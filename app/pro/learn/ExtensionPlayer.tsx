@@ -539,7 +539,8 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
       const w = { ...(a as WriteAnswer), compared: true };
       commit({ ...saveRef.current, answers: { ...saveRef.current.answers, [task.id]: w }, passed: [...new Set([...saveRef.current.passed, task.id])] });
       setChecked((c) => ({ ...c, [task.id]: true }));
-      if (tasksDone(ext, [...saveRef.current.passed, task.id])) scrollToSoon(() => reflectRef.current);
+      /* The comparison stays open and in view: the learner moves on when they choose. */
+      if (tasksDone(ext, saveRef.current.passed)) setReview(idx);
       return;
     }
     setChecked((c) => ({ ...c, [task.id]: true }));
@@ -700,6 +701,13 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                             </>
                           ) : !allTasks && i < ext.tasks.length - 1 ? (
                             <button type="button" className="pxt-btn" data-next="" onClick={() => openTask(i + 1)}>On to task {i + 2} <ArrowR /></button>
+                          ) : allTasks && t.kind === "write" ? (
+                            <>
+                              <button type="button" className="pxt-btn" data-continue="" onClick={() => { setReview(null); scrollToSoon(() => (refl.done ? doneRef.current : reflectRef.current)); }}>
+                                {refl.done ? "See your one-pager" : "On to the reflection"} <ArrowR />
+                              </button>
+                              <span className="pxt-row-n">Read the model answer and the checks above. You can still change your opening before you go on.</span>
+                            </>
                           ) : null}
                         </div>
 
@@ -789,6 +797,12 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
             <div className="pxt-done-k">Extension complete</div>
             <h2 id="pxt-done-h">A one-page risk summary, written by you</h2>
             <p>All {ext.tasks.length} tasks checked, your opening written and the reflection answered. The page below is built from your own answers, ready to download or print. {ext.doneLine}</p>
+            {sheet.feedback.length > 0 && (
+              <div className="pxt-sheet-fb" data-sheet-fb="">
+                <b>For you, not on the page</b>
+                {sheet.feedback.join(" ")}
+              </div>
+            )}
             <div className="pxt-rsum" data-reflect-sum="">
               <div className="pxt-rsum-n"><b>{refl.firstTry}</b>/{refl.total}</div>
               <div className="pxt-rsum-b">
@@ -817,7 +831,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                 </table>
               </div>
               <div>
-                <div className="pxt-ex"><b>Your opening (compared with the model)</b>{sheet.opening}</div>
+                <div className="pxt-ex"><b>Summary</b>{sheet.opening}</div>
                 <ol>{sheet.notes.map((n) => <li key={n}>{n}</li>)}</ol>
               </div>
             </div>

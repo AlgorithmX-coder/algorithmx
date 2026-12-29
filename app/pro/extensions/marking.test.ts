@@ -383,11 +383,20 @@ describe("the whole extension", () => {
     expect(sheet.rows[0].action).toBe("Named accounts for every member of staff, with MFA");
     expect(sheet.rows[3].action).toBe("Cannot patch, so isolate it: no internet, its own network");
     expect(sheet.opening).toBe(opening);
-    expect(sheet.notes[0]).toBe(module01.deliverable.topNote.met);
+    expect(sheet.feedback).toEqual([module01.deliverable.topNote.met]);
   });
-  it("says so when the opening misses the top risk", () => {
+  it("says so when the opening misses the top risk, to the learner and not on the page", () => {
     const sheet = buildOnePager(module01, { ...answers, write: { text: "The booking site and the waiting room matter most to the practice and its patients every single day.", compared: true } });
-    expect(sheet.notes[0]).toBe(module01.deliverable.topNote.missed);
+    expect(sheet.feedback).toEqual([module01.deliverable.topNote.missed]);
+    expect(sheet.notes).not.toContain(module01.deliverable.topNote.missed);
+  });
+  it("puts nothing addressed to the learner on the page itself (it is for the practice manager)", () => {
+    for (const write of [answers.write, { text: "The booking site and the waiting room matter most to the practice and its patients every single day.", compared: true }]) {
+      const sheet = buildOnePager(module01, { ...answers, write });
+      const page = [sheet.title, sheet.subtitle, ...sheet.notes, ...sheet.rows.flatMap((r) => [r.risk, r.action])].join(" ");
+      expect(page).not.toMatch(/model answer|compared with|your opening|prepared by you/i);
+      expect(sheet.notes).toEqual(module01.deliverable.notes);
+    }
   });
   it("reads a damaged save as a fresh start, and keeps a good one", () => {
     expect(parseExtensionSave(module01, null)).toEqual({ v: 1, open: 0, answers: {}, passed: [], reflection: {} });
