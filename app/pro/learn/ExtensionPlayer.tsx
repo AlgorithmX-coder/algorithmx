@@ -49,7 +49,7 @@ import {
   type TreatAnswer,
   type WriteAnswer,
 } from "../extensions/marking";
-import { notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
+import { chainWords, notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
 
 /* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
  * five tasks opened in order (each checked by extensions/marking.ts, each
@@ -358,7 +358,7 @@ function ChainBody({ task, ans, set, locked, checked }: { task: ChainTask; ans: 
   return (
     <>
       <div className="pxt-lab" data-locked={locked ? "" : undefined}>
-        <p className="pxt-lk">The easiest attack path &middot; first step at the top</p>
+        <p className="pxt-lk">{chainWords(task).orderLabel}</p>
         <ol className="pxt-order">
           {ans.order.map((id, i) => {
             const s = task.steps.find((x) => x.id === id);
@@ -391,7 +391,7 @@ function ChainBody({ task, ans, set, locked, checked }: { task: ChainTask; ans: 
           })}
         </div>
         {res && ans.pick && <p className="pxt-fb" data-mark={res.pickOk ? "right" : "off"}><span>{task.pick.options.find((o) => o.id === ans.pick)?.reason}</span></p>}
-        {res && !ans.pick && <p className="pxt-fb" data-mark="off">No control picked yet.</p>}
+        {res && !ans.pick && <p className="pxt-fb" data-mark="off">No {chainWords(task).noun} picked yet.</p>}
       </div>
     </>
   );
@@ -937,6 +937,6 @@ function progressLine(task: ExtensionTask, raw: unknown, topCodes: string[] = []
     return `${placed} of ${task.items.length} placed. Close enough counts: one square out is marked "near".`;
   }
   if (task.kind === "treat") return topCodes.length ? `Your top two on your grid, ${listOf(topCodes)}, each need more than one layer.` : "Your top two risks each need more than one layer.";
-  if (task.kind === "chain") return "Order the steps, then pick the control.";
+  if (task.kind === "chain") return `Order the steps, then pick the ${chainWords(task).noun}.`;
   return "Then compare it with the model answer.";
 }

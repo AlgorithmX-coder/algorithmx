@@ -91,13 +91,26 @@ export interface TreatTask {
   }[];
 }
 
-/** Put steps in order, then switch sides and pick the one control that breaks the chain. */
+/** Put steps in order, then pick one answer that uses that order (in Module
+ *  1: switch sides and pick the one control that breaks the chain). */
 export interface ChainTask {
   kind: "chain";
+  /** The small caps line over the steps. Default: Module 1's attack path. */
+  orderLabel?: string;
   /** The correct order. The player starts them in `start` order. */
   steps: { id: string; label: string }[];
   start: string[];
-  pick: { question: string; options: { id: string; label: string; reason: string }[]; answer: string };
+  pick: {
+    question: string;
+    options: { id: string; label: string; reason: string }[];
+    answer: string;
+    /** What is being picked, in the feedback lines: "control" (the default), "reason", "change". */
+    noun?: string;
+    /** How the not-yet line asks for it. Default: "pick the one that breaks the chain". */
+    cue?: string;
+    /** What a wrong pick fails to do. Default: "does not break the chain for certain". */
+    wrongLine?: string;
+  };
 }
 
 /** Write a short piece in your own words, then compare it with a model answer. */
