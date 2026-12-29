@@ -15,7 +15,7 @@
  * `onFinish`, which records it under the extension's own key: it never files
  * a finding, adds reputation or counts towards the certificate. */
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import "./extension.css";
 import { useSidePanel } from "./sidePanel";
@@ -45,14 +45,23 @@ function Goal({ text }: { text: string }) {
   );
 }
 
-/* A glossary term. Hovering (or tabbing to it) previews the meaning; a click
- * pins it open, so a click never looks like it did nothing, and a second
- * click unpins it. Esc, or a click anywhere else, closes it. */
-function GlossTerm({ term, definition }: { term: string; definition: string }) {
+/* The brief, with its glossary term. Hovering the term (or tabbing to it)
+ * previews the meaning; a click pins it open, so a click never looks like it
+ * did nothing, and a second click unpins it. Esc, or a click anywhere else,
+ * closes it.
+ *
+ * The meaning opens as a box under the paragraph and pushes the rest of the
+ * brief down (standard, rule 22: a help panel never covers what the learner
+ * is reading). It used to float over the lines above the term. */
+const GLOSS_ID = "oxt-gl-def";
+
+function BriefText({ ext }: { ext: ExtensionDef }) {
+  const t = ext.briefTerm;
+  const at = t ? ext.brief.indexOf(t.term) : -1;
   const [pinned, setPinned] = useState(false);
   const [peek, setPeek] = useState(false);
   const open = pinned || peek;
-  const ref = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const close = () => {
@@ -72,64 +81,47 @@ function GlossTerm({ term, definition }: { term: string; definition: string }) {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-  // The meaning opens from the start of the term. A term near the right of
-  // the card would push it past the card and the screen, so slide it left
-  // until it fits (and never past the left edge).
-  const tipRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const tip = tipRef.current;
-    if (!open || !tip) return;
-    tip.style.transform = "";
-    const card = tip.closest(".oxt-dossier, .oxt-card")?.getBoundingClientRect();
-    const right = Math.min(card?.right ?? window.innerWidth, window.innerWidth) - 8;
-    const left = Math.max(card?.left ?? 0, 0) + 8;
-    const r = tip.getBoundingClientRect();
-    const shift = Math.max(Math.min(0, right - r.right), left - r.left);
-    if (shift !== 0) tip.style.transform = `translateX(${Math.round(shift)}px)`;
-  }, [open]);
-  return (
-    <span ref={ref} className="oxt-gl" onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
-      <button
-        type="button"
-        aria-expanded={open}
-        data-pinned={pinned ? "" : undefined}
-        onClick={() => {
-          // Unpinning also ends the hover preview, so the second click visibly closes it.
-          if (pinned) setPeek(false);
-          setPinned(!pinned);
-        }}
-        onFocus={(e) => {
-          // Keyboard focus previews it; a mouse click focuses the button too,
-          // and that must not count as a preview or the click would undo it.
-          if (e.currentTarget.matches(":focus-visible")) setPeek(true);
-        }}
-        onBlur={() => {
-          setPeek(false);
-          setPinned(false);
-        }}
-      >
-        {term}
-      </button>
-      {open && (
-        <span role="tooltip" ref={tipRef}>
-          <b>{term.toUpperCase()}</b>
-          {definition}
-        </span>
-      )}
-    </span>
-  );
-}
-
-function BriefText({ ext }: { ext: ExtensionDef }) {
-  const t = ext.briefTerm;
-  const at = t ? ext.brief.indexOf(t.term) : -1;
   if (!t || at < 0) return <p>{ext.brief}</p>;
   return (
-    <p>
-      {ext.brief.slice(0, at)}
-      <GlossTerm term={t.term} definition={t.definition} />
-      {ext.brief.slice(at + t.term.length)}
-    </p>
+    <div ref={ref} className="oxt-brief">
+      <p>
+        {ext.brief.slice(0, at)}
+        <span className="oxt-gl" onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={GLOSS_ID}
+            data-pinned={pinned ? "" : undefined}
+            onClick={() => {
+              // Unpinning also ends the hover preview, so the second click visibly closes it.
+              if (pinned) setPeek(false);
+              setPinned(!pinned);
+            }}
+            onFocus={(e) => {
+              // Keyboard focus previews it; a mouse click focuses the button too,
+              // and that must not count as a preview or the click would undo it.
+              if (e.currentTarget.matches(":focus-visible")) setPeek(true);
+            }}
+            onBlur={(e) => {
+              setPeek(false);
+              // Tabbing away closes a pinned meaning; a click inside the brief
+              // (on the meaning itself, say) leaves it open.
+              const next = e.relatedTarget as Node | null;
+              if (next && !ref.current?.contains(next)) setPinned(false);
+            }}
+          >
+            {t.term}
+          </button>
+        </span>
+        {ext.brief.slice(at + t.term.length)}
+      </p>
+      {open && (
+        <div id={GLOSS_ID} className="oxt-gl-def" role="note" aria-label={`Meaning of ${t.term}`}>
+          <b>{t.term.toUpperCase()}</b>
+          {t.definition}
+        </div>
+      )}
+    </div>
   );
 }
 
