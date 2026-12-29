@@ -131,7 +131,45 @@ export interface WriteTask {
   checks: { id: string; label: string; anyOf: string[] }[];
 }
 
-export type TaskBody = RateTask | RegisterTask | TreatTask | ChainTask | WriteTask;
+/** Sort each item by one or more short choices (for example the service
+ *  behind each open port, and what to do about it). Each item lists the
+ *  choice or choices accepted for every field; nothing is "close enough". A
+ *  wrong pick shows the item's own note for that pick, else the item's line
+ *  for that field, else the field's general line. */
+export interface ClassifyTask {
+  kind: "classify";
+  /** The small caps line over the items: "The scan \u00b7 five open ports". */
+  label: string;
+  /** What the items are: the first column of the one-pager table ("Open port"). */
+  itemHead: string;
+  fields: {
+    id: string;
+    /** The heading over the choice: "Service behind it". */
+    label: string;
+    /** The same in a sentence, for "Not answered yet: choose the service ...": "the service". */
+    name: string;
+    options: { id: string; label: string; /** Shorter wording for the one-pager. */ short?: string }[];
+    /** For a pick that does not fit, when the item has nothing of its own for it. */
+    miss: string;
+  }[];
+  items: {
+    id: string;
+    label: string;
+    /** Its name in a sentence ("port 23"); the label when left out. */
+    short?: string;
+    detail?: string;
+    /** Accepted option ids, per field. */
+    accept: Record<string, string[]>;
+    /** Shown once every field of the item is right. */
+    why: string;
+    /** For a pick that does not fit: notes[fieldId][optionId]. */
+    notes?: Record<string, Record<string, string>>;
+    /** For any other pick that does not fit this field: miss[fieldId]. */
+    miss?: Record<string, string>;
+  }[];
+}
+
+export type TaskBody = RateTask | RegisterTask | TreatTask | ChainTask | WriteTask | ClassifyTask;
 
 export type ExtensionTask = TaskBody & {
   id: string;

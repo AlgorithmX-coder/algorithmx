@@ -1,4 +1,4 @@
-import type { ChainTask, ControlKind, ExtensionManifest, ExtensionTask, RateTask, RegisterTask, TreatTask, WriteTask } from "./types";
+import type { ChainTask, ClassifyTask, ControlKind, ExtensionManifest, ExtensionTask, RateTask, RegisterTask, TreatTask, WriteTask } from "./types";
 
 /* The marking rules for every Extension task kind, and the one-pager built
  * from a learner's answers. Pure functions (no React, no fetch), so each rule
@@ -15,8 +15,10 @@ export type RegisterAnswer = {
 export type TreatAnswer = Record<string, { treatment: string | null; ticked: string[]; tags: Record<string, ControlKind | null> }>;
 export type ChainAnswer = { order: string[]; pick: string | null };
 export type WriteAnswer = { text: string; compared: boolean };
+/** Per item, per field: the option picked, or null. */
+export type ClassifyAnswer = Record<string, Record<string, string | null>>;
 
-export type AnyAnswer = RateAnswer | RegisterAnswer | TreatAnswer | ChainAnswer | WriteAnswer;
+export type AnyAnswer = RateAnswer | RegisterAnswer | TreatAnswer | ChainAnswer | WriteAnswer | ClassifyAnswer;
 
 /** The part-way save for one extension (ResumePoint course "pro", unit "module-NN-ext"). */
 export interface ExtensionSave {
@@ -162,6 +164,8 @@ export function emptyAnswer(task: ExtensionTask): AnyAnswer {
       return { order: [...task.start], pick: null };
     case "write":
       return { text: "", compared: false };
+    case "classify":
+      return Object.fromEntries(task.items.map((i) => [i.id, Object.fromEntries(task.fields.map((f) => [f.id, null]))])) as ClassifyAnswer;
   }
 }
 
@@ -291,7 +295,91 @@ export function notYetLine(task: ExtensionTask, ans: unknown): string {
     if (res.orderOk && !res.pickOk) return `The order is right. The ${w.noun} you picked ${w.wrongLine}: read why above, then try another.`;
     if (!res.orderOk && res.pickOk) return `The ${w.noun} is right. The steps marked red are in the wrong place: move them, then check again.`;
   }
+  if (task.kind === "classify") {
+    const res = markClassify(task, a as ClassifyAnswer);
+    const open = task.items.filter((it) => res.items[it.id].blank.length > 0).map((it) => itemName(it));
+    if (open.length) {
+      const many = open.length > 1;
+      const list = listCodes(open);
+      return `${list.charAt(0).toUpperCase()}${list.slice(1)} still ${many ? "have" : "has"} a choice left blank. Make every choice, then check again.`;
+    }
+    const wrong = task.items.reduce((n, it) => n + res.items[it.id].wrong.length, 0);
+    if (wrong > 0) {
+      return wrong === 1
+        ? "One choice does not fit yet: read the line under it, change it, then check again. \u201cStuck?\u201d below helps one step at a time."
+        : `${countWord(wrong)} choices do not fit yet: read the line under each, change them, then check again. \u201cStuck?\u201d below helps one step at a time.`;
+    }
+  }
   return NOT_YET_DEFAULT;
+}
+
+/** "Two", "Three" ... for a count in a sentence; figures past ten. */
+function countWord(n: number): string {
+  const w = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n];
+  return w ?? String(n);
+}
+
+/* ---- classify ---- */
+
+/** A classify item's name in a sentence: "port 23", "passwords.xlsx". */
+function itemName(it: ClassifyTask["items"][number]): string {
+  return it.short ?? it.label;
+}
+
+export type FieldMark = "right" | "off" | "blank";
+
+export interface ClassifyResult {
+  complete: boolean;
+  ok: boolean;
+  /** Per item: each field's mark, the fields still blank, and the fields picked wrongly. */
+  items: Record<string, { fields: Record<string, FieldMark>; blank: string[]; wrong: string[]; ok: boolean }>;
+}
+
+export function markClassify(task: ClassifyTask, ans: ClassifyAnswer): ClassifyResult {
+  let complete = true;
+  const items: ClassifyResult["items"] = {};
+  for (const it of task.items) {
+    const fields: Record<string, FieldMark> = {};
+    const blank: string[] = [];
+    const wrong: string[] = [];
+    for (const f of task.fields) {
+      const got = ans[it.id]?.[f.id] ?? null;
+      if (!got) { complete = false; blank.push(f.id); fields[f.id] = "blank"; continue; }
+      const right = (it.accept[f.id] ?? []).includes(got);
+      fields[f.id] = right ? "right" : "off";
+      if (!right) wrong.push(f.id);
+    }
+    items[it.id] = { fields, blank, wrong, ok: blank.length === 0 && wrong.length === 0 };
+  }
+  return { complete, ok: complete && Object.values(items).every((i) => i.ok), items };
+}
+
+/** Why one pick does not fit: the item's note for that option, else the item's line for that field, else the field's. */
+export function classifyNote(task: ClassifyTask, itemId: string, fieldId: string, optionId: string): string {
+  const it = task.items.find((i) => i.id === itemId);
+  const f = task.fields.find((x) => x.id === fieldId);
+  return it?.notes?.[fieldId]?.[optionId] ?? it?.miss?.[fieldId] ?? f?.miss ?? "";
+}
+
+/** The checked line under one item: what is still blank (never called wrong),
+ *  why each wrong pick does not fit, or the reason once it is all right. */
+export function classifyLine(task: ClassifyTask, res: ClassifyResult, ans: ClassifyAnswer, itemId: string): { mark: "right" | "off" | "blank"; text: string; why: string } {
+  const it = task.items.find((i) => i.id === itemId);
+  const r = res.items[itemId];
+  if (!it || !r) return { mark: "off", text: "", why: "" };
+  if (r.ok) return { mark: "right", text: "Right. ", why: it.why };
+  const parts: string[] = [];
+  if (r.blank.length) {
+    const names = listCodes(r.blank.map((id) => task.fields.find((f) => f.id === id)?.name ?? id));
+    parts.push(r.blank.length === task.fields.length ? `Not answered yet: choose ${names} for ${itemName(it)}.` : `Not finished: choose ${names} for ${itemName(it)}.`);
+  }
+  const labelled = task.fields.length > 1;
+  for (const fid of r.wrong) {
+    const f = task.fields.find((x) => x.id === fid);
+    const note = classifyNote(task, itemId, fid, ans[itemId]?.[fid] ?? "");
+    parts.push(labelled && f ? `${f.label}: ${note}` : note);
+  }
+  return { mark: r.wrong.length ? "off" : "blank", text: parts.join(" "), why: "" };
 }
 
 /** "A phishing email exploits ... to reach ...", from the learner's own picks. */
@@ -466,6 +554,7 @@ export function markTask(task: ExtensionTask, ans: unknown, top: readonly string
     case "treat": return markTreat(task, a as TreatAnswer, top);
     case "chain": return markChain(task, a as ChainAnswer);
     case "write": { const r = markWrite(task, a as WriteAnswer); return { complete: r.ready, ok: r.ok }; }
+    case "classify": return markClassify(task, a as ClassifyAnswer);
   }
 }
 

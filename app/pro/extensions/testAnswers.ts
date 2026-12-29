@@ -24,18 +24,9 @@ export function rightAnswer(task: ExtensionTask, opening?: string): unknown {
       return { order: task.steps.map((s) => s.id), pick: task.pick.answer };
     case "write":
       return { text: opening ?? task.model, compared: true };
-    default:
-      return rightOther(task);
+    case "classify":
+      return Object.fromEntries(task.items.map((i) => [i.id, Object.fromEntries(task.fields.map((f) => [f.id, i.accept[f.id][0]]))]));
   }
-}
-
-/* Kinds added after Module 1 (kept apart so the switch above stays exhaustive per kind). */
-function rightOther(task: ExtensionTask): unknown {
-  const t = task as unknown as { kind: string; items?: { id: string; accept: Record<string, string[]> }[]; fields?: { id: string }[] };
-  if (t.kind === "classify" && t.items && t.fields) {
-    return Object.fromEntries(t.items.map((i) => [i.id, Object.fromEntries(t.fields!.map((f) => [f.id, i.accept[f.id][0]]))]));
-  }
-  throw new Error(`no right answer for kind ${t.kind}`);
 }
 
 export function rightAnswers(ext: ExtensionManifest, opening?: string): Record<string, unknown> {

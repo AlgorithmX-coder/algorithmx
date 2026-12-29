@@ -25,6 +25,7 @@ type RegisterTask = Of<"register">;
 type TreatTask = Of<"treat">;
 type ChainTask = Of<"chain">;
 type WriteTask = Of<"write">;
+type ClassifyTask = Of<"classify">;
 import {
   buildOnePager,
   emptyAnswer,
@@ -36,6 +37,7 @@ import {
   tasksDone,
   levelFor,
   markChain,
+  markClassify,
   markRate,
   markRegister,
   markTreat,
@@ -43,13 +45,14 @@ import {
   parseExtensionSave,
   riskSentence,
   type ChainAnswer,
+  type ClassifyAnswer,
   type ExtensionSave,
   type RateAnswer,
   type RegisterAnswer,
   type TreatAnswer,
   type WriteAnswer,
 } from "../extensions/marking";
-import { chainWords, notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
+import { chainWords, classifyLine, notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
 
 /* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
  * five tasks opened in order (each checked by extensions/marking.ts, each
@@ -425,6 +428,40 @@ function WriteBody({ task, ans, set, passed }: { task: WriteTask; ans: WriteAnsw
   );
 }
 
+function ClassifyBody({ task, ans, set, locked, checked }: { task: ClassifyTask; ans: ClassifyAnswer; set: (a: ClassifyAnswer) => void; locked: boolean; checked: boolean }) {
+  const res = checked ? markClassify(task, ans) : null;
+  return (
+    <div className="pxt-lab" data-locked={locked ? "" : undefined}>
+      <p className="pxt-lk">{task.label}</p>
+      <div className="pxt-compose">
+        {task.items.map((it) => {
+          const r = res?.items[it.id];
+          const line = res ? classifyLine(task, res, ans, it.id) : null;
+          return (
+            <div key={it.id} className="pxt-risk pxt-cls" data-item={it.id} data-mark={line?.mark}>
+              <div className="pxt-risk-h">{it.label}</div>
+              {it.detail && <p className="pxt-cls-d">{it.detail}</p>}
+              <div className="pxt-selects" data-fields={task.fields.length}>
+                {task.fields.map((f) => (
+                  <label key={f.id}>
+                    {f.label}
+                    <select value={ans[it.id]?.[f.id] ?? ""} disabled={locked} data-field={f.id} data-mark={r?.fields[f.id]}
+                      onChange={(e) => set({ ...ans, [it.id]: { ...ans[it.id], [f.id]: e.target.value || null } })}>
+                      <option value="">Choose...</option>
+                      {f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              {line && <p className="pxt-fb" data-mark={line.mark}>{line.text}{line.why && <span>{line.why}</span>}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- the player ---------- */
 
 type Gate = "loading" | "locked" | "open";
@@ -556,6 +593,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
     else if (task.kind === "register") ok = markRegister(task, a as RegisterAnswer).ok;
     else if (task.kind === "treat") ok = markTreat(task, a as TreatAnswer, treatTop(task)).ok;
     else if (task.kind === "chain") ok = markChain(task, a as ChainAnswer).ok;
+    else if (task.kind === "classify") ok = markClassify(task, a as ClassifyAnswer).ok;
     else {
       const w = { ...(a as WriteAnswer), compared: true };
       commit({ ...saveRef.current, answers: { ...saveRef.current.answers, [task.id]: w }, passed: [...new Set([...saveRef.current.passed, task.id])] });
@@ -697,6 +735,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                         {t.kind === "register" && <RegisterBody task={t} ans={answerFor<RegisterAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "treat" && <TreatBody task={t} reg={reg} regAns={reg ? answerFor<RegisterAnswer>(reg) : null} ans={answerFor<TreatAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "chain" && <ChainBody task={t} ans={answerFor<ChainAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
+                        {t.kind === "classify" && <ClassifyBody task={t} ans={answerFor<ClassifyAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "write" && <WriteBody task={t} ans={answerFor<WriteAnswer>(t)} set={(a) => setAnswer(t, a)} passed={passed} />}
 
                         {res === false && (
@@ -718,7 +757,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                               <button type="button" className="pxt-btn" data-check={t.id}
                                 disabled={t.kind === "write" ? !markWrite(t, answerFor<WriteAnswer>(t)).ready : false}
                                 onClick={() => check(t, i)}>
-                                {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : "Check my answer"} <ArrowR />
+                                {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : t.kind === "classify" ? "Check my answers" : "Check my answer"} <ArrowR />
                               </button>
                               <span className="pxt-row-n">{progressLine(t, save.answers[t.id], t.kind === "treat" ? codesOf(regOf(t), treatTop(t)) : [])}</span>
                             </>
@@ -937,6 +976,11 @@ function progressLine(task: ExtensionTask, raw: unknown, topCodes: string[] = []
     return `${placed} of ${task.items.length} placed. Close enough counts: one square out is marked "near".`;
   }
   if (task.kind === "treat") return topCodes.length ? `Your top two on your grid, ${listOf(topCodes)}, each need more than one layer.` : "Your top two risks each need more than one layer.";
+  if (task.kind === "classify") {
+    const ans = a as ClassifyAnswer;
+    const chosen = task.items.reduce((n, i) => n + task.fields.filter((f) => ans[i.id]?.[f.id]).length, 0);
+    return `${chosen} of ${task.items.length * task.fields.length} chosen.`;
+  }
   if (task.kind === "chain") return `Order the steps, then pick the ${chainWords(task).noun}.`;
   return "Then compare it with the model answer.";
 }
