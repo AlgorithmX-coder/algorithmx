@@ -2355,7 +2355,9 @@ async function generateBlock(speaker, lines, source, skipRecord) {
 if (LIST_KEYS) {
   for (const b of blocks) {
     const voice = voiceFor(b.speaker, b.source);
-    console.log(`${hashKey(b.speaker, voice.id, joinBlock(b.lines))}.mp3 ${b.source}`);
+    // Same text the recorder hashes (years said as words), or a block with a
+    // year in it lists a file that was never written.
+    console.log(`${hashKey(b.speaker, voice.id, sayYears(joinBlock(b.lines)))}.mp3 ${b.source}`);
   }
   process.exit(0);
 }
