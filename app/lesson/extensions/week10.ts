@@ -77,7 +77,7 @@ export const WEEK_10_EXTENSION: HeroesExtension = {
     narration: {
       speaker: "adam",
       lines: [
-        "Cyber Hero, the Raccoon has sped up his video belt!",
+        "Cyber Hero, the Raccoon has made his video belt go faster!",
         "His comments are sneakier now, and his claims are even wilder.",
         "So we are going to power up all five of your rabbit hole powers.",
         "First, you will spot which comments are fishing.",
@@ -120,7 +120,7 @@ export const WEEK_10_EXTENSION: HeroesExtension = {
             from: "Rory",
             icon: "💬",
             title: "Comment",
-            body: "The bit where the dog jumps in the pond made me laugh so much!",
+            body: "The dog jumping in the pond was the funniest bit ever!",
             isRedFlag: false,
             whyTrick: "Rory is only saying the dog was funny. It asks you for nothing, so it is just a comment.",
           },
@@ -208,7 +208,7 @@ export const WEEK_10_EXTENSION: HeroesExtension = {
         completeLine: "Four hero moves in, three sensible-sounding tricks dropped.",
         bricks: [
           { id: "w10x-autoplay", text: "Switch autoplay off first", good: true, readAloud: "Switch autoplay off first.", why: "With autoplay off, the belt stops at the end. Then you choose what comes next.", whyWrong: "Switching autoplay off takes the choosing back from the belt. That rung climbs." },
-          { id: "w10x-one-more", text: "Watch just one more first", good: false, readAloud: "Watch just one more first.", why: "Watch one more, then one more again. That is the belt's favourite trick, so down it goes!", whyWrong: "The belt wants you to watch one more, and then another. That rung goes down the burrow." },
+          { id: "w10x-one-more", text: "Watch just one more first", good: false, readAloud: "Watch just one more first.", why: "Watch one more, then another, then another. That is the belt's favourite trick, so drop it.", whyWrong: "The belt wants you to watch one more, and then another. That rung goes down the burrow." },
           { id: "w10x-ask", text: "Ask someone who would know", good: true, readAloud: "Ask someone who would know.", why: "Ask a teacher, a doctor or a book, and they can check a wild claim. Real beats loud.", whyWrong: "To weigh a wild claim, you ask a teacher, a doctor or a book. Lay that rung in the ladder." },
           { id: "w10x-comments", text: "Let the comments decide", good: false, readAloud: "Let the comments decide if it's true.", why: "Comments are just more people repeating it. They cannot check a claim, so drop it.", whyWrong: "The comments never checked anything. Ask someone who would really know instead." },
           { id: "w10x-escape", text: "Pause, back out, then tell", good: true, readAloud: "Pause, back out, then tell.", why: "Pause it, leave it, then tell a grown-up. That is the calm escape, in the right order.", whyWrong: "That is the calm escape, in the right order. It belongs in the ladder." },
@@ -288,12 +288,12 @@ export const WEEK_10_EXTENSION: HeroesExtension = {
             id: "w10x-scary",
             from: "A video",
             fromIcon: "😨",
-            message: "A scary clip starts by itself, and your tummy goes tight.",
-            readAloud: "A scary clip starts all by itself, and your tummy goes tight.",
+            message: "A scary clip starts playing by itself. Your tummy feels tight.",
+            readAloud: "A scary clip starts playing by itself. Your tummy feels tight.",
             replies: [
               { text: "Pause, back out, tell.", isSafe: true, why: "Pause it, leave it, then tell a grown-up. It is never your fault that it played.", explanation: "Pause it, leave it, then tell a grown-up. It is never your fault that it played." },
               { text: "Watch it all so it's less scary.", isSafe: false, explanation: "Watching more makes it bigger, not smaller. You can pause it and back out right now." },
-              { text: "Close it and tell nobody.", isSafe: false, explanation: "Closing it is a good start. Then tell a grown-up. You are not in trouble, it was never your fault." },
+              { text: "Close it and tell nobody.", isSafe: false, explanation: "Closing it is a good start. Then tell a grown-up, because it was never your fault." },
             ],
           },
           {
@@ -399,7 +399,7 @@ export const WEEK_10_EXTENSION: HeroesExtension = {
       power: "Pond Watcher",
       prompt: "A comment asks which school you go to. Why give it nothing?",
       choices: [
-        { text: "Your school's name is far too long to type", isCorrect: false, why: "Short or long, think about what that stranger really wants." },
+        { text: "Your school's name is far too long to type", isCorrect: false, why: "Short or long, that is not the point. Think about what that stranger is fishing for." },
         { text: "Schools do not allow comments", isCorrect: false, why: "Comments are allowed. Think about what that stranger is fishing for." },
         { text: "It is fishing for where you are", isCorrect: true, why: "Your school shows where you are every weekday. A fishing comment gets nothing at all." },
         { text: "Replies use up all of your game coins", isCorrect: false, why: "Replies use no coins. Think about what that stranger is fishing for." },
