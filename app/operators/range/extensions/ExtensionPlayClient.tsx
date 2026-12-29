@@ -10,9 +10,16 @@
  * Finishing: recorded through finishOpsExtension, tried up to three times; the
  * saved place is cleared only once that has worked, so a dropped request never
  * loses a finished extension. Nothing here touches reputation, rank, findings
- * or the certificate. */
+ * or the certificate.
+ *
+ * Opening it again once finished: everything done is saved once more at the
+ * finish under unit "ext-<module>-done" (finished.ts), so a finished extension
+ * reopens on its debrief, with the flag and the learner's own note, and a
+ * "Play it again" button. An account that finished before that save existed
+ * (`done`, from the server) gets the same debrief with the model note,
+ * labelled as the model. */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { KeepProvider, KeepStore } from "../keep";
 import ResumeScreen from "../ResumeScreen";
 import { worldOf } from "../Engagement";
@@ -20,6 +27,7 @@ import { useResumePoint } from "@/app/lib/useResumePoint";
 import { finishOpsExtension, type FinishExtensionResult } from "@/app/lib/opsExtension.actions";
 import ExtensionShell, { type ExtensionFiling } from "./ExtensionShell";
 import { extensionFor } from "./index";
+import { finishedUnit, readFinished } from "./finished";
 
 /* The stored form: the kept values as JSON text, tagged so the module reader
  * (opsResume.ts, which wants { v, k }) never takes it for a module's save. */
@@ -53,10 +61,15 @@ async function finishWithRetry(moduleNo: number): Promise<FinishExtensionResult 
   return last;
 }
 
-export default function ExtensionPlayClient({ moduleNo, callsign }: { moduleNo: number; callsign: string }) {
+export default function ExtensionPlayClient({ moduleNo, callsign, done = false }: { moduleNo: number; callsign: string; done?: boolean }) {
   const ext = extensionFor(moduleNo);
   const stages = ext?.stages.length ?? 0;
   const rp = useResumePoint<unknown>("ops", `ext-${moduleNo}`, { enabled: !!ext });
+  const fin = useResumePoint<unknown>("ops", finishedUnit(moduleNo), { enabled: !!ext });
+  const finKeep = fin.point ? readFinished(fin.point.state, stages) : null;
+  // The finished run to show again: what was saved at the finish, or (finished
+  // before that save existed) just the debrief, which then shows the model note.
+  const doneStore = useMemo(() => new KeepStore(readFinished(fin.point?.state, stages) ?? { step: stages + 1 }), [fin.point, stages]);
   const [choice, setChoice] = useState<"carry" | "fresh" | null>(null);
   const [blank] = useState(() => new KeepStore());
   const [chosen, setChosen] = useState<KeepStore | null>(null);
@@ -92,7 +105,7 @@ export default function ExtensionPlayClient({ moduleNo, callsign }: { moduleNo: 
   }, [store, stages]);
 
   if (!ext) return null;
-  if (rp.status === "loading") return <div aria-busy="true" style={{ minHeight: "100vh", background: "#0f1016" }} />;
+  if (rp.status === "loading" || fin.status === "loading") return <div aria-busy="true" style={{ minHeight: "100vh", background: "#0f1016" }} />;
 
   const saved = choice === null && rp.point ? readExt(rp.point.state, stages) : null;
   if (saved) {
@@ -116,7 +129,27 @@ export default function ExtensionPlayClient({ moduleNo, callsign }: { moduleNo: 
     );
   }
 
+  // Finished before, and not started again on this visit: the debrief.
+  if (choice === null && filing === undefined && (done || finKeep)) {
+    return (
+      <KeepProvider key="finished" store={doneStore}>
+        <ExtensionShell
+          ext={ext}
+          callsign={callsign}
+          onPlayAgain={() => {
+            setChosen(new KeepStore());
+            setChoice("fresh");
+          }}
+        />
+      </KeepProvider>
+    );
+  }
+
   async function finish() {
+    if (!finished.current) {
+      // Keep the whole finished run (the note included) for opening it again.
+      fin.save({ x: 1, k: JSON.stringify(store.snapshot()) } satisfies StoredExt, "finished");
+    }
     finished.current = true;
     setFiling("saving");
     const res = await finishWithRetry(moduleNo);
@@ -129,7 +162,7 @@ export default function ExtensionPlayClient({ moduleNo, callsign }: { moduleNo: 
   }
 
   return (
-    <KeepProvider store={store}>
+    <KeepProvider key="run" store={store}>
       <ExtensionShell ext={ext} callsign={callsign} filing={filing} onFinish={() => void finish()} onRetry={() => void finish()} />
     </KeepProvider>
   );

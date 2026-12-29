@@ -257,7 +257,60 @@ function Reflection({ ext, onDone }: { ext: ExtensionDef; onDone: () => void }) 
   );
 }
 
-function Debrief({ ext, filing, onRetry, next }: { ext: ExtensionDef; filing?: ExtensionFiling; onRetry?: () => void; next: ReactNode }) {
+import { finishedNote, notePart } from "./finished";
+import type { IndexPicks } from "./marking";
+
+/** The note the learner wrote, on the debrief: their own picks when they were
+ *  kept, otherwise the model note, and the label says which it is. */
+function FinishedNote({ ext, callsign }: { ext: ExtensionDef; callsign: string }) {
+  const part = notePart(ext);
+  const [picks] = useKeep<IndexPicks<number> | null>(part?.key ?? "note/none", null);
+  if (!part) return null;
+  const note = finishedNote(part.slots, picks);
+  const who = part.to.split(",")[0].trim();
+  const label =
+    note.source === "yours"
+      ? `Your note to ${who}, as you sent it`
+      : note.source === "partly"
+        ? `Your note to ${who}. A line added to the job after you finished shows the model answer.`
+        : "The model note. Your own copy was not kept, because you finished before notes were saved.";
+  return (
+    <div className="oxt-sent" data-source={note.source}>
+      <div className="k">{label}</div>
+      <div className="oxt-letter">
+        <div className="hd">
+          <span>
+            To: <b>{part.to}</b>
+          </span>
+          <span>
+            Subject: <b>{part.subject}</b>
+          </span>
+        </div>
+        <p>{part.greeting}</p>
+        {note.lines.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+        <div className="so">{part.signoff.replace("{callsign}", callsign)}</div>
+      </div>
+    </div>
+  );
+}
+
+function Debrief({
+  ext,
+  callsign,
+  filing,
+  onRetry,
+  onPlayAgain,
+  next,
+}: {
+  ext: ExtensionDef;
+  callsign: string;
+  filing?: ExtensionFiling;
+  onRetry?: () => void;
+  onPlayAgain?: () => void;
+  next: ReactNode;
+}) {
   const code = `M${pad(ext.moduleNo)}`;
   return (
     <div className="oxt-done" role="status">
@@ -283,7 +336,13 @@ function Debrief({ ext, filing, onRetry, next }: { ext: ExtensionDef; filing?: E
         <Link className="oxt-btn" data-tone="ghost" href="/operators/portfolio">
           Back to the portfolio
         </Link>
+        {onPlayAgain && (
+          <button type="button" className="oxt-btn" data-tone="ghost" onClick={onPlayAgain}>
+            Play it again
+          </button>
+        )}
       </div>
+      <FinishedNote ext={ext} callsign={callsign} />
       <div className="oxt-talk">
         <div className="k">Talk it through · in a group or with whoever is next to you</div>
         <ul>
@@ -302,6 +361,7 @@ export default function ExtensionShell({
   filing,
   onFinish,
   onRetry,
+  onPlayAgain,
   live = true,
 }: {
   ext: ExtensionDef;
@@ -311,6 +371,8 @@ export default function ExtensionShell({
   /** The learner finished the last stage: record it. */
   onFinish?: () => void;
   onRetry?: () => void;
+  /** Shown on a finished extension opened again: start the job afresh. */
+  onPlayAgain?: () => void;
   /** False on a preview with no account: no Portfolio link. */
   live?: boolean;
 }) {
@@ -427,7 +489,7 @@ export default function ExtensionShell({
             </KeepScope>
           )}
 
-          {step > n && <Debrief ext={ext} filing={filing} onRetry={onRetry} next={nextLink} />}
+          {step > n && <Debrief ext={ext} callsign={callsign} filing={filing} onRetry={onRetry} onPlayAgain={onPlayAgain} next={nextLink} />}
         </main>
         <Side ext={ext} step={step} />
       </div>

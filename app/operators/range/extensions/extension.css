@@ -248,6 +248,11 @@
 .oxt-badge { font-family: var(--mono); font-size: 11px; color: var(--amber2); border: 1px dashed rgba(232, 163, 61, 0.6); border-radius: 8px; padding: 8px 11px; }
 .oxt-badge[data-state="saving"] { color: var(--soft); border-color: var(--lineSoft); }
 .oxt-badge[data-state="failed"] { color: var(--amber); border-style: solid; }
+/* the note to the client, kept on the debrief (finished.ts) */
+.oxt-sent { margin: 18px auto 0; max-width: 640px; text-align: left; }
+.oxt-sent .k { font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; text-transform: none; color: var(--soft); font-weight: 700; margin-bottom: 8px; line-height: 1.5; }
+.oxt-sent[data-source="model"] .k, .oxt-sent[data-source="partly"] .k { color: var(--amber2); }
+.oxt-sent .oxt-letter p { color: inherit; font-size: 13.5px; line-height: 1.6; max-width: none; margin: 0 0 8px; }
 /* The reflection: the module idea each question ties back to, and the score on the debrief. */
 .oxt-idea { margin: -2px 0 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--mute); }
 .oxt-idea b { color: var(--cyan); font-weight: 600; }
