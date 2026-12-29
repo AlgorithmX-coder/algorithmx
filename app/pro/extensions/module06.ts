@@ -265,7 +265,7 @@ const module06Extension: ExtensionManifest = {
         },
         {
           id: "defence",
-          label: "The defence that belongs here",
+          label: "Defence at this stage",
           name: "the defence",
           miss: "That defence belongs at a different stage. Ask what is happening at this one.",
           options: [
