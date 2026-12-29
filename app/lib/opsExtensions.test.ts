@@ -64,7 +64,7 @@ describe("the extension's own key", () => {
   });
 
   it("refuses a module with no extension", async () => {
-    await expect(recordExtensionDone("u1", 7, "")).rejects.toThrow();
+    await expect(recordExtensionDone("u1", 99, "")).rejects.toThrow();
     expect(m.upserts).toHaveLength(0);
   });
 
