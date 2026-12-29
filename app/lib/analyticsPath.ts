@@ -20,6 +20,7 @@
 /** Every dynamic route in the app folder (pages and route handlers).
  *  null keeps the values (catalogue names); a string is the label sent. */
 export const DYNAMIC_ROUTES: Record<string, string | null> = {
+  "/admin/enquiries/[id]": "/admin/enquiries/enquiry",
   "/admin/individuals/[id]": "/admin/individuals/person",
   "/admin/organisations/[slug]": "/admin/organisations/organisation",
   "/admin/schools/[slug]": "/admin/schools/school",
