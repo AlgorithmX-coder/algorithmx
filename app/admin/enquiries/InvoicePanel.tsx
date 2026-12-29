@@ -1,0 +1,295 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  PAY_WITHIN_DAYS,
+  checkLines,
+  defaultMemo,
+  gbp,
+  invoiceTotalPence,
+  lineTotalPence,
+  penceToPounds,
+  poundsToPence,
+  presetsFor,
+  type LinePreset,
+} from "@/app/lib/invoiceLines";
+
+export interface InvoiceListItem {
+  id: string;
+  number: string;
+  status: "open" | "paid" | "void";
+  totalPence: number;
+  units: number;
+  sentTo: string;
+  hostedUrl: string;
+  pdfUrl: string;
+  /** Pre-formatted on the server. */
+  sent: string;
+  due: string;
+}
+
+/* One line as staff edit it: the figures as typed, plus how many seats or
+   places one of it pays for (0 for a line that is not seats or places). */
+interface DraftLine {
+  key: number;
+  description: string;
+  quantity: string;
+  price: string;
+  unitsEach: number;
+}
+
+const STATUS_WORD = { open: "Awaiting payment", paid: "Paid", void: "Cancelled" } as const;
+const STATUS_CHIP = { open: "trial", paid: "paid", void: "neutral" } as const;
+
+let nextKey = 1;
+function fromPreset(p: LinePreset): DraftLine {
+  return { key: nextKey++, description: p.line.description, quantity: String(p.line.quantity), price: penceToPounds(p.line.unitPence), unitsEach: p.unitsEach };
+}
+
+/**
+ * Invoices on one enquiry, and the form to send one (owner, 2026-12-28).
+ *
+ * Staff build the lines from ready-made prices (Cyber Secured seats, or
+ * the school licence blocks), change anything, then check the invoice and
+ * send it. Stripe emails it to the enquirer with a page to pay on. Sending
+ * is a two-step press, because it is real money going out to a customer.
+ * No VAT is added: AlgorithmX is not VAT registered (owner, 2026-12-29).
+ */
+export default function InvoicePanel({
+  enquiryId,
+  kind,
+  org,
+  email,
+  ready,
+  invoices,
+}: {
+  enquiryId: string;
+  kind: "school" | "company";
+  org: string;
+  email: string;
+  /** False where Stripe is not connected (local dev, previews). */
+  ready: boolean;
+  invoices: InvoiceListItem[];
+}) {
+  const router = useRouter();
+  const presets = presetsFor(kind);
+  const unitWord = kind === "company" ? "Seats" : "Pupil places";
+
+  const [billTo, setBillTo] = useState(org);
+  const [sendTo, setSendTo] = useState(email);
+  const [line1, setLine1] = useState("");
+  const [city, setCity] = useState("");
+  const [postcode, setPostcode] = useState("");
+  const [lines, setLines] = useState<DraftLine[]>(() => [fromPreset(presets[0])]);
+  const [unitsTyped, setUnitsTyped] = useState<string | null>(null);
+  const [days, setDays] = useState<number>(30);
+  const [po, setPo] = useState("");
+  const [memo, setMemo] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+
+  const parsed = useMemo(
+    () => lines.map((l) => ({ description: l.description, quantity: Number(l.quantity), unitPence: poundsToPence(l.price) ?? NaN })),
+    [lines],
+  );
+  const suggestedUnits = lines.reduce((s, l) => s + (Number(l.quantity) || 0) * l.unitsEach, 0);
+  const units = unitsTyped === null ? suggestedUnits : Number(unitsTyped);
+  const linesOk = checkLines(parsed) === null;
+  const total = linesOk ? invoiceTotalPence(parsed) : null;
+  const memoShown = memo.trim() || defaultMemo(kind, billTo.trim() || org, units || 0);
+
+  function edit(key: number, patch: Partial<DraftLine>) {
+    setChecking(false);
+    setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  }
+
+  function problem(): string | null {
+    if (!billTo.trim()) return "Fill in who the invoice is to.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sendTo.trim())) return "Check the email address the invoice goes to.";
+    const bad = checkLines(parsed);
+    if (bad) return bad;
+    if (!Number.isInteger(units) || units < 1) return `Say how many ${unitWord.toLowerCase()} this invoice pays for.`;
+    return null;
+  }
+
+  function check() {
+    setDone(null);
+    const p = problem();
+    setErr(p);
+    if (!p) setChecking(true);
+  }
+
+  async function post(body: object): Promise<boolean> {
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch("/api/admin/enquiries/invoices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(j.error ?? "Something went wrong.");
+      router.refresh();
+      return true;
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Something went wrong.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function send() {
+    const ok = await post({
+      action: "send",
+      id: enquiryId,
+      billTo: billTo.trim(),
+      email: sendTo.trim(),
+      address: { line1, city, postcode },
+      lines: parsed,
+      units,
+      payWithinDays: days,
+      poNumber: po.trim() || undefined,
+      memo: memo.trim() || undefined,
+    });
+    if (ok) {
+      setChecking(false);
+      setDone(`Sent. Stripe has emailed the invoice to ${sendTo.trim()}.`);
+    }
+  }
+
+  async function cancel(id: string) {
+    if (await post({ action: "cancel", invoiceId: id })) setCancelling(null);
+  }
+
+  return (
+    <section className="ad-card ad-invoices">
+      <div className="ad-panel-head">
+        <div>
+          <h2 className="ad-h2">Invoices</h2>
+          <p className="ad-note">Stripe emails the invoice with a page to pay it on. No VAT is added, because AlgorithmX is not VAT registered.</p>
+        </div>
+      </div>
+
+      {invoices.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr><th>Invoice</th><th>Sent</th><th>For</th><th className="num">Total</th><th>Status</th><th aria-label="Actions" /></tr>
+            </thead>
+            <tbody>
+              {invoices.map((i) => (
+                <tr key={i.id}>
+                  <td><b>{i.number || "No number"}</b><small>{i.sentTo}</small></td>
+                  <td>{i.sent}{i.status === "open" && i.due && <small>Due {i.due}</small>}</td>
+                  <td>{i.units} {kind === "company" ? (i.units === 1 ? "seat" : "seats") : "places"}</td>
+                  <td className="num"><b>{gbp(i.totalPence)}</b></td>
+                  <td><span className={`ad-chip ${STATUS_CHIP[i.status]}`}>{STATUS_WORD[i.status]}</span></td>
+                  <td>
+                    {cancelling === i.id ? (
+                      <div className="ad-inv-confirm">
+                        <span>Cancel {i.number || "this invoice"}? They will not be able to pay it.</span>
+                        <div className="ad-enq-actions">
+                          <button type="button" className="ad-btn ad-btn-danger" disabled={busy} onClick={() => cancel(i.id)}>{busy ? "Cancelling…" : "Yes, cancel it"}</button>
+                          <button type="button" className="ad-btn" disabled={busy} onClick={() => setCancelling(null)}>Keep it</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="ad-enq-actions">
+                        {i.hostedUrl && <a className="ad-btn" href={i.hostedUrl} target="_blank" rel="noreferrer">View</a>}
+                        {i.pdfUrl && <a className="ad-btn" href={i.pdfUrl} target="_blank" rel="noreferrer">PDF</a>}
+                        {i.status === "open" && ready && <button type="button" className="ad-btn ad-btn-danger" onClick={() => { setErr(null); setCancelling(i.id); }}>Cancel</button>}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="ad-form ad-inv-form">
+        <h3 className="ad-h2">{invoices.length ? "Send another invoice" : "Send an invoice"}</h3>
+        {!ready && <div className="ad-made warn">Stripe is not connected on this copy of the site, so the invoice cannot be sent from here. On the live site it can.</div>}
+
+        <div className="ad-row">
+          <label>Bill to <input value={billTo} maxLength={120} onChange={(e) => { setBillTo(e.target.value); setChecking(false); }} /></label>
+          <label>Send to <input type="email" value={sendTo} onChange={(e) => { setSendTo(e.target.value); setChecking(false); }} /></label>
+        </div>
+        <div className="ad-row three">
+          <label>Address <input value={line1} placeholder="Optional" onChange={(e) => { setLine1(e.target.value); setChecking(false); }} /></label>
+          <label>Town <input value={city} placeholder="Optional" onChange={(e) => { setCity(e.target.value); setChecking(false); }} /></label>
+          <label>Postcode <input value={postcode} placeholder="Optional" onChange={(e) => { setPostcode(e.target.value); setChecking(false); }} /></label>
+        </div>
+
+        <div className="ad-inv-lines" role="group" aria-label="Invoice lines">
+          <div className="ad-inv-line ad-inv-line-head" aria-hidden>
+            <span>Description</span><span>Qty</span><span>Price each (£)</span><span className="num">Amount</span><span />
+          </div>
+          {lines.map((l, idx) => {
+            const p = parsed[idx];
+            const amount = Number.isInteger(p.quantity) && p.quantity > 0 && Number.isFinite(p.unitPence) ? gbp(lineTotalPence(p)) : "";
+            return (
+              <div className="ad-inv-line" key={l.key}>
+                <input aria-label={`Line ${idx + 1} description`} value={l.description} placeholder="Description" maxLength={200} onChange={(e) => edit(l.key, { description: e.target.value })} />
+                <input aria-label={`Line ${idx + 1} quantity`} inputMode="numeric" placeholder="Qty" value={l.quantity} onChange={(e) => edit(l.key, { quantity: e.target.value.replace(/[^\d]/g, "") })} />
+                <input aria-label={`Line ${idx + 1} price each in pounds`} inputMode="decimal" placeholder="£ each" value={l.price} onChange={(e) => edit(l.key, { price: e.target.value })} />
+                <span className="num ad-inv-amount">{amount}</span>
+                <button type="button" className="ad-inv-remove" aria-label={`Remove line ${idx + 1}`} disabled={lines.length === 1} onClick={() => { setChecking(false); setLines((ls) => ls.filter((x) => x.key !== l.key)); }}>×</button>
+              </div>
+            );
+          })}
+          <div className="ad-enq-actions ad-inv-add">
+            {presets.map((p) => (
+              <button key={p.key} type="button" className="ad-btn" onClick={() => { setChecking(false); setLines((ls) => [...ls, fromPreset(p)]); }}>Add: {p.label}</button>
+            ))}
+            <button type="button" className="ad-btn" onClick={() => { setChecking(false); setLines((ls) => [...ls, { key: nextKey++, description: "", quantity: "1", price: "", unitsEach: 0 }]); }}>Add a blank line</button>
+          </div>
+        </div>
+
+        <div className="ad-row three">
+          <label>
+            {unitWord} it pays for
+            <input inputMode="numeric" value={unitsTyped ?? String(suggestedUnits)} onChange={(e) => { setUnitsTyped(e.target.value.replace(/[^\d]/g, "")); setChecking(false); }} />
+          </label>
+          <label>
+            Pay within
+            <select value={days} onChange={(e) => { setDays(Number(e.target.value)); setChecking(false); }}>
+              {PAY_WITHIN_DAYS.map((d) => <option key={d} value={d}>{d} days</option>)}
+            </select>
+          </label>
+          <label>PO number <input value={po} maxLength={60} placeholder="If they gave one" onChange={(e) => { setPo(e.target.value); setChecking(false); }} /></label>
+        </div>
+        <label>
+          Note on the invoice
+          <textarea className="ad-inv-memo" rows={2} maxLength={500} value={memo} placeholder={memoShown} onChange={(e) => { setMemo(e.target.value); setChecking(false); }} />
+        </label>
+
+        <div className="ad-inv-total">
+          <span>Total to pay</span>
+          <b>{total === null ? "Check the lines" : gbp(total)}</b>
+          <small>No VAT</small>
+        </div>
+
+        {checking && total !== null ? (
+          <div className="ad-made">
+            <b>Send this invoice for {gbp(total)} to {sendTo.trim()}?</b>
+            <span>Stripe emails it to them straight away. It pays for {units} {unitWord.toLowerCase()}, due within {days} days.</span>
+            <span>
+              <button type="button" className="ad-btn ad-btn-pri" disabled={busy || !ready} onClick={send}>{busy ? "Sending…" : "Send invoice"}</button>
+              <button type="button" className="ad-btn" disabled={busy} onClick={() => setChecking(false)}>Go back</button>
+            </span>
+          </div>
+        ) : (
+          <div className="ad-reply-actions">
+            <button type="button" className="ad-btn ad-btn-pri" onClick={check}>Check invoice</button>
+            {done && <span className="ad-ok" role="status">{done}</span>}
+          </div>
+        )}
+        {err && <div className="ad-err">{err}</div>}
+      </div>
+    </section>
+  );
+}

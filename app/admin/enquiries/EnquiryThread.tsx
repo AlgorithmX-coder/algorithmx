@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 export interface ThreadItem {
   id: string;
-  direction: "out" | "in";
+  direction: "out" | "in" | "note";
   subject: string;
   body: string;
   /** Pre-formatted on the server so both ends agree about the time. */
@@ -85,8 +85,8 @@ export default function EnquiryThread({
         {items.map((m) => (
           <li key={m.id} className="ad-msg" data-dir={m.direction}>
             <div className="ad-msg-meta">
-              <b>{m.direction === "out" ? "AlgorithmX" : name}</b>
-              <span>{m.direction === "out" ? "emailed" : "replied"}</span>
+              <b>{m.direction === "in" ? name : "AlgorithmX"}</b>
+              <span>{m.direction === "out" ? "emailed" : m.direction === "note" ? "note" : "replied"}</span>
               <time>{m.when}</time>
             </div>
             {m.subject && <div className="ad-msg-subject">{m.subject}</div>}

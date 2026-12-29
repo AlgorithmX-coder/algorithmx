@@ -6,6 +6,9 @@ import Link from "next/link";
 
 export type EnquiryKind = "school" | "company";
 
+/* The same words as STAGE_LABEL in enquiryThread.ts, which is server only. */
+const STAGE_WORD: Record<string, string> = { new: "New", talking: "In conversation", invoiced: "Invoiced" };
+
 export interface EnquiryItem {
   id: string;
   kind: EnquiryKind;
@@ -169,10 +172,10 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
                 </td>
                 <td className="ad-top" data-label="Came">
                   <span className="ad-date">{e.came}</span>
-                  <small><span className={`ad-chip ${e.stage === "talking" ? "paid" : "trial"}`}>{e.stage === "talking" ? "In conversation" : "New"}</span></small>
+                  <small><span className={`ad-chip ${e.stage === "new" ? "trial" : "paid"}`}>{STAGE_WORD[e.stage] ?? STAGE_WORD.new}</span></small>
                 </td>
                 <td className="ad-top ad-num ad-enq-actions">
-                  <Link className="ad-btn ad-btn-pri" href={`/admin/enquiries/${e.id}`}>{e.stage === "talking" ? "Open" : "Reply"}</Link>
+                  <Link className="ad-btn ad-btn-pri" href={`/admin/enquiries/${e.id}`}>{e.stage === "new" ? "Reply" : "Open"}</Link>
                   <button
                     type="button"
                     className="ad-btn"

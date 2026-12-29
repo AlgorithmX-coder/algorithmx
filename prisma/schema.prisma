@@ -1240,6 +1240,7 @@ model SchoolEnquiry {
   /// closes it whatever the stage.
   stage     String    @default("new")
   messages  EnquiryMessage[]
+  invoices  EnquiryInvoice[]
 
   @@index([createdAt])
   @@index([handledAt])
@@ -1257,7 +1258,8 @@ model EnquiryMessage {
   id        String        @id @default(cuid())
   enquiryId String
   enquiry   SchoolEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  /// "out" (we sent it) or "in" (their reply, added by staff).
+  /// "out" (we sent it), "in" (their reply, added by staff) or "note"
+  /// (something that happened, such as an invoice cancelled; not an email).
   direction String
   subject   String?
   body      String
@@ -1266,6 +1268,42 @@ model EnquiryMessage {
   /// Resend's id for an "out" message; empty in local dev.
   emailId   String?
   createdAt DateTime      @default(now())
+
+  @@index([enquiryId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// An invoice sent to an enquirer from /admin (owner, 2026-12-28: "generate
+// an invoice ... once they have paid it, we can confirm it, and then we'll
+// onboard them"). Stripe makes the invoice, numbers it, emails it and hosts
+// the page they pay on; this row is our copy, so the enquiry page can list
+// it without a Stripe call. No VAT: AlgorithmX is not VAT registered yet
+// (owner, 2026-12-29).
+// ---------------------------------------------------------------------------
+
+model EnquiryInvoice {
+  id              String        @id @default(cuid())
+  enquiryId       String
+  enquiry         SchoolEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  stripeInvoiceId String        @unique
+  /// Stripe's invoice number, e.g. "A1B2C3D4-0001".
+  number          String?
+  /// "open" (sent, not paid), "paid" or "void" (cancelled).
+  status          String        @default("open")
+  totalPence      Int
+  /// Seats (a company) or pupil places (a school) this invoice pays for,
+  /// so onboarding knows what to set up once it is paid.
+  units           Int
+  /// The lines as sent: [{ description, quantity, unitPence }].
+  lines           Json
+  billTo          String
+  sentTo          String
+  hostedUrl       String?
+  pdfUrl          String?
+  dueAt           DateTime?
+  paidAt          DateTime?
+  staffId         String?
+  createdAt       DateTime      @default(now())
 
   @@index([enquiryId, createdAt])
 }
