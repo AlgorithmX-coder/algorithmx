@@ -21,7 +21,7 @@ import type { ExtensionManifest } from "./types";
  *   the Ridings Beer Festival, with a "speaker pack" attachment. Everyone had
  *   "Dear user, your mailbox is full, sign in to keep your email".
  * - The Brackwell email to Ben (finance assistant): display name "Brackwell
- *   Canning Accounts"; address accounts@brackweIIcanning.co.uk (capital I's
+ *   Canning Accounts"; address accounts@brackwe11canning.co.uk (the digit 1
  *   for the l's; Brackwell's real address ends brackwellcanning.co.uk); the
  *   invoice number and order match last month's real order; "View statement"
  *   leads, on hover, to a file-sharing site; "We have changed banks: please
@@ -241,16 +241,16 @@ const module07Extension: ExtensionManifest = {
         },
         {
           id: "address",
-          label: "The real address is accounts@brackweIIcanning.co.uk",
+          label: "The real address is accounts@brackwe11canning.co.uk",
           short: "the real address",
-          sheet: "The real address, brackweIIcanning.co.uk",
-          detail: "Read it slowly: the two l's are capital I's. Brackwell's real addresses end brackwellcanning.co.uk.",
+          sheet: "The real address, brackwe11canning.co.uk",
+          detail: "Read it slowly: each l is the number 1. Brackwell's real addresses end brackwellcanning.co.uk.",
           accept: { sign: ["warn"] },
           why: "A lookalike domain, made to pass a skim-read. Read the part after the @ character by character: it is not Brackwell's.",
           notes: {
             sign: {
-              notalone: "Read it character by character: the l's are capital I's. That is a lookalike domain, a clear warning sign.",
-              proof: "It only looks like Brackwell's. The two l's are capital I's.",
+              notalone: "Read it character by character: each l is the number 1. That is a lookalike domain, a clear warning sign.",
+              proof: "It only looks like Brackwell's. Each l is the number 1.",
             },
           },
         },
