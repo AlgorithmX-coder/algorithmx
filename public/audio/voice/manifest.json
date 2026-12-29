@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T09:48:23.176Z",
+  "generatedAt": "2026-12-29T10:23:55.530Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -45026,6 +45026,840 @@
       "file": "/audio/voice/dd2f3e40d7e3afc3.mp3"
     },
     {
+      "key": "602b98f06bf2839e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 5 is done! [warmly] Now you get to choose. You can go straight on to Week 6. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 5 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 6.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/602b98f06bf2839e.mp3"
+    },
+    {
+      "key": "d24f3fdd1526af96",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon is back with a brand new trick! He puts a joke mask on mean messages, so nobody notices someone is hurting. So we are going to power up all five of your kind powers. First, you will spot which chat moments are jokes, and which ones hurt. Then you will build a hero path, to help a friend. And then you will pick the hero move for some tricky chat moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's pull off his joke mask.",
+      "lines": [
+        "Cyber Hero, the Raccoon is back with a brand new trick!",
+        "He puts a joke mask on mean messages, so nobody notices someone is hurting.",
+        "So we are going to power up all five of your kind powers.",
+        "First, you will spot which chat moments are jokes, and which ones hurt.",
+        "Then you will build a hero path, to help a friend.",
+        "And then you will pick the hero move for some tricky chat moments.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's pull off his joke mask."
+      ],
+      "file": "/audio/voice/d24f3fdd1526af96.mp3"
+    },
+    {
+      "key": "44c16bd1ed7ab753",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Some of these chat moments are real jokes. Some wear the Raccoon's joke mask, and someone is hurting. Read each one, and ask the test question. Is everyone laughing, or is someone hurting? [warmly] Then tap the button that says what it really is. The buttons swap sides, so read them first.",
+      "lines": [
+        "Some of these chat moments are real jokes.",
+        "Some wear the Raccoon's joke mask, and someone is hurting.",
+        "Read each one, and ask the test question.",
+        "Is everyone laughing, or is someone hurting?",
+        "[warmly] Then tap the button that says what it really is. The buttons swap sides, so read them first."
+      ],
+      "file": "/audio/voice/44c16bd1ed7ab753.mp3"
+    },
+    {
+      "key": "070563e743d5ba77",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the chat moment, then tap what it really is.",
+      "lines": [
+        "Read the chat moment, then tap what it really is."
+      ],
+      "file": "/audio/voice/070563e743d5ba77.mp3"
+    },
+    {
+      "key": "f613033992742553",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] You pulled off every joke mask! Only joking is not a joke, when someone is hurting. [warmly] And the real jokes, where everyone was laughing, stayed fun.",
+      "lines": [
+        "[proud] You pulled off every joke mask!",
+        "Only joking is not a joke, when someone is hurting.",
+        "[warmly] And the real jokes, where everyone was laughing, stayed fun."
+      ],
+      "file": "/audio/voice/f613033992742553.mp3"
+    },
+    {
+      "key": "b5c7b12a22e3b0db",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ruby's drawing is being piled on in the class chat. You are not the one being picked on, but you can help. Three stones cross the stream to Ruby's side. At each stone, read all three, then tap the hero step. [warmly] A wobbly stone tells you why, and you try again.",
+      "lines": [
+        "Ruby's drawing is being piled on in the class chat.",
+        "You are not the one being picked on, but you can help.",
+        "Three stones cross the stream to Ruby's side.",
+        "At each stone, read all three, then tap the hero step.",
+        "[warmly] A wobbly stone tells you why, and you try again."
+      ],
+      "file": "/audio/voice/b5c7b12a22e3b0db.mp3"
+    },
+    {
+      "key": "01b85b7e89678788",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] You made it to Ruby's side! You did not join in, you sent one kind message, and you told a grown-up you trust. [warmly] That is how a hero helps a friend.",
+      "lines": [
+        "[proud] You made it to Ruby's side!",
+        "You did not join in, you sent one kind message, and you told a grown-up you trust.",
+        "[warmly] That is how a hero helps a friend."
+      ],
+      "file": "/audio/voice/01b85b7e89678788.mp3"
+    },
+    {
+      "key": "7cb7408b61c92db6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now some tricky chat moments land, one at a time. Each one needs its own hero move. Listen to the moment, then tap what a hero would do. [warmly] Think about who is hurting, and what they need.",
+      "lines": [
+        "Now some tricky chat moments land, one at a time.",
+        "Each one needs its own hero move.",
+        "Listen to the moment, then tap what a hero would do.",
+        "[warmly] Think about who is hurting, and what they need."
+      ],
+      "file": "/audio/voice/7cb7408b61c92db6.mp3"
+    },
+    {
+      "key": "97267ad5dc7a574a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the moment, then tap the hero move.",
+      "lines": [
+        "Read the moment, then tap the hero move."
+      ],
+      "file": "/audio/voice/97267ad5dc7a574a.mp3"
+    },
+    {
+      "key": "a1fddca6fe50cc34",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every moment got its own hero move! You told Ruby it was not her fault, and you starved the fire. [warmly] You stopped the chain, and you helped Ava tell a grown-up.",
+      "lines": [
+        "[proud] Every moment got its own hero move!",
+        "You told Ruby it was not her fault, and you starved the fire.",
+        "[warmly] You stopped the chain, and you helped Ava tell a grown-up."
+      ],
+      "file": "/audio/voice/a1fddca6fe50cc34.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "eb450a551aa066c2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, the joke mask is off! You spotted who was hurting, helped Ruby, and picked the hero moves. [warmly] All five of your powers are stronger now. Go on to Week 6, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, the joke mask is off!",
+        "You spotted who was hurting, helped Ruby, and picked the hero moves.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 6, or head back to your map."
+      ],
+      "file": "/audio/voice/eb450a551aa066c2.mp3"
+    },
+    {
+      "key": "44a370df7901fcfc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message says only joking, but only one person is laughing. Why is it not a joke?",
+      "lines": [
+        "A message says only joking, but only one person is laughing. Why is it not a joke?"
+      ],
+      "file": "/audio/voice/44a370df7901fcfc.mp3"
+    },
+    {
+      "key": "ca4b909a34d879e0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is it never your fault when someone is mean to you?",
+      "lines": [
+        "Why is it never your fault when someone is mean to you?"
+      ],
+      "file": "/audio/voice/ca4b909a34d879e0.mp3"
+    },
+    {
+      "key": "cf81be881a8652e8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is an angry reply to a mean message a bad idea?",
+      "lines": [
+        "Why is an angry reply to a mean message a bad idea?"
+      ],
+      "file": "/audio/voice/cf81be881a8652e8.mp3"
+    },
+    {
+      "key": "f02cef3d6df6ccc2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You did not write a mean message. Why does forwarding it still join in?",
+      "lines": [
+        "You did not write a mean message. Why does forwarding it still join in?"
+      ],
+      "file": "/audio/voice/f02cef3d6df6ccc2.mp3"
+    },
+    {
+      "key": "5dc66aff319614a8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why do you keep a mean message, instead of deleting it?",
+      "lines": [
+        "Why do you keep a mean message, instead of deleting it?"
+      ],
+      "file": "/audio/voice/5dc66aff319614a8.mp3"
+    },
+    {
+      "key": "fc68f429f100b59e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not joining in means the pile-on gets nothing from you. That is the first step.",
+      "lines": [
+        "Not joining in means the pile-on gets nothing from you. That is the first step."
+      ],
+      "file": "/audio/voice/fc68f429f100b59e.mp3"
+    },
+    {
+      "key": "07f6c7b6b8e32d3b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One kind message tells Ruby she is not alone. That can flip the whole moment.",
+      "lines": [
+        "One kind message tells Ruby she is not alone. That can flip the whole moment."
+      ],
+      "file": "/audio/voice/07f6c7b6b8e32d3b.mp3"
+    },
+    {
+      "key": "a2a0e3d1d613e38c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A grown-up you trust should know, because they can help it stop. Telling isn't snitching.",
+      "lines": [
+        "A grown-up you trust should know, because they can help it stop. Telling isn't snitching."
+      ],
+      "file": "/audio/voice/a2a0e3d1d613e38c.mp3"
+    },
+    {
+      "key": "eee3e23d096f4940",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mean words are the typer's choice, never Ruby's. Sharing her drawing was a kind thing to do.",
+      "lines": [
+        "Mean words are the typer's choice, never Ruby's. Sharing her drawing was a kind thing to do."
+      ],
+      "file": "/audio/voice/eee3e23d096f4940.mp3"
+    },
+    {
+      "key": "82165ed220fa731c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "No reply means no wood for the fire. Keeping it means Dad can see it and help.",
+      "lines": [
+        "No reply means no wood for the fire. Keeping it means Dad can see it and help."
+      ],
+      "file": "/audio/voice/82165ed220fa731c.mp3"
+    },
+    {
+      "key": "6dfb2f3f3d5c2074",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The chain stops with you, and Jay gets checked on. That is the kind move.",
+      "lines": [
+        "The chain stops with you, and Jay gets checked on. That is the kind move."
+      ],
+      "file": "/audio/voice/6dfb2f3f3d5c2074.mp3"
+    },
+    {
+      "key": "8bb4881bdf5b5751",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mean words are too heavy to carry alone. Telling a grown-up you trust is how it stops.",
+      "lines": [
+        "Mean words are too heavy to carry alone. Telling a grown-up you trust is how it stops."
+      ],
+      "file": "/audio/voice/8bb4881bdf5b5751.mp3"
+    },
+    {
+      "key": "ba3e32841ec44cc5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A funny face changes nothing. Look at who is laughing and who is hurting.",
+      "lines": [
+        "A funny face changes nothing. Look at who is laughing and who is hurting."
+      ],
+      "file": "/audio/voice/ba3e32841ec44cc5.mp3"
+    },
+    {
+      "key": "364f733e8ae6c35e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A joke means everyone is laughing. When someone is hurting, the word joke is just a mask.",
+      "lines": [
+        "A joke means everyone is laughing. When someone is hurting, the word joke is just a mask."
+      ],
+      "file": "/audio/voice/364f733e8ae6c35e.mp3"
+    },
+    {
+      "key": "bc8f3af81c363b52",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Jokes happen online too. The test is the same: is someone hurting?",
+      "lines": [
+        "Jokes happen online too. The test is the same: is someone hurting?"
+      ],
+      "file": "/audio/voice/bc8f3af81c363b52.mp3"
+    },
+    {
+      "key": "7927dff62d65b324",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Anyone can tell a joke. The test is whether everyone is laughing.",
+      "lines": [
+        "Anyone can tell a joke. The test is whether everyone is laughing."
+      ],
+      "file": "/audio/voice/7927dff62d65b324.mp3"
+    },
+    {
+      "key": "bc9a59d2a6293a89",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Typing back meaner only feeds the fire. Think about whose choice the mean words were.",
+      "lines": [
+        "Typing back meaner only feeds the fire. Think about whose choice the mean words were."
+      ],
+      "file": "/audio/voice/bc9a59d2a6293a89.mp3"
+    },
+    {
+      "key": "5e7be699322c187e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mean messages can really hurt. That is why it matters whose choice they were.",
+      "lines": [
+        "Mean messages can really hurt. That is why it matters whose choice they were."
+      ],
+      "file": "/audio/voice/5e7be699322c187e.mp3"
+    },
+    {
+      "key": "eec405a4e5c6d038",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read or not, the mean words came from the typer's fingers. Whose choice was it?",
+      "lines": [
+        "Read or not, the mean words came from the typer's fingers. Whose choice was it?"
+      ],
+      "file": "/audio/voice/eec405a4e5c6d038.mp3"
+    },
+    {
+      "key": "588664a1ee4c4cc7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mean words describe the person typing them, never you. Their choice, not yours.",
+      "lines": [
+        "Mean words describe the person typing them, never you. Their choice, not yours."
+      ],
+      "file": "/audio/voice/588664a1ee4c4cc7.mp3"
+    },
+    {
+      "key": "365a1a6267a4d711",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An angry reply is wood. Now there are two mean messages, and the fire gets bigger.",
+      "lines": [
+        "An angry reply is wood. Now there are two mean messages, and the fire gets bigger."
+      ],
+      "file": "/audio/voice/365a1a6267a4d711.mp3"
+    },
+    {
+      "key": "6d50c642c03708d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fast or slow, an angry reply still feeds the fire.",
+      "lines": [
+        "Fast or slow, an angry reply still feeds the fire."
+      ],
+      "file": "/audio/voice/6d50c642c03708d4.mp3"
+    },
+    {
+      "key": "c58b878c54e00cff",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read or not, an angry reply is still wood on the fire.",
+      "lines": [
+        "Read or not, an angry reply is still wood on the fire."
+      ],
+      "file": "/audio/voice/c58b878c54e00cff.mp3"
+    },
+    {
+      "key": "70ca5a5079f78e67",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Spelling is not the problem. Think about what an angry reply does to the fire.",
+      "lines": [
+        "Spelling is not the problem. Think about what an angry reply does to the fire."
+      ],
+      "file": "/audio/voice/70ca5a5079f78e67.mp3"
+    },
+    {
+      "key": "9469eb0199daccc3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Forwarding joins in on its own, with or without a laughing face.",
+      "lines": [
+        "Forwarding joins in on its own, with or without a laughing face."
+      ],
+      "file": "/audio/voice/9469eb0199daccc3.mp3"
+    },
+    {
+      "key": "7aa41de5fc7e77e4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You do not have to write a word to join in. Think about what a forward makes.",
+      "lines": [
+        "You do not have to write a word to join in. Think about what a forward makes."
+      ],
+      "file": "/audio/voice/7aa41de5fc7e77e4.mp3"
+    },
+    {
+      "key": "1a30d24400541be9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Each copy flies further, and nobody can catch it back. The chain stops with you.",
+      "lines": [
+        "Each copy flies further, and nobody can catch it back. The chain stops with you."
+      ],
+      "file": "/audio/voice/1a30d24400541be9.mp3"
+    },
+    {
+      "key": "0afb9216d70d40c2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Whatever happens next, your forward already spread it. Think about what a forward makes.",
+      "lines": [
+        "Whatever happens next, your forward already spread it. Think about what a forward makes."
+      ],
+      "file": "/audio/voice/0afb9216d70d40c2.mp3"
+    },
+    {
+      "key": "3233f653748f5000",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Reading it again only hurts more. Keeping it is for someone who can help.",
+      "lines": [
+        "Reading it again only hurts more. Keeping it is for someone who can help."
+      ],
+      "file": "/audio/voice/3233f653748f5000.mp3"
+    },
+    {
+      "key": "8b9f7c1b4c25bb6d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A grown-up you trust can help with what they can see. Keep it, then tell.",
+      "lines": [
+        "A grown-up you trust can help with what they can see. Keep it, then tell."
+      ],
+      "file": "/audio/voice/8b9f7c1b4c25bb6d.mp3"
+    },
+    {
+      "key": "eaffdae506d510d0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Even later, a reply feeds the fire. Keeping it is so a grown-up can see what happened.",
+      "lines": [
+        "Even later, a reply feeds the fire. Keeping it is so a grown-up can see what happened."
+      ],
+      "file": "/audio/voice/eaffdae506d510d0.mp3"
+    },
+    {
+      "key": "9a38124029bf77ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not about rules. Think about who can help you with it.",
+      "lines": [
+        "It is not about rules. Think about who can help you with it."
+      ],
+      "file": "/audio/voice/9a38124029bf77ac.mp3"
+    },
+    {
+      "key": "b2934195189337a3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Even one laughing face joins in. It tells the others: more please.",
+      "lines": [
+        "Even one laughing face joins in. It tells the others: more please."
+      ],
+      "file": "/audio/voice/b2934195189337a3.mp3"
+    },
+    {
+      "key": "befcc8933be203cb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Forwarding Ruby's drawing makes a new copy that you can never catch back. Don't pass it on.",
+      "lines": [
+        "Forwarding Ruby's drawing makes a new copy that you can never catch back. Don't pass it on."
+      ],
+      "file": "/audio/voice/befcc8933be203cb.mp3"
+    },
+    {
+      "key": "22ceb043339431c4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mean words back are still wood on the fire, even when you are helping a friend. Help Ruby the kind way.",
+      "lines": [
+        "Mean words back are still wood on the fire, even when you are helping a friend. Help Ruby the kind way."
+      ],
+      "file": "/audio/voice/22ceb043339431c4.mp3"
+    },
+    {
+      "key": "8b236883973c2727",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Staying quiet leaves Ruby on her own with it. A kind message helps her straight away.",
+      "lines": [
+        "Staying quiet leaves Ruby on her own with it. A kind message helps her straight away."
+      ],
+      "file": "/audio/voice/8b236883973c2727.mp3"
+    },
+    {
+      "key": "7e54a6b111cd7818",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not your fault, but Ruby is your friend. Telling a grown-up is how the hurting stops.",
+      "lines": [
+        "It is not your fault, but Ruby is your friend. Telling a grown-up is how the hurting stops."
+      ],
+      "file": "/audio/voice/7e54a6b111cd7818.mp3"
+    },
+    {
+      "key": "0ce3f1a3936dcf6b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Telling them off can feed the fire. A grown-up you trust should know instead.",
+      "lines": [
+        "Telling them off can feed the fire. A grown-up you trust should know instead."
+      ],
+      "file": "/audio/voice/0ce3f1a3936dcf6b.mp3"
+    },
+    {
+      "key": "eee3e23d096f4940",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mean words are the typer's choice, never Ruby's. Sharing her drawing was a kind thing to do.",
+      "lines": [
+        "Mean words are the typer's choice, never Ruby's. Sharing her drawing was a kind thing to do."
+      ],
+      "file": "/audio/voice/eee3e23d096f4940.mp3"
+    },
+    {
+      "key": "0492ad7d9b397704",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That sounds like Ruby did something wrong. She didn't. Mean words are the typer's choice.",
+      "lines": [
+        "That sounds like Ruby did something wrong. She didn't. Mean words are the typer's choice."
+      ],
+      "file": "/audio/voice/0492ad7d9b397704.mp3"
+    },
+    {
+      "key": "1ea5152f47a669a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That joins in with the kids who laughed. Ruby needs to hear it was never her fault.",
+      "lines": [
+        "That joins in with the kids who laughed. Ruby needs to hear it was never her fault."
+      ],
+      "file": "/audio/voice/1ea5152f47a669a1.mp3"
+    },
+    {
+      "key": "2acead76f13a4e29",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is wood on the fire. Now there are two mean messages, and it grows.",
+      "lines": [
+        "That is wood on the fire. Now there are two mean messages, and it grows."
+      ],
+      "file": "/audio/voice/2acead76f13a4e29.mp3"
+    },
+    {
+      "key": "ff5c0630414834d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Deleting feels better for a second, but the proof goes too. Keep it, so a grown-up can help.",
+      "lines": [
+        "Deleting feels better for a second, but the proof goes too. Keep it, so a grown-up can help."
+      ],
+      "file": "/audio/voice/ff5c0630414834d4.mp3"
+    },
+    {
+      "key": "82165ed220fa731c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "No reply means no wood for the fire. Keeping it means Dad can see it and help.",
+      "lines": [
+        "No reply means no wood for the fire. Keeping it means Dad can see it and help."
+      ],
+      "file": "/audio/voice/82165ed220fa731c.mp3"
+    },
+    {
+      "key": "3b49dbfd433a008e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One forward is one more copy, and copies fly. Nobody can catch them back.",
+      "lines": [
+        "One forward is one more copy, and copies fly. Nobody can catch them back."
+      ],
+      "file": "/audio/voice/3b49dbfd433a008e.mp3"
+    },
+    {
+      "key": "6dfb2f3f3d5c2074",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The chain stops with you, and Jay gets checked on. That is the kind move.",
+      "lines": [
+        "The chain stops with you, and Jay gets checked on. That is the kind move."
+      ],
+      "file": "/audio/voice/6dfb2f3f3d5c2074.mp3"
+    },
+    {
+      "key": "a232f249053309d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fighting back feeds the fire. Telling a grown-up you trust is how it stops.",
+      "lines": [
+        "Fighting back feeds the fire. Telling a grown-up you trust is how it stops."
+      ],
+      "file": "/audio/voice/a232f249053309d4.mp3"
+    },
+    {
+      "key": "86ff7ea1999cc73d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every day, and only Sky is laughing. That is not a joke, and Ava should not carry it alone.",
+      "lines": [
+        "Every day, and only Sky is laughing. That is not a joke, and Ava should not carry it alone."
+      ],
+      "file": "/audio/voice/86ff7ea1999cc73d.mp3"
+    },
+    {
+      "key": "8bb4881bdf5b5751",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mean words are too heavy to carry alone. Telling a grown-up you trust is how it stops.",
+      "lines": [
+        "Mean words are too heavy to carry alone. Telling a grown-up you trust is how it stops."
+      ],
+      "file": "/audio/voice/8bb4881bdf5b5751.mp3"
+    },
+    {
+      "key": "6a6dc051faab56ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Leo falls in the river in the game AGAIN, and he laughs the loudest of his whole team.",
+      "lines": [
+        "Leo falls in the river in the game AGAIN, and he laughs the loudest of his whole team."
+      ],
+      "file": "/audio/voice/6a6dc051faab56ac.mp3"
+    },
+    {
+      "key": "29f2242294b380dd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sky posts about Ava's shoes every single day, and always adds: only joking!",
+      "lines": [
+        "Sky posts about Ava's shoes every single day, and always adds: only joking!"
+      ],
+      "file": "/audio/voice/29f2242294b380dd.mp3"
+    },
+    {
+      "key": "292554480b7d58d2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Zara draws Mo as a dragon with a crown. Mo laughs, and draws Zara as a dragon too.",
+      "lines": [
+        "Zara draws Mo as a dragon with a crown. Mo laughs, and draws Zara as a dragon too."
+      ],
+      "file": "/audio/voice/292554480b7d58d2.mp3"
+    },
+    {
+      "key": "90510b460d64abb7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kai makes a group called Fun Club, and adds everyone in the class except Ben.",
+      "lines": [
+        "Kai makes a group called Fun Club, and adds everyone in the class except Ben."
+      ],
+      "file": "/audio/voice/90510b460d64abb7.mp3"
+    },
+    {
+      "key": "1caa9802c45eeb72",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Someone posts Ruby's drawing, and five kids reply with laughing faces.",
+      "lines": [
+        "Someone posts Ruby's drawing, and five kids reply with laughing faces."
+      ],
+      "file": "/audio/voice/1caa9802c45eeb72.mp3"
+    },
+    {
+      "key": "1846e97bc8583b35",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ollie says he will beat you next time. You say: no chance, see you at the rematch! You are both grinning.",
+      "lines": [
+        "Ollie says he will beat you next time. You say: no chance, see you at the rematch! You are both grinning."
+      ],
+      "file": "/audio/voice/1846e97bc8583b35.mp3"
+    },
+    {
+      "key": "bab2648bcd4aacb9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Leo is laughing the loudest, and nobody is hurting. That is a shared joke.",
+      "lines": [
+        "Leo is laughing the loudest, and nobody is hurting. That is a shared joke."
+      ],
+      "file": "/audio/voice/bab2648bcd4aacb9.mp3"
+    },
+    {
+      "key": "cdea592f721dceee",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Only Sky is laughing, day after day. Saying only joking does not make it a joke.",
+      "lines": [
+        "Only Sky is laughing, day after day. Saying only joking does not make it a joke."
+      ],
+      "file": "/audio/voice/cdea592f721dceee.mp3"
+    },
+    {
+      "key": "b2762f1016654daf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Both friends are drawing, and both are laughing. Nobody is hurting, so it is a joke.",
+      "lines": [
+        "Both friends are drawing, and both are laughing. Nobody is hurting, so it is a joke."
+      ],
+      "file": "/audio/voice/b2762f1016654daf.mp3"
+    },
+    {
+      "key": "e5e8b74ece731794",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Leaving Ben out on purpose hurts, even with no rude words. Someone is hurting.",
+      "lines": [
+        "Leaving Ben out on purpose hurts, even with no rude words. Someone is hurting."
+      ],
+      "file": "/audio/voice/e5e8b74ece731794.mp3"
+    },
+    {
+      "key": "1bae23ee264ee3de",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Five kids are laughing at Ruby, and Ruby is not laughing. A pile of laughing faces still hurts.",
+      "lines": [
+        "Five kids are laughing at Ruby, and Ruby is not laughing. A pile of laughing faces still hurts."
+      ],
+      "file": "/audio/voice/1bae23ee264ee3de.mp3"
+    },
+    {
+      "key": "b879ff963a5b7419",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A rematch with both of you smiling is friendly game talk. Nobody is hurting.",
+      "lines": [
+        "A rematch with both of you smiling is friendly game talk. Nobody is hurting."
+      ],
+      "file": "/audio/voice/b879ff963a5b7419.mp3"
+    },
+    {
+      "key": "1be2999b5f976e6c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The first stone. Kids are laughing at Ruby's drawing in the class chat. What do you do first?",
+      "lines": [
+        "The first stone. Kids are laughing at Ruby's drawing in the class chat. What do you do first?"
+      ],
+      "file": "/audio/voice/1be2999b5f976e6c.mp3"
+    },
+    {
+      "key": "a9584080104eb671",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The second stone. You did not join in. Now, what can you do for Ruby?",
+      "lines": [
+        "The second stone. You did not join in. Now, what can you do for Ruby?"
+      ],
+      "file": "/audio/voice/a9584080104eb671.mp3"
+    },
+    {
+      "key": "c8cdbe3cec6ebe54",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The third stone. Ruby knows you are on her side. Who else should know?",
+      "lines": [
+        "The third stone. Ruby knows you are on her side. Who else should know?"
+      ],
+      "file": "/audio/voice/c8cdbe3cec6ebe54.mp3"
+    },
+    {
+      "key": "aea528dc52a9c1c8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ruby messages you. She says: maybe it's my fault, I should never have posted my drawing.",
+      "lines": [
+        "Ruby messages you. She says: maybe it's my fault, I should never have posted my drawing."
+      ],
+      "file": "/audio/voice/aea528dc52a9c1c8.mp3"
+    },
+    {
+      "key": "53afd9ced6ce2f11",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A message lands on you. It says: your drawings are so bad, everyone thinks so.",
+      "lines": [
+        "A message lands on you. It says: your drawings are so bad, everyone thinks so."
+      ],
+      "file": "/audio/voice/53afd9ced6ce2f11.mp3"
+    },
+    {
+      "key": "f221c699bc811b98",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A photo of Jay asleep on the bus arrives. It says: pass it on, lol.",
+      "lines": [
+        "A photo of Jay asleep on the bus arrives. It says: pass it on, lol."
+      ],
+      "file": "/audio/voice/f221c699bc811b98.mp3"
+    },
+    {
+      "key": "99ab22eff97ab11c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ava messages you. She says: Sky posts about my shoes every day, should I just keep it to myself?",
+      "lines": [
+        "Ava messages you. She says: Sky posts about my shoes every day, should I just keep it to myself?"
+      ],
+      "file": "/audio/voice/99ab22eff97ab11c.mp3"
+    },
+    {
       "key": "072bbde3dd227d64",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -62712,6 +63546,578 @@
         "Stop, so nothing gets in. Check it. Then show a grown-up. A scam only works if you bite."
       ],
       "file": "/audio/voice/67e401616f67cfdc.mp3"
+    },
+    {
+      "key": "8a06dc5c0fecd421",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Leo is laughing the loudest, and nobody is hurting. That is a shared joke.",
+      "lines": [
+        "That's right!",
+        "Leo is laughing the loudest, and nobody is hurting. That is a shared joke."
+      ],
+      "file": "/audio/voice/8a06dc5c0fecd421.mp3"
+    },
+    {
+      "key": "f9e60ac96ee96204",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Leo is laughing the loudest, and nobody is hurting. That is a shared joke.",
+      "lines": [
+        "Not quite.",
+        "Leo is laughing the loudest, and nobody is hurting. That is a shared joke."
+      ],
+      "file": "/audio/voice/f9e60ac96ee96204.mp3"
+    },
+    {
+      "key": "8d5a1dafe9a463e0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Only Sky is laughing, day after day. Saying only joking does not make it a joke.",
+      "lines": [
+        "That's right!",
+        "Only Sky is laughing, day after day. Saying only joking does not make it a joke."
+      ],
+      "file": "/audio/voice/8d5a1dafe9a463e0.mp3"
+    },
+    {
+      "key": "ce82c9144be09e07",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Only Sky is laughing, day after day. Saying only joking does not make it a joke.",
+      "lines": [
+        "Not quite.",
+        "Only Sky is laughing, day after day. Saying only joking does not make it a joke."
+      ],
+      "file": "/audio/voice/ce82c9144be09e07.mp3"
+    },
+    {
+      "key": "913d6d35857f5971",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Both friends are drawing, and both are laughing. Nobody is hurting, so it is a joke.",
+      "lines": [
+        "That's right!",
+        "Both friends are drawing, and both are laughing. Nobody is hurting, so it is a joke."
+      ],
+      "file": "/audio/voice/913d6d35857f5971.mp3"
+    },
+    {
+      "key": "238b3f056e6f0abf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Both friends are drawing, and both are laughing. Nobody is hurting, so it is a joke.",
+      "lines": [
+        "Not quite.",
+        "Both friends are drawing, and both are laughing. Nobody is hurting, so it is a joke."
+      ],
+      "file": "/audio/voice/238b3f056e6f0abf.mp3"
+    },
+    {
+      "key": "301b1b80d2ed790e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Leaving Ben out on purpose hurts, even with no rude words. Someone is hurting.",
+      "lines": [
+        "That's right!",
+        "Leaving Ben out on purpose hurts, even with no rude words. Someone is hurting."
+      ],
+      "file": "/audio/voice/301b1b80d2ed790e.mp3"
+    },
+    {
+      "key": "633e074812529939",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Leaving Ben out on purpose hurts, even with no rude words. Someone is hurting.",
+      "lines": [
+        "Not quite.",
+        "Leaving Ben out on purpose hurts, even with no rude words. Someone is hurting."
+      ],
+      "file": "/audio/voice/633e074812529939.mp3"
+    },
+    {
+      "key": "479dcbe33c824e8f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Five kids are laughing at Ruby, and Ruby is not laughing. A pile of laughing faces still hurts.",
+      "lines": [
+        "That's right!",
+        "Five kids are laughing at Ruby, and Ruby is not laughing. A pile of laughing faces still hurts."
+      ],
+      "file": "/audio/voice/479dcbe33c824e8f.mp3"
+    },
+    {
+      "key": "ca4c765c8156e97c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Five kids are laughing at Ruby, and Ruby is not laughing. A pile of laughing faces still hurts.",
+      "lines": [
+        "Not quite.",
+        "Five kids are laughing at Ruby, and Ruby is not laughing. A pile of laughing faces still hurts."
+      ],
+      "file": "/audio/voice/ca4c765c8156e97c.mp3"
+    },
+    {
+      "key": "8a675615fac52871",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A rematch with both of you smiling is friendly game talk. Nobody is hurting.",
+      "lines": [
+        "That's right!",
+        "A rematch with both of you smiling is friendly game talk. Nobody is hurting."
+      ],
+      "file": "/audio/voice/8a675615fac52871.mp3"
+    },
+    {
+      "key": "5ff68115ab0e36f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A rematch with both of you smiling is friendly game talk. Nobody is hurting.",
+      "lines": [
+        "Not quite.",
+        "A rematch with both of you smiling is friendly game talk. Nobody is hurting."
+      ],
+      "file": "/audio/voice/5ff68115ab0e36f1.mp3"
+    },
+    {
+      "key": "87f8f4b5c083edaf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Not joining in means the pile-on gets nothing from you. That is the first step.",
+      "lines": [
+        "That's right!",
+        "Not joining in means the pile-on gets nothing from you. That is the first step."
+      ],
+      "file": "/audio/voice/87f8f4b5c083edaf.mp3"
+    },
+    {
+      "key": "c3dd220078364530",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Even one laughing face joins in. It tells the others: more please.",
+      "lines": [
+        "Not quite.",
+        "Even one laughing face joins in. It tells the others: more please."
+      ],
+      "file": "/audio/voice/c3dd220078364530.mp3"
+    },
+    {
+      "key": "ea4648935cc73d9c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Forwarding Ruby's drawing makes a new copy that you can never catch back. Don't pass it on.",
+      "lines": [
+        "Not quite.",
+        "Forwarding Ruby's drawing makes a new copy that you can never catch back. Don't pass it on."
+      ],
+      "file": "/audio/voice/ea4648935cc73d9c.mp3"
+    },
+    {
+      "key": "cbdf92fddaf37f3c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Mean words back are still wood on the fire, even when you are helping a friend. Help Ruby the kind way.",
+      "lines": [
+        "Not quite.",
+        "Mean words back are still wood on the fire, even when you are helping a friend. Help Ruby the kind way."
+      ],
+      "file": "/audio/voice/cbdf92fddaf37f3c.mp3"
+    },
+    {
+      "key": "41ccede933e7062d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! One kind message tells Ruby she is not alone. That can flip the whole moment.",
+      "lines": [
+        "That's right!",
+        "One kind message tells Ruby she is not alone. That can flip the whole moment."
+      ],
+      "file": "/audio/voice/41ccede933e7062d.mp3"
+    },
+    {
+      "key": "ecce9a207418d5f8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Staying quiet leaves Ruby on her own with it. A kind message helps her straight away.",
+      "lines": [
+        "Not quite.",
+        "Staying quiet leaves Ruby on her own with it. A kind message helps her straight away."
+      ],
+      "file": "/audio/voice/ecce9a207418d5f8.mp3"
+    },
+    {
+      "key": "5c9c26a64a45b4c3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not your fault, but Ruby is your friend. Telling a grown-up is how the hurting stops.",
+      "lines": [
+        "Not quite.",
+        "It is not your fault, but Ruby is your friend. Telling a grown-up is how the hurting stops."
+      ],
+      "file": "/audio/voice/5c9c26a64a45b4c3.mp3"
+    },
+    {
+      "key": "559ecd1ef1b31afb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Telling them off can feed the fire. A grown-up you trust should know instead.",
+      "lines": [
+        "Not quite.",
+        "Telling them off can feed the fire. A grown-up you trust should know instead."
+      ],
+      "file": "/audio/voice/559ecd1ef1b31afb.mp3"
+    },
+    {
+      "key": "917f07daf471516a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A grown-up you trust should know, because they can help it stop. Telling isn't snitching.",
+      "lines": [
+        "That's right!",
+        "A grown-up you trust should know, because they can help it stop. Telling isn't snitching."
+      ],
+      "file": "/audio/voice/917f07daf471516a.mp3"
+    },
+    {
+      "key": "d2abd4143f9f4a47",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Mean words are the typer's choice, never Ruby's. Sharing her drawing was a kind thing to do.",
+      "lines": [
+        "That's right!",
+        "Mean words are the typer's choice, never Ruby's. Sharing her drawing was a kind thing to do."
+      ],
+      "file": "/audio/voice/d2abd4143f9f4a47.mp3"
+    },
+    {
+      "key": "c4794d445181b7e1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That sounds like Ruby did something wrong. She didn't. Mean words are the typer's choice.",
+      "lines": [
+        "Not quite.",
+        "That sounds like Ruby did something wrong. She didn't. Mean words are the typer's choice."
+      ],
+      "file": "/audio/voice/c4794d445181b7e1.mp3"
+    },
+    {
+      "key": "d3b20cd4ec303ced",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That joins in with the kids who laughed. Ruby needs to hear it was never her fault.",
+      "lines": [
+        "Not quite.",
+        "That joins in with the kids who laughed. Ruby needs to hear it was never her fault."
+      ],
+      "file": "/audio/voice/d3b20cd4ec303ced.mp3"
+    },
+    {
+      "key": "1fa20e4fab57ce3c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is wood on the fire. Now there are two mean messages, and it grows.",
+      "lines": [
+        "Not quite.",
+        "That is wood on the fire. Now there are two mean messages, and it grows."
+      ],
+      "file": "/audio/voice/1fa20e4fab57ce3c.mp3"
+    },
+    {
+      "key": "2728aceba4d6dca1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Deleting feels better for a second, but the proof goes too. Keep it, so a grown-up can help.",
+      "lines": [
+        "Not quite.",
+        "Deleting feels better for a second, but the proof goes too. Keep it, so a grown-up can help."
+      ],
+      "file": "/audio/voice/2728aceba4d6dca1.mp3"
+    },
+    {
+      "key": "675e6aee24d0d229",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! No reply means no wood for the fire. Keeping it means Dad can see it and help.",
+      "lines": [
+        "That's right!",
+        "No reply means no wood for the fire. Keeping it means Dad can see it and help."
+      ],
+      "file": "/audio/voice/675e6aee24d0d229.mp3"
+    },
+    {
+      "key": "d1d1134bb6225c3a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. One forward is one more copy, and copies fly. Nobody can catch them back.",
+      "lines": [
+        "Not quite.",
+        "One forward is one more copy, and copies fly. Nobody can catch them back."
+      ],
+      "file": "/audio/voice/d1d1134bb6225c3a.mp3"
+    },
+    {
+      "key": "7206cd882b0d9ea4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The chain stops with you, and Jay gets checked on. That is the kind move.",
+      "lines": [
+        "That's right!",
+        "The chain stops with you, and Jay gets checked on. That is the kind move."
+      ],
+      "file": "/audio/voice/7206cd882b0d9ea4.mp3"
+    },
+    {
+      "key": "2fdc01db8afd1ed9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Fighting back feeds the fire. Telling a grown-up you trust is how it stops.",
+      "lines": [
+        "Not quite.",
+        "Fighting back feeds the fire. Telling a grown-up you trust is how it stops."
+      ],
+      "file": "/audio/voice/2fdc01db8afd1ed9.mp3"
+    },
+    {
+      "key": "2e89f2092456decc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Every day, and only Sky is laughing. That is not a joke, and Ava should not carry it alone.",
+      "lines": [
+        "Not quite.",
+        "Every day, and only Sky is laughing. That is not a joke, and Ava should not carry it alone."
+      ],
+      "file": "/audio/voice/2e89f2092456decc.mp3"
+    },
+    {
+      "key": "859c4e7bdd86ee4f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Mean words are too heavy to carry alone. Telling a grown-up you trust is how it stops.",
+      "lines": [
+        "That's right!",
+        "Mean words are too heavy to carry alone. Telling a grown-up you trust is how it stops."
+      ],
+      "file": "/audio/voice/859c4e7bdd86ee4f.mp3"
+    },
+    {
+      "key": "0c93b7600bf1237a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A funny face changes nothing. Look at who is laughing and who is hurting.",
+      "lines": [
+        "Not quite.",
+        "A funny face changes nothing. Look at who is laughing and who is hurting."
+      ],
+      "file": "/audio/voice/0c93b7600bf1237a.mp3"
+    },
+    {
+      "key": "00d641eded1ca133",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A joke means everyone is laughing. When someone is hurting, the word joke is just a mask.",
+      "lines": [
+        "That's right!",
+        "A joke means everyone is laughing. When someone is hurting, the word joke is just a mask."
+      ],
+      "file": "/audio/voice/00d641eded1ca133.mp3"
+    },
+    {
+      "key": "fcc48d086db28e2f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Jokes happen online too. The test is the same: is someone hurting?",
+      "lines": [
+        "Not quite.",
+        "Jokes happen online too. The test is the same: is someone hurting?"
+      ],
+      "file": "/audio/voice/fcc48d086db28e2f.mp3"
+    },
+    {
+      "key": "73dc0f062b8dfecb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Anyone can tell a joke. The test is whether everyone is laughing.",
+      "lines": [
+        "Not quite.",
+        "Anyone can tell a joke. The test is whether everyone is laughing."
+      ],
+      "file": "/audio/voice/73dc0f062b8dfecb.mp3"
+    },
+    {
+      "key": "afc4dc872ad2486b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Typing back meaner only feeds the fire. Think about whose choice the mean words were.",
+      "lines": [
+        "Not quite.",
+        "Typing back meaner only feeds the fire. Think about whose choice the mean words were."
+      ],
+      "file": "/audio/voice/afc4dc872ad2486b.mp3"
+    },
+    {
+      "key": "a6b3d54641229907",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Mean messages can really hurt. That is why it matters whose choice they were.",
+      "lines": [
+        "Not quite.",
+        "Mean messages can really hurt. That is why it matters whose choice they were."
+      ],
+      "file": "/audio/voice/a6b3d54641229907.mp3"
+    },
+    {
+      "key": "9ceddc9a87be04b7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Read or not, the mean words came from the typer's fingers. Whose choice was it?",
+      "lines": [
+        "Not quite.",
+        "Read or not, the mean words came from the typer's fingers. Whose choice was it?"
+      ],
+      "file": "/audio/voice/9ceddc9a87be04b7.mp3"
+    },
+    {
+      "key": "acffed5d35ae7ff4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Mean words describe the person typing them, never you. Their choice, not yours.",
+      "lines": [
+        "That's right!",
+        "Mean words describe the person typing them, never you. Their choice, not yours."
+      ],
+      "file": "/audio/voice/acffed5d35ae7ff4.mp3"
+    },
+    {
+      "key": "8d27d423fb375bdc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! An angry reply is wood. Now there are two mean messages, and the fire gets bigger.",
+      "lines": [
+        "That's right!",
+        "An angry reply is wood. Now there are two mean messages, and the fire gets bigger."
+      ],
+      "file": "/audio/voice/8d27d423fb375bdc.mp3"
+    },
+    {
+      "key": "771f8ef1c6c51ff2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Fast or slow, an angry reply still feeds the fire.",
+      "lines": [
+        "Not quite.",
+        "Fast or slow, an angry reply still feeds the fire."
+      ],
+      "file": "/audio/voice/771f8ef1c6c51ff2.mp3"
+    },
+    {
+      "key": "11868cb7d9779382",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Read or not, an angry reply is still wood on the fire.",
+      "lines": [
+        "Not quite.",
+        "Read or not, an angry reply is still wood on the fire."
+      ],
+      "file": "/audio/voice/11868cb7d9779382.mp3"
+    },
+    {
+      "key": "dfc2c86dbd44ef86",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Spelling is not the problem. Think about what an angry reply does to the fire.",
+      "lines": [
+        "Not quite.",
+        "Spelling is not the problem. Think about what an angry reply does to the fire."
+      ],
+      "file": "/audio/voice/dfc2c86dbd44ef86.mp3"
+    },
+    {
+      "key": "139ec92270953622",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Forwarding joins in on its own, with or without a laughing face.",
+      "lines": [
+        "Not quite.",
+        "Forwarding joins in on its own, with or without a laughing face."
+      ],
+      "file": "/audio/voice/139ec92270953622.mp3"
+    },
+    {
+      "key": "23a1cea2c6243f1f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. You do not have to write a word to join in. Think about what a forward makes.",
+      "lines": [
+        "Not quite.",
+        "You do not have to write a word to join in. Think about what a forward makes."
+      ],
+      "file": "/audio/voice/23a1cea2c6243f1f.mp3"
+    },
+    {
+      "key": "1082cbeea1cdf94c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Each copy flies further, and nobody can catch it back. The chain stops with you.",
+      "lines": [
+        "That's right!",
+        "Each copy flies further, and nobody can catch it back. The chain stops with you."
+      ],
+      "file": "/audio/voice/1082cbeea1cdf94c.mp3"
+    },
+    {
+      "key": "2144f46fa861356e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Whatever happens next, your forward already spread it. Think about what a forward makes.",
+      "lines": [
+        "Not quite.",
+        "Whatever happens next, your forward already spread it. Think about what a forward makes."
+      ],
+      "file": "/audio/voice/2144f46fa861356e.mp3"
+    },
+    {
+      "key": "cad038920480c205",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Reading it again only hurts more. Keeping it is for someone who can help.",
+      "lines": [
+        "Not quite.",
+        "Reading it again only hurts more. Keeping it is for someone who can help."
+      ],
+      "file": "/audio/voice/cad038920480c205.mp3"
+    },
+    {
+      "key": "830a11692b61c89e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A grown-up you trust can help with what they can see. Keep it, then tell.",
+      "lines": [
+        "That's right!",
+        "A grown-up you trust can help with what they can see. Keep it, then tell."
+      ],
+      "file": "/audio/voice/830a11692b61c89e.mp3"
+    },
+    {
+      "key": "f64a868133aac160",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Even later, a reply feeds the fire. Keeping it is so a grown-up can see what happened.",
+      "lines": [
+        "Not quite.",
+        "Even later, a reply feeds the fire. Keeping it is so a grown-up can see what happened."
+      ],
+      "file": "/audio/voice/f64a868133aac160.mp3"
+    },
+    {
+      "key": "d952b84d837bfe6d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not about rules. Think about who can help you with it.",
+      "lines": [
+        "Not quite.",
+        "It is not about rules. Think about who can help you with it."
+      ],
+      "file": "/audio/voice/d952b84d837bfe6d.mp3"
     }
   ]
 }
