@@ -114,7 +114,7 @@
 .xext-msg-body{margin:0;padding:16px;font-size:15.5px;line-height:1.65}
 /* The link a message talks about: looks like a link in an email, but is text. */
 .xext-msg-link{margin:-6px 0 0;padding:0 16px 16px;font-size:15px;line-height:1.5}
-.xext-msg-link .lnk{font-family:var(--mono);color:#1a56b8;text-decoration:underline;text-underline-offset:2px;cursor:default;overflow-wrap:anywhere}
+.xext-msg-link .lnk{font-family:var(--mono);color:var(--x-link,#1a56b8);text-decoration:underline;text-underline-offset:2px;cursor:default;overflow-wrap:anywhere}
 .xext-file{display:flex;flex-direction:column;gap:10px}
 .xext-file-k,.xext-q-k{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--x-text2)}
 .xext-quads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -146,10 +146,12 @@
 .xext-fwd .link{font-family:var(--mono);font-size:12.5px;color:var(--sf-dim)}
 /* Only the LINK tag is boxed; the address after it reads as one link. */
 .xext-fwd .link .tag{font-size:10px;letter-spacing:.1em;border:1px solid currentColor;border-radius:2px;padding:1px 5px;margin-right:4px}
-.xext-fwd .link code{text-decoration:underline;text-underline-offset:2px;color:#1a56b8}
+.xext-fwd .link code{text-decoration:underline;text-underline-offset:2px;color:var(--x-link,#1a56b8)}
+/* The friend's chat bubble is always white with dark ink, as a chat app draws it,
+   whatever the case's surface (Case 002's neon surface has white ink). */
 .xext-say{margin:0 14px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .xext-say .who{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sf-dim)}
-.xext-say p{margin:0;background:#fff;border:1px solid var(--sf-edge);border-radius:14px 14px 14px 3px;padding:10px 14px;font-size:15px;line-height:1.55;max-width:92%}
+.xext-say p{margin:0;background:#fff;color:#22262C;border:1px solid var(--sf-edge);border-radius:14px 14px 14px 3px;padding:10px 14px;font-size:15px;line-height:1.55;max-width:92%}
 .xext-log{list-style:none;margin:0;padding:12px 14px;display:grid;gap:6px;background:var(--x-panel);border:1px solid rgba(62,207,142,.45);border-radius:6px}
 .xext-log li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.5;color:var(--x-text)}
 .xext-log .n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:3px;background:var(--x-green);color:var(--x-ink);font-family:var(--mono);font-size:12px;font-weight:700}

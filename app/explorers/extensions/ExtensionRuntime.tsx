@@ -241,6 +241,7 @@ export default function ExtensionRuntime({
     "--x-brass": T.clearanceBrass,
     "--x-mono": MONO,
     "--x-body": BODY,
+    "--x-link": linkInk(theme.surface["--sf-card"], theme.accentHi),
   } as CSSProperties;
 
   return (
@@ -388,6 +389,17 @@ function Recap({ title, lines }: { title: string; lines: string[] }) {
       </ul>
     </aside>
   );
+}
+
+/** Link ink on the case's exercise surface: the usual link blue on a light
+ *  paper surface (Case 001), the case's bright accent on a dark one, where
+ *  blue would be too dim to read. */
+function linkInk(card: string | undefined, accentHi: string): string {
+  const m = card?.match(/^#([0-9a-f]{6})$/i);
+  if (!m) return accentHi;
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.5 ? "#1a56b8" : accentHi;
 }
 
 /** The button out of stage n: the next stage, or the debrief after stage 3. */
