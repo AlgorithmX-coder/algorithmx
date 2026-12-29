@@ -32,14 +32,18 @@ import type { MissionManifest } from "../engine/types";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { finishExplorersExtension, type FinishExplorersExtensionResult } from "@/app/lib/explorersExtension.actions";
 import { caseLabel, extensionFullTitle } from "./index";
-import { fileMessage, forensicsStage, freshSnap, inOrder, inboxStage, isUrgent, responseStage, snapLabel, splitOwner, type ExtSnap, type ExtStep, type Quadrant } from "./logic";
+import { fileMessage, forensicsStage, freshSnap, inOrder, inboxStage, isUrgent, reflectOrder, responseStage, snapLabel, splitOwner, type ExtSnap, type ExtStep, type Quadrant } from "./logic";
 import type { ExplorersExtension, InboxMessage } from "./types";
+import { TRY_AGAIN, TRY_STEP, answerLine, forensicsSolved, inboxRight, inboxSolved, inboxWrong, questionLine, reasonLine, responseLine, responseSolved, verdictRight, verdictWrong, type Line } from "./voice";
 import "./extension.css";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 type Phase = "brief" | ExtStep | "done";
 type Filing = "saving" | "saved" | "failed";
+/** WREN says a feedback line (and, once it ends, the next one, for a stage's
+ *  closing line under its last answer). Silent with her voice off. */
+type Say = (line: Line, then?: Line) => void;
 
 const PHASES: Phase[] = ["brief", "s1", "s2", "s3", "reflect", "done"];
 const SEGMENTS = ["Briefing", "Stage 1", "Stage 2", "Stage 3", "Agent debrief"];
@@ -143,19 +147,27 @@ export default function ExtensionRuntime({
   };
   const voiceRate = useVoiceRate();
   const cycleVoiceRate = () => setVoiceRate(VOICE_RATES[(VOICE_RATES.indexOf(voiceRate) + 1) % VOICE_RATES.length]);
-  const clip = phase === "brief" ? ext.briefing.voice : phase === "done" ? ext.debrief.voice : phase === "reflect" ? undefined : ext.stages[Number(phase.slice(1)) - 1]?.voice;
+  // In the debrief she reads each question as it opens (not the options, as
+  // in the case's own skill checks).
+  const clip = phase === "brief" ? ext.briefing.voice : phase === "done" ? ext.debrief.voice : phase === "reflect" ? questionLine(ext, snap.reflect.idx).voice : ext.stages[Number(phase.slice(1)) - 1]?.voice;
   useIsoLayoutEffect(() => {
     if (clip) playWren(clip, voiceOn);
     else stopWren();
   }, [clip, voiceOn]);
   useEffect(() => () => stopWren(), []);
+  // Feedback on an answer is said from the tap itself. Each new line replaces
+  // the one before (audio.ts playToken), and moving on stops her.
+  const say: Say = (line, then) => {
+    if (!voiceOn) return;
+    playWren(line.voice, true, then ? () => playWren(then.voice, true) : undefined);
+  };
   const speaking = useWrenSpeaking();
   // Nothing is clickable while WREN talks (as in the case). Armed from the
   // first frame a narrated screen opens, so a quick tap can't beat the audio
   // signal; a short safety window means it never sticks.
   const narrates = !!clip && voiceOn && !reduced;
   const [armLock, setArmLock] = useState(false);
-  useIsoLayoutEffect(() => setArmLock(narrates), [narrates, phase]);
+  useIsoLayoutEffect(() => setArmLock(narrates), [narrates, phase, clip]);
   useEffect(() => {
     if (!armLock) return;
     if (speaking) {
@@ -249,10 +261,10 @@ export default function ExtensionRuntime({
                 }}
               />
             )}
-            {phase === "s1" && <InboxView ext={ext} snap={snap} commit={commit} speaking={speaking && voiceOn} onDone={(s) => goTo("s2", s)} />}
-            {phase === "s2" && <ForensicsView ext={ext} snap={snap} commit={commit} speaking={speaking && voiceOn} onDone={(s) => goTo("s3", s)} />}
-            {phase === "s3" && <ResponseView ext={ext} snap={snap} commit={commit} speaking={speaking && voiceOn} onDone={(s) => goTo("reflect", s)} />}
-            {phase === "reflect" && <ReflectView ext={ext} snap={snap} commit={commit} onDone={() => void finish()} />}
+            {phase === "s1" && <InboxView ext={ext} snap={snap} commit={commit} say={say} speaking={speaking && voiceOn} onDone={(s) => goTo("s2", s)} />}
+            {phase === "s2" && <ForensicsView ext={ext} snap={snap} commit={commit} say={say} speaking={speaking && voiceOn} onDone={(s) => goTo("s3", s)} />}
+            {phase === "s3" && <ResponseView ext={ext} snap={snap} commit={commit} say={say} speaking={speaking && voiceOn} onDone={(s) => goTo("reflect", s)} />}
+            {phase === "reflect" && <ReflectView ext={ext} snap={snap} commit={commit} say={say} onDone={() => void finish()} />}
             {phase === "done" && (
               <DoneScreen
                 ext={ext}
@@ -382,7 +394,7 @@ const QUADRANTS: { key: string; q: Quadrant; label: string }[] = [
 ];
 const quadrantOf = (m: InboxMessage) => QUADRANTS.find((x) => x.q.urgent === isUrgent(m.feeling) && x.q.real === m.real)!;
 
-function InboxView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; speaking: boolean; onDone: (s: ExtSnap) => void }) {
+function InboxView({ ext, snap, commit, say, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; speaking: boolean; onDone: (s: ExtSnap) => void }) {
   const stage = inboxStage(ext);
   const list = inOrder(stage.messages, snap.inbox.order);
   const filed = new Set(snap.inbox.filed);
@@ -398,16 +410,23 @@ function InboxView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExte
     setPicks((n) => n + 1);
     const r = fileMessage(m, q);
     if (r.ok) {
-      setFb({ tone: "ok", text: `${m.feelingNote} ${m.addressNote}` });
+      const line = inboxRight(ext, m);
+      setFb({ tone: "ok", text: line.text });
+      say(line);
       commit({ ...snap, inbox: { ...snap.inbox, filed: [...snap.inbox.filed, m.id] } });
       return;
     }
     setTried((t) => ({ ...t, [m.id]: [...(t[m.id] ?? []), key] }));
-    const feelingHint = isUrgent(m.feeling)
-      ? "Look at the feeling again. Something in this message is pushing you: fear, greed or rush."
-      : "Look at the feeling again. Is anything here really scaring you, tempting you or rushing you?";
-    const addressHint = `The feeling can't settle real or fake. Check the address: read the last two chunks of ${m.address}.`;
-    setFb({ tone: "bad", text: r.feelingWrong && r.verdictWrong ? `${feelingHint} ${addressHint}` : r.feelingWrong ? `${feelingHint} You got real or fake right.` : `You got the feeling right. ${addressHint}` });
+    const line = inboxWrong(ext, m, r);
+    setFb({ tone: "bad", text: line.text });
+    say(line);
+  };
+  /** Back to the list; once every message is filed, WREN says the stage's closing line there. */
+  const backToInbox = () => {
+    stopWren();
+    setOpenId(null);
+    setFb(null);
+    if (allFiled) say(inboxSolved(ext));
   };
 
   const nextUnfiled = list.find(({ item }) => !filed.has(item.id) && item.id !== openId)?.item ?? null;
@@ -448,21 +467,14 @@ function InboxView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExte
           })}
           {allFiled && (
             <div className="xext-clear">
-              <Feedback tone="ok">{stage.solved}</Feedback>
+              <Feedback tone="ok">{inboxSolved(ext).text}</Feedback>
               <Go label="STAGE 2 →" onClick={() => onDone(snap)} reveal />
             </div>
           )}
         </div>
       ) : (
         <div className="xext-reader">
-          <button
-            type="button"
-            className="xext-back"
-            onClick={() => {
-              setOpenId(null);
-              setFb(null);
-            }}
-          >
+          <button type="button" className="xext-back" onClick={backToInbox}>
             ← Inbox
           </button>
           <article className="xext-msg" aria-label={`Message from ${open.fromName}`}>
@@ -478,6 +490,15 @@ function InboxView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExte
               </div>
             </div>
             <p className="xext-msg-body">{open.body}</p>
+            {open.link && (
+              // The link the message talks about, shown the way a link looks
+              // in a real email, but pretend: it is text, never a link to tap.
+              <p className="xext-msg-link">
+                <span className="lnk" role="img" aria-label={`The link in the message: ${open.link}. It is pretend, so it can't be tapped.`}>
+                  <Addr text={open.link} />
+                </span>
+              </p>
+            )}
           </article>
 
           <div className="xext-file" role="group" aria-label="File this message">
@@ -511,20 +532,14 @@ function InboxView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExte
                   label="NEXT MESSAGE →"
                   reveal
                   onClick={() => {
+                    stopWren();
                     setOpenId(nextUnfiled.id);
                     setFb(null);
                     window.scrollTo({ top: 0 });
                   }}
                 />
               ) : (
-                <Go
-                  label="BACK TO THE INBOX →"
-                  reveal
-                  onClick={() => {
-                    setOpenId(null);
-                    setFb(null);
-                  }}
-                />
+                <Go label="BACK TO THE INBOX →" reveal onClick={backToInbox} />
               )}
             </div>
           )}
@@ -536,13 +551,15 @@ function InboxView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExte
 
 /* ============================================================ stage 2 */
 
-function ForensicsView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; speaking: boolean; onDone: (s: ExtSnap) => void }) {
+function ForensicsView({ ext, snap, commit, say, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; speaking: boolean; onDone: (s: ExtSnap) => void }) {
   const stage = forensicsStage(ext);
   const fx = snap.forensics;
   const itemIdx = fx.order[fx.idx];
   const item = stage.items[itemIdx];
   const reasons = inOrder(item.reasons, fx.reasonOrders[itemIdx]);
-  const [verdictFb, setVerdictFb] = useState<string | null>(null);
+  // Question 1's feedback only confirms or points back at the rule. The
+  // reason it is real or a disguise is question 2's answer (UAT 2026-12-28).
+  const [verdictFb, setVerdictFb] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [wrongVerdict, setWrongVerdict] = useState<boolean | null>(null);
   const [wrongReasons, setWrongReasons] = useState<number[]>([]);
   const [reasonFb, setReasonFb] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
@@ -555,27 +572,35 @@ function ForensicsView({ ext, snap, commit, speaking, onDone }: { ext: Explorers
     if (fx.verdict) return;
     setPicks((n) => n + 1);
     if (real === item.real) {
-      setVerdictFb(null);
+      const line = verdictRight(ext, item);
+      setVerdictFb({ tone: "ok", text: line.text });
+      say(line);
       setWrongVerdict(null);
       commit({ ...snap, forensics: { ...fx, verdict: true } });
       return;
     }
     setWrongVerdict(real);
-    setVerdictFb(`Not quite. Use the rule: find the first single slash and read the two chunks just before it. Is that ${item.brandDomain}?`);
+    const line = verdictWrong(ext, item);
+    setVerdictFb({ tone: "bad", text: line.text });
+    say(line);
   };
   const pickReason = (i: number) => {
     if (solved) return;
     setPicks((n) => n + 1);
     const r = item.reasons[i];
+    const line = reasonLine(ext, item, i);
     if (r.correct) {
       setSolved(true);
-      setReasonFb({ tone: "ok", text: r.why });
+      setReasonFb({ tone: "ok", text: line.text });
+      say(line, last ? forensicsSolved(ext) : undefined);
       return;
     }
     setWrongReasons((w) => [...w, i]);
-    setReasonFb({ tone: "bad", text: r.why });
+    setReasonFb({ tone: "bad", text: line.text });
+    say(line);
   };
   const next = () => {
+    stopWren();
     if (last) {
       onDone({ ...snap, forensics: { ...fx, verdict: false } });
       return;
@@ -633,8 +658,7 @@ function ForensicsView({ ext, snap, commit, speaking, onDone }: { ext: Explorers
             </button>
           ))}
         </div>
-        {verdictFb && !fx.verdict && <Feedback tone="bad" reveal={picks}>{verdictFb}</Feedback>}
-        {fx.verdict && <Feedback tone="info">{item.verdictNote}</Feedback>}
+        {verdictFb && <Feedback tone={verdictFb.tone} reveal={picks}>{verdictFb.text}</Feedback>}
       </div>
 
       {fx.verdict && (
@@ -660,7 +684,7 @@ function ForensicsView({ ext, snap, commit, speaking, onDone }: { ext: Explorers
 
       {solved && (
         <div className="xext-row">
-          {last && <Feedback tone="ok">{stage.solved}</Feedback>}
+          {last && <Feedback tone="ok">{forensicsSolved(ext).text}</Feedback>}
           <Go label={last ? "STAGE 3 →" : "NEXT ADDRESS →"} onClick={next} reveal />
         </div>
       )}
@@ -670,7 +694,7 @@ function ForensicsView({ ext, snap, commit, speaking, onDone }: { ext: Explorers
 
 /* ============================================================ stage 3 */
 
-function ResponseView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; speaking: boolean; onDone: (s: ExtSnap) => void }) {
+function ResponseView({ ext, snap, commit, say, speaking, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; speaking: boolean; onDone: (s: ExtSnap) => void }) {
   const stage = responseStage(ext);
   const rs = snap.response;
   const step = stage.steps[rs.idx];
@@ -681,15 +705,29 @@ function ResponseView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersE
   const last = rs.idx === stage.steps.length - 1;
   const doneLog = stage.steps.slice(0, rs.idx + (solved ? 1 : 0)).map((s) => s.log);
 
+  // NEXT STEP brings the new question into view (UAT 2026-12-28: it used to
+  // jump to the top, so Leo's message filled the screen and the learner had
+  // to scroll down to find each new question). Not on the first step.
+  const qRef = useRef<HTMLDivElement>(null);
+  const firstStep = useRef(rs.idx);
+  useEffect(() => {
+    if (rs.idx === firstStep.current) return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    qRef.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+  }, [rs.idx]);
+
   const [picks, setPicks] = useState(0);
   const pick = (i: number) => {
     if (solved) return;
     setPicks((n) => n + 1);
     setShown(i);
-    if (step.options[i].correct) setSolved(true);
+    const correct = !!step.options[i].correct;
+    say(responseLine(ext, rs.idx, i), correct && last ? responseSolved(ext) : undefined);
+    if (correct) setSolved(true);
     else setWrong((w) => [...w, i]);
   };
   const next = () => {
+    stopWren();
     if (last) {
       onDone(snap);
       return;
@@ -698,7 +736,6 @@ function ResponseView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersE
     setShown(null);
     setSolved(false);
     commit({ ...snap, response: { ...rs, idx: rs.idx + 1 } });
-    window.scrollTo({ top: 0 });
   };
   const o = shown !== null ? step.options[shown] : null;
 
@@ -720,8 +757,10 @@ function ResponseView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersE
             <b>{stage.forwarded.fromName}</b> <code><Addr text={stage.forwarded.address} /></code>
           </div>
           <p>{stage.forwarded.body}</p>
+          {/* One continuous link, as it looked in Leo's message (UAT
+              2026-12-28: each chunk used to sit in its own box). */}
           <div className="link" aria-label="The link in the message (do not tap)">
-            <span>LINK</span> <code><Addr text={stage.forwarded.link} /></code>
+            <span className="tag">LINK</span> <code><Addr text={stage.forwarded.link} /></code>
           </div>
         </div>
         <div className="xext-say">
@@ -741,7 +780,7 @@ function ResponseView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersE
         </ol>
       )}
 
-      <div className="xext-q">
+      <div className="xext-q" ref={qRef} data-step-q="">
         <div className="xext-q-k">
           Step {rs.idx + 1} · {step.prompt}
         </div>
@@ -765,14 +804,14 @@ function ResponseView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersE
             {o.outcome}
             <span className="xext-fb-k">Why</span>
             {o.why}
-            {!o.correct && <span className="xext-fb-try">Try this step again.</span>}
+            {!o.correct && <span className="xext-fb-try">{TRY_STEP}</span>}
           </Feedback>
         )}
       </div>
 
       {solved && (
         <div className="xext-row">
-          {last && <Feedback tone="ok">{stage.solved}</Feedback>}
+          {last && <Feedback tone="ok">{responseSolved(ext).text}</Feedback>}
           <Go label={last ? "THE AGENT DEBRIEF →" : "NEXT STEP →"} onClick={next} reveal />
         </div>
       )}
@@ -782,10 +821,11 @@ function ResponseView({ ext, snap, commit, speaking, onDone }: { ext: ExplorersE
 
 /* ============================================================ agent debrief */
 
-function ReflectView({ ext, snap, commit, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; onDone: () => void }) {
+function ReflectView({ ext, snap, commit, say, onDone }: { ext: ExplorersExtension; snap: ExtSnap; commit: (s: ExtSnap) => void; say: Say; onDone: () => void }) {
   const rf = snap.reflect;
   const q = ext.reflection[rf.idx];
-  const options = inOrder(q.options, rf.orders[rf.idx]);
+  // As written, never the saved shuffle (logic.ts reflectOrder).
+  const options = inOrder(q.options, reflectOrder(q.options.length));
   const [wrong, setWrong] = useState<number[]>([]);
   const [shown, setShown] = useState<number | null>(() => (rf.solved ? q.options.findIndex((o) => o.correct) : null));
   const last = rf.idx === ext.reflection.length - 1;
@@ -795,10 +835,12 @@ function ReflectView({ ext, snap, commit, onDone }: { ext: ExplorersExtension; s
     if (rf.solved) return;
     setPicks((n) => n + 1);
     setShown(i);
+    say(answerLine(ext, rf.idx, i));
     if (q.options[i].correct) commit({ ...snap, reflect: { ...rf, solved: true } });
     else setWrong((w) => [...w, i]);
   };
   const next = () => {
+    stopWren();
     if (last) {
       onDone();
       return;
@@ -844,7 +886,7 @@ function ReflectView({ ext, snap, commit, onDone }: { ext: ExplorersExtension; s
       {o && (
         <Feedback tone={o.correct ? "ok" : "bad"} reveal={picks}>
           {o.reason}
-          {!o.correct && <span className="xext-fb-try">Have another go.</span>}
+          {!o.correct && <span className="xext-fb-try">{TRY_AGAIN}</span>}
         </Feedback>
       )}
       {rf.solved && (

@@ -7,6 +7,13 @@ import { mission02 } from "../missions/mission02";
 import { mission03 } from "../missions/mission03";
 import { mission04 } from "../missions/mission04";
 import { mission05 } from "../missions/mission05";
+import { feedbackLines, verdictRight, verdictWrong } from "./voice";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { mission01extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission01ext.mjs";
+
+/** WREN's script for each case's extension (scripts/wren-voice-scripts/missionNNext.mjs). */
+const VOICE_SCRIPTS: Record<number, Record<string, string>> = { 1: mission01extVoiceScripts };
 
 /* Every registered extension has the agreed shape and can be played to the
  * end: three stages of three different kinds, every item solvable, and an
@@ -36,6 +43,40 @@ describe.each(EXTENSION_CASES.map((n) => [n, extensionForCase(n) as ExplorersExt
     const clips = [ext.briefing.voice, ...ext.stages.map((s) => s.voice), ext.debrief.voice];
     for (const c of clips) expect(c).toMatch(/^\/audio\/wren\/m\d\d-ext-[a-z0-9-]+\.mp3$/);
     expect(new Set(clips).size).toBe(clips.length);
+  });
+
+  it("gives WREN a recorded clip for every piece of answer feedback and every debrief question, saying the words on screen (UAT 2026-12-28)", () => {
+    const script = VOICE_SCRIPTS[n];
+    expect(script, `scripts/wren-voice-scripts/mission${String(n).padStart(2, "0")}ext.mjs`).toBeTruthy();
+    const lines = feedbackLines(ext);
+    const spoken = (raw: string) => raw.replace(/^\[[a-z ]+\]\s*/, "");
+    for (const l of lines) {
+      expect(l.voice).toMatch(/^\/audio\/wren\/m\d\d-ext-[a-z0-9-]+\.mp3$/);
+      expect(script[l.voice], `${l.voice} is not in the script`).toBeDefined();
+      expect(spoken(script[l.voice])).toBe(l.text);
+      expect(existsSync(join("public", l.voice)), `${l.voice} is not recorded`).toBe(true);
+    }
+    // the debrief asks five questions out loud, and answers every option
+    expect(lines.filter((l) => /-q\d\.mp3$/.test(l.voice))).toHaveLength(5);
+    // the script holds nothing the screen never shows
+    const used = new Set([...lines.map((l) => l.voice), ext.briefing.voice, ...ext.stages.map((s) => s.voice), ext.debrief.voice]);
+    for (const k of Object.keys(script)) expect(used.has(k), `${k} is never played`).toBe(true);
+    // and every line follows the copy rules too
+    const t = lines.map((l) => l.text).join(" ");
+    expect(t).not.toMatch(/\u2014|\u2013/);
+    expect(t).not.toMatch(/helpline|childline|phone number|charity|streak/i);
+  });
+
+  it("never gives question 2's answer away in question 1's feedback (UAT 2026-12-28)", () => {
+    const st = ext.stages.find((s) => s.kind === "forensics");
+    if (!st || st.kind !== "forensics") throw new Error("no forensics stage");
+    for (const it of st.items) {
+      const said = [verdictRight(ext, it).text, verdictWrong(ext, it).text].join(" ").toLowerCase();
+      // it names neither the owner the rule finds (unless that is the brand's own) nor any reason
+      if (!it.real) expect(said, it.id).not.toContain(it.owner.toLowerCase());
+      for (const r of it.reasons) expect(said, it.id).not.toContain(r.text.toLowerCase());
+      expect(said).not.toMatch(/swapped|glued|hyphen|after the slash|look-alike/);
+    }
   });
 
   it("can be solved, item by item", () => {
@@ -121,6 +162,24 @@ describe.each(EXTENSION_CASES.map((n) => [n, extensionForCase(n) as ExplorersExt
 
 describe("Case 001 extension (The Copycat)", () => {
   const ext = EXPLORERS_EXTENSIONS[1];
+  it("shows the link a message talks about, owned by the same stranger as its address (UAT 2026-12-28)", () => {
+    const st = ext.stages[0];
+    if (st.kind !== "inbox") throw new Error("stage 1 is the inbox");
+    for (const m of st.messages) {
+      if (/link below|sign in here|this link/i.test(m.body)) expect(m.link, m.id).toBeTruthy();
+      if (m.link) {
+        expect(m.real, `${m.id}: only fakes carry a link`).toBe(false);
+        expect(m.link).toContain("/"); // the rule needs a slash to find
+        expect(ownerOf(m.link)).toBe(ownerOf(m.address));
+      }
+    }
+  });
+  it("puts the right debrief answer in different places, in a fixed order (UAT 2026-12-28)", () => {
+    const at = ext.reflection.map((q) => q.options.findIndex((o) => o.correct));
+    expect(at).toEqual([1, 2, 0, 3, 1]);
+    expect(new Set(at).size).toBeGreaterThanOrEqual(3);
+    expect(at.filter((i) => i === 3).length).toBeLessThanOrEqual(1);
+  });
   it("is the approved design", () => {
     expect(extensionFullTitle(ext)).toBe("Case 001 Extension: The Copycat");
     expect(ext.minutes).toBe(15);
