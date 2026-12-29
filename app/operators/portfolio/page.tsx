@@ -41,6 +41,9 @@ type V = React.CSSProperties & Record<`--${string}`, string | number>;
 
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const Tick = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>;
+/* The Extension clip's plus, drawn rather than typed: a "+" character sits low in the
+   mono font, so it never looked centred in its square frame. */
+const Plus = () => <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 1.2v7.6M1.2 5h7.6" /></svg>;
 
 /* The quiet second line on the "Start here" card: the newest Extension the
  * learner has opened up and not done. Optional, never the main action. */
@@ -227,7 +230,7 @@ export default async function OperatorsPortfolioPage() {
                     if (ext !== "none") {
                       const x = extensionFor(m.no);
                       const clipText = ext === "done" ? "done · on your portfolio" : ext === "ready" ? `ready · about ${x?.minutes ?? 40} min` : `opens after M${pad(m.no)}`;
-                      const clip = <><span className="pl" aria-hidden="true">{ext === "done" ? <Tick /> : "+"}</span>Extension<span className="t">{clipText}</span></>;
+                      const clip = <><span className="pl" aria-hidden="true">{ext === "done" ? <Tick /> : <Plus />}</span>Extension<span className="t">{clipText}</span></>;
                       return (
                         <div key={m.no} className={`${cls} ch6-hasext`} style={{ "--c": pc, "--i": i } as V}>
                           <Link className="ch6-tlink" href={`/operators/play/${m.no}`} aria-label={`M${pad(m.no)}: ${m.title}.${isDone ? " Finding filed." : isNext ? " Next." : ""}`}>{inner}</Link>
