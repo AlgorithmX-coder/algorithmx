@@ -11,6 +11,7 @@ import { WEEK_9_EXTENSION } from "./week9";
 import { WEEK_10_EXTENSION } from "./week10";
 import { WEEK_11_EXTENSION } from "./week11";
 import { WEEK_12_EXTENSION } from "./week12";
+import { WEEK_13_EXTENSION } from "./week13";
 
 /**
  * Cyber Heroes week extensions ("Power-Ups"): one optional extension per
@@ -35,6 +36,7 @@ export const EXTENSIONS: Record<number, HeroesExtension> = {
   10: WEEK_10_EXTENSION,
   11: WEEK_11_EXTENSION,
   12: WEEK_12_EXTENSION,
+  13: WEEK_13_EXTENSION,
 };
 
 /** Weeks that have an extension, in order. */
