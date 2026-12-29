@@ -409,7 +409,7 @@ export const WEEK_15_EXTENSION: HeroesExtension = {
         { text: "Books are more fun to read", isCorrect: false, why: "They might be, but that is not the reason. Think about whether sure means right." },
         { text: "Bots never get anything right", isCorrect: false, why: "Bots get lots of things right. Think about whether sure means right." },
         { text: "Sounding sure is not being right", isCorrect: true, why: "A bot can guess in its surest voice. A real book shows you what is true." },
-        { text: "The teacher will ask which book you used", isCorrect: false, why: "Maybe, but that is not the reason. Think about whether sure means right." },
+        { text: "The teacher will ask which book you used", isCorrect: false, why: "Your teacher might ask, but that is not why. Think about whether sure means right." },
       ],
     },
     {
