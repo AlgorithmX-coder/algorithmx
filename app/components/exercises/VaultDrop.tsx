@@ -427,10 +427,11 @@ export default function VaultDrop({
         }}
       >
         {/* ── Destination zones (drop targets; the buttons below are the taps) ── */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, position: "relative", zIndex: 2 }}>
+        <div className="vdd-dest" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, position: "relative", zIndex: 2 }}>
           {/* The real shop shelf (first destination, isPrivate false) */}
           <div
             ref={boardRef}
+            className="vdd-card"
             aria-label={`${keepLabel}: drop parcels here`}
             style={{
               ...glassCard,
@@ -442,9 +443,9 @@ export default function VaultDrop({
               transition: "border 150ms ease, box-shadow 150ms ease",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div className="vdd-card-row" style={{ display: "flex", alignItems: "center", gap: 12 }}>
               {/* A steel shelving unit with boxes on it */}
-              <span aria-hidden style={{ position: "relative", width: 66, height: 60, flexShrink: 0 }}>
+              <span aria-hidden className="vdd-art" style={{ position: "relative", width: 66, height: 60, flexShrink: 0 }}>
                 <span style={{ position: "absolute", left: 2, top: 0, bottom: 0, width: 4, borderRadius: 2, background: "#8fb4e8" }} />
                 <span style={{ position: "absolute", right: 2, top: 0, bottom: 0, width: 4, borderRadius: 2, background: "#8fb4e8" }} />
                 <span style={{ position: "absolute", left: 0, right: 0, top: 26, height: 4, borderRadius: 2, background: "#cfe0ff" }} />
@@ -455,7 +456,7 @@ export default function VaultDrop({
                 <span style={miniBox(34, 35, 22)} />
               </span>
               <div>
-                <div style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", lineHeight: 1.1, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
+                <div className="vdd-dest-h" style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", lineHeight: 1.1, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
                   {keepLabel}
                 </div>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: "#9cc8ff", marginTop: 2 }}>
@@ -496,6 +497,7 @@ export default function VaultDrop({
           {/* Send it back (second destination, isPrivate true) */}
           <motion.div
             ref={vaultRef}
+            className="vdd-card vdd-card-away"
             aria-label={`${awayLabel}: drop parcels here`}
             animate={vaultChomp && !reduce ? { scale: [1, 1.04, 0.985, 1] } : { scale: 1 }}
             transition={{ duration: 0.5 }}
@@ -514,7 +516,7 @@ export default function VaultDrop({
             }}
           >
             <div>
-              <div style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", lineHeight: 1.1, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
+              <div className="vdd-dest-h" style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", letterSpacing: "0.02em", lineHeight: 1.1, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
                 {awayLabel}
               </div>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: "#ffc98a", marginTop: 2 }}>
@@ -524,6 +526,7 @@ export default function VaultDrop({
             {/* The return hatch: a dark chute in a striped frame, a back-arrow over it */}
             <motion.span
               aria-hidden
+              className="vdd-art"
               animate={vaultChomp && !reduce ? { rotate: [0, -6, 4, 0] } : undefined}
               style={{ position: "relative", display: "block", width: 86, height: 80, flexShrink: 0, padding: 6, borderRadius: 12, background: HAZARD, boxShadow: "0 6px 12px rgba(0,0,0,0.55)" }}
             >
@@ -626,9 +629,10 @@ export default function VaultDrop({
         </div>
 
         {/* ── Action row: the two destination buttons (the tap path) + Layla's moment ── */}
-        <div style={{ position: "relative", zIndex: 3, display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 20, alignItems: "end" }}>
+        <div className="vdd-act" style={{ position: "relative", zIndex: 3, display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 20, alignItems: "end" }}>
           <motion.button
             ref={pinBtnRef}
+            className="vdd-btn"
             type="button"
             aria-label={keepLabel}
             onClick={() => sortCurrent(false)}
@@ -647,12 +651,13 @@ export default function VaultDrop({
             }}
           >
             <PixIcon emoji="📥" size={30} />
-            <span style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.15, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>{keepLabel}</span>
+            <span className="vdd-btn-t" style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.15, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>{keepLabel}</span>
           </motion.button>
 
           {/* Layla: you decide! */}
-          <div style={{ position: "relative", textAlign: "center", minWidth: 136, padding: "0 6px" }}>
+          <div className="vdd-layla" style={{ position: "relative", textAlign: "center", minWidth: 136, padding: "0 6px" }}>
             <div
+              className="vdd-pill"
               style={{
                 display: "inline-block", marginBottom: 4, padding: "4px 12px", borderRadius: 999, borderBottomLeftRadius: 3,
                 background: `linear-gradient(180deg, #4d95ff, ${DOCK_BLUE})`, border: "1.5px solid #a8ccff",
@@ -668,6 +673,7 @@ export default function VaultDrop({
 
           <motion.button
             ref={lockBtnRef}
+            className="vdd-btn"
             type="button"
             aria-label={awayLabel}
             onClick={() => sortCurrent(true)}
@@ -686,7 +692,7 @@ export default function VaultDrop({
             }}
           >
             <PixIcon emoji="🚫" size={30} />
-            <span style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.15, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>{awayLabel}</span>
+            <span className="vdd-btn-t" style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.15, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>{awayLabel}</span>
           </motion.button>
         </div>
 
@@ -704,6 +710,29 @@ export default function VaultDrop({
             {motto ?? DOCK_COPY.motto}
           </span>
         </div>
+
+        <style>{`
+          /* Phone width (Heroes UAT 12-29): at 390px the dock's two zones and its
+             two buttons were wider than the frame, so SEND IT BACK ran off the
+             right edge. Under 480px only: the art sits above a smaller label in
+             each zone, and the buttons take the Treasure Table's phone layout
+             (icon above the label, a slimmer Layla column). Wider screens keep
+             the look above untouched. */
+          @media (max-width: 480px) {
+            .vdd-dest { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 8px !important; }
+            .vdd-dest .vdd-card { min-width: 0; padding: 10px !important; }
+            .vdd-dest .vdd-card-row { flex-direction: column; align-items: flex-start !important; gap: 6px !important; }
+            .vdd-dest .vdd-card-away { flex-direction: column-reverse; align-items: flex-start !important; justify-content: flex-end !important; gap: 6px !important; }
+            .vdd-dest .vdd-art { zoom: 0.66; }
+            .vdd-dest .vdd-dest-h { font-size: 15px !important; }
+            .vdd-act { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; gap: 8px !important; }
+            .vdd-act .vdd-layla { min-width: 0 !important; padding: 0 !important; }
+            .vdd-act .vdd-pill { display: none !important; }
+            .vdd-act .vdd-layla img { width: 44px !important; height: 44px !important; }
+            .vdd-act .vdd-btn { flex-direction: column; gap: 4px !important; padding: 10px 6px !important; text-align: center !important; min-width: 0; }
+            .vdd-act .vdd-btn-t { font-size: 14.5px !important; }
+          }
+        `}</style>
       </div>
       ) : (
       /* ── The scene ── */
