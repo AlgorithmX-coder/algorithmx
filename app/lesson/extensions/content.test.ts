@@ -82,6 +82,8 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
       expect(ext.offer.narration.lines.join(" ")).toContain(`Week ${week + 1}`);
       expect(ext.opener.type).toBe("threat");
       expect(ext.opener.raccoonLine.trim()).not.toBe("");
+      // The opener's title is also its name on the resume card ("Last time you were on ...").
+      expect(ext.title.endsWith(`: ${ext.opener.title}`)).toBe(true);
       expect(ext.opener.narration.lines.length).toBeGreaterThan(2);
       expect(ext.finish.narration.lines.length).toBeGreaterThan(1);
       expect(ext.finish.line.trim()).not.toBe("");
