@@ -62,7 +62,7 @@ const module16Extension: ExtensionManifest = {
       { lead: "The company", text: "makes milk, cream and yoghurt: a dairy and an office on one site, 45 people. Shops and cafés send orders to the order server until 20:00 each evening, and the vans leave at 04:00 with the morning run." },
       { lead: "The office", text: "has the order server, a file server with shared folders, and 12 office PCs and laptops. An outside IT company runs EDR on every one." },
       { lead: "Backups", text: "run every night to a drive in the office. A weekly copy is kept offline; the last was made on Sunday." },
-      { lead: "Last spring", text: ", the owner and the IT company wrote down who to call, and tested a restore from the offline copy." },
+      { lead: "Last spring,", text: "the owner and the IT company wrote down who to call, and tested a restore from the offline copy." },
       { lead: "The file server's clock", text: "runs 60 minutes slow. It was never set to match the others." },
       { lead: "Wednesday 09:10", text: ": an EDR alert. On the accounts laptop, a program began renaming files one folder after another, on the laptop and in the shared accounts folder on the file server. The EDR shows no sign of it on the order server." },
     ],
