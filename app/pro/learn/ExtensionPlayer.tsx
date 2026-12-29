@@ -46,6 +46,7 @@ import {
   type TreatAnswer,
   type WriteAnswer,
 } from "../extensions/marking";
+import { notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
 
 /* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
  * five tasks opened in order (each checked by extensions/marking.ts, each
@@ -126,7 +127,7 @@ function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: Ra
           })}
         </tbody>
       </table>
-      <p className="pxt-small" style={{ margin: "6px 0 0" }}>L = low, M = medium, H = high. One step either way counts as close enough.</p>
+      <p className="pxt-small" style={{ margin: "6px 0 0" }}>L = low, M = medium, H = high. One step either way counts as close enough, except for the pillar that matters most to each asset: that one must be High.</p>
     </div>
   );
 }
@@ -244,17 +245,12 @@ function RegisterBody({ task, ans, set, locked, checked }: { task: RegisterTask;
         <div className="pxt-lab">
           <p className="pxt-lk">Your register, checked</p>
           {task.items.map((it) => {
-            const r = res.items[it.id];
-            const ok = r.composed && (r.place === "right" || r.place === "near") && r.topExact;
+            const line = registerLine(task, res, it.id);
             return (
-              <p key={it.id} className="pxt-fb" data-mark={ok ? (r.place === "right" ? "right" : "near") : "off"}>
+              <p key={it.id} className="pxt-fb" data-mark={line.mark}>
                 <b className="pxt-code" style={{ marginRight: 6 }}>{it.code}</b>
-                {!r.composed ? "That weakness or asset does not fit this threat. Check the site notes."
-                  : r.place === "none" ? "Not on the grid yet."
-                  : r.place === "off" ? "More than one square out. Ask how easy it is to reach, and what it reaches."
-                  : !r.topExact ? "This is your top risk, so it needs its exact square: the easiest to reach and the worst if it happens."
-                  : r.place === "right" ? "Spot on. " : "Near: one square out, which counts. "}
-                {ok && <span>{it.why}</span>}
+                {line.text}
+                {line.why && <span>{it.why}</span>}
               </p>
             );
           })}
@@ -381,6 +377,7 @@ function ChainBody({ task, ans, set, locked, checked }: { task: ChainTask; ans: 
           })}
         </div>
         {res && ans.pick && <p className="pxt-fb" data-mark={res.pickOk ? "right" : "off"}><span>{task.pick.options.find((o) => o.id === ans.pick)?.reason}</span></p>}
+        {res && !ans.pick && <p className="pxt-fb" data-mark="off">No control picked yet.</p>}
       </div>
     </>
   );
@@ -394,8 +391,8 @@ function WriteBody({ task, ans, set, passed }: { task: WriteTask; ans: WriteAnsw
       <label htmlFor={`pxt-w-${task.id}`} className="sr-only">Your opening</label>
       <textarea id={`pxt-w-${task.id}`} value={ans.text} rows={4} maxLength={1200} placeholder={task.placeholder}
         onChange={(e) => set({ ...ans, text: e.target.value })} />
-      <div className="pxt-count" data-ok={res.longEnough && res.paragraph ? "" : undefined}>
-        {res.words} {res.words === 1 ? "word" : "words"} &middot; {!res.paragraph ? "write it as sentences, not a list" : res.longEnough ? "ready to compare" : `at least ${task.minWords} to compare`}
+      <div className="pxt-count" data-ok={res.ready ? "" : undefined}>
+        {res.words} {res.words === 1 ? "word" : "words"} &middot; {!res.paragraph ? "write it as sentences, not a list" : !res.longEnough ? `at least ${task.minWords} to compare` : res.issue ? writeIssueLine(task, res.issue) : "ready to compare"}
       </div>
       {(ans.compared || passed) && (
         <>
@@ -662,7 +659,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                         {res === false && (
                           <div className="pxt-result" role="status">
                             <div className="pxt-result-k">Not yet</div>
-                            Look at the lines marked above, change what you need, then check again. &ldquo;Stuck?&rdquo; below helps one step at a time.
+                            {notYetLine(t, save.answers[t.id])}
                           </div>
                         )}
                         {passed && !allTasks && i < ext.tasks.length - 1 && (
@@ -676,7 +673,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                           {!passed ? (
                             <>
                               <button type="button" className="pxt-btn" data-check={t.id}
-                                disabled={t.kind === "write" ? !(markWrite(t, answerFor<WriteAnswer>(t)).longEnough && markWrite(t, answerFor<WriteAnswer>(t)).paragraph) : false}
+                                disabled={t.kind === "write" ? !markWrite(t, answerFor<WriteAnswer>(t)).ready : false}
                                 onClick={() => check(t, i)}>
                                 {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : "Check my answer"} <ArrowR />
                               </button>

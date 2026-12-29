@@ -240,6 +240,10 @@ const module01Extension: ExtensionManifest = {
       prompt: "Write the two-sentence opening of your summary for the practice manager: the biggest risk in plain English, and what to do first.",
       placeholder: "The biggest risk is...",
       minWords: 20,
+      mention: {
+        anyOf: ["login", "log in", "logon", "password", "account", "sign-in", "sign in", "mfa", "multi-factor", "two-factor", "2fa", "patient", "record", "booking", "backup", "back up", "back-up", "ransomware", "phishing", "email", "e-mail", "x-ray", "xray", "wi-fi", "wifi", "server", "insurer", "insurance"],
+        hint: "name the risk you mean, in the practice's own terms: what it puts at risk, such as the patient records, the booking site or the backup",
+      },
       model: "The biggest risk is one shared login to patient records with no second check: one convincing email could expose every record. Fix that this month by giving everyone their own login with MFA, then make sure ransomware cannot reach your backups.",
       checks: [
         { id: "top", label: "Names the shared login as the biggest risk", anyOf: ["login", "password", "account", "sign-in", "sign in", "log in", "logon"] },
