@@ -3674,6 +3674,13 @@ export type ScreenDef = (
        * password strength — deliberately unlike threeRandomWords.
        */
       type: "usernameBuilder";
+      /** Copy overrides (defaults keep Week 2's Secret Identity Machine). */
+      introTitle?: string;
+      introSubtitle?: string;
+      /** The complete beat's lines under the forged name (default: no real
+       *  name, no school, no birthday) and its encouragement line. */
+      completeLines?: string[];
+      completeEncouragement?: string;
       slots: { id: string; label: string; icon: string }[];
       parts: {
         id: string;

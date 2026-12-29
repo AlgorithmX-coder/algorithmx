@@ -36,6 +36,7 @@ import GameButton from "@/app/components/lesson/GameButton";
 import InfoNarration from "@/app/components/lesson/InfoNarration";
 import PixIcon from "@/app/components/lesson/PixIcon";
 import { SPOKEN_GATE_MAX_MS } from "@/app/lib/gameEngine/spokenGate";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 
 // Audio-only narration: Sarah's voice with no visible narration box (the text
 // she reads is already on screen), same recipe as PauseDecide / SignBingo.
@@ -127,6 +128,8 @@ export default function RequestInspector({
 }: RequestInspectorProps) {
   const audio = useGameAudio();
   const fx = useExerciseFeedback();
+  // Inside an extension nothing counts, so the first-try score is left out.
+  const bonus = useBonusPlay();
   const intensity = useMotionIntensity();
   const reduce = intensity < 1;
 
@@ -632,7 +635,7 @@ export default function RequestInspector({
           title="Every form inspected!"
           stars={stars}
           statLines={[
-            `${correctCount}/${total} verdicts right first try`,
+            ...(bonus ? [] : [`${correctCount}/${total} verdicts right first try`]),
             "Nosy forms closed, fair asks approved.",
           ]}
           narration={completeNarration}

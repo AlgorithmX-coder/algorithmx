@@ -62,5 +62,6 @@ export default async function HeroesExtensionPage({ params }: { params: Promise<
     );
   }
 
-  return <ExtensionPlayer week={w} />;
+  // A Power-Up finished before (even before this build) reopens on its finish view.
+  return <ExtensionPlayer week={w} finishedBefore={done.has(w)} />;
 }

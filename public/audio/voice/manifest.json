@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T00:52:34.128Z",
+  "generatedAt": "2026-12-29T02:34:20.118Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -41294,16 +41294,6 @@
       "file": "/audio/voice/a4021e19df3a4f20.mp3"
     },
     {
-      "key": "7072ad12def2b385",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Your password is your key. It proves the real you has arrived.",
-      "lines": [
-        "Your password is your key. It proves the real you has arrived."
-      ],
-      "file": "/audio/voice/7072ad12def2b385.mp3"
-    },
-    {
       "key": "cfc4143b8a967ed8",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -41312,6 +41302,16 @@
         "Your password does not tell anyone your age. Think about what a key does."
       ],
       "file": "/audio/voice/cfc4143b8a967ed8.mp3"
+    },
+    {
+      "key": "7072ad12def2b385",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your password is your key. It proves the real you has arrived.",
+      "lines": [
+        "Your password is your key. It proves the real you has arrived."
+      ],
+      "file": "/audio/voice/7072ad12def2b385.mp3"
     },
     {
       "key": "52011cad9fa9dc0b",
@@ -41332,16 +41332,6 @@
         "The computer does not need a password for that. What would a key prove?"
       ],
       "file": "/audio/voice/8621ab0df9764123.mp3"
-    },
-    {
-      "key": "3459d4364aa0523a",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Every extra letter gives his guessing machine more work. Long is strong.",
-      "lines": [
-        "Every extra letter gives his guessing machine more work. Long is strong."
-      ],
-      "file": "/audio/voice/3459d4364aa0523a.mp3"
     },
     {
       "key": "c7527dddba1b2f0e",
@@ -41372,6 +41362,16 @@
         "Saying it out loud only helps other people hear it. Think about the password itself."
       ],
       "file": "/audio/voice/6c845e90f8fc4df0.mp3"
+    },
+    {
+      "key": "3459d4364aa0523a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every extra letter gives his guessing machine more work. Long is strong.",
+      "lines": [
+        "Every extra letter gives his guessing machine more work. Long is strong."
+      ],
+      "file": "/audio/voice/3459d4364aa0523a.mp3"
     },
     {
       "key": "34252b4fb93a276f",
@@ -41414,16 +41414,6 @@
       "file": "/audio/voice/ee28c18fa86ca41e.mp3"
     },
     {
-      "key": "8b4b993a0c78b448",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Even a best friend should not know it. A kind no keeps you both safe.",
-      "lines": [
-        "Even a best friend should not know it. A kind no keeps you both safe."
-      ],
-      "file": "/audio/voice/8b4b993a0c78b448.mp3"
-    },
-    {
       "key": "12fdbc48689d7dfa",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -41444,6 +41434,16 @@
       "file": "/audio/voice/a42c28b318eaa320.mp3"
     },
     {
+      "key": "8b4b993a0c78b448",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Even a best friend should not know it. A kind no keeps you both safe.",
+      "lines": [
+        "Even a best friend should not know it. A kind no keeps you both safe."
+      ],
+      "file": "/audio/voice/8b4b993a0c78b448.mp3"
+    },
+    {
       "key": "8a78059c11c7cd37",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -41452,16 +41452,6 @@
         "Half a password is still a big clue for the Raccoon."
       ],
       "file": "/audio/voice/8a78059c11c7cd37.mp3"
-    },
-    {
-      "key": "40f48a9e5d277747",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Names, pets and birthdays are the first things on his list.",
-      "lines": [
-        "Names, pets and birthdays are the first things on his list."
-      ],
-      "file": "/audio/voice/40f48a9e5d277747.mp3"
     },
     {
       "key": "0e9299c3c4f505af",
@@ -41492,6 +41482,16 @@
         "A long silly sentence would take him ages. He starts with the easy things."
       ],
       "file": "/audio/voice/c95434e3f821920f.mp3"
+    },
+    {
+      "key": "40f48a9e5d277747",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Names, pets and birthdays are the first things on his list.",
+      "lines": [
+        "Names, pets and birthdays are the first things on his list."
+      ],
+      "file": "/audio/voice/40f48a9e5d277747.mp3"
     },
     {
       "key": "de3a233c90e83ed8",
@@ -41832,6 +41832,1173 @@
         "Someone in a game says they work for the game, and they need your password."
       ],
       "file": "/audio/voice/1ddd850da44cd8e5.mp3"
+    },
+    {
+      "key": "01bbcc6b84565b70",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 2 is done! [warmly] Now you get to choose. You can go straight on to Week 3. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 2 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 3.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/01bbcc6b84565b70.mp3"
+    },
+    {
+      "key": "f899858091b14f73",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon is back with a brand new trick! He does not ask for your whole address any more. He collects tiny clues instead, one at a time, and adds them up. So we are going to power up all five of your privacy powers. First, you will spot private clues hiding in friendly chat. Then you will build a username with no sneaky parts. And then you will check some forms, and ask why they want things. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's go and empty his clue jar.",
+      "lines": [
+        "Cyber Hero, the Raccoon is back with a brand new trick!",
+        "He does not ask for your whole address any more.",
+        "He collects tiny clues instead, one at a time, and adds them up.",
+        "So we are going to power up all five of your privacy powers.",
+        "First, you will spot private clues hiding in friendly chat.",
+        "Then you will build a username with no sneaky parts.",
+        "And then you will check some forms, and ask why they want things.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's go and empty his clue jar."
+      ],
+      "file": "/audio/voice/f899858091b14f73.mp3"
+    },
+    {
+      "key": "07f5ab372e29df50",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "These cards all look like friendly chat. But some of them hide a private clue. Drag each card, or tap where it goes. Fun stuff goes on the share board. Private clues go in the vault. [warmly] Read every word. A clue can hide anywhere in a sentence.",
+      "lines": [
+        "These cards all look like friendly chat.",
+        "But some of them hide a private clue.",
+        "Drag each card, or tap where it goes.",
+        "Fun stuff goes on the share board. Private clues go in the vault.",
+        "[warmly] Read every word. A clue can hide anywhere in a sentence."
+      ],
+      "file": "/audio/voice/07f5ab372e29df50.mp3"
+    },
+    {
+      "key": "ccc7531eb56975b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the whole card, then drag it or tap where it goes.",
+      "lines": [
+        "Read the whole card, then drag it or tap where it goes."
+      ],
+      "file": "/audio/voice/ccc7531eb56975b5.mp3"
+    },
+    {
+      "key": "4d63becd566ea28c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every hidden clue is locked away! A street, a school, a full name, a mobile number, and where you are right now. [warmly] And the fun stuff stayed fun to share.",
+      "lines": [
+        "[proud] Every hidden clue is locked away!",
+        "A street, a school, a full name, a mobile number, and where you are right now.",
+        "[warmly] And the fun stuff stayed fun to share."
+      ],
+      "file": "/audio/voice/4d63becd566ea28c.mp3"
+    },
+    {
+      "key": "d55fa45ceb7d36bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The Raccoon loves a leaky username. So every tray now hides TWO sneaky parts. Tap one part for each reel, to build your username. Skip any part that gives away the real you. [warmly] A name, a school, a street or a birthday. Leave them all out.",
+      "lines": [
+        "The Raccoon loves a leaky username.",
+        "So every tray now hides TWO sneaky parts.",
+        "Tap one part for each reel, to build your username.",
+        "Skip any part that gives away the real you.",
+        "[warmly] A name, a school, a street or a birthday. Leave them all out."
+      ],
+      "file": "/audio/voice/d55fa45ceb7d36bc.mp3"
+    },
+    {
+      "key": "875934f723c2bd75",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap a part for each reel. Skip anything about the real you.",
+      "lines": [
+        "Tap a part for each reel. Skip anything about the real you."
+      ],
+      "file": "/audio/voice/875934f723c2bd75.mp3"
+    },
+    {
+      "key": "53437007a17c8f08",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Your username is built, and it has no holes! No name, no school, no street, and no birthday. [warmly] Make your own the same way, and the Raccoon learns nothing.",
+      "lines": [
+        "[proud] Your username is built, and it has no holes!",
+        "No name, no school, no street, and no birthday.",
+        "[warmly] Make your own the same way, and the Raccoon learns nothing."
+      ],
+      "file": "/audio/voice/53437007a17c8f08.mp3"
+    },
+    {
+      "key": "9893e9e4d057587e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now the Raccoon hides one nosy question inside a friendly form. Tap all four magnifying glasses on each form. Then ask the hero question. Why are they asking? If the app needs it to work, it is a fair ask. [warmly] If it asks for something it does not need, it is too nosy. Close it, and tell a grown-up.",
+      "lines": [
+        "Now the Raccoon hides one nosy question inside a friendly form.",
+        "Tap all four magnifying glasses on each form.",
+        "Then ask the hero question. Why are they asking?",
+        "If the app needs it to work, it is a fair ask.",
+        "[warmly] If it asks for something it does not need, it is too nosy. Close it, and tell a grown-up."
+      ],
+      "file": "/audio/voice/9893e9e4d057587e.mp3"
+    },
+    {
+      "key": "4eff025d4912ce7e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap every magnifying glass, then make your call.",
+      "lines": [
+        "Tap every magnifying glass, then make your call."
+      ],
+      "file": "/audio/voice/4eff025d4912ce7e.mp3"
+    },
+    {
+      "key": "6d3e37e3730f1c26",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every form checked! You closed both nosy forms, even the one with just one nosy question. And you said yes to the two fair asks. [warmly] When you are not sure, you pause and ask a grown-up.",
+      "lines": [
+        "[proud] Every form checked!",
+        "You closed both nosy forms, even the one with just one nosy question.",
+        "And you said yes to the two fair asks.",
+        "[warmly] When you are not sure, you pause and ask a grown-up."
+      ],
+      "file": "/audio/voice/6d3e37e3730f1c26.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "c443eea7b2856965",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, his clue jar is empty! You spotted hidden clues, built a username with no holes, and caught the nosy forms. [warmly] All five of your powers are stronger now. Go on to Week 3, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, his clue jar is empty!",
+        "You spotted hidden clues, built a username with no holes, and caught the nosy forms.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 3, or head back to your map."
+      ],
+      "file": "/audio/voice/c443eea7b2856965.mp3"
+    },
+    {
+      "key": "cb078895a2638d04",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why does the street you live on stay private?",
+      "lines": [
+        "Why does the street you live on stay private?"
+      ],
+      "file": "/audio/voice/cb078895a2638d04.mp3"
+    },
+    {
+      "key": "171535051e7a5f8c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is it fine to say what your favourite book is?",
+      "lines": [
+        "Why is it fine to say what your favourite book is?"
+      ],
+      "file": "/audio/voice/171535051e7a5f8c.mp3"
+    },
+    {
+      "key": "b528c52d3f59c5ca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A drawing game asks for your school. What should you ask yourself?",
+      "lines": [
+        "A drawing game asks for your school. What should you ask yourself?"
+      ],
+      "file": "/audio/voice/b528c52d3f59c5ca.mp3"
+    },
+    {
+      "key": "bc1a54e6b2a06782",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is Rosie2018 a leaky username?",
+      "lines": [
+        "Why is Rosie2018 a leaky username?"
+      ],
+      "file": "/audio/voice/bc1a54e6b2a06782.mp3"
+    },
+    {
+      "key": "a10936f07e93bab2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You are not sure if a form is safe. What is the hero move?",
+      "lines": [
+        "You are not sure if a form is safe. What is the hero move?"
+      ],
+      "file": "/audio/voice/a10936f07e93bab2.mp3"
+    },
+    {
+      "key": "77e1ada63cef6501",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A street and a bus stop point to where you are. Into the vault.",
+      "lines": [
+        "A street and a bus stop point to where you are. Into the vault."
+      ],
+      "file": "/audio/voice/77e1ada63cef6501.mp3"
+    },
+    {
+      "key": "ca562c334cdc4cc1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fun news like a wobbly tooth gives nothing away. Share away.",
+      "lines": [
+        "Fun news like a wobbly tooth gives nothing away. Share away."
+      ],
+      "file": "/audio/voice/ca562c334cdc4cc1.mp3"
+    },
+    {
+      "key": "af5089f16bb37031",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A school name shows where you are every weekday. Locked away.",
+      "lines": [
+        "A school name shows where you are every weekday. Locked away."
+      ],
+      "file": "/audio/voice/af5089f16bb37031.mp3"
+    },
+    {
+      "key": "44e4c63b637b98fd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Favourites are fine. A book about a space dog leads nobody to you.",
+      "lines": [
+        "Favourites are fine. A book about a space dog leads nobody to you."
+      ],
+      "file": "/audio/voice/44e4c63b637b98fd.mp3"
+    },
+    {
+      "key": "e5554dd928941989",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Where you are right now is private. Good thing it is locked away.",
+      "lines": [
+        "Where you are right now is private. Good thing it is locked away."
+      ],
+      "file": "/audio/voice/e5554dd928941989.mp3"
+    },
+    {
+      "key": "97768e5bd188df1c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cartwheels are a fun thing to share. No clue about you in there.",
+      "lines": [
+        "Cartwheels are a fun thing to share. No clue about you in there."
+      ],
+      "file": "/audio/voice/97768e5bd188df1c.mp3"
+    },
+    {
+      "key": "8bff36ef2e5c828b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A full name leads straight to the real you. Vault it.",
+      "lines": [
+        "A full name leads straight to the real you. Vault it."
+      ],
+      "file": "/audio/voice/8bff36ef2e5c828b.mp3"
+    },
+    {
+      "key": "502a3cdf89a709f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Funny animals are safe to talk about! Nothing private in there.",
+      "lines": [
+        "Funny animals are safe to talk about! Nothing private in there."
+      ],
+      "file": "/audio/voice/502a3cdf89a709f1.mp3"
+    },
+    {
+      "key": "0dd14093a0d53bab",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A mobile number is private, even a grown-up's. Locked away.",
+      "lines": [
+        "A mobile number is private, even a grown-up's. Locked away."
+      ],
+      "file": "/audio/voice/0dd14093a0d53bab.mp3"
+    },
+    {
+      "key": "82388afc5917abe5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A made-up word like that says nothing about the real you.",
+      "lines": [
+        "A made-up word like that says nothing about the real you."
+      ],
+      "file": "/audio/voice/82388afc5917abe5.mp3"
+    },
+    {
+      "key": "da79379813e34535",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Rosie is a real first name. A real name in a username is a mask with a hole in it.",
+      "lines": [
+        "Rosie is a real first name. A real name in a username is a mask with a hole in it."
+      ],
+      "file": "/audio/voice/da79379813e34535.mp3"
+    },
+    {
+      "key": "74db6a1b1b506a1f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Oakfield is a school name. A school in a username tells people where to find you.",
+      "lines": [
+        "Oakfield is a school name. A school in a username tells people where to find you."
+      ],
+      "file": "/audio/voice/74db6a1b1b506a1f.mp3"
+    },
+    {
+      "key": "f2d159f19cb78d2f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An animal or a thing says nothing about who or where you are.",
+      "lines": [
+        "An animal or a thing says nothing about who or where you are."
+      ],
+      "file": "/audio/voice/f2d159f19cb78d2f.mp3"
+    },
+    {
+      "key": "5f5ea0ffd91d7807",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Elm Street is where someone lives. A street in a username leads a stranger to your door.",
+      "lines": [
+        "Elm Street is where someone lives. A street in a username leads a stranger to your door."
+      ],
+      "file": "/audio/voice/5f5ea0ffd91d7807.mp3"
+    },
+    {
+      "key": "fc28695de58f0c16",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Year 3 tells people how old you are and which class you are in. Leave it out.",
+      "lines": [
+        "Year 3 tells people how old you are and which class you are in. Leave it out."
+      ],
+      "file": "/audio/voice/fc28695de58f0c16.mp3"
+    },
+    {
+      "key": "5a9c56a74b7583e4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A number that means nothing about you keeps the mask whole.",
+      "lines": [
+        "A number that means nothing about you keeps the mask whole."
+      ],
+      "file": "/audio/voice/5a9c56a74b7583e4.mp3"
+    },
+    {
+      "key": "be7f757d752511c8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That looks like a birth year. A birth year is a real clue about the real you.",
+      "lines": [
+        "That looks like a birth year. A birth year is a real clue about the real you."
+      ],
+      "file": "/audio/voice/be7f757d752511c8.mp3"
+    },
+    {
+      "key": "de8bbd776b152d62",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That looks like a birthday. A birthday is a real clue about the real you.",
+      "lines": [
+        "That looks like a birthday. A birthday is a real clue about the real you."
+      ],
+      "file": "/audio/voice/de8bbd776b152d62.mp3"
+    },
+    {
+      "key": "734792a454456d5c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A race game needs a nickname, not your school. That one is too nosy. Close it and tell a grown-up.",
+      "lines": [
+        "A race game needs a nickname, not your school. That one is too nosy. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/734792a454456d5c.mp3"
+    },
+    {
+      "key": "34bffae9016099c5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two of those asks were fine, but a race game never needs your school. Close it and tell a grown-up.",
+      "lines": [
+        "Two of those asks were fine, but a race game never needs your school. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/34bffae9016099c5.mp3"
+    },
+    {
+      "key": "506db4e4294be64a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is a race game. Does it need every one of those things to work?",
+      "lines": [
+        "Think. It is a race game. Does it need every one of those things to work?"
+      ],
+      "file": "/audio/voice/506db4e4294be64a.mp3"
+    },
+    {
+      "key": "bdd731ac19e46778",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A nickname and the stories you like point at nothing real. That is a fair ask.",
+      "lines": [
+        "A nickname and the stories you like point at nothing real. That is a fair ask."
+      ],
+      "file": "/audio/voice/bdd731ac19e46778.mp3"
+    },
+    {
+      "key": "985f8cfc1959d6d3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A nickname and the stories you like give nothing away. A fair ask.",
+      "lines": [
+        "A nickname and the stories you like give nothing away. A fair ask."
+      ],
+      "file": "/audio/voice/985f8cfc1959d6d3.mp3"
+    },
+    {
+      "key": "71b47c72646a0cd6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is a story app. Does it ask for anything private?",
+      "lines": [
+        "Think. It is a story app. Does it ask for anything private?"
+      ],
+      "file": "/audio/voice/71b47c72646a0cd6.mp3"
+    },
+    {
+      "key": "ee314b7be9a789fe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A prize wheel never needs your birthday or your street. Too nosy. Close it and tell a grown-up.",
+      "lines": [
+        "A prize wheel never needs your birthday or your street. Too nosy. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/ee314b7be9a789fe.mp3"
+    },
+    {
+      "key": "48235048975e04b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your birthday and your street are private, and no wheel needs them. Closed!",
+      "lines": [
+        "Your birthday and your street are private, and no wheel needs them. Closed!"
+      ],
+      "file": "/audio/voice/48235048975e04b2.mp3"
+    },
+    {
+      "key": "95554d78a8b6e073",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is only a spinning wheel. Does it need any of that?",
+      "lines": [
+        "Think. It is only a spinning wheel. Does it need any of that?"
+      ],
+      "file": "/audio/voice/95554d78a8b6e073.mp3"
+    },
+    {
+      "key": "2273b707b479dae0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A nickname, a planet and easy or hard point at nothing real. That is a fair ask.",
+      "lines": [
+        "A nickname, a planet and easy or hard point at nothing real. That is a fair ask."
+      ],
+      "file": "/audio/voice/2273b707b479dae0.mp3"
+    },
+    {
+      "key": "902ddbda8c3176b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Three asks, and every one of them is fine. A fair ask!",
+      "lines": [
+        "Three asks, and every one of them is fine. A fair ask!"
+      ],
+      "file": "/audio/voice/902ddbda8c3176b1.mp3"
+    },
+    {
+      "key": "ffc2aa883b0e902b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is a space quiz. Does a nickname or a planet tell anyone where you are?",
+      "lines": [
+        "Think. It is a space quiz. Does a nickname or a planet tell anyone where you are?"
+      ],
+      "file": "/audio/voice/ffc2aa883b0e902b.mp3"
+    },
+    {
+      "key": "c6ead03141455c26",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your street leads straight to your door. That is why it stays locked away.",
+      "lines": [
+        "Your street leads straight to your door. That is why it stays locked away."
+      ],
+      "file": "/audio/voice/c6ead03141455c26.mp3"
+    },
+    {
+      "key": "537396bb38b03dc2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long or short, it is what a street tells people that matters.",
+      "lines": [
+        "Long or short, it is what a street tells people that matters."
+      ],
+      "file": "/audio/voice/537396bb38b03dc2.mp3"
+    },
+    {
+      "key": "f59dc73e2aad7241",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Lots of children know their street. Think about where a street leads.",
+      "lines": [
+        "Lots of children know their street. Think about where a street leads."
+      ],
+      "file": "/audio/voice/f59dc73e2aad7241.mp3"
+    },
+    {
+      "key": "ef2fede723ce7a21",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Boring or not, think about what a street tells a stranger.",
+      "lines": [
+        "Boring or not, think about what a street tells a stranger."
+      ],
+      "file": "/audio/voice/ef2fede723ce7a21.mp3"
+    },
+    {
+      "key": "e22fafb0ee51ef2b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "People love lots of different books. Think about what a book tells a stranger.",
+      "lines": [
+        "People love lots of different books. Think about what a book tells a stranger."
+      ],
+      "file": "/audio/voice/e22fafb0ee51ef2b.mp3"
+    },
+    {
+      "key": "c3f4fb2071f34248",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Books are for anywhere. Think about whether it shows who or where you are.",
+      "lines": [
+        "Books are for anywhere. Think about whether it shows who or where you are."
+      ],
+      "file": "/audio/voice/c3f4fb2071f34248.mp3"
+    },
+    {
+      "key": "08edd761119a6544",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A favourite is about what you like. It leads nobody to you.",
+      "lines": [
+        "A favourite is about what you like. It leads nobody to you."
+      ],
+      "file": "/audio/voice/08edd761119a6544.mp3"
+    },
+    {
+      "key": "166cf63fb9a3bcb0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Anyone might ask. Think about what a favourite gives away.",
+      "lines": [
+        "Anyone might ask. Think about what a favourite gives away."
+      ],
+      "file": "/audio/voice/166cf63fb9a3bcb0.mp3"
+    },
+    {
+      "key": "ae3193fcbee8519d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A prize does not make it safe. Think about what the game needs to work.",
+      "lines": [
+        "A prize does not make it safe. Think about what the game needs to work."
+      ],
+      "file": "/audio/voice/ae3193fcbee8519d.mp3"
+    },
+    {
+      "key": "453c3e31e17d42f2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is the hero question. A drawing game does not need your school, so close it.",
+      "lines": [
+        "That is the hero question. A drawing game does not need your school, so close it."
+      ],
+      "file": "/audio/voice/453c3e31e17d42f2.mp3"
+    },
+    {
+      "key": "418328b8cfd20fbf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A nice colour tells you nothing. Think about what the game needs to work.",
+      "lines": [
+        "A nice colour tells you nothing. Think about what the game needs to work."
+      ],
+      "file": "/audio/voice/418328b8cfd20fbf.mp3"
+    },
+    {
+      "key": "651226adcc99e041",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Typing fast is never the point. Pause and think about what the game needs.",
+      "lines": [
+        "Typing fast is never the point. Pause and think about what the game needs."
+      ],
+      "file": "/audio/voice/651226adcc99e041.mp3"
+    },
+    {
+      "key": "a4f8582bb7038a59",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Short or long, look at what each part says about the real you.",
+      "lines": [
+        "Short or long, look at what each part says about the real you."
+      ],
+      "file": "/audio/voice/a4f8582bb7038a59.mp3"
+    },
+    {
+      "key": "11de54adc693901d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Numbers are fine when they mean nothing. Look at what this one could mean.",
+      "lines": [
+        "Numbers are fine when they mean nothing. Look at what this one could mean."
+      ],
+      "file": "/audio/voice/11de54adc693901d.mp3"
+    },
+    {
+      "key": "1ece34c5de4c61aa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Easy or hard to remember, look at what each part says about the real you.",
+      "lines": [
+        "Easy or hard to remember, look at what each part says about the real you."
+      ],
+      "file": "/audio/voice/1ece34c5de4c61aa.mp3"
+    },
+    {
+      "key": "b817b01e98fd4a1a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Rosie is a real name, and 2018 looks like a birth year. Two holes in the mask.",
+      "lines": [
+        "Rosie is a real name, and 2018 looks like a birth year. Two holes in the mask."
+      ],
+      "file": "/audio/voice/b817b01e98fd4a1a.mp3"
+    },
+    {
+      "key": "27ef6f587fed3dd1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Quick is not the same as safe. When you are not sure, pause first.",
+      "lines": [
+        "Quick is not the same as safe. When you are not sure, pause first."
+      ],
+      "file": "/audio/voice/27ef6f587fed3dd1.mp3"
+    },
+    {
+      "key": "0b2c9dbf5100e29d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A guess can send your private info to the wrong place. Pause instead.",
+      "lines": [
+        "A guess can send your private info to the wrong place. Pause instead."
+      ],
+      "file": "/audio/voice/0b2c9dbf5100e29d.mp3"
+    },
+    {
+      "key": "91c17aaefbc6af77",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not sure means pause and ask. Your grown-ups are your backup team.",
+      "lines": [
+        "Not sure means pause and ask. Your grown-ups are your backup team."
+      ],
+      "file": "/audio/voice/91c17aaefbc6af77.mp3"
+    },
+    {
+      "key": "e659785b8ef5191a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The app is the thing you are not sure about. A trusted grown-up can help you check.",
+      "lines": [
+        "The app is the thing you are not sure about. A trusted grown-up can help you check."
+      ],
+      "file": "/audio/voice/e659785b8ef5191a.mp3"
+    },
+    {
+      "key": "6c92c5613f555d3c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A bus stop and a street name show where you are every morning. That one goes in the vault.",
+      "lines": [
+        "A bus stop and a street name show where you are every morning. That one goes in the vault."
+      ],
+      "file": "/audio/voice/6c92c5613f555d3c.mp3"
+    },
+    {
+      "key": "33994593608582a3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A wobbly tooth is fun news to share. It says nothing about who or where you are.",
+      "lines": [
+        "A wobbly tooth is fun news to share. It says nothing about who or where you are."
+      ],
+      "file": "/audio/voice/33994593608582a3.mp3"
+    },
+    {
+      "key": "9e210d5868c2f881",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your class and your school tell a stranger where to find you every weekday. Vault it.",
+      "lines": [
+        "Your class and your school tell a stranger where to find you every weekday. Vault it."
+      ],
+      "file": "/audio/voice/9e210d5868c2f881.mp3"
+    },
+    {
+      "key": "c132e63f6b2e01f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A favourite book is about what you like, not who you are. It is fine to share.",
+      "lines": [
+        "A favourite book is about what you like, not who you are. It is fine to share."
+      ],
+      "file": "/audio/voice/c132e63f6b2e01f3.mp3"
+    },
+    {
+      "key": "36a8b15d50f316a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saying where you are right now is like dropping a pin on a map. Keep it private.",
+      "lines": [
+        "Saying where you are right now is like dropping a pin on a map. Keep it private."
+      ],
+      "file": "/audio/voice/36a8b15d50f316a5.mp3"
+    },
+    {
+      "key": "3a1490dd1f1c0f98",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Something you can do is fun to share. It does not show who or where you are.",
+      "lines": [
+        "Something you can do is fun to share. It does not show who or where you are."
+      ],
+      "file": "/audio/voice/3a1490dd1f1c0f98.mp3"
+    },
+    {
+      "key": "ceea80cdd42cef83",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A full name is the first clue to finding the real you. That goes in the vault.",
+      "lines": [
+        "A full name is the first clue to finding the real you. That goes in the vault."
+      ],
+      "file": "/audio/voice/ceea80cdd42cef83.mp3"
+    },
+    {
+      "key": "31fce22cffce70d3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What you think is funny is safe to share. It leads nobody to you.",
+      "lines": [
+        "What you think is funny is safe to share. It leads nobody to you."
+      ],
+      "file": "/audio/voice/31fce22cffce70d3.mp3"
+    },
+    {
+      "key": "e5d24581b2010205",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A mobile number lets a stranger reach your family any time. It stays private.",
+      "lines": [
+        "A mobile number lets a stranger reach your family any time. It stays private."
+      ],
+      "file": "/audio/voice/e5d24581b2010205.mp3"
+    },
+    {
+      "key": "c1d2114b9c9aefc9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A racing game you and your grown-up put on together.",
+      "lines": [
+        "A racing game you and your grown-up put on together."
+      ],
+      "file": "/audio/voice/c1d2114b9c9aefc9.mp3"
+    },
+    {
+      "key": "ca8aa1c7cfdb5819",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A nickname, your favourite colour, and your school.",
+      "lines": [
+        "A nickname, your favourite colour, and your school."
+      ],
+      "file": "/audio/voice/ca8aa1c7cfdb5819.mp3"
+    },
+    {
+      "key": "a3895d512c963493",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A race needs a nickname for the scoreboard. It does not need your school.",
+      "lines": [
+        "A race needs a nickname for the scoreboard. It does not need your school."
+      ],
+      "file": "/audio/voice/a3895d512c963493.mp3"
+    },
+    {
+      "key": "9fea7d3a507801b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your school could end up on a scoreboard that anyone can see.",
+      "lines": [
+        "Your school could end up on a scoreboard that anyone can see."
+      ],
+      "file": "/audio/voice/9fea7d3a507801b1.mp3"
+    },
+    {
+      "key": "2760a82e3cff450a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A reading app you and Dad set up together.",
+      "lines": [
+        "A reading app you and Dad set up together."
+      ],
+      "file": "/audio/voice/2760a82e3cff450a.mp3"
+    },
+    {
+      "key": "e6a64255d4b29d58",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Just a nickname and the kind of stories you like.",
+      "lines": [
+        "Just a nickname and the kind of stories you like."
+      ],
+      "file": "/audio/voice/e6a64255d4b29d58.mp3"
+    },
+    {
+      "key": "167bf6cbd201e604",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It needs to know which stories to pick for you. Makes sense!",
+      "lines": [
+        "It needs to know which stories to pick for you. Makes sense!"
+      ],
+      "file": "/audio/voice/167bf6cbd201e604.mp3"
+    },
+    {
+      "key": "ed399ba833d0ffe7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nothing private leaves the app. A nickname is not a secret.",
+      "lines": [
+        "Nothing private leaves the app. A nickname is not a secret."
+      ],
+      "file": "/audio/voice/ed399ba833d0ffe7.mp3"
+    },
+    {
+      "key": "af8bd51601cae82e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A prize wheel that nobody you know has checked.",
+      "lines": [
+        "A prize wheel that nobody you know has checked."
+      ],
+      "file": "/audio/voice/af8bd51601cae82e.mp3"
+    },
+    {
+      "key": "ec73598767e441f9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your birthday and the street you live on.",
+      "lines": [
+        "Your birthday and the street you live on."
+      ],
+      "file": "/audio/voice/ec73598767e441f9.mp3"
+    },
+    {
+      "key": "4e134a3e5041b0e8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A spinning wheel needs a tap, not your street!",
+      "lines": [
+        "A spinning wheel needs a tap, not your street!"
+      ],
+      "file": "/audio/voice/4e134a3e5041b0e8.mp3"
+    },
+    {
+      "key": "7c99d26f065a68c5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A stranger would know where you live, and when your birthday is.",
+      "lines": [
+        "A stranger would know where you live, and when your birthday is."
+      ],
+      "file": "/audio/voice/7c99d26f065a68c5.mp3"
+    },
+    {
+      "key": "7b09ee6df8353d50",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A space quiz your teacher showed the class.",
+      "lines": [
+        "A space quiz your teacher showed the class."
+      ],
+      "file": "/audio/voice/7b09ee6df8353d50.mp3"
+    },
+    {
+      "key": "c84f01ef44a0d620",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A nickname, your favourite planet, and easy or hard.",
+      "lines": [
+        "A nickname, your favourite planet, and easy or hard."
+      ],
+      "file": "/audio/voice/c84f01ef44a0d620.mp3"
+    },
+    {
+      "key": "f9eebde88dd70b99",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The nickname goes on your answers. Easy or hard picks the questions.",
+      "lines": [
+        "The nickname goes on your answers. Easy or hard picks the questions."
+      ],
+      "file": "/audio/voice/f9eebde88dd70b99.mp3"
+    },
+    {
+      "key": "3b28b8517cf15b67",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nothing about the real you leaves the quiz.",
+      "lines": [
+        "Nothing about the real you leaves the quiz."
+      ],
+      "file": "/audio/voice/3b28b8517cf15b67.mp3"
+    },
+    {
+      "key": "b55a021a4a4c0a53",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who's asking? A racing game you and your grown-up put on together.",
+      "lines": [
+        "Who's asking? A racing game you and your grown-up put on together."
+      ],
+      "file": "/audio/voice/b55a021a4a4c0a53.mp3"
+    },
+    {
+      "key": "4a79fc095a55fad1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What do they want? A nickname, your favourite colour, and your school.",
+      "lines": [
+        "What do they want? A nickname, your favourite colour, and your school."
+      ],
+      "file": "/audio/voice/4a79fc095a55fad1.mp3"
+    },
+    {
+      "key": "e874f6a0c545058e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Do they NEED it? A race needs a nickname for the scoreboard. It does not need your school.",
+      "lines": [
+        "Do they NEED it? A race needs a nickname for the scoreboard. It does not need your school."
+      ],
+      "file": "/audio/voice/e874f6a0c545058e.mp3"
+    },
+    {
+      "key": "2206228ff08b22a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I type it in? Your school could end up on a scoreboard that anyone can see.",
+      "lines": [
+        "If I type it in? Your school could end up on a scoreboard that anyone can see."
+      ],
+      "file": "/audio/voice/2206228ff08b22a1.mp3"
+    },
+    {
+      "key": "ad3c5704bfeb24cc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who's asking? A reading app you and Dad set up together.",
+      "lines": [
+        "Who's asking? A reading app you and Dad set up together."
+      ],
+      "file": "/audio/voice/ad3c5704bfeb24cc.mp3"
+    },
+    {
+      "key": "eca673f724c113fe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What do they want? Just a nickname and the kind of stories you like.",
+      "lines": [
+        "What do they want? Just a nickname and the kind of stories you like."
+      ],
+      "file": "/audio/voice/eca673f724c113fe.mp3"
+    },
+    {
+      "key": "3fea2cd5d3b49c4e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Do they NEED it? It needs to know which stories to pick for you. Makes sense!",
+      "lines": [
+        "Do they NEED it? It needs to know which stories to pick for you. Makes sense!"
+      ],
+      "file": "/audio/voice/3fea2cd5d3b49c4e.mp3"
+    },
+    {
+      "key": "6cff25a65f01976f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I type it in? Nothing private leaves the app. A nickname is not a secret.",
+      "lines": [
+        "If I type it in? Nothing private leaves the app. A nickname is not a secret."
+      ],
+      "file": "/audio/voice/6cff25a65f01976f.mp3"
+    },
+    {
+      "key": "e2cd8a6fe6dc647e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who's asking? A prize wheel that nobody you know has checked.",
+      "lines": [
+        "Who's asking? A prize wheel that nobody you know has checked."
+      ],
+      "file": "/audio/voice/e2cd8a6fe6dc647e.mp3"
+    },
+    {
+      "key": "89c8fd9914c5b235",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What do they want? Your birthday and the street you live on.",
+      "lines": [
+        "What do they want? Your birthday and the street you live on."
+      ],
+      "file": "/audio/voice/89c8fd9914c5b235.mp3"
+    },
+    {
+      "key": "da5bd9ed983bed7f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Do they NEED it? A spinning wheel needs a tap, not your street!",
+      "lines": [
+        "Do they NEED it? A spinning wheel needs a tap, not your street!"
+      ],
+      "file": "/audio/voice/da5bd9ed983bed7f.mp3"
+    },
+    {
+      "key": "bb372b1cb9744f7e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I type it in? A stranger would know where you live, and when your birthday is.",
+      "lines": [
+        "If I type it in? A stranger would know where you live, and when your birthday is."
+      ],
+      "file": "/audio/voice/bb372b1cb9744f7e.mp3"
+    },
+    {
+      "key": "bc5e5e7e65627c72",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who's asking? A space quiz your teacher showed the class.",
+      "lines": [
+        "Who's asking? A space quiz your teacher showed the class."
+      ],
+      "file": "/audio/voice/bc5e5e7e65627c72.mp3"
+    },
+    {
+      "key": "199c117dceddbe28",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What do they want? A nickname, your favourite planet, and easy or hard.",
+      "lines": [
+        "What do they want? A nickname, your favourite planet, and easy or hard."
+      ],
+      "file": "/audio/voice/199c117dceddbe28.mp3"
+    },
+    {
+      "key": "3cb61f2cc23203c7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Do they NEED it? The nickname goes on your answers. Easy or hard picks the questions.",
+      "lines": [
+        "Do they NEED it? The nickname goes on your answers. Easy or hard picks the questions."
+      ],
+      "file": "/audio/voice/3cb61f2cc23203c7.mp3"
+    },
+    {
+      "key": "2cc41cfd72b4289f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I type it in? Nothing about the real you leaves the quiz.",
+      "lines": [
+        "If I type it in? Nothing about the real you leaves the quiz."
+      ],
+      "file": "/audio/voice/2cc41cfd72b4289f.mp3"
+    },
+    {
+      "key": "506db4e4294be64a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is a race game. Does it need every one of those things to work?",
+      "lines": [
+        "Think. It is a race game. Does it need every one of those things to work?"
+      ],
+      "file": "/audio/voice/506db4e4294be64a.mp3"
+    },
+    {
+      "key": "71b47c72646a0cd6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is a story app. Does it ask for anything private?",
+      "lines": [
+        "Think. It is a story app. Does it ask for anything private?"
+      ],
+      "file": "/audio/voice/71b47c72646a0cd6.mp3"
+    },
+    {
+      "key": "95554d78a8b6e073",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is only a spinning wheel. Does it need any of that?",
+      "lines": [
+        "Think. It is only a spinning wheel. Does it need any of that?"
+      ],
+      "file": "/audio/voice/95554d78a8b6e073.mp3"
+    },
+    {
+      "key": "ffc2aa883b0e902b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Think. It is a space quiz. Does a nickname or a planet tell anyone where you are?",
+      "lines": [
+        "Think. It is a space quiz. Does a nickname or a planet tell anyone where you are?"
+      ],
+      "file": "/audio/voice/ffc2aa883b0e902b.mp3"
     },
     {
       "key": "072bbde3dd227d64",
@@ -57344,17 +58511,6 @@
       "file": "/audio/voice/dc329717bbf6fd62.mp3"
     },
     {
-      "key": "e50f8f2221ec2329",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Your password is your key. It proves the real you has arrived.",
-      "lines": [
-        "That's right!",
-        "Your password is your key. It proves the real you has arrived."
-      ],
-      "file": "/audio/voice/e50f8f2221ec2329.mp3"
-    },
-    {
       "key": "35678b829f35bb5d",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -57364,6 +58520,17 @@
         "Your password does not tell anyone your age. Think about what a key does."
       ],
       "file": "/audio/voice/35678b829f35bb5d.mp3"
+    },
+    {
+      "key": "e50f8f2221ec2329",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your password is your key. It proves the real you has arrived.",
+      "lines": [
+        "That's right!",
+        "Your password is your key. It proves the real you has arrived."
+      ],
+      "file": "/audio/voice/e50f8f2221ec2329.mp3"
     },
     {
       "key": "1a76cc558ff779ae",
@@ -57386,17 +58553,6 @@
         "The computer does not need a password for that. What would a key prove?"
       ],
       "file": "/audio/voice/72be7941da97bd8f.mp3"
-    },
-    {
-      "key": "51ba67c721aa6d48",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Every extra letter gives his guessing machine more work. Long is strong.",
-      "lines": [
-        "That's right!",
-        "Every extra letter gives his guessing machine more work. Long is strong."
-      ],
-      "file": "/audio/voice/51ba67c721aa6d48.mp3"
     },
     {
       "key": "bb07cd7a172b58c3",
@@ -57430,6 +58586,17 @@
         "Saying it out loud only helps other people hear it. Think about the password itself."
       ],
       "file": "/audio/voice/cb8e3c929aff0fb1.mp3"
+    },
+    {
+      "key": "51ba67c721aa6d48",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Every extra letter gives his guessing machine more work. Long is strong.",
+      "lines": [
+        "That's right!",
+        "Every extra letter gives his guessing machine more work. Long is strong."
+      ],
+      "file": "/audio/voice/51ba67c721aa6d48.mp3"
     },
     {
       "key": "c525e5e6cbfe1edb",
@@ -57476,17 +58643,6 @@
       "file": "/audio/voice/afa7ab6d26cf72c5.mp3"
     },
     {
-      "key": "241c8ffffda0f61a",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Even a best friend should not know it. A kind no keeps you both safe.",
-      "lines": [
-        "That's right!",
-        "Even a best friend should not know it. A kind no keeps you both safe."
-      ],
-      "file": "/audio/voice/241c8ffffda0f61a.mp3"
-    },
-    {
       "key": "627ff5754550bd25",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -57509,6 +58665,17 @@
       "file": "/audio/voice/090659f0efc1ee4f.mp3"
     },
     {
+      "key": "241c8ffffda0f61a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Even a best friend should not know it. A kind no keeps you both safe.",
+      "lines": [
+        "That's right!",
+        "Even a best friend should not know it. A kind no keeps you both safe."
+      ],
+      "file": "/audio/voice/241c8ffffda0f61a.mp3"
+    },
+    {
       "key": "0e1b49cefb7a3ae8",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -57518,17 +58685,6 @@
         "Half a password is still a big clue for the Raccoon."
       ],
       "file": "/audio/voice/0e1b49cefb7a3ae8.mp3"
-    },
-    {
-      "key": "eec43b806b5ceb14",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Names, pets and birthdays are the first things on his list.",
-      "lines": [
-        "That's right!",
-        "Names, pets and birthdays are the first things on his list."
-      ],
-      "file": "/audio/voice/eec43b806b5ceb14.mp3"
     },
     {
       "key": "312e3ddf5160a606",
@@ -57562,6 +58718,622 @@
         "A long silly sentence would take him ages. He starts with the easy things."
       ],
       "file": "/audio/voice/6e3c7e5c89fa8a5f.mp3"
+    },
+    {
+      "key": "eec43b806b5ceb14",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Names, pets and birthdays are the first things on his list.",
+      "lines": [
+        "That's right!",
+        "Names, pets and birthdays are the first things on his list."
+      ],
+      "file": "/audio/voice/eec43b806b5ceb14.mp3"
+    },
+    {
+      "key": "f5806d2bfc1d0eb1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A street and a bus stop point to where you are. Into the vault.",
+      "lines": [
+        "That's right!",
+        "A street and a bus stop point to where you are. Into the vault."
+      ],
+      "file": "/audio/voice/f5806d2bfc1d0eb1.mp3"
+    },
+    {
+      "key": "f3a7695d8dbfcfac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A bus stop and a street name show where you are every morning. That one goes in the vault.",
+      "lines": [
+        "Not quite.",
+        "A bus stop and a street name show where you are every morning. That one goes in the vault."
+      ],
+      "file": "/audio/voice/f3a7695d8dbfcfac.mp3"
+    },
+    {
+      "key": "e0bc091d84cb620e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Fun news like a wobbly tooth gives nothing away. Share away.",
+      "lines": [
+        "That's right!",
+        "Fun news like a wobbly tooth gives nothing away. Share away."
+      ],
+      "file": "/audio/voice/e0bc091d84cb620e.mp3"
+    },
+    {
+      "key": "238e213fe51676c4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A wobbly tooth is fun news to share. It says nothing about who or where you are.",
+      "lines": [
+        "Not quite.",
+        "A wobbly tooth is fun news to share. It says nothing about who or where you are."
+      ],
+      "file": "/audio/voice/238e213fe51676c4.mp3"
+    },
+    {
+      "key": "831d2f27fb4e121f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A school name shows where you are every weekday. Locked away.",
+      "lines": [
+        "That's right!",
+        "A school name shows where you are every weekday. Locked away."
+      ],
+      "file": "/audio/voice/831d2f27fb4e121f.mp3"
+    },
+    {
+      "key": "dcbd9cd7987268cb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your class and your school tell a stranger where to find you every weekday. Vault it.",
+      "lines": [
+        "Not quite.",
+        "Your class and your school tell a stranger where to find you every weekday. Vault it."
+      ],
+      "file": "/audio/voice/dcbd9cd7987268cb.mp3"
+    },
+    {
+      "key": "af82e9df4b3ce08f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Favourites are fine. A book about a space dog leads nobody to you.",
+      "lines": [
+        "That's right!",
+        "Favourites are fine. A book about a space dog leads nobody to you."
+      ],
+      "file": "/audio/voice/af82e9df4b3ce08f.mp3"
+    },
+    {
+      "key": "d2933a346edb92bb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A favourite book is about what you like, not who you are. It is fine to share.",
+      "lines": [
+        "Not quite.",
+        "A favourite book is about what you like, not who you are. It is fine to share."
+      ],
+      "file": "/audio/voice/d2933a346edb92bb.mp3"
+    },
+    {
+      "key": "b40e4353da17352f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Where you are right now is private. Good thing it is locked away.",
+      "lines": [
+        "That's right!",
+        "Where you are right now is private. Good thing it is locked away."
+      ],
+      "file": "/audio/voice/b40e4353da17352f.mp3"
+    },
+    {
+      "key": "f2d96d595a9d137a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Saying where you are right now is like dropping a pin on a map. Keep it private.",
+      "lines": [
+        "Not quite.",
+        "Saying where you are right now is like dropping a pin on a map. Keep it private."
+      ],
+      "file": "/audio/voice/f2d96d595a9d137a.mp3"
+    },
+    {
+      "key": "e61c5cf8de0f6bfb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Cartwheels are a fun thing to share. No clue about you in there.",
+      "lines": [
+        "That's right!",
+        "Cartwheels are a fun thing to share. No clue about you in there."
+      ],
+      "file": "/audio/voice/e61c5cf8de0f6bfb.mp3"
+    },
+    {
+      "key": "c5f95cd2aba62a49",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Something you can do is fun to share. It does not show who or where you are.",
+      "lines": [
+        "Not quite.",
+        "Something you can do is fun to share. It does not show who or where you are."
+      ],
+      "file": "/audio/voice/c5f95cd2aba62a49.mp3"
+    },
+    {
+      "key": "5d43c0122924f996",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A full name leads straight to the real you. Vault it.",
+      "lines": [
+        "That's right!",
+        "A full name leads straight to the real you. Vault it."
+      ],
+      "file": "/audio/voice/5d43c0122924f996.mp3"
+    },
+    {
+      "key": "cf99bf6993115977",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A full name is the first clue to finding the real you. That goes in the vault.",
+      "lines": [
+        "Not quite.",
+        "A full name is the first clue to finding the real you. That goes in the vault."
+      ],
+      "file": "/audio/voice/cf99bf6993115977.mp3"
+    },
+    {
+      "key": "2c9f3ee1b0a45b06",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Funny animals are safe to talk about! Nothing private in there.",
+      "lines": [
+        "That's right!",
+        "Funny animals are safe to talk about! Nothing private in there."
+      ],
+      "file": "/audio/voice/2c9f3ee1b0a45b06.mp3"
+    },
+    {
+      "key": "53abbb8b13c079da",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. What you think is funny is safe to share. It leads nobody to you.",
+      "lines": [
+        "Not quite.",
+        "What you think is funny is safe to share. It leads nobody to you."
+      ],
+      "file": "/audio/voice/53abbb8b13c079da.mp3"
+    },
+    {
+      "key": "0ebf710d17bc52bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A mobile number is private, even a grown-up's. Locked away.",
+      "lines": [
+        "That's right!",
+        "A mobile number is private, even a grown-up's. Locked away."
+      ],
+      "file": "/audio/voice/0ebf710d17bc52bc.mp3"
+    },
+    {
+      "key": "632bcbb5c2419d9c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A mobile number lets a stranger reach your family any time. It stays private.",
+      "lines": [
+        "Not quite.",
+        "A mobile number lets a stranger reach your family any time. It stays private."
+      ],
+      "file": "/audio/voice/632bcbb5c2419d9c.mp3"
+    },
+    {
+      "key": "11f8d5e57f61265c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A made-up word like that says nothing about the real you.",
+      "lines": [
+        "That's right!",
+        "A made-up word like that says nothing about the real you."
+      ],
+      "file": "/audio/voice/11f8d5e57f61265c.mp3"
+    },
+    {
+      "key": "27520a1af9f29e57",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Rosie is a real first name. A real name in a username is a mask with a hole in it.",
+      "lines": [
+        "Not quite.",
+        "Rosie is a real first name. A real name in a username is a mask with a hole in it."
+      ],
+      "file": "/audio/voice/27520a1af9f29e57.mp3"
+    },
+    {
+      "key": "51a13afaa77e5c86",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Oakfield is a school name. A school in a username tells people where to find you.",
+      "lines": [
+        "Not quite.",
+        "Oakfield is a school name. A school in a username tells people where to find you."
+      ],
+      "file": "/audio/voice/51a13afaa77e5c86.mp3"
+    },
+    {
+      "key": "ad448d16ac42a887",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! An animal or a thing says nothing about who or where you are.",
+      "lines": [
+        "That's right!",
+        "An animal or a thing says nothing about who or where you are."
+      ],
+      "file": "/audio/voice/ad448d16ac42a887.mp3"
+    },
+    {
+      "key": "77fa62ebf5938706",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Elm Street is where someone lives. A street in a username leads a stranger to your door.",
+      "lines": [
+        "Not quite.",
+        "Elm Street is where someone lives. A street in a username leads a stranger to your door."
+      ],
+      "file": "/audio/voice/77fa62ebf5938706.mp3"
+    },
+    {
+      "key": "d1219424aeedee2e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Year 3 tells people how old you are and which class you are in. Leave it out.",
+      "lines": [
+        "Not quite.",
+        "Year 3 tells people how old you are and which class you are in. Leave it out."
+      ],
+      "file": "/audio/voice/d1219424aeedee2e.mp3"
+    },
+    {
+      "key": "913383cca2f2ce0c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A number that means nothing about you keeps the mask whole.",
+      "lines": [
+        "That's right!",
+        "A number that means nothing about you keeps the mask whole."
+      ],
+      "file": "/audio/voice/913383cca2f2ce0c.mp3"
+    },
+    {
+      "key": "1b1d41d3a38a199c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That looks like a birth year. A birth year is a real clue about the real you.",
+      "lines": [
+        "Not quite.",
+        "That looks like a birth year. A birth year is a real clue about the real you."
+      ],
+      "file": "/audio/voice/1b1d41d3a38a199c.mp3"
+    },
+    {
+      "key": "185eaf3068978253",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That looks like a birthday. A birthday is a real clue about the real you.",
+      "lines": [
+        "Not quite.",
+        "That looks like a birthday. A birthday is a real clue about the real you."
+      ],
+      "file": "/audio/voice/185eaf3068978253.mp3"
+    },
+    {
+      "key": "544049fe741cb37a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Two of those asks were fine, but a race game never needs your school. Close it and tell a grown-up.",
+      "lines": [
+        "That's right!",
+        "Two of those asks were fine, but a race game never needs your school. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/544049fe741cb37a.mp3"
+    },
+    {
+      "key": "575508db021ec9a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A race game needs a nickname, not your school. That one is too nosy. Close it and tell a grown-up.",
+      "lines": [
+        "Not quite.",
+        "A race game needs a nickname, not your school. That one is too nosy. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/575508db021ec9a1.mp3"
+    },
+    {
+      "key": "98a768228d5ed78b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A nickname and the stories you like give nothing away. A fair ask.",
+      "lines": [
+        "That's right!",
+        "A nickname and the stories you like give nothing away. A fair ask."
+      ],
+      "file": "/audio/voice/98a768228d5ed78b.mp3"
+    },
+    {
+      "key": "324aee7dfbe80147",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A nickname and the stories you like point at nothing real. That is a fair ask.",
+      "lines": [
+        "Not quite.",
+        "A nickname and the stories you like point at nothing real. That is a fair ask."
+      ],
+      "file": "/audio/voice/324aee7dfbe80147.mp3"
+    },
+    {
+      "key": "0c248ff71fcda798",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your birthday and your street are private, and no wheel needs them. Closed!",
+      "lines": [
+        "That's right!",
+        "Your birthday and your street are private, and no wheel needs them. Closed!"
+      ],
+      "file": "/audio/voice/0c248ff71fcda798.mp3"
+    },
+    {
+      "key": "9dae222332ce3412",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A prize wheel never needs your birthday or your street. Too nosy. Close it and tell a grown-up.",
+      "lines": [
+        "Not quite.",
+        "A prize wheel never needs your birthday or your street. Too nosy. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/9dae222332ce3412.mp3"
+    },
+    {
+      "key": "39442e4f8a435fd2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Three asks, and every one of them is fine. A fair ask!",
+      "lines": [
+        "That's right!",
+        "Three asks, and every one of them is fine. A fair ask!"
+      ],
+      "file": "/audio/voice/39442e4f8a435fd2.mp3"
+    },
+    {
+      "key": "8db5716537e23327",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A nickname, a planet and easy or hard point at nothing real. That is a fair ask.",
+      "lines": [
+        "Not quite.",
+        "A nickname, a planet and easy or hard point at nothing real. That is a fair ask."
+      ],
+      "file": "/audio/voice/8db5716537e23327.mp3"
+    },
+    {
+      "key": "5f3c98566de1ed05",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your street leads straight to your door. That is why it stays locked away.",
+      "lines": [
+        "That's right!",
+        "Your street leads straight to your door. That is why it stays locked away."
+      ],
+      "file": "/audio/voice/5f3c98566de1ed05.mp3"
+    },
+    {
+      "key": "fe8994a7dda25ab5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Long or short, it is what a street tells people that matters.",
+      "lines": [
+        "Not quite.",
+        "Long or short, it is what a street tells people that matters."
+      ],
+      "file": "/audio/voice/fe8994a7dda25ab5.mp3"
+    },
+    {
+      "key": "7ffa383df90c2a39",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Lots of children know their street. Think about where a street leads.",
+      "lines": [
+        "Not quite.",
+        "Lots of children know their street. Think about where a street leads."
+      ],
+      "file": "/audio/voice/7ffa383df90c2a39.mp3"
+    },
+    {
+      "key": "789ae20fce8b74db",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Boring or not, think about what a street tells a stranger.",
+      "lines": [
+        "Not quite.",
+        "Boring or not, think about what a street tells a stranger."
+      ],
+      "file": "/audio/voice/789ae20fce8b74db.mp3"
+    },
+    {
+      "key": "1158f5c7b02194de",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. People love lots of different books. Think about what a book tells a stranger.",
+      "lines": [
+        "Not quite.",
+        "People love lots of different books. Think about what a book tells a stranger."
+      ],
+      "file": "/audio/voice/1158f5c7b02194de.mp3"
+    },
+    {
+      "key": "352219e5ef752e01",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Books are for anywhere. Think about whether it shows who or where you are.",
+      "lines": [
+        "Not quite.",
+        "Books are for anywhere. Think about whether it shows who or where you are."
+      ],
+      "file": "/audio/voice/352219e5ef752e01.mp3"
+    },
+    {
+      "key": "b5aae38fca31f20b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A favourite is about what you like. It leads nobody to you.",
+      "lines": [
+        "That's right!",
+        "A favourite is about what you like. It leads nobody to you."
+      ],
+      "file": "/audio/voice/b5aae38fca31f20b.mp3"
+    },
+    {
+      "key": "07960d26aa113883",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Anyone might ask. Think about what a favourite gives away.",
+      "lines": [
+        "Not quite.",
+        "Anyone might ask. Think about what a favourite gives away."
+      ],
+      "file": "/audio/voice/07960d26aa113883.mp3"
+    },
+    {
+      "key": "2c60ffba4881567f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A prize does not make it safe. Think about what the game needs to work.",
+      "lines": [
+        "Not quite.",
+        "A prize does not make it safe. Think about what the game needs to work."
+      ],
+      "file": "/audio/voice/2c60ffba4881567f.mp3"
+    },
+    {
+      "key": "313a339716c4c097",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! That is the hero question. A drawing game does not need your school, so close it.",
+      "lines": [
+        "That's right!",
+        "That is the hero question. A drawing game does not need your school, so close it."
+      ],
+      "file": "/audio/voice/313a339716c4c097.mp3"
+    },
+    {
+      "key": "4ab211fec028d82c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A nice colour tells you nothing. Think about what the game needs to work.",
+      "lines": [
+        "Not quite.",
+        "A nice colour tells you nothing. Think about what the game needs to work."
+      ],
+      "file": "/audio/voice/4ab211fec028d82c.mp3"
+    },
+    {
+      "key": "407773ef2db3e546",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Typing fast is never the point. Pause and think about what the game needs.",
+      "lines": [
+        "Not quite.",
+        "Typing fast is never the point. Pause and think about what the game needs."
+      ],
+      "file": "/audio/voice/407773ef2db3e546.mp3"
+    },
+    {
+      "key": "f95be225b8fda126",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Short or long, look at what each part says about the real you.",
+      "lines": [
+        "Not quite.",
+        "Short or long, look at what each part says about the real you."
+      ],
+      "file": "/audio/voice/f95be225b8fda126.mp3"
+    },
+    {
+      "key": "2adcab176d50a08d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Numbers are fine when they mean nothing. Look at what this one could mean.",
+      "lines": [
+        "Not quite.",
+        "Numbers are fine when they mean nothing. Look at what this one could mean."
+      ],
+      "file": "/audio/voice/2adcab176d50a08d.mp3"
+    },
+    {
+      "key": "80c6623a5404b7aa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Easy or hard to remember, look at what each part says about the real you.",
+      "lines": [
+        "Not quite.",
+        "Easy or hard to remember, look at what each part says about the real you."
+      ],
+      "file": "/audio/voice/80c6623a5404b7aa.mp3"
+    },
+    {
+      "key": "e6065327b2684e83",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Rosie is a real name, and 2018 looks like a birth year. Two holes in the mask.",
+      "lines": [
+        "That's right!",
+        "Rosie is a real name, and 2018 looks like a birth year. Two holes in the mask."
+      ],
+      "file": "/audio/voice/e6065327b2684e83.mp3"
+    },
+    {
+      "key": "252f089483723e68",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Quick is not the same as safe. When you are not sure, pause first.",
+      "lines": [
+        "Not quite.",
+        "Quick is not the same as safe. When you are not sure, pause first."
+      ],
+      "file": "/audio/voice/252f089483723e68.mp3"
+    },
+    {
+      "key": "f53526c95bdf194c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A guess can send your private info to the wrong place. Pause instead.",
+      "lines": [
+        "Not quite.",
+        "A guess can send your private info to the wrong place. Pause instead."
+      ],
+      "file": "/audio/voice/f53526c95bdf194c.mp3"
+    },
+    {
+      "key": "e6bb38c3e32f8cdd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Not sure means pause and ask. Your grown-ups are your backup team.",
+      "lines": [
+        "That's right!",
+        "Not sure means pause and ask. Your grown-ups are your backup team."
+      ],
+      "file": "/audio/voice/e6bb38c3e32f8cdd.mp3"
+    },
+    {
+      "key": "bb3232fc419fa6f0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The app is the thing you are not sure about. A trusted grown-up can help you check.",
+      "lines": [
+        "Not quite.",
+        "The app is the thing you are not sure about. A trusted grown-up can help you check."
+      ],
+      "file": "/audio/voice/bb3232fc419fa6f0.mp3"
     },
     {
       "key": "3a3ad2245d0f4eaa",

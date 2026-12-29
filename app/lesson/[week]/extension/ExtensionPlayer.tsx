@@ -23,7 +23,11 @@
  * on every move from the first challenge to the last question. The saved
  * state carries a fingerprint of the extension's content; when the content
  * has changed since, the save is ignored and the extension starts from the
- * top. The week's own save is never touched. */
+ * top. The week's own save is never touched.
+ *
+ * Reopening a finished Power-Up (finishedBefore, from the page) opens on its
+ * finish view with "Play it again", never on the blank start, unless a replay
+ * was left part-way, which the resume card offers first. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -44,6 +48,12 @@ import ExerciseErrorBoundary from "@/app/components/ExerciseErrorBoundary";
 import WeakSorter from "@/app/components/exercises/WeakSorter";
 import PasscodeForge from "@/app/components/exercises/PasscodeForge";
 import ReplyCards from "@/app/components/exercises/ReplyCards";
+import VaultDrop from "@/app/components/exercises/VaultDrop";
+import UsernameBuilder from "@/app/components/exercises/UsernameBuilder";
+import RequestInspector from "@/app/components/exercises/RequestInspector";
+import PopupPanic from "@/app/components/exercises/PopupPanic";
+import ClueStamper from "@/app/components/exercises/ClueStamper";
+import ChatSimulator from "@/app/components/exercises/ChatSimulator";
 import QuickCheck from "@/app/components/exercises/QuickCheck";
 import { WorldBackdrop } from "@/app/components/game/missionWorldStyles";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
@@ -61,7 +71,7 @@ type Filing = "saving" | "saved" | "failed";
 
 /** The words for a step: the resume card, the save label and a problem report. */
 export function stepLabel(ext: HeroesExtension, step: number): string {
-  if (step === OPENER) return "The Raccoon's Rematch";
+  if (step === OPENER) return ext.opener.title ?? ext.shortTitle;
   if (step >= FIRST_CHALLENGE && step < REFLECTION_INTRO) return ext.challenges[step - FIRST_CHALLENGE]?.label ?? "a challenge";
   if (step === REFLECTION_INTRO) return "Power Check";
   if (step >= FIRST_QUESTION && step < FINISH) return `Power Check, question ${step - FIRST_QUESTION + 1} of ${ext.reflection.length}`;
@@ -82,32 +92,34 @@ async function finishWithRetry(week: number): Promise<FinishHeroesExtensionResul
   return last;
 }
 
-export default function ExtensionPlayer({ week }: { week: number }) {
+export default function ExtensionPlayer({ week, finishedBefore = false }: { week: number; finishedBefore?: boolean }) {
   const ext = extensionFor(week);
   return (
     <ComfortModeProvider>
       <LessonThemeContext.Provider value={WEEK_THEMES[week] ?? null}>
         <LessonWeekContext.Provider value={week}>
-          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} /> : null}</BonusPlayProvider>
+          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} finishedBefore={finishedBefore} /> : null}</BonusPlayProvider>
         </LessonWeekContext.Provider>
       </LessonThemeContext.Provider>
     </ComfortModeProvider>
   );
 }
 
-function Player({ week, ext }: { week: number; ext: HeroesExtension }) {
+function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtension; finishedBefore: boolean }) {
   const router = useRouter();
   const theme = WEEK_THEMES[week] ?? null;
   const accent = theme?.accent ?? "#7df0ff";
   const fingerprint = useMemo(() => contentFingerprint(ext), [ext]);
   const rp = useResumePoint<unknown>("heroes-ext", extensionResumeUnit(week));
   const [choice, setChoice] = useState<"carry" | "fresh" | null>(null);
-  const [step, setStep] = useState(OPENER);
+  /* A finished Power-Up reopens on its finish view (standard rule 16). */
+  const [step, setStep] = useState(finishedBefore ? FINISH : OPENER);
+  const [reopened, setReopened] = useState(finishedBefore);
   /* Once play starts the resume card is never offered again: saving a step
      updates rp.point, and on a first play (no choice made) that would
      otherwise bring the card back up in the middle of the game. */
   const [started, setStarted] = useState(false);
-  const [filing, setFiling] = useState<Filing | null>(null);
+  const [filing, setFiling] = useState<Filing | null>(finishedBefore ? "saved" : null);
   const finishing = useRef(false);
   const saveRef = useRef(rp.save);
   useEffect(() => {
@@ -138,6 +150,7 @@ function Player({ week, ext }: { week: number; ext: HeroesExtension }) {
       playSound("transition");
       const next = Math.max(OPENER, Math.min(FINISH, to));
       setStarted(true);
+      setReopened(false);
       setStep(next);
       if (next >= FIRST_CHALLENGE && next < FINISH) {
         saveRef.current({ hx: 1, v: fingerprint, step: next } satisfies Stored, stepLabel(ext, next));
@@ -169,6 +182,7 @@ function Player({ week, ext }: { week: number; ext: HeroesExtension }) {
             autoFocus
             onClick={() => {
               setChoice("carry");
+              setReopened(false);
               setStep(savedStep);
             }}
           >
@@ -181,6 +195,7 @@ function Player({ week, ext }: { week: number; ext: HeroesExtension }) {
             onClick={async () => {
               await rp.clear();
               setChoice("fresh");
+              setReopened(false);
               setStep(OPENER);
             }}
           >
@@ -233,7 +248,16 @@ function Player({ week, ext }: { week: number; ext: HeroesExtension }) {
         }}
       >
         <ExerciseErrorBoundary key={step} onSkip={() => go(step + 1)}>
-          <StepView ext={ext} week={week} step={step} filing={filing} go={go} retry={() => void finish()} onLeave={(href) => router.push(href)} />
+          <StepView
+            ext={ext}
+            week={week}
+            step={step}
+            filing={filing}
+            reopened={reopened}
+            go={go}
+            retry={() => void finish()}
+            onLeave={(href) => router.push(href)}
+          />
         </ExerciseErrorBoundary>
       </main>
     </div>
@@ -245,6 +269,7 @@ function StepView({
   week,
   step,
   filing,
+  reopened,
   go,
   retry,
   onLeave,
@@ -253,6 +278,7 @@ function StepView({
   week: number;
   step: number;
   filing: Filing | null;
+  reopened: boolean;
   go: (to: number) => void;
   retry: () => void;
   onLeave: (href: string) => void;
@@ -298,10 +324,175 @@ function StepView({
       </LessonStage>
     );
   }
-  return <Finish ext={ext} week={week} filing={filing} retry={retry} onLeave={onLeave} />;
+  return (
+    <Finish
+      ext={ext}
+      week={week}
+      filing={filing}
+      retry={retry}
+      onLeave={onLeave}
+      onPlayAgain={reopened ? () => go(OPENER) : undefined}
+    />
+  );
 }
 
+/* One challenge on its engine. Only the content and onComplete are passed:
+   none of the week's progress, XP or wrong-answer callbacks, so nothing here
+   can count. Every case mirrors the engine's case in DynamicLesson. */
 function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => void }) {
+  if (screen.type === "vaultDrop") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0a0d24 0%, #141b42 100%)">
+        <VaultDrop
+          items={screen.items}
+          hints={screen.hints}
+          skin={screen.skin}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          destinationLabels={screen.destinationLabels}
+          motto={screen.motto}
+          rightToast={screen.rightToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "usernameBuilder") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0a0a2a 0%, #14103a 100%)">
+        <UsernameBuilder
+          slots={screen.slots}
+          parts={screen.parts}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          completeLines={screen.completeLines}
+          completeEncouragement={screen.completeEncouragement}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "requestInspector") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #16102e 100%)">
+        <RequestInspector
+          requests={screen.requests}
+          hints={screen.hints}
+          badgeLabel={screen.badgeLabel}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          fairLabel={screen.fairLabel}
+          nosyLabel={screen.nosyLabel}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "popupPanic") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #1a0f2a 100%)">
+        <PopupPanic
+          popups={screen.popups}
+          fineIcon={screen.fineIcon}
+          flagIcon={screen.flagIcon}
+          cardBadge={screen.cardBadge}
+          fromFallback={screen.fromFallback}
+          counterLabel={screen.counterLabel}
+          skin={screen.skin}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          headerLabel={screen.headerLabel}
+          boardPrompt={screen.boardPrompt}
+          flagLabel={screen.flagLabel}
+          fineLabel={screen.fineLabel}
+          flagToast={screen.flagToast}
+          fineToast={screen.fineToast}
+          wrongTitle={screen.wrongTitle}
+          wrongTip={screen.wrongTip}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "clueStamper") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #0e1c3a 100%)">
+        <ClueStamper
+          skin={screen.skin}
+          rowLabels={screen.rowLabels}
+          cases={screen.cases}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          stampLabel={screen.stampLabel}
+          closeLabel={screen.closeLabel}
+          boardPrompt={screen.boardPrompt}
+          caughtLabel={screen.caughtLabel}
+          realSeal={screen.realSeal}
+          fakeSeal={screen.fakeSeal}
+          realToast={screen.realToast}
+          fakeToast={screen.fakeToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "chatSimulator") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #05070f 0%, #101a3d 100%)">
+        <div style={{ padding: "18px 12px 28px", position: "relative" }}>
+          <ChatSimulator
+            chatTitle={screen.chatTitle}
+            scenario={screen.scenario}
+            messages={screen.messages}
+            choices={screen.choices}
+            introTitle={screen.introTitle}
+            introSubtitle={screen.introSubtitle}
+            introIcon={screen.introIcon}
+            speakMessages={screen.speakMessages}
+            introNarration={screen.narration}
+            threat={screen.threat}
+            completeNarration={screen.completeNarration}
+            onComplete={onDone}
+          />
+        </div>
+      </LessonStage>
+    );
+  }
   if (screen.type === "weakSorter") {
     return (
       <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #1a1033 100%)">
@@ -380,12 +571,15 @@ function Finish({
   filing,
   retry,
   onLeave,
+  onPlayAgain,
 }: {
   ext: HeroesExtension;
   week: number;
   filing: Filing | null;
   retry: () => void;
   onLeave: (href: string) => void;
+  /** Set when a finished Power-Up was reopened: offers a replay from the top. */
+  onPlayAgain?: () => void;
 }) {
   const hasNext = week < LAST_WEEK;
   return (
@@ -442,6 +636,11 @@ function Finish({
           <GameButton variant={hasNext ? "secondary" : "primary"} size="lg" icon="🏠" onClick={() => onLeave(MISSION_MAP_HREF)}>
             Back to my map
           </GameButton>
+          {onPlayAgain && (
+            <GameButton variant="secondary" size="lg" icon="🔁" onClick={onPlayAgain}>
+              Play it again
+            </GameButton>
+          )}
         </div>
       </section>
     </LessonStage>
