@@ -13,9 +13,11 @@ import { join } from "node:path";
 import { mission01extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission01ext.mjs";
 import { mission02extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission02ext.mjs";
 import { mission03extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission03ext.mjs";
+import { mission04extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission04ext.mjs";
+import { mission05extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission05ext.mjs";
 
 /** WREN's script for each case's extension (scripts/wren-voice-scripts/missionNNext.mjs). */
-const VOICE_SCRIPTS: Record<number, Record<string, string>> = { 1: mission01extVoiceScripts, 2: mission02extVoiceScripts, 3: mission03extVoiceScripts };
+const VOICE_SCRIPTS: Record<number, Record<string, string>> = { 1: mission01extVoiceScripts, 2: mission02extVoiceScripts, 3: mission03extVoiceScripts, 4: mission04extVoiceScripts, 5: mission05extVoiceScripts };
 
 /* Every registered extension has the agreed shape and can be played to the
  * end: three stages of three different kinds, every item solvable, and an
@@ -248,6 +250,22 @@ describe.each(EXTENSION_CASES.map((n) => [n, extensionForCase(n) as ExplorersExt
     const at = ext.reflection.map((q) => rightAt(q.options));
     for (let k = 0; k < 4; k++) expect(at.filter((i) => i === k).length, `slot ${k + 1}`).toBeLessThanOrEqual(2);
     expect(new Set(at).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("never makes the right option the longest one, so it can't be picked by shape (from Case 004 on)", () => {
+    // Cases 001 to 003 went live before this check; it guards every extension after them.
+    if (n < 4) return;
+    const sets: { id: string; opts: readonly { text: string; correct?: boolean }[] }[] = [];
+    for (const s of ext.stages) {
+      if (s.kind === "response") for (const st of s.steps) sets.push({ id: `${s.id}-${st.id}`, opts: st.options });
+      if (s.kind === "forensics" || s.kind === "verdict") for (const it of s.items) sets.push({ id: `${s.id}-${it.id}`, opts: it.reasons });
+    }
+    ext.reflection.forEach((q, i) => sets.push({ id: `q${i + 1}`, opts: q.options }));
+    for (const { id, opts } of sets) {
+      const right = opts.find((o) => o.correct)!.text.length;
+      const longestWrong = Math.max(...opts.filter((o) => !o.correct).map((o) => o.text.length));
+      expect(right, id).toBeLessThan(longestWrong);
+    }
   });
 
   it("covers every skill of the case in the debrief", () => {
