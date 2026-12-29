@@ -424,6 +424,14 @@ export default function WeakSorter({
           wordBreak: "break-all",
           transition: "background 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out",
           overflow: "hidden",
+          // Tall enough for the longest right-answer stamp, tilted ("Name, pet
+          // or birthday": its corners were cut off on a laptop, and on a phone
+          // it wraps to two or three lines), so the green box holds it whole
+          // (UAT 2026-12-28). The password stays centred in the taller card.
+          minHeight: 136,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         }}
       >
         {current?.text}
@@ -459,6 +467,10 @@ export default function WeakSorter({
                 // card's edges (UAT batch 2, item 5): wrap inside the card instead.
                 maxWidth: "calc(100% - 36px)",
                 whiteSpace: "normal",
+                // Wrap between words only: the card's break-all (for long
+                // passwords) split BIRTHDAY into "BIRT HDAY".
+                wordBreak: "normal",
+                overflowWrap: "break-word",
                 textAlign: "center",
                 lineHeight: 1.25,
                 boxSizing: "border-box",
