@@ -54,6 +54,24 @@ export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
   return { flagged, unnamed, wrongFlags, wrongRules, missed, solved: wrongFlags.length === 0 && wrongRules.length === 0 && missed === 0 };
 }
 
+export type LogFeedback = { kind: "fine" | "rule"; text: string };
+
+/** What a checked log says under each wrong flag (UAT 12-28: both mistakes used
+ *  to look the same). A fine line flagged at all says why it is fine (its note).
+ *  A slip flagged with the wrong rule gets its clue, which points at what to
+ *  look at without naming the rule. A slip with no rule picked yet gets
+ *  nothing here: the counter already asks for the rule. */
+export function logFeedback(lines: readonly LogLine[], flags: IndexPicks<string>): IndexPicks<LogFeedback> {
+  const out: IndexPicks<LogFeedback> = {};
+  lines.forEach((ln, i) => {
+    const f = flags[String(i)];
+    if (f === undefined) return;
+    if (!ln.rule) out[String(i)] = { kind: "fine", text: ln.note };
+    else if (f !== "" && f !== ln.rule) out[String(i)] = { kind: "rule", text: ln.clue ?? "Read the line again: which rule did it really break?" };
+  });
+  return out;
+}
+
 /** The order cards. `order` lists card indexes top to bottom. */
 export function markOrder(cards: readonly OrderCard[], order: readonly number[]) {
   const wrongPositions = order.flatMap((cardIndex, pos) => (cards[cardIndex]?.step === pos ? [] : [pos]));

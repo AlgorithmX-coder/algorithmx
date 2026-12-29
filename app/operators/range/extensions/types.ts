@@ -34,6 +34,9 @@ export interface LogLine {
   text: string;
   rule?: string;
   note: string;
+  /** A slip only: the nudge shown when it is flagged with the wrong rule. It
+   *  points at what to look at, never names the rule itself. */
+  clue?: string;
 }
 
 /** One task card to put in order. `step` is its place, from 0. */
@@ -128,4 +131,8 @@ export interface ExtensionDef {
     /** Questions a centre can use with a group, or a learner on their own. */
     talk: string[];
   };
+  /** Show one stage's finished result again on the stages after it, in a
+   *  panel the learner can open and close (recap.ts). Module 1 recaps the
+   *  scope from stage 1, which stage 2 checks Kit's log against. */
+  recap?: { title: string; stage: number };
 }
