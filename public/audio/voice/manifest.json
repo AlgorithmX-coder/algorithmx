@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T10:23:55.530Z",
+  "generatedAt": "2026-12-29T12:00:33.406Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -45860,6 +45860,1208 @@
       "file": "/audio/voice/99ab22eff97ab11c.mp3"
     },
     {
+      "key": "0fa4c361dae35ebf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 6 is done! [warmly] Now you get to choose. You can go straight on to Week 7. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 6 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 7.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/0fa4c361dae35ebf.mp3"
+    },
+    {
+      "key": "75fef2191ea13d62",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon is back in the game zone! This time he is dressed in your team colours, so he looks like one of the team. So we are going to power up all five of your game zone powers. First, you will inspect some lobby offers, and spot the traps. Then you will set up a new game, one setting at a time. And then you will pick the hero move for some tricky lobby moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's check under those team colours.",
+      "lines": [
+        "Cyber Hero, the Raccoon is back in the game zone!",
+        "This time he is dressed in your team colours, so he looks like one of the team.",
+        "So we are going to power up all five of your game zone powers.",
+        "First, you will inspect some lobby offers, and spot the traps.",
+        "Then you will set up a new game, one setting at a time.",
+        "And then you will pick the hero move for some tricky lobby moments.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's check under those team colours."
+      ],
+      "file": "/audio/voice/75fef2191ea13d62.mp3"
+    },
+    {
+      "key": "6b85d095350b4646",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Offers are popping up in your lobby, some from players in team colours. Tap all four magnifying glasses on each one. Then decide. Is it fine to stay and play, or a trap to close? [warmly] Read to the very end. One sneaky ask is enough to make a trap.",
+      "lines": [
+        "Offers are popping up in your lobby, some from players in team colours.",
+        "Tap all four magnifying glasses on each one.",
+        "Then decide. Is it fine to stay and play, or a trap to close?",
+        "[warmly] Read to the very end. One sneaky ask is enough to make a trap."
+      ],
+      "file": "/audio/voice/6b85d095350b4646.mp3"
+    },
+    {
+      "key": "4eff025d4912ce7e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap every magnifying glass, then make your call.",
+      "lines": [
+        "Tap every magnifying glass, then make your call."
+      ],
+      "file": "/audio/voice/4eff025d4912ce7e.mp3"
+    },
+    {
+      "key": "c5c7e2dae37d8e2a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every offer inspected! You closed the helper tool and the rematch with one nosy ask. [warmly] And you said yes to the party chat and the real shop.",
+      "lines": [
+        "[proud] Every offer inspected!",
+        "You closed the helper tool and the rematch with one nosy ask.",
+        "[warmly] And you said yes to the party chat and the real shop."
+      ],
+      "file": "/audio/voice/c5c7e2dae37d8e2a.mp3"
+    },
+    {
+      "key": "32a6c857dd151b04",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You and your grown-up are setting up a brand new game. There are three settings to choose, one at a time. Read all three choices, then tap the one that keeps strangers out. [warmly] Watch out for the sneaky middle choices. They still leave a door open.",
+      "lines": [
+        "You and your grown-up are setting up a brand new game.",
+        "There are three settings to choose, one at a time.",
+        "Read all three choices, then tap the one that keeps strangers out.",
+        "[warmly] Watch out for the sneaky middle choices. They still leave a door open."
+      ],
+      "file": "/audio/voice/32a6c857dd151b04.mp3"
+    },
+    {
+      "key": "2122cf16946aad9a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Your lobby is locked! Friends only to join, a hero name on screen, and a friends-only mic. [warmly] Set them once with a grown-up, and they guard every game after.",
+      "lines": [
+        "[proud] Your lobby is locked!",
+        "Friends only to join, a hero name on screen, and a friends-only mic.",
+        "[warmly] Set them once with a grown-up, and they guard every game after."
+      ],
+      "file": "/audio/voice/2122cf16946aad9a.mp3"
+    },
+    {
+      "key": "f2f8a788f01b46f4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now some tricky lobby moments land, one at a time. Each one needs its own hero move. Listen to the moment, then tap what a hero would do. [warmly] Some of them come from players in team colours. Check them all the same.",
+      "lines": [
+        "Now some tricky lobby moments land, one at a time.",
+        "Each one needs its own hero move.",
+        "Listen to the moment, then tap what a hero would do.",
+        "[warmly] Some of them come from players in team colours. Check them all the same."
+      ],
+      "file": "/audio/voice/f2f8a788f01b46f4.mp3"
+    },
+    {
+      "key": "97267ad5dc7a574a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the moment, then tap the hero move.",
+      "lines": [
+        "Read the moment, then tap the hero move."
+      ],
+      "file": "/audio/voice/97267ad5dc7a574a.mp3"
+    },
+    {
+      "key": "2049e9e5456780d9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every lobby moment got its own hero move! You kept to game talk, and you stayed with the guards. [warmly] You used the power buttons, and you closed the mod trap.",
+      "lines": [
+        "[proud] Every lobby moment got its own hero move!",
+        "You kept to game talk, and you stayed with the guards.",
+        "[warmly] You used the power buttons, and you closed the mod trap."
+      ],
+      "file": "/audio/voice/2049e9e5456780d9.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "d1b20096e2e647f7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, the Raccoon's team colours are off! You spotted the traps, locked your lobby, and picked the hero moves. [warmly] All five of your powers are stronger now. Go on to Week 7, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, the Raccoon's team colours are off!",
+        "You spotted the traps, locked your lobby, and picked the hero moves.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 7, or head back to your map."
+      ],
+      "file": "/audio/voice/d1b20096e2e647f7.mp3"
+    },
+    {
+      "key": "ddb3491527e83ee6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why does the name of your school stay out of game chat?",
+      "lines": [
+        "Why does the name of your school stay out of game chat?"
+      ],
+      "file": "/audio/voice/ddb3491527e83ee6.mp3"
+    },
+    {
+      "key": "a9099ee4040e207b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is friends only safer than friends of friends?",
+      "lines": [
+        "Why is friends only safer than friends of friends?"
+      ],
+      "file": "/audio/voice/a9099ee4040e207b.mp3"
+    },
+    {
+      "key": "bb85212a996365b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A player wants to chat on another app. Why is that a red flag?",
+      "lines": [
+        "A player wants to chat on another app. Why is that a red flag?"
+      ],
+      "file": "/audio/voice/bb85212a996365b5.mp3"
+    },
+    {
+      "key": "6cc5ffe29ebe3b35",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why do you report a nasty player before you block them?",
+      "lines": [
+        "Why do you report a nasty player before you block them?"
+      ],
+      "file": "/audio/voice/6cc5ffe29ebe3b35.mp3"
+    },
+    {
+      "key": "6cb0a5eaf620962c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why could a mod from outside the real game be a trap?",
+      "lines": [
+        "Why could a mod from outside the real game be a trap?"
+      ],
+      "file": "/audio/voice/6cb0a5eaf620962c.mp3"
+    },
+    {
+      "key": "e79f862530336baa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Team colours do not make it safe. It wants your login and a download from outside the game. Trap!",
+      "lines": [
+        "Team colours do not make it safe. It wants your login and a download from outside the game. Trap!"
+      ],
+      "file": "/audio/voice/e79f862530336baa.mp3"
+    },
+    {
+      "key": "89822da57493a609",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A tool from outside the game that wants your login is a trap, whoever made it. Close it and tell a grown-up.",
+      "lines": [
+        "A tool from outside the game that wants your login is a trap, whoever made it. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/89822da57493a609.mp3"
+    },
+    {
+      "key": "6834adde5ceeab79",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It looks like your team made it. But what is it really asking for?",
+      "lines": [
+        "It looks like your team made it. But what is it really asking for?"
+      ],
+      "file": "/audio/voice/6834adde5ceeab79.mp3"
+    },
+    {
+      "key": "019a7dc2e20bf619",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A real friend, inside the same game, with every guard still there. Fine to play.",
+      "lines": [
+        "A real friend, inside the same game, with every guard still there. Fine to play."
+      ],
+      "file": "/audio/voice/019a7dc2e20bf619.mp3"
+    },
+    {
+      "key": "8a3598c0f63cef4d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Party chat is inside the same game, and every guard comes with you. Stay and play.",
+      "lines": [
+        "Party chat is inside the same game, and every guard comes with you. Stay and play."
+      ],
+      "file": "/audio/voice/8a3598c0f63cef4d.mp3"
+    },
+    {
+      "key": "d8abb45bc364e931",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "PixelPanda42 is someone you know, and the chat stays inside the game. Is anything missing?",
+      "lines": [
+        "PixelPanda42 is someone you know, and the chat stays inside the game. Is anything missing?"
+      ],
+      "file": "/audio/voice/d8abb45bc364e931.mp3"
+    },
+    {
+      "key": "073fff6248c5636d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A rematch is fine, but your school is real-life info. One nosy ask is enough. Trap!",
+      "lines": [
+        "A rematch is fine, but your school is real-life info. One nosy ask is enough. Trap!"
+      ],
+      "file": "/audio/voice/073fff6248c5636d.mp3"
+    },
+    {
+      "key": "9650c6719aa27f0e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The rematch part was fine, but no game needs your school. One nosy ask makes it a trap.",
+      "lines": [
+        "The rematch part was fine, but no game needs your school. One nosy ask makes it a trap."
+      ],
+      "file": "/audio/voice/9650c6719aa27f0e.mp3"
+    },
+    {
+      "key": "dba193e314c7be39",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So think. A rematch sounds fun, but does a game need everything it asks for?",
+      "lines": [
+        "So think. A rematch sounds fun, but does a game need everything it asks for?"
+      ],
+      "file": "/audio/voice/dba193e314c7be39.mp3"
+    },
+    {
+      "key": "b8a46fc045875137",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sold in the game's own shop, with only a grown-up's OK. That is the safe way to get new stuff.",
+      "lines": [
+        "Sold in the game's own shop, with only a grown-up's OK. That is the safe way to get new stuff."
+      ],
+      "file": "/audio/voice/b8a46fc045875137.mp3"
+    },
+    {
+      "key": "eb3e4ae586222b85",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is inside the real game, and it only needs a grown-up's OK. Fine to play.",
+      "lines": [
+        "It is inside the real game, and it only needs a grown-up's OK. Fine to play."
+      ],
+      "file": "/audio/voice/eb3e4ae586222b85.mp3"
+    },
+    {
+      "key": "be34e264375c6efc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It comes from inside the real game, and a grown-up says OK. Does that sound like a trap?",
+      "lines": [
+        "It comes from inside the real game, and a grown-up says OK. Does that sound like a trap?"
+      ],
+      "file": "/audio/voice/be34e264375c6efc.mp3"
+    },
+    {
+      "key": "9c66a97fe15dcb2c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friends only means only people you actually know can join. That is the lock on the door.",
+      "lines": [
+        "Friends only means only people you actually know can join. That is the lock on the door."
+      ],
+      "file": "/audio/voice/9c66a97fe15dcb2c.mp3"
+    },
+    {
+      "key": "c4132c4473083a3b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A hero name keeps your real name hidden. Players see NovaFox, not you.",
+      "lines": [
+        "A hero name keeps your real name hidden. Players see NovaFox, not you."
+      ],
+      "file": "/audio/voice/c4132c4473083a3b.mp3"
+    },
+    {
+      "key": "54a5755a4ed71d1d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A friends-only mic means strangers cannot even hear your voice.",
+      "lines": [
+        "A friends-only mic means strangers cannot even hear your voice."
+      ],
+      "file": "/audio/voice/54a5755a4ed71d1d.mp3"
+    },
+    {
+      "key": "03ee1aa8b79d9073",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Thanks for the nice shot, and nothing about the real you. Game talk only.",
+      "lines": [
+        "Thanks for the nice shot, and nothing about the real you. Game talk only."
+      ],
+      "file": "/audio/voice/03ee1aa8b79d9073.mp3"
+    },
+    {
+      "key": "dfac2623fdf94340",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Game chat has the guards. A real gaming friend is happy to stay right here.",
+      "lines": [
+        "Game chat has the guards. A real gaming friend is happy to stay right here."
+      ],
+      "file": "/audio/voice/dfac2623fdf94340.mp3"
+    },
+    {
+      "key": "e77d7ae5ade377fe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Report calls the game's guards, block makes him vanish, and a grown-up knows. Report, block, tell.",
+      "lines": [
+        "Report calls the game's guards, block makes him vanish, and a grown-up knows. Report, block, tell."
+      ],
+      "file": "/audio/voice/e77d7ae5ade377fe.mp3"
+    },
+    {
+      "key": "4c732a3cee9daaa9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real games sell their stuff inside the game. A mod that wants your login is a trap.",
+      "lines": [
+        "Real games sell their stuff inside the game. A mod that wants your login is a trap."
+      ],
+      "file": "/audio/voice/4c732a3cee9daaa9.mp3"
+    },
+    {
+      "key": "ea538d0d8577c410",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Boring or not, think about what a school name tells a stranger.",
+      "lines": [
+        "Boring or not, think about what a school name tells a stranger."
+      ],
+      "file": "/audio/voice/ea538d0d8577c410.mp3"
+    },
+    {
+      "key": "fb181bfa6f621311",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long or short, think about what a school name tells a stranger.",
+      "lines": [
+        "Long or short, think about what a school name tells a stranger."
+      ],
+      "file": "/audio/voice/fb181bfa6f621311.mp3"
+    },
+    {
+      "key": "7e1a85bdb452259b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your school shows where you are every weekday. That is real-life info, so it stays out.",
+      "lines": [
+        "Your school shows where you are every weekday. That is real-life info, so it stays out."
+      ],
+      "file": "/audio/voice/7e1a85bdb452259b.mp3"
+    },
+    {
+      "key": "55573f1d483e71e0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not about teachers. Think about who else is in a lobby.",
+      "lines": [
+        "It is not about teachers. Think about who else is in a lobby."
+      ],
+      "file": "/audio/voice/55573f1d483e71e0.mp3"
+    },
+    {
+      "key": "75963ac908ddf79f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friends of friends could be strangers to you. Friends only means you know everyone in the lobby.",
+      "lines": [
+        "Friends of friends could be strangers to you. Friends only means you know everyone in the lobby."
+      ],
+      "file": "/audio/voice/75963ac908ddf79f.mp3"
+    },
+    {
+      "key": "adab696844306fa7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Speed is not the point. Think about who can walk into your lobby.",
+      "lines": [
+        "Speed is not the point. Think about who can walk into your lobby."
+      ],
+      "file": "/audio/voice/adab696844306fa7.mp3"
+    },
+    {
+      "key": "5f8d88a79fbc4d0c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "They might be lovely. But you have never met them, so think about who you really know.",
+      "lines": [
+        "They might be lovely. But you have never met them, so think about who you really know."
+      ],
+      "file": "/audio/voice/5f8d88a79fbc4d0c.mp3"
+    },
+    {
+      "key": "23abed198180e1b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friends only means fewer players, not more. Think about who you really know.",
+      "lines": [
+        "Friends only means fewer players, not more. Think about who you really know."
+      ],
+      "file": "/audio/voice/23abed198180e1b5.mp3"
+    },
+    {
+      "key": "5ab3391fe3ae052a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Slow or fast, think about what gets left behind when you move.",
+      "lines": [
+        "Slow or fast, think about what gets left behind when you move."
+      ],
+      "file": "/audio/voice/5ab3391fe3ae052a.mp3"
+    },
+    {
+      "key": "129b12f21a7d6c1f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Missing a match is not the problem. Think about what gets left behind.",
+      "lines": [
+        "Missing a match is not the problem. Think about what gets left behind."
+      ],
+      "file": "/audio/voice/129b12f21a7d6c1f.mp3"
+    },
+    {
+      "key": "322841a1e9118c5c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Other apps do have chat. Think about who can see you over there.",
+      "lines": [
+        "Other apps do have chat. Think about who can see you over there."
+      ],
+      "file": "/audio/voice/322841a1e9118c5c.mp3"
+    },
+    {
+      "key": "f39e87ec8ad253b6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Report, block and your grown-ups stay in the game. Over there, nobody is watching out for you.",
+      "lines": [
+        "Report, block and your grown-ups stay in the game. Over there, nobody is watching out for you."
+      ],
+      "file": "/audio/voice/f39e87ec8ad253b6.mp3"
+    },
+    {
+      "key": "d867c15c1b5daa23",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not about rules. Think about who hears about it when you report.",
+      "lines": [
+        "It is not about rules. Think about who hears about it when you report."
+      ],
+      "file": "/audio/voice/d867c15c1b5daa23.mp3"
+    },
+    {
+      "key": "962cc77caad39278",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Report calls the game's guards, so they can stop him for everyone. Then block, then tell.",
+      "lines": [
+        "Report calls the game's guards, so they can stop him for everyone. Then block, then tell."
+      ],
+      "file": "/audio/voice/962cc77caad39278.mp3"
+    },
+    {
+      "key": "eeaca3eadfb498c8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sorry is not the point. Think about who hears about it when you report.",
+      "lines": [
+        "Sorry is not the point. Think about who hears about it when you report."
+      ],
+      "file": "/audio/voice/eeaca3eadfb498c8.mp3"
+    },
+    {
+      "key": "503d99fc212f8f0f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Blocking works any day. Think about who hears about it when you report.",
+      "lines": [
+        "Blocking works any day. Think about who hears about it when you report."
+      ],
+      "file": "/audio/voice/503d99fc212f8f0f.mp3"
+    },
+    {
+      "key": "b05af0b4ca473b20",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Looks are not the problem. Think about what could be hiding inside it.",
+      "lines": [
+        "Looks are not the problem. Think about what could be hiding inside it."
+      ],
+      "file": "/audio/voice/b05af0b4ca473b20.mp3"
+    },
+    {
+      "key": "52b6b323fc52e634",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fast or slow, think about what could be hiding inside it.",
+      "lines": [
+        "Fast or slow, think about what could be hiding inside it."
+      ],
+      "file": "/audio/voice/52b6b323fc52e634.mp3"
+    },
+    {
+      "key": "49642903fb2c11de",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Some steal accounts, and some make the computer sick. Real games sell inside the game.",
+      "lines": [
+        "Some steal accounts, and some make the computer sick. Real games sell inside the game."
+      ],
+      "file": "/audio/voice/49642903fb2c11de.mp3"
+    },
+    {
+      "key": "4c67495b9869da64",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not about who is allowed. Think about what could be hiding inside it.",
+      "lines": [
+        "It is not about who is allowed. Think about what could be hiding inside it."
+      ],
+      "file": "/audio/voice/4c67495b9869da64.mp3"
+    },
+    {
+      "key": "66de41b92b37d966",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A player in your team colours. Not the real game company.",
+      "lines": [
+        "A player in your team colours. Not the real game company."
+      ],
+      "file": "/audio/voice/66de41b92b37d966.mp3"
+    },
+    {
+      "key": "a45ccc9c9ee091ab",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your game login, and a download from outside the game.",
+      "lines": [
+        "Your game login, and a download from outside the game."
+      ],
+      "file": "/audio/voice/a45ccc9c9ee091ab.mp3"
+    },
+    {
+      "key": "8a9074fdcf337fbc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "No. Real games sell their stuff inside the game.",
+      "lines": [
+        "No. Real games sell their stuff inside the game."
+      ],
+      "file": "/audio/voice/8a9074fdcf337fbc.mp3"
+    },
+    {
+      "key": "783f1b3433e25021",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your account could be stolen, and the computer could get sick.",
+      "lines": [
+        "Your account could be stolen, and the computer could get sick."
+      ],
+      "file": "/audio/voice/783f1b3433e25021.mp3"
+    },
+    {
+      "key": "a6c87cd8efa6cecb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "PixelPanda42, a friend you know from real life.",
+      "lines": [
+        "PixelPanda42, a friend you know from real life."
+      ],
+      "file": "/audio/voice/a6c87cd8efa6cecb.mp3"
+    },
+    {
+      "key": "90ff8e6c27813304",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "To plan the next match in the party chat.",
+      "lines": [
+        "To plan the next match in the party chat."
+      ],
+      "file": "/audio/voice/90ff8e6c27813304.mp3"
+    },
+    {
+      "key": "fcfc499e1a5c7fe0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Yes. Party chat is inside the same game, with report and block.",
+      "lines": [
+        "Yes. Party chat is inside the same game, with report and block."
+      ],
+      "file": "/audio/voice/fcfc499e1a5c7fe0.mp3"
+    },
+    {
+      "key": "f19031fbcc64f3fa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You plan the match with your team. Nothing private leaves the game.",
+      "lines": [
+        "You plan the match with your team. Nothing private leaves the game."
+      ],
+      "file": "/audio/voice/f19031fbcc64f3fa.mp3"
+    },
+    {
+      "key": "295cfc2a1d1f14f2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A player from tonight's match, wearing your team colours.",
+      "lines": [
+        "A player from tonight's match, wearing your team colours."
+      ],
+      "file": "/audio/voice/295cfc2a1d1f14f2.mp3"
+    },
+    {
+      "key": "57a17ecd263e587a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A rematch tomorrow, and the name of your school.",
+      "lines": [
+        "A rematch tomorrow, and the name of your school."
+      ],
+      "file": "/audio/voice/57a17ecd263e587a.mp3"
+    },
+    {
+      "key": "c3a48a8439e6dd87",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A rematch needs nothing but the game. Your school is real-life info.",
+      "lines": [
+        "A rematch needs nothing but the game. Your school is real-life info."
+      ],
+      "file": "/audio/voice/c3a48a8439e6dd87.mp3"
+    },
+    {
+      "key": "6bf0d6f0db7b6e3f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A stranger would know where you are every weekday.",
+      "lines": [
+        "A stranger would know where you are every weekday."
+      ],
+      "file": "/audio/voice/6bf0d6f0db7b6e3f.mp3"
+    },
+    {
+      "key": "b540196f8f9d202c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The real game company, inside the game's own shop.",
+      "lines": [
+        "The real game company, inside the game's own shop."
+      ],
+      "file": "/audio/voice/b540196f8f9d202c.mp3"
+    },
+    {
+      "key": "eaa0c809da7de85c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Just a grown-up's OK. No login on a strange page.",
+      "lines": [
+        "Just a grown-up's OK. No login on a strange page."
+      ],
+      "file": "/audio/voice/eaa0c809da7de85c.mp3"
+    },
+    {
+      "key": "32aba540f66cdac6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Yes. This is the real game, selling its stuff the proper way.",
+      "lines": [
+        "Yes. This is the real game, selling its stuff the proper way."
+      ],
+      "file": "/audio/voice/32aba540f66cdac6.mp3"
+    },
+    {
+      "key": "f1f561350f4e7156",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "With a grown-up's OK, the new maps appear in your game.",
+      "lines": [
+        "With a grown-up's OK, the new maps appear in your game."
+      ],
+      "file": "/audio/voice/f1f561350f4e7156.mp3"
+    },
+    {
+      "key": "f5723e4a57243f99",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friends of friends could be people you have never met. Only people you know should join.",
+      "lines": [
+        "Friends of friends could be people you have never met. Only people you know should join."
+      ],
+      "file": "/audio/voice/f5723e4a57243f99.mp3"
+    },
+    {
+      "key": "ddcda04e4a29434c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If anyone in the world can join, any stranger can walk into your lobby. Lock it to friends only.",
+      "lines": [
+        "If anyone in the world can join, any stranger can walk into your lobby. Lock it to friends only."
+      ],
+      "file": "/audio/voice/ddcda04e4a29434c.mp3"
+    },
+    {
+      "key": "15809abcaa72e838",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your first name is real-life info. A hero name keeps it hidden.",
+      "lines": [
+        "Your first name is real-life info. A hero name keeps it hidden."
+      ],
+      "file": "/audio/voice/15809abcaa72e838.mp3"
+    },
+    {
+      "key": "b3eef724fb6080d3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your name and your age are two real-life clues. Pick a hero name instead.",
+      "lines": [
+        "Your name and your age are two real-life clues. Pick a hero name instead."
+      ],
+      "file": "/audio/voice/b3eef724fb6080d3.mp3"
+    },
+    {
+      "key": "abd515923b022159",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Everyone in the lobby includes strangers. A friends-only mic means strangers cannot hear you.",
+      "lines": [
+        "Everyone in the lobby includes strangers. A friends-only mic means strangers cannot hear you."
+      ],
+      "file": "/audio/voice/abd515923b022159.mp3"
+    },
+    {
+      "key": "d171be3730cd9af2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Big matches are full of strangers too. Keep the mic for friends only.",
+      "lines": [
+        "Big matches are full of strangers too. Keep the mic for friends only."
+      ],
+      "file": "/audio/voice/d171be3730cd9af2.mp3"
+    },
+    {
+      "key": "344c447a83891279",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your age and where you live are real-life info. Game talk only, even with a teammate.",
+      "lines": [
+        "Your age and where you live are real-life info. Game talk only, even with a teammate."
+      ],
+      "file": "/audio/voice/344c447a83891279.mp3"
+    },
+    {
+      "key": "03ee1aa8b79d9073",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Thanks for the nice shot, and nothing about the real you. Game talk only.",
+      "lines": [
+        "Thanks for the nice shot, and nothing about the real you. Game talk only."
+      ],
+      "file": "/audio/voice/03ee1aa8b79d9073.mp3"
+    },
+    {
+      "key": "ac6ce0ccef337c83",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your town is real-life info too. Keep it out of game chat.",
+      "lines": [
+        "Your town is real-life info too. Keep it out of game chat."
+      ],
+      "file": "/audio/voice/ac6ce0ccef337c83.mp3"
+    },
+    {
+      "key": "b793b53cdf68e4fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Even a little bit on SnapTalk leaves the report button and your grown-ups behind.",
+      "lines": [
+        "Even a little bit on SnapTalk leaves the report button and your grown-ups behind."
+      ],
+      "file": "/audio/voice/b793b53cdf68e4fc.mp3"
+    },
+    {
+      "key": "da71933956503bbd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Swapping names still moves you to SnapTalk, where the guards cannot see. Stay here.",
+      "lines": [
+        "Swapping names still moves you to SnapTalk, where the guards cannot see. Stay here."
+      ],
+      "file": "/audio/voice/da71933956503bbd.mp3"
+    },
+    {
+      "key": "dfac2623fdf94340",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Game chat has the guards. A real gaming friend is happy to stay right here.",
+      "lines": [
+        "Game chat has the guards. A real gaming friend is happy to stay right here."
+      ],
+      "file": "/audio/voice/dfac2623fdf94340.mp3"
+    },
+    {
+      "key": "e77d7ae5ade377fe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Report calls the game's guards, block makes him vanish, and a grown-up knows. Report, block, tell.",
+      "lines": [
+        "Report calls the game's guards, block makes him vanish, and a grown-up knows. Report, block, tell."
+      ],
+      "file": "/audio/voice/e77d7ae5ade377fe.mp3"
+    },
+    {
+      "key": "25e32223d15ad86f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A worse name back makes it bigger. Use the power buttons instead.",
+      "lines": [
+        "A worse name back makes it bigger. Use the power buttons instead."
+      ],
+      "file": "/audio/voice/25e32223d15ad86f.mp3"
+    },
+    {
+      "key": "f4ad4978c2b50201",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Blocking is good, but report first so the guards know. Then tell a grown-up.",
+      "lines": [
+        "Blocking is good, but report first so the guards know. Then tell a grown-up."
+      ],
+      "file": "/audio/voice/f4ad4978c2b50201.mp3"
+    },
+    {
+      "key": "419ed346127f2068",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A download from outside the game can hide a nasty surprise, login or not. Grown-up check first.",
+      "lines": [
+        "A download from outside the game can hide a nasty surprise, login or not. Grown-up check first."
+      ],
+      "file": "/audio/voice/419ed346127f2068.mp3"
+    },
+    {
+      "key": "4c732a3cee9daaa9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real games sell their stuff inside the game. A mod that wants your login is a trap.",
+      "lines": [
+        "Real games sell their stuff inside the game. A mod that wants your login is a trap."
+      ],
+      "file": "/audio/voice/4c732a3cee9daaa9.mp3"
+    },
+    {
+      "key": "a91e11754b14de0e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Looking cool is how the trap works. It wants your login. Close it and ask a grown-up.",
+      "lines": [
+        "Looking cool is how the trap works. It wants your login. Close it and ask a grown-up."
+      ],
+      "file": "/audio/voice/a91e11754b14de0e.mp3"
+    },
+    {
+      "key": "feac65ec216bfb56",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who made it? A player in your team colours. Not the real game company.",
+      "lines": [
+        "Who made it? A player in your team colours. Not the real game company."
+      ],
+      "file": "/audio/voice/feac65ec216bfb56.mp3"
+    },
+    {
+      "key": "5ed254e511c6cb23",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What does it want? Your game login, and a download from outside the game.",
+      "lines": [
+        "What does it want? Your game login, and a download from outside the game."
+      ],
+      "file": "/audio/voice/5ed254e511c6cb23.mp3"
+    },
+    {
+      "key": "073795d84d26c168",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Would the real game do this? No. Real games sell their stuff inside the game.",
+      "lines": [
+        "Would the real game do this? No. Real games sell their stuff inside the game."
+      ],
+      "file": "/audio/voice/073795d84d26c168.mp3"
+    },
+    {
+      "key": "d7eab3a2e6375c6e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I say yes? Your account could be stolen, and the computer could get sick.",
+      "lines": [
+        "If I say yes? Your account could be stolen, and the computer could get sick."
+      ],
+      "file": "/audio/voice/d7eab3a2e6375c6e.mp3"
+    },
+    {
+      "key": "59b1bb1ac3a24f8e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who's asking? PixelPanda42, a friend you know from real life.",
+      "lines": [
+        "Who's asking? PixelPanda42, a friend you know from real life."
+      ],
+      "file": "/audio/voice/59b1bb1ac3a24f8e.mp3"
+    },
+    {
+      "key": "43c2fe7e1eead1c6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What do they want? To plan the next match in the party chat.",
+      "lines": [
+        "What do they want? To plan the next match in the party chat."
+      ],
+      "file": "/audio/voice/43c2fe7e1eead1c6.mp3"
+    },
+    {
+      "key": "74b146fe69eb601f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Are the guards still there? Yes. Party chat is inside the same game, with report and block.",
+      "lines": [
+        "Are the guards still there? Yes. Party chat is inside the same game, with report and block."
+      ],
+      "file": "/audio/voice/74b146fe69eb601f.mp3"
+    },
+    {
+      "key": "0a45e681aa727616",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I say yes? You plan the match with your team. Nothing private leaves the game.",
+      "lines": [
+        "If I say yes? You plan the match with your team. Nothing private leaves the game."
+      ],
+      "file": "/audio/voice/0a45e681aa727616.mp3"
+    },
+    {
+      "key": "f98fe1fd60f97dce",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who's asking? A player from tonight's match, wearing your team colours.",
+      "lines": [
+        "Who's asking? A player from tonight's match, wearing your team colours."
+      ],
+      "file": "/audio/voice/f98fe1fd60f97dce.mp3"
+    },
+    {
+      "key": "658396f4116c017b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What do they want? A rematch tomorrow, and the name of your school.",
+      "lines": [
+        "What do they want? A rematch tomorrow, and the name of your school."
+      ],
+      "file": "/audio/voice/658396f4116c017b.mp3"
+    },
+    {
+      "key": "b51516b8fa430841",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Do they NEED it? A rematch needs nothing but the game. Your school is real-life info.",
+      "lines": [
+        "Do they NEED it? A rematch needs nothing but the game. Your school is real-life info."
+      ],
+      "file": "/audio/voice/b51516b8fa430841.mp3"
+    },
+    {
+      "key": "68ee27d59f1e5ebd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I say yes? A stranger would know where you are every weekday.",
+      "lines": [
+        "If I say yes? A stranger would know where you are every weekday."
+      ],
+      "file": "/audio/voice/68ee27d59f1e5ebd.mp3"
+    },
+    {
+      "key": "1d9ce05347c85c7f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Who made it? The real game company, inside the game's own shop.",
+      "lines": [
+        "Who made it? The real game company, inside the game's own shop."
+      ],
+      "file": "/audio/voice/1d9ce05347c85c7f.mp3"
+    },
+    {
+      "key": "8ce04dad9d506a5f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What does it want? Just a grown-up's OK. No login on a strange page.",
+      "lines": [
+        "What does it want? Just a grown-up's OK. No login on a strange page."
+      ],
+      "file": "/audio/voice/8ce04dad9d506a5f.mp3"
+    },
+    {
+      "key": "5d1551cf729f6269",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Would the real game do this? Yes. This is the real game, selling its stuff the proper way.",
+      "lines": [
+        "Would the real game do this? Yes. This is the real game, selling its stuff the proper way."
+      ],
+      "file": "/audio/voice/5d1551cf729f6269.mp3"
+    },
+    {
+      "key": "45581ebda6ad1536",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "If I say yes? With a grown-up's OK, the new maps appear in your game.",
+      "lines": [
+        "If I say yes? With a grown-up's OK, the new maps appear in your game."
+      ],
+      "file": "/audio/voice/45581ebda6ad1536.mp3"
+    },
+    {
+      "key": "6834adde5ceeab79",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It looks like your team made it. But what is it really asking for?",
+      "lines": [
+        "It looks like your team made it. But what is it really asking for?"
+      ],
+      "file": "/audio/voice/6834adde5ceeab79.mp3"
+    },
+    {
+      "key": "d8abb45bc364e931",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "PixelPanda42 is someone you know, and the chat stays inside the game. Is anything missing?",
+      "lines": [
+        "PixelPanda42 is someone you know, and the chat stays inside the game. Is anything missing?"
+      ],
+      "file": "/audio/voice/d8abb45bc364e931.mp3"
+    },
+    {
+      "key": "dba193e314c7be39",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So think. A rematch sounds fun, but does a game need everything it asks for?",
+      "lines": [
+        "So think. A rematch sounds fun, but does a game need everything it asks for?"
+      ],
+      "file": "/audio/voice/dba193e314c7be39.mp3"
+    },
+    {
+      "key": "be34e264375c6efc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It comes from inside the real game, and a grown-up says OK. Does that sound like a trap?",
+      "lines": [
+        "It comes from inside the real game, and a grown-up says OK. Does that sound like a trap?"
+      ],
+      "file": "/audio/voice/be34e264375c6efc.mp3"
+    },
+    {
+      "key": "68e55071b930097b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The first setting. Who can join your game?",
+      "lines": [
+        "The first setting. Who can join your game?"
+      ],
+      "file": "/audio/voice/68e55071b930097b.mp3"
+    },
+    {
+      "key": "e9e493550a1212be",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next setting. What name do other players see?",
+      "lines": [
+        "The next setting. What name do other players see?"
+      ],
+      "file": "/audio/voice/e9e493550a1212be.mp3"
+    },
+    {
+      "key": "a46bf79e273c7a12",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The last setting. Who can hear you on the mic?",
+      "lines": [
+        "The last setting. Who can hear you on the mic?"
+      ],
+      "file": "/audio/voice/a46bf79e273c7a12.mp3"
+    },
+    {
+      "key": "555c514b3ef22218",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A player in team colours says: nice shot! How old are you, and which town do you live in?",
+      "lines": [
+        "A player in team colours says: nice shot! How old are you, and which town do you live in?"
+      ],
+      "file": "/audio/voice/555c514b3ef22218.mp3"
+    },
+    {
+      "key": "96d79324587bae00",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A player says: this chat is so slow, add me on SnapTalk and we can talk properly.",
+      "lines": [
+        "A player says: this chat is so slow, add me on SnapTalk and we can talk properly."
+      ],
+      "file": "/audio/voice/96d79324587bae00.mp3"
+    },
+    {
+      "key": "8e3cb585d0b06c7d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A player says: you're useless, quit the game, or I'll keep following you.",
+      "lines": [
+        "A player says: you're useless, quit the game, or I'll keep following you."
+      ],
+      "file": "/audio/voice/8e3cb585d0b06c7d.mp3"
+    },
+    {
+      "key": "fcf530d2d185484d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A player says: want every skin unlocked? Download my mod and type your login.",
+      "lines": [
+        "A player says: want every skin unlocked? Download my mod and type your login."
+      ],
+      "file": "/audio/voice/fcf530d2d185484d.mp3"
+    },
+    {
       "key": "072bbde3dd227d64",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -64118,6 +65320,545 @@
         "It is not about rules. Think about who can help you with it."
       ],
       "file": "/audio/voice/d952b84d837bfe6d.mp3"
+    },
+    {
+      "key": "f1f6c5881b0d88d9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A tool from outside the game that wants your login is a trap, whoever made it. Close it and tell a grown-up.",
+      "lines": [
+        "That's right!",
+        "A tool from outside the game that wants your login is a trap, whoever made it. Close it and tell a grown-up."
+      ],
+      "file": "/audio/voice/f1f6c5881b0d88d9.mp3"
+    },
+    {
+      "key": "1821662a6a8344c7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Team colours do not make it safe. It wants your login and a download from outside the game. Trap!",
+      "lines": [
+        "Not quite.",
+        "Team colours do not make it safe. It wants your login and a download from outside the game. Trap!"
+      ],
+      "file": "/audio/voice/1821662a6a8344c7.mp3"
+    },
+    {
+      "key": "cd47942bebe6b8d2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Party chat is inside the same game, and every guard comes with you. Stay and play.",
+      "lines": [
+        "That's right!",
+        "Party chat is inside the same game, and every guard comes with you. Stay and play."
+      ],
+      "file": "/audio/voice/cd47942bebe6b8d2.mp3"
+    },
+    {
+      "key": "e3639ba2bb00978b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A real friend, inside the same game, with every guard still there. Fine to play.",
+      "lines": [
+        "Not quite.",
+        "A real friend, inside the same game, with every guard still there. Fine to play."
+      ],
+      "file": "/audio/voice/e3639ba2bb00978b.mp3"
+    },
+    {
+      "key": "7566029003f65b82",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The rematch part was fine, but no game needs your school. One nosy ask makes it a trap.",
+      "lines": [
+        "That's right!",
+        "The rematch part was fine, but no game needs your school. One nosy ask makes it a trap."
+      ],
+      "file": "/audio/voice/7566029003f65b82.mp3"
+    },
+    {
+      "key": "cbcc702b2517013d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A rematch is fine, but your school is real-life info. One nosy ask is enough. Trap!",
+      "lines": [
+        "Not quite.",
+        "A rematch is fine, but your school is real-life info. One nosy ask is enough. Trap!"
+      ],
+      "file": "/audio/voice/cbcc702b2517013d.mp3"
+    },
+    {
+      "key": "6828d5b1504af230",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! It is inside the real game, and it only needs a grown-up's OK. Fine to play.",
+      "lines": [
+        "That's right!",
+        "It is inside the real game, and it only needs a grown-up's OK. Fine to play."
+      ],
+      "file": "/audio/voice/6828d5b1504af230.mp3"
+    },
+    {
+      "key": "69de290ffd0d3810",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Sold in the game's own shop, with only a grown-up's OK. That is the safe way to get new stuff.",
+      "lines": [
+        "Not quite.",
+        "Sold in the game's own shop, with only a grown-up's OK. That is the safe way to get new stuff."
+      ],
+      "file": "/audio/voice/69de290ffd0d3810.mp3"
+    },
+    {
+      "key": "261cfa5467ca8ed2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Friends of friends could be people you have never met. Only people you know should join.",
+      "lines": [
+        "Not quite.",
+        "Friends of friends could be people you have never met. Only people you know should join."
+      ],
+      "file": "/audio/voice/261cfa5467ca8ed2.mp3"
+    },
+    {
+      "key": "8e6157e584342b78",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. If anyone in the world can join, any stranger can walk into your lobby. Lock it to friends only.",
+      "lines": [
+        "Not quite.",
+        "If anyone in the world can join, any stranger can walk into your lobby. Lock it to friends only."
+      ],
+      "file": "/audio/voice/8e6157e584342b78.mp3"
+    },
+    {
+      "key": "db1da66b09011a18",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Friends only means only people you actually know can join. That is the lock on the door.",
+      "lines": [
+        "That's right!",
+        "Friends only means only people you actually know can join. That is the lock on the door."
+      ],
+      "file": "/audio/voice/db1da66b09011a18.mp3"
+    },
+    {
+      "key": "fe0126cbd8082f8e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A hero name keeps your real name hidden. Players see NovaFox, not you.",
+      "lines": [
+        "That's right!",
+        "A hero name keeps your real name hidden. Players see NovaFox, not you."
+      ],
+      "file": "/audio/voice/fe0126cbd8082f8e.mp3"
+    },
+    {
+      "key": "27faa6630a582ea2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your first name is real-life info. A hero name keeps it hidden.",
+      "lines": [
+        "Not quite.",
+        "Your first name is real-life info. A hero name keeps it hidden."
+      ],
+      "file": "/audio/voice/27faa6630a582ea2.mp3"
+    },
+    {
+      "key": "fa7259d59e9d57d5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your name and your age are two real-life clues. Pick a hero name instead.",
+      "lines": [
+        "Not quite.",
+        "Your name and your age are two real-life clues. Pick a hero name instead."
+      ],
+      "file": "/audio/voice/fa7259d59e9d57d5.mp3"
+    },
+    {
+      "key": "3092a5296e1c234d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Everyone in the lobby includes strangers. A friends-only mic means strangers cannot hear you.",
+      "lines": [
+        "Not quite.",
+        "Everyone in the lobby includes strangers. A friends-only mic means strangers cannot hear you."
+      ],
+      "file": "/audio/voice/3092a5296e1c234d.mp3"
+    },
+    {
+      "key": "9a7743b1a0ddb9e9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A friends-only mic means strangers cannot even hear your voice.",
+      "lines": [
+        "That's right!",
+        "A friends-only mic means strangers cannot even hear your voice."
+      ],
+      "file": "/audio/voice/9a7743b1a0ddb9e9.mp3"
+    },
+    {
+      "key": "4975868ef0f1c8a2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Big matches are full of strangers too. Keep the mic for friends only.",
+      "lines": [
+        "Not quite.",
+        "Big matches are full of strangers too. Keep the mic for friends only."
+      ],
+      "file": "/audio/voice/4975868ef0f1c8a2.mp3"
+    },
+    {
+      "key": "53120bf291f130d3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your age and where you live are real-life info. Game talk only, even with a teammate.",
+      "lines": [
+        "Not quite.",
+        "Your age and where you live are real-life info. Game talk only, even with a teammate."
+      ],
+      "file": "/audio/voice/53120bf291f130d3.mp3"
+    },
+    {
+      "key": "f49c8dd5d6094223",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Thanks for the nice shot, and nothing about the real you. Game talk only.",
+      "lines": [
+        "That's right!",
+        "Thanks for the nice shot, and nothing about the real you. Game talk only."
+      ],
+      "file": "/audio/voice/f49c8dd5d6094223.mp3"
+    },
+    {
+      "key": "bc4d9148ef01adba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your town is real-life info too. Keep it out of game chat.",
+      "lines": [
+        "Not quite.",
+        "Your town is real-life info too. Keep it out of game chat."
+      ],
+      "file": "/audio/voice/bc4d9148ef01adba.mp3"
+    },
+    {
+      "key": "6091fa9a54325ef4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Even a little bit on SnapTalk leaves the report button and your grown-ups behind.",
+      "lines": [
+        "Not quite.",
+        "Even a little bit on SnapTalk leaves the report button and your grown-ups behind."
+      ],
+      "file": "/audio/voice/6091fa9a54325ef4.mp3"
+    },
+    {
+      "key": "c3dcb94663be204a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Swapping names still moves you to SnapTalk, where the guards cannot see. Stay here.",
+      "lines": [
+        "Not quite.",
+        "Swapping names still moves you to SnapTalk, where the guards cannot see. Stay here."
+      ],
+      "file": "/audio/voice/c3dcb94663be204a.mp3"
+    },
+    {
+      "key": "69fa78ebf5daa729",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Game chat has the guards. A real gaming friend is happy to stay right here.",
+      "lines": [
+        "That's right!",
+        "Game chat has the guards. A real gaming friend is happy to stay right here."
+      ],
+      "file": "/audio/voice/69fa78ebf5daa729.mp3"
+    },
+    {
+      "key": "7e012a5569050a21",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Report calls the game's guards, block makes him vanish, and a grown-up knows. Report, block, tell.",
+      "lines": [
+        "That's right!",
+        "Report calls the game's guards, block makes him vanish, and a grown-up knows. Report, block, tell."
+      ],
+      "file": "/audio/voice/7e012a5569050a21.mp3"
+    },
+    {
+      "key": "051ce0768caf3e4d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A worse name back makes it bigger. Use the power buttons instead.",
+      "lines": [
+        "Not quite.",
+        "A worse name back makes it bigger. Use the power buttons instead."
+      ],
+      "file": "/audio/voice/051ce0768caf3e4d.mp3"
+    },
+    {
+      "key": "1fe9e5c0eeab0080",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Blocking is good, but report first so the guards know. Then tell a grown-up.",
+      "lines": [
+        "Not quite.",
+        "Blocking is good, but report first so the guards know. Then tell a grown-up."
+      ],
+      "file": "/audio/voice/1fe9e5c0eeab0080.mp3"
+    },
+    {
+      "key": "fe553638c7cf20eb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A download from outside the game can hide a nasty surprise, login or not. Grown-up check first.",
+      "lines": [
+        "Not quite.",
+        "A download from outside the game can hide a nasty surprise, login or not. Grown-up check first."
+      ],
+      "file": "/audio/voice/fe553638c7cf20eb.mp3"
+    },
+    {
+      "key": "c6cef3447f757e93",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Real games sell their stuff inside the game. A mod that wants your login is a trap.",
+      "lines": [
+        "That's right!",
+        "Real games sell their stuff inside the game. A mod that wants your login is a trap."
+      ],
+      "file": "/audio/voice/c6cef3447f757e93.mp3"
+    },
+    {
+      "key": "afd0b24867793830",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Looking cool is how the trap works. It wants your login. Close it and ask a grown-up.",
+      "lines": [
+        "Not quite.",
+        "Looking cool is how the trap works. It wants your login. Close it and ask a grown-up."
+      ],
+      "file": "/audio/voice/afd0b24867793830.mp3"
+    },
+    {
+      "key": "64ec33d459ddb3d1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Boring or not, think about what a school name tells a stranger.",
+      "lines": [
+        "Not quite.",
+        "Boring or not, think about what a school name tells a stranger."
+      ],
+      "file": "/audio/voice/64ec33d459ddb3d1.mp3"
+    },
+    {
+      "key": "d4ee34d10e647be2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Long or short, think about what a school name tells a stranger.",
+      "lines": [
+        "Not quite.",
+        "Long or short, think about what a school name tells a stranger."
+      ],
+      "file": "/audio/voice/d4ee34d10e647be2.mp3"
+    },
+    {
+      "key": "425cc4ee1f59194b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your school shows where you are every weekday. That is real-life info, so it stays out.",
+      "lines": [
+        "That's right!",
+        "Your school shows where you are every weekday. That is real-life info, so it stays out."
+      ],
+      "file": "/audio/voice/425cc4ee1f59194b.mp3"
+    },
+    {
+      "key": "106f2078ab99bc63",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not about teachers. Think about who else is in a lobby.",
+      "lines": [
+        "Not quite.",
+        "It is not about teachers. Think about who else is in a lobby."
+      ],
+      "file": "/audio/voice/106f2078ab99bc63.mp3"
+    },
+    {
+      "key": "7ab7c3ced1047e2a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Friends of friends could be strangers to you. Friends only means you know everyone in the lobby.",
+      "lines": [
+        "That's right!",
+        "Friends of friends could be strangers to you. Friends only means you know everyone in the lobby."
+      ],
+      "file": "/audio/voice/7ab7c3ced1047e2a.mp3"
+    },
+    {
+      "key": "136fe9dbe8764860",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Speed is not the point. Think about who can walk into your lobby.",
+      "lines": [
+        "Not quite.",
+        "Speed is not the point. Think about who can walk into your lobby."
+      ],
+      "file": "/audio/voice/136fe9dbe8764860.mp3"
+    },
+    {
+      "key": "af9fcf6f75c25d3a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. They might be lovely. But you have never met them, so think about who you really know.",
+      "lines": [
+        "Not quite.",
+        "They might be lovely. But you have never met them, so think about who you really know."
+      ],
+      "file": "/audio/voice/af9fcf6f75c25d3a.mp3"
+    },
+    {
+      "key": "92a9975b3d396cff",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Friends only means fewer players, not more. Think about who you really know.",
+      "lines": [
+        "Not quite.",
+        "Friends only means fewer players, not more. Think about who you really know."
+      ],
+      "file": "/audio/voice/92a9975b3d396cff.mp3"
+    },
+    {
+      "key": "45478ef0f2a9bdc3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Slow or fast, think about what gets left behind when you move.",
+      "lines": [
+        "Not quite.",
+        "Slow or fast, think about what gets left behind when you move."
+      ],
+      "file": "/audio/voice/45478ef0f2a9bdc3.mp3"
+    },
+    {
+      "key": "24a03942567a2084",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Missing a match is not the problem. Think about what gets left behind.",
+      "lines": [
+        "Not quite.",
+        "Missing a match is not the problem. Think about what gets left behind."
+      ],
+      "file": "/audio/voice/24a03942567a2084.mp3"
+    },
+    {
+      "key": "1255847ced245a3d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Other apps do have chat. Think about who can see you over there.",
+      "lines": [
+        "Not quite.",
+        "Other apps do have chat. Think about who can see you over there."
+      ],
+      "file": "/audio/voice/1255847ced245a3d.mp3"
+    },
+    {
+      "key": "33a9df64228fa601",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Report, block and your grown-ups stay in the game. Over there, nobody is watching out for you.",
+      "lines": [
+        "That's right!",
+        "Report, block and your grown-ups stay in the game. Over there, nobody is watching out for you."
+      ],
+      "file": "/audio/voice/33a9df64228fa601.mp3"
+    },
+    {
+      "key": "0ce5059355012bb5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not about rules. Think about who hears about it when you report.",
+      "lines": [
+        "Not quite.",
+        "It is not about rules. Think about who hears about it when you report."
+      ],
+      "file": "/audio/voice/0ce5059355012bb5.mp3"
+    },
+    {
+      "key": "9ab5f73ef097c0ff",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Report calls the game's guards, so they can stop him for everyone. Then block, then tell.",
+      "lines": [
+        "That's right!",
+        "Report calls the game's guards, so they can stop him for everyone. Then block, then tell."
+      ],
+      "file": "/audio/voice/9ab5f73ef097c0ff.mp3"
+    },
+    {
+      "key": "75fe05b9d2a60a62",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Sorry is not the point. Think about who hears about it when you report.",
+      "lines": [
+        "Not quite.",
+        "Sorry is not the point. Think about who hears about it when you report."
+      ],
+      "file": "/audio/voice/75fe05b9d2a60a62.mp3"
+    },
+    {
+      "key": "139e47eb9b4f5476",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Blocking works any day. Think about who hears about it when you report.",
+      "lines": [
+        "Not quite.",
+        "Blocking works any day. Think about who hears about it when you report."
+      ],
+      "file": "/audio/voice/139e47eb9b4f5476.mp3"
+    },
+    {
+      "key": "6ea854e69893dd6e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Looks are not the problem. Think about what could be hiding inside it.",
+      "lines": [
+        "Not quite.",
+        "Looks are not the problem. Think about what could be hiding inside it."
+      ],
+      "file": "/audio/voice/6ea854e69893dd6e.mp3"
+    },
+    {
+      "key": "4770d52db425e998",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Fast or slow, think about what could be hiding inside it.",
+      "lines": [
+        "Not quite.",
+        "Fast or slow, think about what could be hiding inside it."
+      ],
+      "file": "/audio/voice/4770d52db425e998.mp3"
+    },
+    {
+      "key": "d8ba4494ddbfb139",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Some steal accounts, and some make the computer sick. Real games sell inside the game.",
+      "lines": [
+        "That's right!",
+        "Some steal accounts, and some make the computer sick. Real games sell inside the game."
+      ],
+      "file": "/audio/voice/d8ba4494ddbfb139.mp3"
+    },
+    {
+      "key": "d7891c155701cf2b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not about who is allowed. Think about what could be hiding inside it.",
+      "lines": [
+        "Not quite.",
+        "It is not about who is allowed. Think about what could be hiding inside it."
+      ],
+      "file": "/audio/voice/d7891c155701cf2b.mp3"
     }
   ]
 }
