@@ -109,8 +109,6 @@ function Faq() {
   );
 }
 
-const WINPOS = ["12% 45%", "50% 40%", "88% 45%"];
-
 export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const powerRef = useRef<HTMLDivElement>(null);
@@ -161,7 +159,7 @@ export default function CorporateHolo({ checkoutLive = false }: { checkoutLive?:
               {CO.list.map((c, i) => (
                 <article className="ccard glass" key={c.id} data-reveal style={{ "--a": c.accent, "--d": `${i * 0.12}s` } as React.CSSProperties}>
                   <span className="pdot" />
-                  <div className="cwin"><img src={HW.photo.webp} alt="" style={{ objectPosition: WINPOS[i] }} loading="lazy" decoding="async" /><span className="tag">{c.tag}</span></div>
+                  <div className="cwin"><img src={c.photo.webp} alt="" style={{ objectPosition: c.photo.position }} loading="lazy" decoding="async" /><span className="tag">{c.tag}</span></div>
                   <div className="cb">
                     <h3>{c.name}</h3>
                     <div className="meta"><span>{CO.metaLabels.who}</span><div>{c.who}</div><span>{CO.metaLabels.time}</span><div>{c.time}</div></div>

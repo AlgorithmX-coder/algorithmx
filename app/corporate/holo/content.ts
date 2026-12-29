@@ -280,6 +280,7 @@ export const AXC = {
         who: "Every member of staff",
         time: `${clearedModuleCount} modules, ${clearedLength}`,
         accent: "#0a7085",
+        photo: { webp: "/corporate/cards/cleared.webp", jpg: "/corporate/cards/cleared.jpg", position: "68% 20%" },
         intro: "Teaches your whole company to use Copilot, ChatGPT, Gemini and Claude with work data in the right account, and to get the answer when the data cannot go in. Every practice screen is a live AI with a grader in front of it that shows exactly what would have left the building.",
         modules: clearedCardModules,
         outcome: "Staff who check before they paste, and know who to tell the moment something goes wrong."
@@ -292,6 +293,7 @@ export const AXC = {
         who: "Everyone who uses AI at work",
         time: `${fluentModuleCount} short modules, ${fluentLeastLength}`,
         accent: "#5744c9",
+        photo: { webp: "/corporate/cards/fluent.webp", jpg: "/corporate/cards/fluent.jpg", position: "72% 15%" },
         intro: `${FluentCoreWord} core modules everyone takes, on asking, giving the tool the right material, checking and handing over a whole job. Then each person picks at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work they do, and finishes on a real piece of their own work. Everything before the finish is practised on invented data.`,
         modules: [
           "The core: what your AI can do now; ask, look, fix; and give it the right material",
@@ -310,6 +312,7 @@ export const AXC = {
         who: "Every member of staff",
         time: "8 modules, about 2 hours",
         accent: "#0e7a45",
+        photo: { webp: "/corporate/cards/awareness.webp", jpg: "/corporate/cards/awareness.jpg", position: "68% 12%" },
         intro: "Short modules on the attacks aimed at people rather than systems, taught from real, reported cases with the published source on screen, and practised on an invented working day: a morning of pressure, an inbox of lures.",
         modules: [
           "The human firewall: why most attacks start with a person, and the one habit that beats them",
