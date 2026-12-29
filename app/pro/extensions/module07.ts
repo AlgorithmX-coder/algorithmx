@@ -51,7 +51,7 @@ const module07Extension: ExtensionManifest = {
     place: "Marlow Valley Brewery",
     items: [
       { lead: "The brewery", text: "has 20 people, a brewery and a taproom, and sells to pubs. Its cans come from Brackwell Canning." },
-      { lead: "Ben", text: ", the finance assistant, did not pay the new account in the Brackwell email. He stopped and asked." },
+      { lead: "Ben", text: "in finance did not pay the new account in the Brackwell email. He stopped and asked." },
       { lead: "Brackwell's phone number", text: "is in the supplier file. Its real email addresses end brackwellcanning.co.uk." },
       { lead: "The report button", text: "in everyone's email sends a message to the IT contractor, who can block a sender and warn whoever else received it." },
       { lead: "Next month", text: "the managing director wants to run a phishing test on staff." },
