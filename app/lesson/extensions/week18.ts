@@ -38,7 +38,7 @@ import type { HeroesExtension } from "./types";
  * plain fact, never a dare, and no Raccoon line is tied to it.
  *
  * Fact table (every later line is written from this, standard rule 1):
- *   Spot it: Kitchen tablet, Mo used it for homework then went out to play:
+ *   Spot it: Kitchen tablet, Owen used it for homework then went out to play:
  *     homework still open (open), logged out, locked, never saved. School
  *     computer, Ivy finished her story and logged off for the day: nothing
  *     left open, logged out, locked, she said no (clean leave). Living room
@@ -145,11 +145,11 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
             id: "w18x-kitchen",
             handle: "Kitchen tablet",
             avatar: "📱",
-            pitch: "Mo used it for homework, then went out to play.",
-            readAloud: "Kitchen tablet: Mo used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved.",
+            pitch: "Owen used it for homework, then went out to play.",
+            readAloud: "Kitchen tablet: Owen used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved.",
             clues: [
-              { id: "when", evidence: "Homework, still open", isRedFlag: true, teach: "Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open." },
-              { id: "who", evidence: "Logged out", isRedFlag: false, teach: "Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp." },
+              { id: "when", evidence: "Homework, still open", isRedFlag: true, teach: "Look at what is left open. Owen's homework is still up, so the next person sees it. That row is open." },
+              { id: "who", evidence: "Logged out", isRedFlag: false, teach: "Owen logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp." },
               { id: "how", evidence: "Locked", isRedFlag: false, teach: "The tablet is locked, so its front door is shut. That row checks out, so lift the stamp." },
               { id: "what", evidence: "No, never saved", isRedFlag: false, teach: "No password was saved on it. That row checks out, so lift the stamp." },
             ],
@@ -200,7 +200,7 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
         ],
         hints: {
           tier1: "Something still open, a name still signed in, no lock, or a saved password. Each one is a row left open.",
-          tier2: "Mo left homework open. Zac's console is open three ways. Gran's phone kept a password. Ivy's is all shut.",
+          tier2: "Owen left homework open. Zac's console is open three ways. Gran's phone kept a password. Ivy's is all shut.",
           tier3: "Let me help. I fixed that one row for you. Now finish the check.",
         },
         narration: {
@@ -220,7 +220,7 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
           speaker: "adam",
           lines: [
             "[proud] Every screen looked back at!",
-            "You found Mo's homework, Zac's open console, and the password on Gran's phone.",
+            "You found Owen's homework, Zac's open console, and the password on Gran's phone.",
             "[warmly] And you spotted the one screen left all shut, on the school computer.",
           ],
         },

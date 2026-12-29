@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T20:54:39.868Z",
+  "generatedAt": "2026-12-29T20:54:58.303Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -82151,18 +82151,6 @@
       "file": "/audio/voice/85f54df6675e5d37.mp3"
     },
     {
-      "key": "fef42d3a0fd360ad",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "[proud] Every screen looked back at! You found Mo's homework, Zac's open console, and the password on Gran's phone. [warmly] And you spotted the one screen left all shut, on the school computer.",
-      "lines": [
-        "[proud] Every screen looked back at!",
-        "You found Mo's homework, Zac's open console, and the password on Gran's phone.",
-        "[warmly] And you spotted the one screen left all shut, on the school computer."
-      ],
-      "file": "/audio/voice/fef42d3a0fd360ad.mp3"
-    },
-    {
       "key": "2f0910df5f8605f2",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -82756,16 +82744,6 @@
       "file": "/audio/voice/16a111ec3e89fdb6.mp3"
     },
     {
-      "key": "0386d7d295001c0e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Kitchen tablet: Mo used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved.",
-      "lines": [
-        "Kitchen tablet: Mo used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved."
-      ],
-      "file": "/audio/voice/0386d7d295001c0e.mp3"
-    },
-    {
       "key": "7b9139e9e85dd7a5",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -82834,26 +82812,6 @@
         "Closed, logged out and locked, but the balloon got a yes. Your password went home in Gran's pocket."
       ],
       "file": "/audio/voice/450ca8488d8238e7.mp3"
-    },
-    {
-      "key": "5f9964eb734dd525",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open.",
-      "lines": [
-        "Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open."
-      ],
-      "file": "/audio/voice/5f9964eb734dd525.mp3"
-    },
-    {
-      "key": "c905e2557c006170",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp.",
-      "lines": [
-        "Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp."
-      ],
-      "file": "/audio/voice/c905e2557c006170.mp3"
     },
     {
       "key": "d69031d093dd253e",
@@ -83085,28 +83043,6 @@
         "Logged out and locked, but the homework was still open behind the door. Close everything first."
       ],
       "file": "/audio/voice/2431ee64211c8860.mp3"
-    },
-    {
-      "key": "05b71bab30f2241a",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open.",
-      "lines": [
-        "Not quite.",
-        "Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open."
-      ],
-      "file": "/audio/voice/05b71bab30f2241a.mp3"
-    },
-    {
-      "key": "ac6b069469766935",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp.",
-      "lines": [
-        "Not quite.",
-        "Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp."
-      ],
-      "file": "/audio/voice/ac6b069469766935.mp3"
     },
     {
       "key": "c984646016381a4c",
@@ -83801,6 +83737,70 @@
         "Read the moment, then tap the hero move."
       ],
       "file": "/audio/voice/97267ad5dc7a574a.mp3"
+    },
+    {
+      "key": "5a5314f860935f03",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every screen looked back at! You found Owen's homework, Zac's open console, and the password on Gran's phone. [warmly] And you spotted the one screen left all shut, on the school computer.",
+      "lines": [
+        "[proud] Every screen looked back at!",
+        "You found Owen's homework, Zac's open console, and the password on Gran's phone.",
+        "[warmly] And you spotted the one screen left all shut, on the school computer."
+      ],
+      "file": "/audio/voice/5a5314f860935f03.mp3"
+    },
+    {
+      "key": "32a1c44b9c9b6835",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kitchen tablet: Owen used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved.",
+      "lines": [
+        "Kitchen tablet: Owen used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved."
+      ],
+      "file": "/audio/voice/32a1c44b9c9b6835.mp3"
+    },
+    {
+      "key": "480d28e7e345ce09",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at what is left open. Owen's homework is still up, so the next person sees it. That row is open.",
+      "lines": [
+        "Look at what is left open. Owen's homework is still up, so the next person sees it. That row is open."
+      ],
+      "file": "/audio/voice/480d28e7e345ce09.mp3"
+    },
+    {
+      "key": "5c4baeacee0f65c5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Owen logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp.",
+      "lines": [
+        "Owen logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/5c4baeacee0f65c5.mp3"
+    },
+    {
+      "key": "210b2282199816f4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at what is left open. Owen's homework is still up, so the next person sees it. That row is open.",
+      "lines": [
+        "Not quite.",
+        "Look at what is left open. Owen's homework is still up, so the next person sees it. That row is open."
+      ],
+      "file": "/audio/voice/210b2282199816f4.mp3"
+    },
+    {
+      "key": "cd33318d8a5e7e8b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Owen logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Owen logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/cd33318d8a5e7e8b.mp3"
     }
   ]
 }
