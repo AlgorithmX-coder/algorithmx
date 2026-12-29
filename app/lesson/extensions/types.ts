@@ -45,6 +45,10 @@ export const CHALLENGE_ENGINES = [
   "popupPanic",
   "clueStamper",
   "chatSimulator",
+  // Week 4: scams and tricks
+  "nameTagCheck",
+  "firewallBuilder",
+  "stringsAttached",
 ] as const;
 export type ChallengeEngine = (typeof CHALLENGE_ENGINES)[number];
 
