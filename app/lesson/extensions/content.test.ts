@@ -41,12 +41,15 @@ function spokenLines(ext: HeroesExtension): string[] {
    API key and writes nothing). A checker that finds nothing must fail, never
    pass, so an empty list for a registered extension is an error below. */
 let keysCache: Map<string, string[]> | null = null;
+let keysWhy = "";
 function clipsBySource(): Map<string, string[]> {
   if (keysCache) return keysCache;
   const map = new Map<string, string[]>();
-  // The recorder's listing now and then comes back empty on a busy build
-  // machine, so ask up to three times and never remember an empty answer.
-  for (let attempt = 0; attempt < 3 && map.size === 0; attempt++) {
+  // On a busy build machine the recorder sometimes cannot be started at all.
+  // Ask again, with a pause, and never remember an empty answer. keysWhy
+  // says what went wrong if every try fails.
+  for (let attempt = 0; attempt < 8 && map.size === 0; attempt++) {
+    if (attempt > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 4000);
     const r = spawnSync(process.execPath, ["scripts/elevenlabs-generate-narration.mjs", "--keys"], {
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
@@ -57,6 +60,9 @@ function clipsBySource(): Map<string, string[]> {
       const list = map.get(m[2]) ?? [];
       list.push(m[1]);
       map.set(m[2], list);
+    }
+    if (map.size === 0) {
+      keysWhy = `status ${r.status}, signal ${r.signal}, error ${r.error?.message ?? "none"}, stderr: ${(r.stderr ?? "").slice(-400)}`;
     }
   }
   if (map.size > 0) keysCache = map;
@@ -282,7 +288,7 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
 
     it("has every spoken block recorded: a clip on disk and in the manifest", () => {
       const files = clipsBySource().get(`extensions/week${week}.ts`) ?? [];
-      expect(files.length, "the recorder found no blocks for this extension").toBeGreaterThan(20);
+      expect(files.length, `the recorder found no blocks for this extension (${keysWhy})`).toBeGreaterThan(20);
       const manifest = JSON.parse(readFileSync(path.join(VOICE_DIR, "manifest.json"), "utf8")) as {
         entries: { file: string }[];
       };
