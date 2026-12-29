@@ -43,19 +43,23 @@ function spokenLines(ext: HeroesExtension): string[] {
 let keysCache: Map<string, string[]> | null = null;
 function clipsBySource(): Map<string, string[]> {
   if (keysCache) return keysCache;
-  const r = spawnSync(process.execPath, ["scripts/elevenlabs-generate-narration.mjs", "--keys"], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
   const map = new Map<string, string[]>();
-  for (const line of (r.stdout ?? "").split("\n")) {
-    const m = line.trim().match(/^([0-9a-f]{16}\.mp3)\s+(\S+)$/);
-    if (!m) continue;
-    const list = map.get(m[2]) ?? [];
-    list.push(m[1]);
-    map.set(m[2], list);
+  // The recorder's listing now and then comes back empty on a busy build
+  // machine, so ask up to three times and never remember an empty answer.
+  for (let attempt = 0; attempt < 3 && map.size === 0; attempt++) {
+    const r = spawnSync(process.execPath, ["scripts/elevenlabs-generate-narration.mjs", "--keys"], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    for (const line of (r.stdout ?? "").split("\n")) {
+      const m = line.trim().match(/^([0-9a-f]{16}\.mp3)\s+(\S+)$/);
+      if (!m) continue;
+      const list = map.get(m[2]) ?? [];
+      list.push(m[1]);
+      map.set(m[2], list);
+    }
   }
-  keysCache = map;
+  if (map.size > 0) keysCache = map;
   return map;
 }
 
