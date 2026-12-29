@@ -149,6 +149,18 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-selects[data-fields="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pxt-selects[data-wide] { grid-template-columns: 1fr; max-width: none; }
 .pxt-selects select[data-mark="blank"] { border-color: var(--amber); }
+.pxt-sel { display: block; position: relative; }
+.pxt-sel-face { display: none; }
+@media (max-width: 640px) {
+  /* The face carries the look; the select sits over it, see-through, so a tap still opens the phone's own picker. */
+  .pxt-sel-face { display: block; background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 9px 34px 9px 10px; min-height: 40px; font-family: var(--sans); font-size: 14px; line-height: 1.4; text-transform: none; letter-spacing: 0; white-space: normal; }
+  .pxt-sel-face::after { content: ""; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); }
+  .pxt-sel select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; }
+  .pxt-sel[data-mark="off"] .pxt-sel-face { border-color: var(--red); }
+  .pxt-sel[data-mark="right"] .pxt-sel-face { border-color: var(--green); }
+  .pxt-sel[data-mark="blank"] .pxt-sel-face { border-color: var(--amber); }
+  .pxt-sel:focus-within .pxt-sel-face { outline: 2px solid var(--cyan); outline-offset: 2px; }
+}
 .pxt-cls .pxt-fb { margin-top: 10px; }
 .pxt-fb[data-mark="blank"] { color: var(--amber); }
 .pxt-fb span[data-part] { display: block; color: inherit; }

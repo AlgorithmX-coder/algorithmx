@@ -451,11 +451,16 @@ function ClassifyBody({ task, ans, set, locked, checked }: { task: ClassifyTask;
                 {task.fields.map((f) => (
                   <label key={f.id}>
                     {f.label}
-                    <select value={ans[it.id]?.[f.id] ?? ""} disabled={locked} data-field={f.id} data-mark={r?.fields[f.id]}
-                      onChange={(e) => set({ ...ans, [it.id]: { ...ans[it.id], [f.id]: e.target.value || null } })}>
-                      <option value="">Choose...</option>
-                      {f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                    </select>
+                    {/* On a phone the closed box is too narrow for a long choice, so a face
+                        under the (see-through) select shows the whole choice, wrapped. */}
+                    <span className="pxt-sel" data-mark={r?.fields[f.id]}>
+                      <span className="pxt-sel-face" aria-hidden="true">{f.options.find((o) => o.id === ans[it.id]?.[f.id])?.label ?? "Choose..."}</span>
+                      <select value={ans[it.id]?.[f.id] ?? ""} disabled={locked} data-field={f.id} data-mark={r?.fields[f.id]}
+                        onChange={(e) => set({ ...ans, [it.id]: { ...ans[it.id], [f.id]: e.target.value || null } })}>
+                        <option value="">Choose...</option>
+                        {f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                      </select>
+                    </span>
                   </label>
                 ))}
               </div>
