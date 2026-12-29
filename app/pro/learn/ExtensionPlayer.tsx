@@ -14,6 +14,7 @@ import { downloadOnePagerPdf } from "./extensionPdf";
 import { useResumePoint } from "@/app/lib/useResumePoint";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { extensionFor, moduleHref } from "../extensions";
+import { layersNeeded, topRisks } from "../extensions/marking";
 import type { ControlKind, ExtensionManifest, ExtensionTask } from "../extensions/types";
 
 type Of<K extends ExtensionTask["kind"]> = Extract<ExtensionTask, { kind: K }>;
@@ -261,20 +262,31 @@ function RegisterBody({ task, ans, set, locked, checked }: { task: RegisterTask;
 }
 
 function TreatBody({ task, reg, regAns, ans, set, locked, checked }: { task: TreatTask; reg: RegisterTask | null; regAns: RegisterAnswer | null; ans: TreatAnswer; set: (a: TreatAnswer) => void; locked: boolean; checked: boolean }) {
-  const res = checked ? markTreat(task, ans) : null;
+  /* "Your top two" are the learner's own, from their grid in task 2. */
+  const top = topRisks(task, reg, regAns);
+  const res = checked ? markTreat(task, ans, top) : null;
+  const topWord = top.length === 2 ? "two" : String(top.length);
   return (
     <div className="pxt-treat">
+      {task.top && top.length > 0 && (
+        <p className="pxt-topline" data-top={top.join(" ")}>
+          Your top {topWord} on your own grid: <b>{listOf(codesOf(reg, top))}</b>. Each needs at least {task.top.layers} layers; the others need 1. Where two risks share a level, the one that would hurt more ranks higher, then the likelier one.
+        </p>
+      )}
       {task.items.map((it) => {
         const a = ans[it.id] ?? { treatment: null, ticked: [], tags: {} };
         const ri = reg?.items.find((x) => x.id === it.id);
         const r = res?.items[it.id];
         const setItem = (next: Partial<typeof a>) => set({ ...ans, [it.id]: { ...a, ...next } });
         const layers = it.controls.filter((c) => a.ticked.includes(c.id) && a.tags[c.id]).length;
+        const need = layersNeeded(task, it.id, top);
+        const rank = top.indexOf(it.id);
         return (
           <div key={it.id} className="pxt-lab" data-locked={locked ? "" : undefined} style={{ marginTop: 0 }}>
             <div className="pxt-risk-h" style={{ marginBottom: 10 }}>
               <span className="pxt-code">{ri?.code}</span>
               <span>{reg && ri ? riskSentence(reg, ri.id, regAns?.picks[ri.id]) : it.id}</span>
+              {rank >= 0 && <span className="pxt-toptag">Your top {rank + 1}</span>}
             </div>
             <div className="pxt-seg" role="group" aria-label={`Treatment for ${ri?.code ?? it.id}`} data-mark={r ? (r.treatment ? "right" : "off") : undefined}>
               {task.treatments.map((t) => (
@@ -310,8 +322,8 @@ function TreatBody({ task, reg, regAns, ans, set, locked, checked }: { task: Tre
                 );
               })}
             </ul>
-            <div className="pxt-layers" data-ok={layers >= it.minLayers ? "" : undefined}>
-              {layers} {layers === 1 ? "layer" : "layers"} chosen &middot; {it.minLayers === 1 ? "at least 1 needed" : `at least ${it.minLayers} needed: defence in depth`}
+            <div className="pxt-layers" data-ok={layers >= need ? "" : undefined}>
+              {layers} {layers === 1 ? "layer" : "layers"} chosen &middot; {rank >= 0 ? `at least ${need} needed: one of your top ${topWord}, so defence in depth` : need === 1 ? "at least 1 needed" : `at least ${need} needed: defence in depth`}
             </div>
             {r && (
               <div style={{ marginTop: 8 }}>
@@ -321,7 +333,7 @@ function TreatBody({ task, reg, regAns, ans, set, locked, checked }: { task: Tre
                 {r.wrongTags.length > 0 && <p className="pxt-fb" data-mark="off">Check the tag on: {r.wrongTags.map((id) => it.controls.find((c) => c.id === id)?.label).join("; ")}. Does it stop the attack, spot it, or fix things afterwards?</p>}
                 {r.untagged.length > 0 && <p className="pxt-fb" data-mark="off">Tag every control you ticked.</p>}
                 {a.ticked.length === 0 && <p className="pxt-fb" data-mark="off">Tick at least one control.</p>}
-                {!r.enough && r.misfits.length === 0 && r.wrongTags.length === 0 && r.untagged.length === 0 && a.ticked.length > 0 && <p className="pxt-fb" data-mark="off">This risk needs at least {it.minLayers} layers, so one failing control does not leave it open.</p>}
+                {!r.enough && r.misfits.length === 0 && r.wrongTags.length === 0 && r.untagged.length === 0 && a.ticked.length > 0 && <p className="pxt-fb" data-mark="off">{rank >= 0 ? `This is one of your top ${topWord} risks, so it needs at least ${need} layers: one failing control must not leave it open.` : `This risk needs at least ${need} ${need === 1 ? "layer" : "layers"}.`}</p>}
                 {r.ok && <p className="pxt-fb" data-mark="right">Good. <span>{a.treatment && (it.notes?.[a.treatment] ?? task.treatments.find((t) => t.id === a.treatment)?.note)}</span></p>}
               </div>
             )}
@@ -494,6 +506,13 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   }, [finished, gate, recorded, record]);
 
   const answerFor = <A,>(task: ExtensionTask): A => (save.answers[task.id] as A | undefined) ?? (emptyAnswer(task) as A);
+  /* A treat task's register, and the learner's own top risks from their grid there. */
+  const regOf = (task: TreatTask) => (ext.tasks.find((x) => x.id === task.from && x.kind === "register") as RegisterTask | undefined) ?? null;
+  const treatTop = (task: ExtensionTask): string[] => {
+    if (task.kind !== "treat") return [];
+    const r = regOf(task);
+    return topRisks(task, r, r ? answerFor<RegisterAnswer>(r) : null);
+  };
   const setAnswer = (task: ExtensionTask, a: unknown) => {
     setChecked((c) => (c[task.id] ? { ...c, [task.id]: false } : c));
     commit({ ...saveRef.current, answers: { ...saveRef.current.answers, [task.id]: a } });
@@ -514,7 +533,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
     let ok = false;
     if (task.kind === "rate") ok = markRate(task, a as RateAnswer).ok;
     else if (task.kind === "register") ok = markRegister(task, a as RegisterAnswer).ok;
-    else if (task.kind === "treat") ok = markTreat(task, a as TreatAnswer).ok;
+    else if (task.kind === "treat") ok = markTreat(task, a as TreatAnswer, treatTop(task)).ok;
     else if (task.kind === "chain") ok = markChain(task, a as ChainAnswer).ok;
     else {
       const w = { ...(a as WriteAnswer), compared: true };
@@ -677,7 +696,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                                 onClick={() => check(t, i)}>
                                 {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : "Check my answer"} <ArrowR />
                               </button>
-                              <span className="pxt-row-n">{progressLine(t, save.answers[t.id])}</span>
+                              <span className="pxt-row-n">{progressLine(t, save.answers[t.id], t.kind === "treat" ? codesOf(regOf(t), treatTop(t)) : [])}</span>
                             </>
                           ) : !allTasks && i < ext.tasks.length - 1 ? (
                             <button type="button" className="pxt-btn" data-next="" onClick={() => openTask(i + 1)}>On to task {i + 2} <ArrowR /></button>
@@ -686,7 +705,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
 
                         {!passed && (
                           <div className="pxt-help">
-                            <StuckHelp key={t.id} text={t.stuck} answer={t.stuck.answer} />
+                            <StuckHelp key={t.id} text={t.stuck} answer={t.kind === "treat" && treatTop(t).length ? [...t.stuck.answer, `Your top two on your own grid: ${listOf(codesOf(regOf(t), treatTop(t)))}. Give each of them at least two layers.`] : t.stuck.answer} />
                             <div className="pxt-help-row">
                               <AskTutor lesson={{ title: `${ext.title} (Module ${moduleN} Extension)`, teaching }} stage={extensionStage(ext, i)} />
                             </div>
@@ -834,8 +853,18 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   );
 }
 
+/** "R1 and R3", "R1, R2 and R3". */
+function listOf(items: string[]): string {
+  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** The register codes (R1 ...) of some of its risks, in the order given. */
+function codesOf(reg: RegisterTask | null, ids: readonly string[]): string[] {
+  return ids.map((id) => reg?.items.find((x) => x.id === id)?.code ?? id);
+}
+
 /** The short line beside a task's Check button. */
-function progressLine(task: ExtensionTask, raw: unknown): string {
+function progressLine(task: ExtensionTask, raw: unknown, topCodes: string[] = []): string {
   const a = (raw ?? emptyAnswer(task)) as never;
   if (task.kind === "rate") {
     const ans = a as RateAnswer;
@@ -847,7 +876,7 @@ function progressLine(task: ExtensionTask, raw: unknown): string {
     const placed = task.items.filter((i) => ans.place[i.id]).length;
     return `${placed} of ${task.items.length} placed. Close enough counts: one square out is marked "near".`;
   }
-  if (task.kind === "treat") return "Your top two risks each need more than one layer.";
+  if (task.kind === "treat") return topCodes.length ? `Your top two on your grid, ${listOf(topCodes)}, each need more than one layer.` : "Your top two risks each need more than one layer.";
   if (task.kind === "chain") return "Order the steps, then pick the control.";
   return "Then compare it with the model answer.";
 }

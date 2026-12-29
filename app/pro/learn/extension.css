@@ -164,6 +164,10 @@ button.pxt-task-h { cursor: pointer; }
 
 /* treat */
 .pxt-treat { display: flex; flex-direction: column; gap: 12px; }
+/* Task 3: the learner's own top risks, from their grid in task 2. */
+.pxt-topline { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); background: var(--primary-soft); border: 1px solid rgba(139, 109, 255, 0.35); border-radius: 10px; padding: 10px 14px; }
+.pxt-topline b { color: var(--ink); }
+.pxt-toptag { margin-left: auto; flex: none; align-self: center; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #cbbcff; background: var(--primary-soft); border: 1px solid rgba(139, 109, 255, 0.5); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 .pxt-controls { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .pxt-control { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--edge-soft); border-radius: 9px; padding: 8px 10px; background: var(--bg); }
 .pxt-control[data-on] { border-color: rgba(139, 109, 255, 0.55); }

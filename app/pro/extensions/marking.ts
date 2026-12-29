@@ -290,15 +290,43 @@ export function levelFor(p: { x: number; y: number }): { level: Level; score: nu
   return { level: score >= 6 ? "High" : score >= 3 ? "Medium" : "Low", score };
 }
 
+/* ---- the learner's own ranking ---- */
+
+/** The register's risks in the learner's own order, from their grid:
+ *  1. the higher level first (likelihood x impact, the score on the grid);
+ *  2. on the same score, the one that would hurt more (higher impact);
+ *  3. then the likelier one;
+ *  4. then register order (R1 before R2).
+ *  A risk not yet on the grid counts as its expected square. */
+export function rankRisks(task: RegisterTask, ans: RegisterAnswer | null | undefined): string[] {
+  return task.items
+    .map((it, i) => ({ id: it.id, i, p: ans?.place?.[it.id] ?? it.place }))
+    .sort((a, b) => levelFor(b.p).score - levelFor(a.p).score || b.p.y - a.p.y || b.p.x - a.p.x || a.i - b.i)
+    .map((r) => r.id);
+}
+
+/** The learner's top risks for a treat task (its `top.count` highest on their own grid). */
+export function topRisks(task: TreatTask, reg: RegisterTask | null | undefined, regAns: RegisterAnswer | null | undefined): string[] {
+  if (!task.top || !reg) return [];
+  return rankRisks(reg, regAns).slice(0, task.top.count);
+}
+
+/** Layers an item needs: more when it is one of the learner's top risks. */
+export function layersNeeded(task: TreatTask, itemId: string, top: readonly string[]): number {
+  const base = task.items.find((i) => i.id === itemId)?.minLayers ?? 1;
+  return task.top && top.includes(itemId) ? Math.max(base, task.top.layers) : base;
+}
+
 /* ---- treat ---- */
 
 export interface TreatResult {
   complete: boolean;
   ok: boolean;
-  items: Record<string, { treatment: boolean; misfits: string[]; wrongTags: string[]; untagged: string[]; layers: number; enough: boolean; ok: boolean }>;
+  items: Record<string, { treatment: boolean; misfits: string[]; wrongTags: string[]; untagged: string[]; layers: number; needed: number; enough: boolean; ok: boolean }>;
 }
 
-export function markTreat(task: TreatTask, ans: TreatAnswer): TreatResult {
+/** `top`: the learner's top risks (topRisks), which need the extra layers. */
+export function markTreat(task: TreatTask, ans: TreatAnswer, top: readonly string[] = []): TreatResult {
   let complete = true;
   const items: TreatResult["items"] = {};
   for (const it of task.items) {
@@ -311,8 +339,9 @@ export function markTreat(task: TreatTask, ans: TreatAnswer): TreatResult {
     const wrongTags = ticked.filter((c) => c.fits && a.tags[c.id] && a.tags[c.id] !== c.kind).map((c) => c.id);
     const layers = ticked.filter((c) => c.fits && a.tags[c.id] === c.kind).length;
     const treatment = !!a.treatment && it.accept.includes(a.treatment);
-    const enough = layers >= it.minLayers;
-    items[it.id] = { treatment, misfits, wrongTags, untagged, layers, enough, ok: treatment && misfits.length === 0 && wrongTags.length === 0 && untagged.length === 0 && enough };
+    const needed = layersNeeded(task, it.id, top);
+    const enough = layers >= needed;
+    items[it.id] = { treatment, misfits, wrongTags, untagged, layers, needed, enough, ok: treatment && misfits.length === 0 && wrongTags.length === 0 && untagged.length === 0 && enough };
   }
   return { complete, ok: complete && Object.values(items).every((i) => i.ok), items };
 }
@@ -390,12 +419,13 @@ export function markWrite(task: WriteTask, ans: WriteAnswer): WriteResult {
 
 /* ---- any task ---- */
 
-export function markTask(task: ExtensionTask, ans: unknown): { complete: boolean; ok: boolean } {
+/** `top`: for a treat task, the learner's top risks (topRisks). */
+export function markTask(task: ExtensionTask, ans: unknown, top: readonly string[] = []): { complete: boolean; ok: boolean } {
   const a = (ans ?? emptyAnswer(task)) as AnyAnswer;
   switch (task.kind) {
     case "rate": return markRate(task, a as RateAnswer);
     case "register": return markRegister(task, a as RegisterAnswer);
-    case "treat": return markTreat(task, a as TreatAnswer);
+    case "treat": return markTreat(task, a as TreatAnswer, top);
     case "chain": return markChain(task, a as ChainAnswer);
     case "write": { const r = markWrite(task, a as WriteAnswer); return { complete: r.ready, ok: r.ok }; }
   }
@@ -436,7 +466,9 @@ export function buildOnePager(ext: ExtensionManifest, answers: Record<string, un
     const first = ti?.controls.find((c) => c.fits && ta?.ticked.includes(c.id));
     return { code: it.code, risk: riskSentence(reg!, it.id, regAns.picks[it.id]), level, score, action: first ? first.action ?? first.label : "" };
   });
-  rows.sort((a, b) => b.score - a.score || a.code.localeCompare(b.code));
+  /* The learner's own order (rankRisks), the same one task 3 uses for "your top two". */
+  const order = reg ? rankRisks(reg, regAns).map((id) => reg.items.find((i) => i.id === id)?.code) : [];
+  rows.sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
 
   const notes = [...d.notes];
   if (write) {

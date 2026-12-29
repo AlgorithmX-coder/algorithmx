@@ -5,6 +5,9 @@ import type { ExtensionTask } from "./types";
 type Of<K extends ExtensionTask["kind"]> = Extract<ExtensionTask, { kind: K }>;
 import {
   buildOnePager,
+  rankRisks,
+  topRisks,
+  layersNeeded,
   emptyAnswer,
   extensionResumeLabel,
   isExtensionFinished,
@@ -48,9 +51,10 @@ const rightRegister = (): RegisterAnswer => ({
   picks: Object.fromEntries(reg.items.map((i) => [i.id, Object.fromEntries(reg.slots.map((s) => [s.id, i.accept[s.id][0]]))])),
   place: Object.fromEntries(reg.items.map((i) => [i.id, { ...i.place }])),
 });
+/* Two fitting layers on every risk, so it passes whichever two are on top. */
 const rightTreat = (): TreatAnswer =>
   Object.fromEntries(treat.items.map((i) => {
-    const fit = i.controls.filter((c) => c.fits).slice(0, i.minLayers);
+    const fit = i.controls.filter((c) => c.fits).slice(0, 2);
     return [i.id, { treatment: i.accept[0], ticked: fit.map((c) => c.id), tags: Object.fromEntries(fit.map((c) => [c.id, c.kind])) }];
   }));
 const rightChain = (): ChainAnswer => ({ order: chain.steps.map((s) => s.id), pick: chain.pick.answer });
@@ -141,14 +145,16 @@ describe("register: compose each risk, place it, one square out is near", () => 
 });
 
 describe("treat: a fitting treatment, fitting controls, the right tags, enough layers", () => {
+  const modelTop = () => topRisks(treat, reg, rightRegister());
   it("passes the content's own answer", () => {
-    expect(markTreat(treat, rightTreat()).ok).toBe(true);
+    expect(markTreat(treat, rightTreat(), modelTop()).ok).toBe(true);
   });
   it("needs more than one layer on the top two risks", () => {
     const a = rightTreat();
     a.r1 = { ...a.r1, ticked: a.r1.ticked.slice(0, 1) };
-    const r = markTreat(treat, a);
+    const r = markTreat(treat, a, modelTop());
     expect(r.items.r1.enough).toBe(false);
+    expect(r.items.r1.needed).toBe(2);
     expect(r.ok).toBe(false);
   });
   it("refuses insurance as a control: transfer, not a fix", () => {
@@ -176,6 +182,62 @@ describe("treat: a fitting treatment, fitting controls, the right tags, enough l
     expect(markTreat(treat, a).items.r3.treatment).toBe(true);
     a.r1 = { ...a.r1, treatment: "transfer" };
     expect(markTreat(treat, a).items.r1.treatment).toBe(false);
+  });
+});
+
+describe("treat: 'your top two' are the learner's own, from their grid in task 2", () => {
+  const one = (id: string): TreatAnswer[string] => {
+    const fit = treat.items.find((i) => i.id === id)!.controls.filter((c) => c.fits)[0];
+    return { treatment: "reduce", ticked: [fit.id], tags: { [fit.id]: fit.kind } };
+  };
+  it("ranks by level, then impact, then likelihood, then register order", () => {
+    expect(rankRisks(reg, rightRegister())).toEqual(["r1", "r2", "r3", "r4"]);
+    // Same score (6): the one that would hurt more first.
+    const a = rightRegister();
+    a.place.r3 = { x: 2, y: 1 }; // likely, medium: 6
+    expect(rankRisks(reg, a).slice(0, 2)).toEqual(["r1", "r2"]); // R2 possible, high: also 6, but more impact
+    // Same square: register order.
+    const b = rightRegister();
+    b.place.r3 = { x: 2, y: 2 };
+    expect(rankRisks(reg, b)).toEqual(["r1", "r3", "r2", "r4"]);
+    // Nothing placed yet: the expected squares.
+    expect(rankRisks(reg, emptyAnswer(reg) as RegisterAnswer)).toEqual(["r1", "r2", "r3", "r4"]);
+  });
+  it("the UAT case: guest Wi-Fi ranked second on the grid needs two layers, ransomware third needs one", () => {
+    const grid = rightRegister();
+    grid.place.r3 = { x: 2, y: 2 }; // the tester's second
+    expect(markRegister(reg, grid).ok).toBe(true); // a grid that passes task 2
+    const top = topRisks(treat, reg, grid);
+    expect(top).toEqual(["r1", "r3"]);
+    const a = rightTreat();
+    a.r2 = one("r2");
+    a.r3 = one("r3");
+    const r = markTreat(treat, a, top);
+    expect(r.items.r2).toMatchObject({ needed: 1, enough: true, ok: true });
+    expect(r.items.r3).toMatchObject({ needed: 2, enough: false, ok: false });
+    a.r3 = rightTreat().r3;
+    expect(markTreat(treat, a, top).ok).toBe(true);
+    expect(markTask(treat, a, top).ok).toBe(true);
+  });
+  it("every risk that can land in the top two has enough fitting controls to pass", () => {
+    for (const i of treat.items) expect(i.controls.filter((c) => c.fits).length, i.id).toBeGreaterThanOrEqual(treat.top!.layers);
+  });
+  it("every grid that passes task 2 keeps R1, the top risk, first", () => {
+    const squares = (p: { x: number; y: number }) => [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => ({ x: p.x + dx, y: p.y + dy }))).filter((q) => q.x >= 0 && q.x <= 2 && q.y >= 0 && q.y <= 2);
+    const [r2, r3, r4] = ["r2", "r3", "r4"].map((id) => squares(reg.items.find((i) => i.id === id)!.place));
+    for (const p2 of r2) for (const p3 of r3) for (const p4 of r4) {
+      const g = rightRegister();
+      Object.assign(g.place, { r2: p2, r3: p3, r4: p4 });
+      expect(markRegister(reg, g).ok).toBe(true);
+      expect(topRisks(treat, reg, g)[0]).toBe("r1");
+      expect(layersNeeded(treat, "r1", topRisks(treat, reg, g))).toBe(2);
+    }
+  });
+  it("orders the one-pager the same way", () => {
+    const grid = rightRegister();
+    grid.place.r3 = { x: 2, y: 2 };
+    const sheet = buildOnePager(module01, { register: grid, treat: rightTreat() });
+    expect(sheet.rows.map((r) => r.code)).toEqual(["R1", "R3", "R2", "R4"]);
   });
 });
 
@@ -302,7 +364,7 @@ describe("the whole extension", () => {
   const answers = { rate: rightRate(), register: rightRegister(), treat: rightTreat(), chain: rightChain(), write: { text: opening, compared: true } as WriteAnswer };
 
   it("every task passes on the content's own answers", () => {
-    for (const t of module01.tasks) expect(markTask(t, answers[t.id as keyof typeof answers]).ok, t.id).toBe(true);
+    for (const t of module01.tasks) expect(markTask(t, answers[t.id as keyof typeof answers], topRisks(treat, reg, answers.register)).ok, t.id).toBe(true);
   });
   it("is finished only when every task is passed and every reflection question answered", () => {
     const all = module01.tasks.map((t) => t.id);

@@ -129,6 +129,8 @@ const module01Extension: ExtensionManifest = {
       minutes: 10,
       summary: "Pick reduce, transfer, avoid or accept for each, then choose controls and tag them preventive, detective or corrective. The check: your top two risks each need more than one layer.",
       from: "register",
+      /* The two highest risks on the learner's own grid in task 2 need two layers each. */
+      top: { count: 2, layers: 2 },
       treatments: [
         { id: "reduce", label: "Reduce", note: "Reduce means making the risk smaller with controls." },
         { id: "transfer", label: "Transfer", note: "Transfer moves the cost to someone else, such as an insurer. It pays out afterwards; it does not stop anything happening." },
@@ -139,7 +141,7 @@ const module01Extension: ExtensionManifest = {
         {
           id: "r1",
           accept: ["reduce"],
-          minLayers: 2,
+          minLayers: 1,
           controls: [
             { id: "named", label: "Give every member of staff their own named login, with MFA", kind: "preventive", fits: true, action: "Named accounts for every member of staff, with MFA" },
             { id: "train", label: "Run short phishing training for all staff", kind: "preventive", fits: true, action: "Short phishing training for all staff" },
@@ -150,7 +152,7 @@ const module01Extension: ExtensionManifest = {
         {
           id: "r2",
           accept: ["reduce"],
-          minLayers: 2,
+          minLayers: 1,
           controls: [
             { id: "offline", label: "Keep a second backup offline, and restore from it after an attack", kind: "corrective", fits: true, action: "Keep one backup offline or in the cloud; test a restore" },
             { id: "updates", label: "Turn on automatic updates for the server and the PCs", kind: "preventive", fits: true, action: "Automatic updates on the server and PCs" },
@@ -189,9 +191,9 @@ const module01Extension: ExtensionManifest = {
         why: "Reduce fits all four because each can be made smaller cheaply. Defence in depth means more than one control on the risks that matter most, and least privilege is why named logins replace the shared one.",
         answer: [
           "R1: Reduce. Named logins with MFA (preventive) and phishing training (preventive), or sign-in alerts (detective)",
-          "R2: Reduce. Offline backup (corrective) and automatic updates (preventive), or file-change alerts (detective)",
-          "R3: Reduce or avoid. Separate guest network (preventive)",
-          "R4: Reduce. Isolate the PC (preventive); it cannot be updated",
+          "R2: Reduce. Offline backup (corrective); if it is in your top two, add automatic updates (preventive) or file-change alerts (detective)",
+          "R3: Reduce or avoid. Separate guest network (preventive); if it is in your top two, add a new Wi-Fi password not on show (preventive)",
+          "R4: Reduce. Isolate the PC (preventive), as it cannot be updated; if it is in your top two, add a copy of its images on the backup (corrective)",
         ],
       },
     },
