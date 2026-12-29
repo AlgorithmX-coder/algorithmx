@@ -36,6 +36,7 @@ describe("the extension registry", () => {
   it("has the extensions built so far, and none for a module without one", () => {
     expect(extensionFor(1)?.title).toBe("Your first risk assessment");
     expect(extensionFor(2)?.title).toBe("What the internet can see");
+    expect(extensionFor(3)?.title).toBe("After the leak");
     expect(extensionFor(22)).toBeNull();
     expect(extensionHref(1)).toBe("/pro/extension/1");
   });
