@@ -393,7 +393,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
               text: "Someone bought a file built from her public crumbs",
               correct: true,
               outcome: "Nadia checks her own posts the way PACKRAT would, and scrubs every where and when. Any new file on her will be stale.",
-              why: "Right. A bought file turns spray into a spear. Starve the nest, and the spear goes blunt.",
+              why: "Right. A file built from her crumbs turns spray into a spear. Starve the nest, and the spear goes blunt.",
             },
             {
               text: "It was just a lucky guess, three times over",
@@ -403,7 +403,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
             {
               text: "The school's website lists every pupil's details",
               outcome: "She blames the school, and her own posts stay public.",
-              why: "The school didn't share them. Public crumbs and a bought file did.",
+              why: "The school didn't share them. Her own public crumbs did, stacked into a file and sold.",
             },
             {
               text: "Her phone shares her details with anyone who texts",
