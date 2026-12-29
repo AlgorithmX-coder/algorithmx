@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:30:42.372Z",
+  "generatedAt": "2026-12-29T16:01:52.847Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -68808,6 +68808,1678 @@
         "Let's start with the very first power."
       ],
       "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "7a268aedc5897caf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 9 is done! [warmly] Now you get to choose. You can go straight on to Week 10. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 9 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 10.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/7a268aedc5897caf.mp3"
+    },
+    {
+      "key": "bcb8ddfbef18979a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon has sneaked back into the warehouse! His copycats are sneakier now, and his crates hide their tricks in small places. So we are going to power up all five of your app powers. First, you will check some copycat apps, letter by letter. Then you will bring a new app home, one step at a time. And then you will pick the hero move for some tricky app moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's open those crates.",
+      "lines": [
+        "Cyber Hero, the Raccoon has sneaked back into the warehouse!",
+        "His copycats are sneakier now, and his crates hide their tricks in small places.",
+        "So we are going to power up all five of your app powers.",
+        "First, you will check some copycat apps, letter by letter.",
+        "Then you will bring a new app home, one step at a time.",
+        "And then you will pick the hero move for some tricky app moments.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's open those crates."
+      ],
+      "file": "/audio/voice/bcb8ddfbef18979a.mp3"
+    },
+    {
+      "key": "826173a5ccfbada3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The real app is on top. The one to check sits underneath. This time the swaps are smaller. They hide in the maker, or in the downloads. Tap a piece that does not match to mark it swapped. Then tap check done. [warmly] If every piece matches, mark nothing. Some apps are the real thing.",
+      "lines": [
+        "The real app is on top. The one to check sits underneath.",
+        "This time the swaps are smaller. They hide in the maker, or in the downloads.",
+        "Tap a piece that does not match to mark it swapped. Then tap check done.",
+        "[warmly] If every piece matches, mark nothing. Some apps are the real thing."
+      ],
+      "file": "/audio/voice/826173a5ccfbada3.mp3"
+    },
+    {
+      "key": "a9e2ec200f57820c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Compare each piece with the real app above it, letter by letter.",
+      "lines": [
+        "Compare each piece with the real app above it, letter by letter."
+      ],
+      "file": "/audio/voice/a9e2ec200f57820c.mp3"
+    },
+    {
+      "key": "bd57a8297862925d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every app checked! You caught swaps hiding in the makers and in the downloads. [warmly] And the real Moss Monsters got through, with nothing marked.",
+      "lines": [
+        "[proud] Every app checked!",
+        "You caught swaps hiding in the makers and in the downloads.",
+        "[warmly] And the real Moss Monsters got through, with nothing marked."
+      ],
+      "file": "/audio/voice/bd57a8297862925d.mp3"
+    },
+    {
+      "key": "d4af3e3cc96fa674",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You found a drawing app called Sky Painter. Bring it home safely, one step at a time. Read all three choices, then tap the safest step. [warmly] Watch out for the sneaky middle choices. They still let a trick in.",
+      "lines": [
+        "You found a drawing app called Sky Painter.",
+        "Bring it home safely, one step at a time.",
+        "Read all three choices, then tap the safest step.",
+        "[warmly] Watch out for the sneaky middle choices. They still let a trick in."
+      ],
+      "file": "/audio/voice/d4af3e3cc96fa674.mp3"
+    },
+    {
+      "key": "705f6b4071de65b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Sky Painter is home safely! The official store, job keys only, and you checked how it gets paid. [warmly] And you checked it together with a grown-up. Four eyes saw it.",
+      "lines": [
+        "[proud] Sky Painter is home safely!",
+        "The official store, job keys only, and you checked how it gets paid.",
+        "[warmly] And you checked it together with a grown-up. Four eyes saw it."
+      ],
+      "file": "/audio/voice/705f6b4071de65b1.mp3"
+    },
+    {
+      "key": "9d4053ffa7dbb29a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now some tricky app moments pop up, one at a time. Each one needs its own hero move. Listen to the moment, then tap what a hero would do. [warmly] Some of them come from the official store. Check them all the same.",
+      "lines": [
+        "Now some tricky app moments pop up, one at a time.",
+        "Each one needs its own hero move.",
+        "Listen to the moment, then tap what a hero would do.",
+        "[warmly] Some of them come from the official store. Check them all the same."
+      ],
+      "file": "/audio/voice/9d4053ffa7dbb29a.mp3"
+    },
+    {
+      "key": "cb5f6d356ee2eb30",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every app moment got its own hero move! You used the official store, said no to a greedy key, and closed the nosy quiz. [warmly] You left the copycat, and you showed a grown-up first.",
+      "lines": [
+        "[proud] Every app moment got its own hero move!",
+        "You used the official store, said no to a greedy key, and closed the nosy quiz.",
+        "[warmly] You left the copycat, and you showed a grown-up first."
+      ],
+      "file": "/audio/voice/cb5f6d356ee2eb30.mp3"
+    },
+    {
+      "key": "ba9384dbb1bd6c26",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, you checked every one of the Raccoon's crates! You caught the copycats. You brought an app home safely. You picked the hero moves. [warmly] All five of your powers are stronger now. Go on to Week 10, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, you checked every one of the Raccoon's crates!",
+        "You caught the copycats. You brought an app home safely. You picked the hero moves.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 10, or head back to your map."
+      ],
+      "file": "/audio/voice/ba9384dbb1bd6c26.mp3"
+    },
+    {
+      "key": "2746b01bd50e11ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why do new apps come from the official store?",
+      "lines": [
+        "Why do new apps come from the official store?"
+      ],
+      "file": "/audio/voice/2746b01bd50e11ac.mp3"
+    },
+    {
+      "key": "525ea00aaa828efd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why check the maker's name, not just the app's name?",
+      "lines": [
+        "Why check the maker's name, not just the app's name?"
+      ],
+      "file": "/audio/voice/525ea00aaa828efd.mp3"
+    },
+    {
+      "key": "6ae47987ff449669",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A puzzle app asks to know where you are. Why say no?",
+      "lines": [
+        "A puzzle app asks to know where you are. Why say no?"
+      ],
+      "file": "/audio/voice/6ae47987ff449669.mp3"
+    },
+    {
+      "key": "cd7f4e524c8fc509",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An app says it costs nothing. Why check it anyway?",
+      "lines": [
+        "An app says it costs nothing. Why check it anyway?"
+      ],
+      "file": "/audio/voice/cd7f4e524c8fc509.mp3"
+    },
+    {
+      "key": "87e0fb05795a315c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why install a new app together with a grown-up?",
+      "lines": [
+        "Why install a new app together with a grown-up?"
+      ],
+      "file": "/audio/voice/87e0fb05795a315c.mp3"
+    },
+    {
+      "key": "1481017b4c837e2e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Get Sky Painter from the official store. It checks every app before the shelf.",
+      "lines": [
+        "Get Sky Painter from the official store. It checks every app before the shelf."
+      ],
+      "file": "/audio/voice/1481017b4c837e2e.mp3"
+    },
+    {
+      "key": "7e6ec284f88f89fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saving drawings is a drawing app's job. That is a job key, so yes.",
+      "lines": [
+        "Saving drawings is a drawing app's job. That is a job key, so yes."
+      ],
+      "file": "/audio/voice/7e6ec284f88f89fc.mp3"
+    },
+    {
+      "key": "e25e2a8060fc212f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is the one to check. Ads take your time, coin shops take coins, and nosy questions take your info.",
+      "lines": [
+        "That is the one to check. Ads take your time, coin shops take coins, and nosy questions take your info."
+      ],
+      "file": "/audio/voice/e25e2a8060fc212f.mp3"
+    },
+    {
+      "key": "de18dc7bcbd3fba2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Four eyes catch what two miss. Check it together, then install it together.",
+      "lines": [
+        "Four eyes catch what two miss. Check it together, then install it together."
+      ],
+      "file": "/audio/voice/de18dc7bcbd3fba2.mp3"
+    },
+    {
+      "key": "ed9f5a4555de9437",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friend or not, a website checks nothing. The official store checks every app first.",
+      "lines": [
+        "Friend or not, a website checks nothing. The official store checks every app first."
+      ],
+      "file": "/audio/voice/ed9f5a4555de9437.mp3"
+    },
+    {
+      "key": "820cdf13186d22cc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut.",
+      "lines": [
+        "Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut."
+      ],
+      "file": "/audio/voice/820cdf13186d22cc.mp3"
+    },
+    {
+      "key": "dbb7b282d45ef843",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It costs nothing to get, but your name and school would be the cost. Close it.",
+      "lines": [
+        "It costs nothing to get, but your name and school would be the cost. Close it."
+      ],
+      "file": "/audio/voice/dbb7b282d45ef843.mp3"
+    },
+    {
+      "key": "e17dc75ab3d6e4ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash.",
+      "lines": [
+        "Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash."
+      ],
+      "file": "/audio/voice/e17dc75ab3d6e4ac.mp3"
+    },
+    {
+      "key": "1bae695a7d630e68",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Quick is not the point. Think about who looks at an app before you get it.",
+      "lines": [
+        "Quick is not the point. Think about who looks at an app before you get it."
+      ],
+      "file": "/audio/voice/1bae695a7d630e68.mp3"
+    },
+    {
+      "key": "d8575e79238b9724",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Colours are not the point. Think about who looks at an app before you get it.",
+      "lines": [
+        "Colours are not the point. Think about who looks at an app before you get it."
+      ],
+      "file": "/audio/voice/d8575e79238b9724.mp3"
+    },
+    {
+      "key": "5f0f1009f13ca5ba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The official store checks every app first. A website or a pop-up checked nothing.",
+      "lines": [
+        "The official store checks every app first. A website or a pop-up checked nothing."
+      ],
+      "file": "/audio/voice/5f0f1009f13ca5ba.mp3"
+    },
+    {
+      "key": "de137c258009d505",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Websites have lots of games. Think about who checked them before you get one.",
+      "lines": [
+        "Websites have lots of games. Think about who checked them before you get one."
+      ],
+      "file": "/audio/voice/de137c258009d505.mp3"
+    },
+    {
+      "key": "b9ab35e0590eadfe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Copycats change one tiny piece. The name can match while the maker is spelled wrong.",
+      "lines": [
+        "Copycats change one tiny piece. The name can match while the maker is spelled wrong."
+      ],
+      "file": "/audio/voice/b9ab35e0590eadfe.mp3"
+    },
+    {
+      "key": "5bcc440853c2ff8c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fun is not the point. Think about where a copycat can hide its swap.",
+      "lines": [
+        "Fun is not the point. Think about where a copycat can hide its swap."
+      ],
+      "file": "/audio/voice/5bcc440853c2ff8c.mp3"
+    },
+    {
+      "key": "e2786b33aac884df",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Icons get copied anyway. Think about where a copycat can hide its swap.",
+      "lines": [
+        "Icons get copied anyway. Think about where a copycat can hide its swap."
+      ],
+      "file": "/audio/voice/e2786b33aac884df.mp3"
+    },
+    {
+      "key": "6f081279419894db",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long or short, think about where the swap might hide.",
+      "lines": [
+        "Long or short, think about where the swap might hide."
+      ],
+      "file": "/audio/voice/6f081279419894db.mp3"
+    },
+    {
+      "key": "9b6ad9d2dd7c8a56",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Speed is not the point. Think about what a puzzle's job really needs.",
+      "lines": [
+        "Speed is not the point. Think about what a puzzle's job really needs."
+      ],
+      "file": "/audio/voice/9b6ad9d2dd7c8a56.mp3"
+    },
+    {
+      "key": "4ee5df2ed525d736",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Keys do not cost coins. Think about what a puzzle's job really needs.",
+      "lines": [
+        "Keys do not cost coins. Think about what a puzzle's job really needs."
+      ],
+      "file": "/audio/voice/4ee5df2ed525d736.mp3"
+    },
+    {
+      "key": "f618375a71a0b38b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Puzzles are for everyone. Think about what a puzzle's job really needs.",
+      "lines": [
+        "Puzzles are for everyone. Think about what a puzzle's job really needs."
+      ],
+      "file": "/audio/voice/f618375a71a0b38b.mp3"
+    },
+    {
+      "key": "f06195321c04edf9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A puzzle's job is puzzles. Knowing where you are is a greedy key, so it stays locked.",
+      "lines": [
+        "A puzzle's job is puzzles. Knowing where you are is a greedy key, so it stays locked."
+      ],
+      "file": "/audio/voice/f06195321c04edf9.mp3"
+    },
+    {
+      "key": "4f28afc725dea903",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Easy or hard, think about how the people who made it get paid.",
+      "lines": [
+        "Easy or hard, think about how the people who made it get paid."
+      ],
+      "file": "/audio/voice/4f28afc725dea903.mp3"
+    },
+    {
+      "key": "3317408159d0b1ad",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ads take your time, coin shops take coins, and some take your info. Only some truly cost nothing.",
+      "lines": [
+        "Ads take your time, coin shops take coins, and some take your info. Only some truly cost nothing."
+      ],
+      "file": "/audio/voice/3317408159d0b1ad.mp3"
+    },
+    {
+      "key": "8e6f8a4352ea97df",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Some are real, like the library's app. Think about how an app gets paid.",
+      "lines": [
+        "Some are real, like the library's app. Think about how an app gets paid."
+      ],
+      "file": "/audio/voice/8e6f8a4352ea97df.mp3"
+    },
+    {
+      "key": "e5067b215e9da5b6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Most keep working. Think about how the people who made it get paid.",
+      "lines": [
+        "Most keep working. Think about how the people who made it get paid."
+      ],
+      "file": "/audio/voice/e5067b215e9da5b6.mp3"
+    },
+    {
+      "key": "89a4849eef9ea923",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Typing is not the point. Think about what a second pair of eyes can spot.",
+      "lines": [
+        "Typing is not the point. Think about what a second pair of eyes can spot."
+      ],
+      "file": "/audio/voice/89a4849eef9ea923.mp3"
+    },
+    {
+      "key": "09a5c60baf35eb70",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It downloads either way. Think about what a second pair of eyes can spot.",
+      "lines": [
+        "It downloads either way. Think about what a second pair of eyes can spot."
+      ],
+      "file": "/audio/voice/09a5c60baf35eb70.mp3"
+    },
+    {
+      "key": "b0ef2ff9e0bfe232",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A grown-up can spot a wrong letter, a greedy key or a coin shop that you missed.",
+      "lines": [
+        "A grown-up can spot a wrong letter, a greedy key or a coin shop that you missed."
+      ],
+      "file": "/audio/voice/b0ef2ff9e0bfe232.mp3"
+    },
+    {
+      "key": "8b1cd617cbcf44eb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kids can have apps. Think about what a second pair of eyes can spot.",
+      "lines": [
+        "Kids can have apps. Think about what a second pair of eyes can spot."
+      ],
+      "file": "/audio/voice/8b1cd617cbcf44eb.mp3"
+    },
+    {
+      "key": "473a3dd8f3e23860",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A website checks nothing, and faster is not safer. Get Sky Painter from the official store.",
+      "lines": [
+        "A website checks nothing, and faster is not safer. Get Sky Painter from the official store."
+      ],
+      "file": "/audio/voice/473a3dd8f3e23860.mp3"
+    },
+    {
+      "key": "2445a6471ea926a3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A comment link is a stranger's parcel. Nobody checked it, so never get Sky Painter there.",
+      "lines": [
+        "A comment link is a stranger's parcel. Nobody checked it, so never get Sky Painter there."
+      ],
+      "file": "/audio/voice/2445a6471ea926a3.mp3"
+    },
+    {
+      "key": "3f351304a8ec5fcb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Say yes to drawings, but no to contacts. A drawing app never needs those keys.",
+      "lines": [
+        "Say yes to drawings, but no to contacts. A drawing app never needs those keys."
+      ],
+      "file": "/audio/voice/3f351304a8ec5fcb.mp3"
+    },
+    {
+      "key": "f43541416162aecf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Yes to every key hands over keys its job never needs. Only say yes to job keys.",
+      "lines": [
+        "Yes to every key hands over keys its job never needs. Only say yes to job keys."
+      ],
+      "file": "/audio/voice/f43541416162aecf.mp3"
+    },
+    {
+      "key": "27c4593fd2380616",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Apps cost lots to make, so they always get paid somehow. Check what this one gets paid with.",
+      "lines": [
+        "Apps cost lots to make, so they always get paid somehow. Check what this one gets paid with."
+      ],
+      "file": "/audio/voice/27c4593fd2380616.mp3"
+    },
+    {
+      "key": "58feff1882ab57b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Big or small, that is not its cost. Check whether it gets paid with your time, your coins or your info.",
+      "lines": [
+        "Big or small, that is not its cost. Check whether it gets paid with your time, your coins or your info."
+      ],
+      "file": "/audio/voice/58feff1882ab57b2.mp3"
+    },
+    {
+      "key": "5ec89c094b90ffac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A friend's thumbs up is nice, but a grown-up checks the maker and the keys with you.",
+      "lines": [
+        "A friend's thumbs up is nice, but a grown-up checks the maker and the keys with you."
+      ],
+      "file": "/audio/voice/5ec89c094b90ffac.mp3"
+    },
+    {
+      "key": "bcea3c4bade9ae84",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The shop checks a lot, but copycats and coin shops still sneak in. Four eyes catch what two miss.",
+      "lines": [
+        "The shop checks a lot, but copycats and coin shops still sneak in. Four eyes catch what two miss."
+      ],
+      "file": "/audio/voice/bcea3c4bade9ae84.mp3"
+    },
+    {
+      "key": "e655a0757dff8fc7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A link to a website skips every check, even from a friend. New apps come from the official store.",
+      "lines": [
+        "A link to a website skips every check, even from a friend. New apps come from the official store."
+      ],
+      "file": "/audio/voice/e655a0757dff8fc7.mp3"
+    },
+    {
+      "key": "56464bd7a0d0e688",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Once it is on your device, the trick is already in. Get it from the official store instead.",
+      "lines": [
+        "Once it is on your device, the trick is already in. Get it from the official store instead."
+      ],
+      "file": "/audio/voice/56464bd7a0d0e688.mp3"
+    },
+    {
+      "key": "ed9f5a4555de9437",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friend or not, a website checks nothing. The official store checks every app first.",
+      "lines": [
+        "Friend or not, a website checks nothing. The official store checks every app first."
+      ],
+      "file": "/audio/voice/ed9f5a4555de9437.mp3"
+    },
+    {
+      "key": "820cdf13186d22cc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut.",
+      "lines": [
+        "Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut."
+      ],
+      "file": "/audio/voice/820cdf13186d22cc.mp3"
+    },
+    {
+      "key": "ab80656a64a6c085",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real or not, a puzzle never needs your photos. Only say yes to job keys.",
+      "lines": [
+        "Real or not, a puzzle never needs your photos. Only say yes to job keys."
+      ],
+      "file": "/audio/voice/ab80656a64a6c085.mp3"
+    },
+    {
+      "key": "f33848e5281ef202",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Puzzle pictures come with the game. Your photos are a greedy key, so say no.",
+      "lines": [
+        "Puzzle pictures come with the game. Your photos are a greedy key, so say no."
+      ],
+      "file": "/audio/voice/f33848e5281ef202.mp3"
+    },
+    {
+      "key": "8f170783ee2aa059",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your name and your school are the real cost here. Close it.",
+      "lines": [
+        "Your name and your school are the real cost here. Close it."
+      ],
+      "file": "/audio/voice/8f170783ee2aa059.mp3"
+    },
+    {
+      "key": "dbb7b282d45ef843",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It costs nothing to get, but your name and school would be the cost. Close it.",
+      "lines": [
+        "It costs nothing to get, but your name and school would be the cost. Close it."
+      ],
+      "file": "/audio/voice/dbb7b282d45ef843.mp3"
+    },
+    {
+      "key": "4b74283fb810905a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your school is still your info, and it shows where you are every weekday. Close it.",
+      "lines": [
+        "Your school is still your info, and it shows where you are every weekday. Close it."
+      ],
+      "file": "/audio/voice/4b74283fb810905a.mp3"
+    },
+    {
+      "key": "fff286506b995c76",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Copycats sneak into the real shop too. Check the name, the maker and the downloads.",
+      "lines": [
+        "Copycats sneak into the real shop too. Check the name, the maker and the downloads."
+      ],
+      "file": "/audio/voice/fff286506b995c76.mp3"
+    },
+    {
+      "key": "e17dc75ab3d6e4ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash.",
+      "lines": [
+        "Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash."
+      ],
+      "file": "/audio/voice/e17dc75ab3d6e4ac.mp3"
+    },
+    {
+      "key": "22676e0a5c9c3c59",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Copycats copy the icon first. Its name and its maker are both swapped.",
+      "lines": [
+        "Copycats copy the icon first. Its name and its maker are both swapped."
+      ],
+      "file": "/audio/voice/22676e0a5c9c3c59.mp3"
+    },
+    {
+      "key": "008acba61bad6c58",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The button will still be there. Check it together with a grown-up first.",
+      "lines": [
+        "The button will still be there. Check it together with a grown-up first."
+      ],
+      "file": "/audio/voice/008acba61bad6c58.mp3"
+    },
+    {
+      "key": "4a7ede0b73b96cdb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Later is too late for a greedy key or a coin shop. Check together before you install.",
+      "lines": [
+        "Later is too late for a greedy key or a coin shop. Check together before you install."
+      ],
+      "file": "/audio/voice/4a7ede0b73b96cdb.mp3"
+    },
+    {
+      "key": "2496ae325addcab6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The real Puddle Dash is on top. Check the one underneath: its name, its maker and its downloads, piece by piece.",
+      "lines": [
+        "The real Puddle Dash is on top. Check the one underneath: its name, its maker and its downloads, piece by piece."
+      ],
+      "file": "/audio/voice/2496ae325addcab6.mp3"
+    },
+    {
+      "key": "3b99ea0232dbd46e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Moss Monsters is on both cards this time. Check the one underneath against the real one, piece by piece.",
+      "lines": [
+        "Moss Monsters is on both cards this time. Check the one underneath against the real one, piece by piece."
+      ],
+      "file": "/audio/voice/3b99ea0232dbd46e.mp3"
+    },
+    {
+      "key": "71e2987017a8164d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The real Ribbon Racers is on top. Check the Ribbon Racers underneath, piece by piece, all the way to the end.",
+      "lines": [
+        "The real Ribbon Racers is on top. Check the Ribbon Racers underneath, piece by piece, all the way to the end."
+      ],
+      "file": "/audio/voice/71e2987017a8164d.mp3"
+    },
+    {
+      "key": "b56c8c4223c5ad2e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The real Biscuit Bots is on top. Check the one underneath: its name, its maker and its downloads. Look very closely.",
+      "lines": [
+        "The real Biscuit Bots is on top. Check the one underneath: its name, its maker and its downloads. Look very closely."
+      ],
+      "file": "/audio/voice/b56c8c4223c5ad2e.mp3"
+    },
+    {
+      "key": "c95852e787bbc70b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name and the downloads matched, but the maker was spelled wrong. One swap makes a copycat.",
+      "lines": [
+        "The name and the downloads matched, but the maker was spelled wrong. One swap makes a copycat."
+      ],
+      "file": "/audio/voice/c95852e787bbc70b.mp3"
+    },
+    {
+      "key": "804e5cadf713d711",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every piece matches the real Moss Monsters, letter for letter. No swaps, so this one is the real app.",
+      "lines": [
+        "Every piece matches the real Moss Monsters, letter for letter. No swaps, so this one is the real app."
+      ],
+      "file": "/audio/voice/804e5cadf713d711.mp3"
+    },
+    {
+      "key": "a2e43e62f21a28f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "This Ribbon Racers had the right name and maker, but nine downloads is no history. One swap makes a copycat.",
+      "lines": [
+        "This Ribbon Racers had the right name and maker, but nine downloads is no history. One swap makes a copycat."
+      ],
+      "file": "/audio/voice/a2e43e62f21a28f1.mp3"
+    },
+    {
+      "key": "477a655fc7103586",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A squashed letter in the maker, and only forty downloads. Two swaps, so this Biscuit Bots is a copycat.",
+      "lines": [
+        "A squashed letter in the maker, and only forty downloads. Two swaps, so this Biscuit Bots is a copycat."
+      ],
+      "file": "/audio/voice/477a655fc7103586.mp3"
+    },
+    {
+      "key": "1d62448510c90512",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name matches the one on top exactly. That piece checks out, so leave it clean.",
+      "lines": [
+        "The name matches the one on top exactly. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/1d62448510c90512.mp3"
+    },
+    {
+      "key": "bf160137640c60e2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the maker's name letter by letter. Studlo is not Studio. That's a swap.",
+      "lines": [
+        "Read the maker's name letter by letter. Studlo is not Studio. That's a swap."
+      ],
+      "file": "/audio/voice/bf160137640c60e2.mp3"
+    },
+    {
+      "key": "98820ab33aaf4e9c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Six million downloads matches the real history. That piece checks out, so leave it clean.",
+      "lines": [
+        "Six million downloads matches the real history. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/98820ab33aaf4e9c.mp3"
+    },
+    {
+      "key": "503aaec21068fd9d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name matches the real Moss Monsters letter for letter. Leave that piece clean.",
+      "lines": [
+        "The name matches the real Moss Monsters letter for letter. Leave that piece clean."
+      ],
+      "file": "/audio/voice/503aaec21068fd9d.mp3"
+    },
+    {
+      "key": "8a45510e08bb0e08",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Snowdrop Apps is spelled exactly like the real maker. Leave that piece clean.",
+      "lines": [
+        "Snowdrop Apps is spelled exactly like the real maker. Leave that piece clean."
+      ],
+      "file": "/audio/voice/8a45510e08bb0e08.mp3"
+    },
+    {
+      "key": "96a2b8427538d314",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Four million downloads matches the real history. Leave that piece clean.",
+      "lines": [
+        "Four million downloads matches the real history. Leave that piece clean."
+      ],
+      "file": "/audio/voice/96a2b8427538d314.mp3"
+    },
+    {
+      "key": "1d62448510c90512",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name matches the one on top exactly. That piece checks out, so leave it clean.",
+      "lines": [
+        "The name matches the one on top exactly. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/1d62448510c90512.mp3"
+    },
+    {
+      "key": "c482c792ea9a4c9c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tumble Games matches the real maker exactly. That piece checks out, so leave it clean.",
+      "lines": [
+        "Tumble Games matches the real maker exactly. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/c482c792ea9a4c9c.mp3"
+    },
+    {
+      "key": "ebe5a48baa8d032b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the downloads to the very end. Nine downloads is not nine million. That's a swap.",
+      "lines": [
+        "Read the downloads to the very end. Nine downloads is not nine million. That's a swap."
+      ],
+      "file": "/audio/voice/ebe5a48baa8d032b.mp3"
+    },
+    {
+      "key": "1d62448510c90512",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The name matches the one on top exactly. That piece checks out, so leave it clean.",
+      "lines": [
+        "The name matches the one on top exactly. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/1d62448510c90512.mp3"
+    },
+    {
+      "key": "e9c553dfa5f62192",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look very closely at the maker. Lantem is not Lantern. Two letters were squashed into one. That's a swap.",
+      "lines": [
+        "Look very closely at the maker. Lantem is not Lantern. Two letters were squashed into one. That's a swap."
+      ],
+      "file": "/audio/voice/e9c553dfa5f62192.mp3"
+    },
+    {
+      "key": "4c96a7c80d8658ee",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Forty downloads is not two million. A real app has a history. That's a swap.",
+      "lines": [
+        "Forty downloads is not two million. A real app has a history. That's a swap."
+      ],
+      "file": "/audio/voice/4c96a7c80d8658ee.mp3"
+    },
+    {
+      "key": "8648d50ee8651de5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The first step. Where do you get Sky Painter?",
+      "lines": [
+        "The first step. Where do you get Sky Painter?"
+      ],
+      "file": "/audio/voice/8648d50ee8651de5.mp3"
+    },
+    {
+      "key": "72508b1134ab3001",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next step. Sky Painter asks for some keys. Which ones do you say yes to?",
+      "lines": [
+        "The next step. Sky Painter asks for some keys. Which ones do you say yes to?"
+      ],
+      "file": "/audio/voice/72508b1134ab3001.mp3"
+    },
+    {
+      "key": "ff60366a31e985e7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next step. Sky Painter says it costs nothing. What do you check?",
+      "lines": [
+        "The next step. Sky Painter says it costs nothing. What do you check?"
+      ],
+      "file": "/audio/voice/ff60366a31e985e7.mp3"
+    },
+    {
+      "key": "753effd65a2d0425",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The last step. Before you install it, who checks it with you?",
+      "lines": [
+        "The last step. Before you install it, who checks it with you?"
+      ],
+      "file": "/audio/voice/753effd65a2d0425.mp3"
+    },
+    {
+      "key": "3883d94b5f3dee86",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your friend Jaz says: Moss Monsters is quicker from this site! Tap my link.",
+      "lines": [
+        "Your friend Jaz says: Moss Monsters is quicker from this site! Tap my link."
+      ],
+      "file": "/audio/voice/3883d94b5f3dee86.mp3"
+    },
+    {
+      "key": "3b24e8eb91a0fdcd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Puzzle Pond is installing. It wants to play sounds, and see your photos.",
+      "lines": [
+        "Puzzle Pond is installing. It wants to play sounds, and see your photos."
+      ],
+      "file": "/audio/voice/3b24e8eb91a0fdcd.mp3"
+    },
+    {
+      "key": "86a497ab4cead029",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Quiz Quest says: costs nothing! Before you play, type your full name and your school.",
+      "lines": [
+        "Quiz Quest says: costs nothing! Before you play, type your full name and your school."
+      ],
+      "file": "/audio/voice/86a497ab4cead029.mp3"
+    },
+    {
+      "key": "5e9f7e7155a99ecf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "In the official store: Puddle Dosh, by Kettle Studlo, with eleven downloads. Get it now!",
+      "lines": [
+        "In the official store: Puddle Dosh, by Kettle Studlo, with eleven downloads. Get it now!"
+      ],
+      "file": "/audio/voice/5e9f7e7155a99ecf.mp3"
+    },
+    {
+      "key": "498651ff0c45dae5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Moon Pups is brand new in the official store, and the get button is glowing.",
+      "lines": [
+        "Moon Pups is brand new in the official store, and the get button is glowing."
+      ],
+      "file": "/audio/voice/498651ff0c45dae5.mp3"
+    },
+    {
+      "key": "17c2ac98c4976098",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The name and the downloads matched, but the maker was spelled wrong. One swap makes a copycat.",
+      "lines": [
+        "That's right!",
+        "The name and the downloads matched, but the maker was spelled wrong. One swap makes a copycat."
+      ],
+      "file": "/audio/voice/17c2ac98c4976098.mp3"
+    },
+    {
+      "key": "7ee96ce687d70a5a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The name matches the one on top exactly. That piece checks out, so leave it clean.",
+      "lines": [
+        "Not quite.",
+        "The name matches the one on top exactly. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/7ee96ce687d70a5a.mp3"
+    },
+    {
+      "key": "13e71f4d8d502532",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Read the maker's name letter by letter. Studlo is not Studio. That's a swap.",
+      "lines": [
+        "Not quite.",
+        "Read the maker's name letter by letter. Studlo is not Studio. That's a swap."
+      ],
+      "file": "/audio/voice/13e71f4d8d502532.mp3"
+    },
+    {
+      "key": "95c96b0895b5a471",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Six million downloads matches the real history. That piece checks out, so leave it clean.",
+      "lines": [
+        "Not quite.",
+        "Six million downloads matches the real history. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/95c96b0895b5a471.mp3"
+    },
+    {
+      "key": "2c1bfd426d6d14bd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Every piece matches the real Moss Monsters, letter for letter. No swaps, so this one is the real app.",
+      "lines": [
+        "That's right!",
+        "Every piece matches the real Moss Monsters, letter for letter. No swaps, so this one is the real app."
+      ],
+      "file": "/audio/voice/2c1bfd426d6d14bd.mp3"
+    },
+    {
+      "key": "64b38e4a52661fa1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The name matches the real Moss Monsters letter for letter. Leave that piece clean.",
+      "lines": [
+        "Not quite.",
+        "The name matches the real Moss Monsters letter for letter. Leave that piece clean."
+      ],
+      "file": "/audio/voice/64b38e4a52661fa1.mp3"
+    },
+    {
+      "key": "a48bc0e0b6d3f757",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Snowdrop Apps is spelled exactly like the real maker. Leave that piece clean.",
+      "lines": [
+        "Not quite.",
+        "Snowdrop Apps is spelled exactly like the real maker. Leave that piece clean."
+      ],
+      "file": "/audio/voice/a48bc0e0b6d3f757.mp3"
+    },
+    {
+      "key": "31c7d783b5d8195c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Four million downloads matches the real history. Leave that piece clean.",
+      "lines": [
+        "Not quite.",
+        "Four million downloads matches the real history. Leave that piece clean."
+      ],
+      "file": "/audio/voice/31c7d783b5d8195c.mp3"
+    },
+    {
+      "key": "6dc7539db1b4abcb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! This Ribbon Racers had the right name and maker, but nine downloads is no history. One swap makes a copycat.",
+      "lines": [
+        "That's right!",
+        "This Ribbon Racers had the right name and maker, but nine downloads is no history. One swap makes a copycat."
+      ],
+      "file": "/audio/voice/6dc7539db1b4abcb.mp3"
+    },
+    {
+      "key": "367605925d318ffc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Tumble Games matches the real maker exactly. That piece checks out, so leave it clean.",
+      "lines": [
+        "Not quite.",
+        "Tumble Games matches the real maker exactly. That piece checks out, so leave it clean."
+      ],
+      "file": "/audio/voice/367605925d318ffc.mp3"
+    },
+    {
+      "key": "11cd177852cd7216",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Read the downloads to the very end. Nine downloads is not nine million. That's a swap.",
+      "lines": [
+        "Not quite.",
+        "Read the downloads to the very end. Nine downloads is not nine million. That's a swap."
+      ],
+      "file": "/audio/voice/11cd177852cd7216.mp3"
+    },
+    {
+      "key": "d2282bf46cfc41a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A squashed letter in the maker, and only forty downloads. Two swaps, so this Biscuit Bots is a copycat.",
+      "lines": [
+        "That's right!",
+        "A squashed letter in the maker, and only forty downloads. Two swaps, so this Biscuit Bots is a copycat."
+      ],
+      "file": "/audio/voice/d2282bf46cfc41a1.mp3"
+    },
+    {
+      "key": "49fa9c9fa79385c5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look very closely at the maker. Lantem is not Lantern. Two letters were squashed into one. That's a swap.",
+      "lines": [
+        "Not quite.",
+        "Look very closely at the maker. Lantem is not Lantern. Two letters were squashed into one. That's a swap."
+      ],
+      "file": "/audio/voice/49fa9c9fa79385c5.mp3"
+    },
+    {
+      "key": "da72686555c279f4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Forty downloads is not two million. A real app has a history. That's a swap.",
+      "lines": [
+        "Not quite.",
+        "Forty downloads is not two million. A real app has a history. That's a swap."
+      ],
+      "file": "/audio/voice/da72686555c279f4.mp3"
+    },
+    {
+      "key": "b50071107f4d43ea",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A website checks nothing, and faster is not safer. Get Sky Painter from the official store.",
+      "lines": [
+        "Not quite.",
+        "A website checks nothing, and faster is not safer. Get Sky Painter from the official store."
+      ],
+      "file": "/audio/voice/b50071107f4d43ea.mp3"
+    },
+    {
+      "key": "14b5d7f0010be6ce",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Get Sky Painter from the official store. It checks every app before the shelf.",
+      "lines": [
+        "That's right!",
+        "Get Sky Painter from the official store. It checks every app before the shelf."
+      ],
+      "file": "/audio/voice/14b5d7f0010be6ce.mp3"
+    },
+    {
+      "key": "e79552712e7df65d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A comment link is a stranger's parcel. Nobody checked it, so never get Sky Painter there.",
+      "lines": [
+        "Not quite.",
+        "A comment link is a stranger's parcel. Nobody checked it, so never get Sky Painter there."
+      ],
+      "file": "/audio/voice/e79552712e7df65d.mp3"
+    },
+    {
+      "key": "ad60f93a9935850c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Saving drawings is a drawing app's job. That is a job key, so yes.",
+      "lines": [
+        "That's right!",
+        "Saving drawings is a drawing app's job. That is a job key, so yes."
+      ],
+      "file": "/audio/voice/ad60f93a9935850c.mp3"
+    },
+    {
+      "key": "6ae4a8dbfc95d201",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Say yes to drawings, but no to contacts. A drawing app never needs those keys.",
+      "lines": [
+        "Not quite.",
+        "Say yes to drawings, but no to contacts. A drawing app never needs those keys."
+      ],
+      "file": "/audio/voice/6ae4a8dbfc95d201.mp3"
+    },
+    {
+      "key": "f797a081ccf181aa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Yes to every key hands over keys its job never needs. Only say yes to job keys.",
+      "lines": [
+        "Not quite.",
+        "Yes to every key hands over keys its job never needs. Only say yes to job keys."
+      ],
+      "file": "/audio/voice/f797a081ccf181aa.mp3"
+    },
+    {
+      "key": "299fde98112ff8d6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Apps cost lots to make, so they always get paid somehow. Check what this one gets paid with.",
+      "lines": [
+        "Not quite.",
+        "Apps cost lots to make, so they always get paid somehow. Check what this one gets paid with."
+      ],
+      "file": "/audio/voice/299fde98112ff8d6.mp3"
+    },
+    {
+      "key": "24214fb020618ebc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Big or small, that is not its cost. Check whether it gets paid with your time, your coins or your info.",
+      "lines": [
+        "Not quite.",
+        "Big or small, that is not its cost. Check whether it gets paid with your time, your coins or your info."
+      ],
+      "file": "/audio/voice/24214fb020618ebc.mp3"
+    },
+    {
+      "key": "41a0dd1126f81609",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! That is the one to check. Ads take your time, coin shops take coins, and nosy questions take your info.",
+      "lines": [
+        "That's right!",
+        "That is the one to check. Ads take your time, coin shops take coins, and nosy questions take your info."
+      ],
+      "file": "/audio/voice/41a0dd1126f81609.mp3"
+    },
+    {
+      "key": "379ec21f36e0a1b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A friend's thumbs up is nice, but a grown-up checks the maker and the keys with you.",
+      "lines": [
+        "Not quite.",
+        "A friend's thumbs up is nice, but a grown-up checks the maker and the keys with you."
+      ],
+      "file": "/audio/voice/379ec21f36e0a1b1.mp3"
+    },
+    {
+      "key": "3ac11f051609eaa3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Four eyes catch what two miss. Check it together, then install it together.",
+      "lines": [
+        "That's right!",
+        "Four eyes catch what two miss. Check it together, then install it together."
+      ],
+      "file": "/audio/voice/3ac11f051609eaa3.mp3"
+    },
+    {
+      "key": "ee828d9b534a011e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The shop checks a lot, but copycats and coin shops still sneak in. Four eyes catch what two miss.",
+      "lines": [
+        "Not quite.",
+        "The shop checks a lot, but copycats and coin shops still sneak in. Four eyes catch what two miss."
+      ],
+      "file": "/audio/voice/ee828d9b534a011e.mp3"
+    },
+    {
+      "key": "374cc6831778f881",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A link to a website skips every check, even from a friend. New apps come from the official store.",
+      "lines": [
+        "Not quite.",
+        "A link to a website skips every check, even from a friend. New apps come from the official store."
+      ],
+      "file": "/audio/voice/374cc6831778f881.mp3"
+    },
+    {
+      "key": "fd791c50d33240f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Once it is on your device, the trick is already in. Get it from the official store instead.",
+      "lines": [
+        "Not quite.",
+        "Once it is on your device, the trick is already in. Get it from the official store instead."
+      ],
+      "file": "/audio/voice/fd791c50d33240f3.mp3"
+    },
+    {
+      "key": "772cb10de48bd270",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Friend or not, a website checks nothing. The official store checks every app first.",
+      "lines": [
+        "That's right!",
+        "Friend or not, a website checks nothing. The official store checks every app first."
+      ],
+      "file": "/audio/voice/772cb10de48bd270.mp3"
+    },
+    {
+      "key": "a1590e8a6d650953",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut.",
+      "lines": [
+        "That's right!",
+        "Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut."
+      ],
+      "file": "/audio/voice/a1590e8a6d650953.mp3"
+    },
+    {
+      "key": "92325ca36fb88740",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Real or not, a puzzle never needs your photos. Only say yes to job keys.",
+      "lines": [
+        "Not quite.",
+        "Real or not, a puzzle never needs your photos. Only say yes to job keys."
+      ],
+      "file": "/audio/voice/92325ca36fb88740.mp3"
+    },
+    {
+      "key": "fe7df00d32295e37",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Puzzle pictures come with the game. Your photos are a greedy key, so say no.",
+      "lines": [
+        "Not quite.",
+        "Puzzle pictures come with the game. Your photos are a greedy key, so say no."
+      ],
+      "file": "/audio/voice/fe7df00d32295e37.mp3"
+    },
+    {
+      "key": "6fbd548cc0ff93e2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your name and your school are the real cost here. Close it.",
+      "lines": [
+        "Not quite.",
+        "Your name and your school are the real cost here. Close it."
+      ],
+      "file": "/audio/voice/6fbd548cc0ff93e2.mp3"
+    },
+    {
+      "key": "2138e61a4251dce3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! It costs nothing to get, but your name and school would be the cost. Close it.",
+      "lines": [
+        "That's right!",
+        "It costs nothing to get, but your name and school would be the cost. Close it."
+      ],
+      "file": "/audio/voice/2138e61a4251dce3.mp3"
+    },
+    {
+      "key": "65be30b26e88fa8b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your school is still your info, and it shows where you are every weekday. Close it.",
+      "lines": [
+        "Not quite.",
+        "Your school is still your info, and it shows where you are every weekday. Close it."
+      ],
+      "file": "/audio/voice/65be30b26e88fa8b.mp3"
+    },
+    {
+      "key": "83181d86404e8b1d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Copycats sneak into the real shop too. Check the name, the maker and the downloads.",
+      "lines": [
+        "Not quite.",
+        "Copycats sneak into the real shop too. Check the name, the maker and the downloads."
+      ],
+      "file": "/audio/voice/83181d86404e8b1d.mp3"
+    },
+    {
+      "key": "4ad75f70f358c2c8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash.",
+      "lines": [
+        "That's right!",
+        "Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash."
+      ],
+      "file": "/audio/voice/4ad75f70f358c2c8.mp3"
+    },
+    {
+      "key": "214de7a6442ceb71",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Copycats copy the icon first. Its name and its maker are both swapped.",
+      "lines": [
+        "Not quite.",
+        "Copycats copy the icon first. Its name and its maker are both swapped."
+      ],
+      "file": "/audio/voice/214de7a6442ceb71.mp3"
+    },
+    {
+      "key": "175d4156f3640a75",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The button will still be there. Check it together with a grown-up first.",
+      "lines": [
+        "Not quite.",
+        "The button will still be there. Check it together with a grown-up first."
+      ],
+      "file": "/audio/voice/175d4156f3640a75.mp3"
+    },
+    {
+      "key": "5b89fb6fbb81531f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Later is too late for a greedy key or a coin shop. Check together before you install.",
+      "lines": [
+        "Not quite.",
+        "Later is too late for a greedy key or a coin shop. Check together before you install."
+      ],
+      "file": "/audio/voice/5b89fb6fbb81531f.mp3"
+    },
+    {
+      "key": "7d7c43bdf948e81d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Quick is not the point. Think about who looks at an app before you get it.",
+      "lines": [
+        "Not quite.",
+        "Quick is not the point. Think about who looks at an app before you get it."
+      ],
+      "file": "/audio/voice/7d7c43bdf948e81d.mp3"
+    },
+    {
+      "key": "6233a607c59c4b36",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Colours are not the point. Think about who looks at an app before you get it.",
+      "lines": [
+        "Not quite.",
+        "Colours are not the point. Think about who looks at an app before you get it."
+      ],
+      "file": "/audio/voice/6233a607c59c4b36.mp3"
+    },
+    {
+      "key": "3001369acf202880",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The official store checks every app first. A website or a pop-up checked nothing.",
+      "lines": [
+        "That's right!",
+        "The official store checks every app first. A website or a pop-up checked nothing."
+      ],
+      "file": "/audio/voice/3001369acf202880.mp3"
+    },
+    {
+      "key": "dde58c7aafadec16",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Websites have lots of games. Think about who checked them before you get one.",
+      "lines": [
+        "Not quite.",
+        "Websites have lots of games. Think about who checked them before you get one."
+      ],
+      "file": "/audio/voice/dde58c7aafadec16.mp3"
+    },
+    {
+      "key": "83729c83243777c0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Copycats change one tiny piece. The name can match while the maker is spelled wrong.",
+      "lines": [
+        "That's right!",
+        "Copycats change one tiny piece. The name can match while the maker is spelled wrong."
+      ],
+      "file": "/audio/voice/83729c83243777c0.mp3"
+    },
+    {
+      "key": "620379b183ecb10b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Fun is not the point. Think about where a copycat can hide its swap.",
+      "lines": [
+        "Not quite.",
+        "Fun is not the point. Think about where a copycat can hide its swap."
+      ],
+      "file": "/audio/voice/620379b183ecb10b.mp3"
+    },
+    {
+      "key": "800ea7a7ac994732",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Icons get copied anyway. Think about where a copycat can hide its swap.",
+      "lines": [
+        "Not quite.",
+        "Icons get copied anyway. Think about where a copycat can hide its swap."
+      ],
+      "file": "/audio/voice/800ea7a7ac994732.mp3"
+    },
+    {
+      "key": "f8eca55971996d62",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Long or short, think about where the swap might hide.",
+      "lines": [
+        "Not quite.",
+        "Long or short, think about where the swap might hide."
+      ],
+      "file": "/audio/voice/f8eca55971996d62.mp3"
+    },
+    {
+      "key": "a4c109b644a99200",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Speed is not the point. Think about what a puzzle's job really needs.",
+      "lines": [
+        "Not quite.",
+        "Speed is not the point. Think about what a puzzle's job really needs."
+      ],
+      "file": "/audio/voice/a4c109b644a99200.mp3"
+    },
+    {
+      "key": "95ce0be510ee4b2c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Keys do not cost coins. Think about what a puzzle's job really needs.",
+      "lines": [
+        "Not quite.",
+        "Keys do not cost coins. Think about what a puzzle's job really needs."
+      ],
+      "file": "/audio/voice/95ce0be510ee4b2c.mp3"
+    },
+    {
+      "key": "238079ce1a340832",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Puzzles are for everyone. Think about what a puzzle's job really needs.",
+      "lines": [
+        "Not quite.",
+        "Puzzles are for everyone. Think about what a puzzle's job really needs."
+      ],
+      "file": "/audio/voice/238079ce1a340832.mp3"
+    },
+    {
+      "key": "6874b367b041597e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A puzzle's job is puzzles. Knowing where you are is a greedy key, so it stays locked.",
+      "lines": [
+        "That's right!",
+        "A puzzle's job is puzzles. Knowing where you are is a greedy key, so it stays locked."
+      ],
+      "file": "/audio/voice/6874b367b041597e.mp3"
+    },
+    {
+      "key": "3cae00d758eb0feb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Easy or hard, think about how the people who made it get paid.",
+      "lines": [
+        "Not quite.",
+        "Easy or hard, think about how the people who made it get paid."
+      ],
+      "file": "/audio/voice/3cae00d758eb0feb.mp3"
+    },
+    {
+      "key": "19298d808c1ed03d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Ads take your time, coin shops take coins, and some take your info. Only some truly cost nothing.",
+      "lines": [
+        "That's right!",
+        "Ads take your time, coin shops take coins, and some take your info. Only some truly cost nothing."
+      ],
+      "file": "/audio/voice/19298d808c1ed03d.mp3"
+    },
+    {
+      "key": "e596fae268a0cf0e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Some are real, like the library's app. Think about how an app gets paid.",
+      "lines": [
+        "Not quite.",
+        "Some are real, like the library's app. Think about how an app gets paid."
+      ],
+      "file": "/audio/voice/e596fae268a0cf0e.mp3"
+    },
+    {
+      "key": "95b1ee990ed1a65b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Most keep working. Think about how the people who made it get paid.",
+      "lines": [
+        "Not quite.",
+        "Most keep working. Think about how the people who made it get paid."
+      ],
+      "file": "/audio/voice/95b1ee990ed1a65b.mp3"
+    },
+    {
+      "key": "5103c5d09c496d10",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Typing is not the point. Think about what a second pair of eyes can spot.",
+      "lines": [
+        "Not quite.",
+        "Typing is not the point. Think about what a second pair of eyes can spot."
+      ],
+      "file": "/audio/voice/5103c5d09c496d10.mp3"
+    },
+    {
+      "key": "2c4835c5ab91a5e8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It downloads either way. Think about what a second pair of eyes can spot.",
+      "lines": [
+        "Not quite.",
+        "It downloads either way. Think about what a second pair of eyes can spot."
+      ],
+      "file": "/audio/voice/2c4835c5ab91a5e8.mp3"
+    },
+    {
+      "key": "494e1761a9234813",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A grown-up can spot a wrong letter, a greedy key or a coin shop that you missed.",
+      "lines": [
+        "That's right!",
+        "A grown-up can spot a wrong letter, a greedy key or a coin shop that you missed."
+      ],
+      "file": "/audio/voice/494e1761a9234813.mp3"
+    },
+    {
+      "key": "867dcb40b0703046",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Kids can have apps. Think about what a second pair of eyes can spot.",
+      "lines": [
+        "Not quite.",
+        "Kids can have apps. Think about what a second pair of eyes can spot."
+      ],
+      "file": "/audio/voice/867dcb40b0703046.mp3"
+    },
+    {
+      "key": "67f6ed362e9e2906",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Four eyes catch what two miss. Check it together, and if it's fine, install it together.",
+      "lines": [
+        "Four eyes catch what two miss. Check it together, and if it's fine, install it together."
+      ],
+      "file": "/audio/voice/67f6ed362e9e2906.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "97267ad5dc7a574a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the moment, then tap the hero move.",
+      "lines": [
+        "Read the moment, then tap the hero move."
+      ],
+      "file": "/audio/voice/97267ad5dc7a574a.mp3"
+    },
+    {
+      "key": "67f6ed362e9e2906",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Four eyes catch what two miss. Check it together, and if it's fine, install it together.",
+      "lines": [
+        "Four eyes catch what two miss. Check it together, and if it's fine, install it together."
+      ],
+      "file": "/audio/voice/67f6ed362e9e2906.mp3"
     }
   ]
 }
