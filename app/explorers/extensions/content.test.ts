@@ -11,9 +11,10 @@ import { callRight, callWrong, feedbackLines, verdictRight, verdictWrong } from 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { mission01extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission01ext.mjs";
+import { mission02extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission02ext.mjs";
 
 /** WREN's script for each case's extension (scripts/wren-voice-scripts/missionNNext.mjs). */
-const VOICE_SCRIPTS: Record<number, Record<string, string>> = { 1: mission01extVoiceScripts };
+const VOICE_SCRIPTS: Record<number, Record<string, string>> = { 1: mission01extVoiceScripts, 2: mission02extVoiceScripts };
 
 /* Every registered extension has the agreed shape and can be played to the
  * end: three stages of three different kinds, every item solvable, and an

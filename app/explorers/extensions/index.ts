@@ -7,9 +7,11 @@
 
 import type { ExplorersExtension } from "./types";
 import { CASE01_EXTENSION } from "./case01";
+import { CASE02_EXTENSION } from "./case02";
 
 export const EXPLORERS_EXTENSIONS: Record<number, ExplorersExtension> = {
   1: CASE01_EXTENSION,
+  2: CASE02_EXTENSION,
 };
 
 export function extensionForCase(caseNo: number): ExplorersExtension | null {
