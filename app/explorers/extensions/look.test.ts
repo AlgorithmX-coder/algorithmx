@@ -22,3 +22,16 @@ describe("the sort piles", () => {
     expect(li).toMatch(/display:\s*-webkit-box/);
   });
 });
+
+describe("a verdict choice, once picked", () => {
+  it("puts its tick or cross on the same line as the choice, not on a line of its own", () => {
+    // the button is a column (choice, then note): its own ::before is switched off...
+    expect(rule(".xext-calls .xext-call[data-state]::before")).toMatch(/content:\s*none/);
+    // ...and the mark is drawn inside the choice's text instead
+    expect(rule('.xext-calls .xext-call[data-state="right"] .c::before')).toMatch(/content:\s*"✓ "/);
+    expect(rule('.xext-calls .xext-call[data-state="wrong"] .c::before')).toMatch(/content:\s*"✗ "/);
+    // and every other answer button keeps its own mark
+    expect(rule('.xext-opt[data-state="right"]::before')).toMatch(/content:\s*"✓ "/);
+    expect(rule('.xext-opt[data-state="wrong"]::before')).toMatch(/content:\s*"✗ "/);
+  });
+});

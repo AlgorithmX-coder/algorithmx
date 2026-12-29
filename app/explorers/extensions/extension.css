@@ -204,6 +204,12 @@
 .xext-calls .xext-call[data-mono] .c{font-family:var(--mono);font-size:clamp(14px,2.2vw,17px);overflow-wrap:anywhere}
 .xext-calls .xext-call small{font-family:var(--body);font-weight:400;font-size:12px;letter-spacing:0;color:var(--x-text2)}
 .xext-opts.xext-calls .xext-call{align-items:flex-start}
+/* A call button is a column (the choice, then its note), so the button's own
+   tick or cross would sit on a line of its own. It goes inside the choice's
+   text instead, on the same line. */
+.xext-calls .xext-call[data-state]::before{content:none}
+.xext-calls .xext-call[data-state="right"] .c::before{content:"✓ "}
+.xext-calls .xext-call[data-state="wrong"] .c::before{content:"✗ "}
 
 /* ============================================================ agent debrief */
 .xext-pips{display:inline-flex;gap:6px}
