@@ -320,31 +320,90 @@ export async function sendInvite(args: { to: string; token: string; firmName: st
 }
 
 /* The welcome to a firm's first admin, after a purchase or a hand set-up.
- * Different from a staff invite: this person runs the course for the
- * firm, so the email says what they can do and where. */
+ *
+ * Owner 2026-12-29: "the email needs a clear breakdown of how it all
+ * works: what the admin does, what link he uses, how all other parties log
+ * on. Everything they need to know." So after the button it is a short
+ * guide, in the order the admin will need it: set up your own account,
+ * give your staff their seats, how staff sign in, keeping track, getting
+ * help. Every address in it is written out in full. */
 export async function sendAdminWelcome(args: { to: string; token: string; firmName: string; seats: number; origin: string; staffName: string; staffEmail: string | null; teamLink?: string | null }) {
   const link = `${args.origin}/ai-cleared/join/${args.token}`;
+  const teamPage = `${args.origin}/cyber-secured/admin`;
+  const courses = `${args.origin}/cyber-secured`;
+  const signIn = `${args.origin}/cyber-secured/login`;
+  const forgot = `${args.origin}/cyber-secured/forgot-password`;
   const seatLine = `${args.seats} ${CYBER_SECURED_NAME} ${args.seats === 1 ? "seat" : "seats"}`;
   const items = trackItems();
-  const team = args.teamLink ? teamLinkBlock(args.teamLink) : null;
+  const team = args.teamLink ?? null;
+  const help = `${esc(args.staffName)}${args.staffEmail ? ` (${esc(args.staffEmail)})` : ""}`;
+  const a = (href: string) => `<a href="${href}" style="color:#0a7085;word-break:break-all">${href}</a>`;
+  const h2 = (t: string) => `<h2 style="font-size:17px;margin:26px 0 8px;color:#14161d">${t}</h2>`;
+  const li = (html: string) => `<li style="margin:0 0 8px">${html}</li>`;
+  const ol = (rows: string[]) => `<ol style="font-size:15px;line-height:1.55;margin:0 0 12px;padding-left:22px">${rows.map(li).join("")}</ol>`;
+  const ul = (rows: string[]) => `<ul style="font-size:15px;line-height:1.55;margin:0 0 12px;padding-left:22px">${rows.map(li).join("")}</ul>`;
+
+  const staffWays = team
+    ? [
+        `<b>Your team link (quickest).</b> Forward this one link to your staff by email or Teams. Each person opens it, creates their own account and is straight into the courses:<br>${a(team)}`,
+        `<b>Or invite people by email.</b> On your team page, paste your staff email list, one address per line. Each person gets their own invite email.`,
+      ]
+    : [`<b>Invite people by email.</b> On your team page, paste your staff email list, one address per line. Each person gets their own invite email.`];
+
   const html = `
-    <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
+    <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:600px;margin:0 auto;padding:24px">
       <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">${CYBER_SECURED_BRAND}</p>
       <h1 style="font-size:22px;margin:0 0 12px">${seatLine} ${args.seats === 1 ? "is" : "are"} ready for ${esc(args.firmName)}.</h1>
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You are the lead for ${esc(args.firmName)}. ${team ? "There are two links in this email: one to set up your own account, and one to share with your staff." : "Set up your account from the link below, then invite your staff from the admin console."} One seat is one person, and it opens every course:</p>
+      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You are the admin for ${esc(args.firmName)}. This email has everything you need to get your team started. One seat is one person, and every seat opens all of these courses:</p>
       ${items.html}
-      <p style="font-size:15px;line-height:1.55;margin:0 0 12px"><b>1. Your account.</b> Your own seat is included, so you can take the courses too. Your team page shows who has joined and how far everyone has got.</p>
-      <p style="margin:12px 0 10px"><a href="${link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Set up my account</a></p>
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:0">Or copy this link: <a href="${link}" style="color:#0a7085">${link}</a></p>
-      ${team ? team.html : ""}
-      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:14px 0 0">Questions go to ${esc(args.staffName)}${args.staffEmail ? ` (${esc(args.staffEmail)})` : ""}.</p>
+      <p style="margin:16px 0 10px"><a href="${link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">Set up my admin account</a></p>
+      <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:0">Or copy this link: ${a(link)}</p>
+
+      ${h2("1. Set up your own account (you, the admin)")}
+      ${ol([
+        `Open the button above. Create your account with this email address and a password of your choice.`,
+        `Your own seat is included, so you can take the courses too. Your courses page is ${a(courses)}.`,
+        `Your team page is where you run everything: ${a(teamPage)}. You can always reach it from your courses page.`,
+      ])}
+
+      ${h2("2. Give your staff their seats")}
+      ${ul(staffWays)}
+      <p style="font-size:14px;line-height:1.55;margin:0 0 12px;color:#3d4452">One person only ever takes one seat. You have ${seatLine} in total, yours included.${team ? " On your team page you can tick a box so only people with your company email address can join, and make a new team link at any time if the old one ends up somewhere it should not." : ""}</p>
+
+      ${h2("3. How your staff sign in")}
+      ${ol([
+        `<b>The first time:</b> from ${team ? "the team link or " : ""}their invite email. They create an account with their work email and a password.`,
+        `<b>Every time after that:</b> ${a(signIn)} with the same email and password. They land on their courses and carry on where they left off.`,
+        `<b>Forgotten password:</b> ${a(forgot)}`,
+      ])}
+      <p style="font-size:14px;line-height:1.55;margin:0 0 12px;color:#3d4452">Courses work in any browser on a computer, tablet or phone. Nothing to install. People can take them in any order and stop and resume whenever they like.</p>
+
+      ${h2("4. Keeping track")}
+      ${ul([
+        `Your team page shows who has been invited, who has started and who has finished each course, and when they were last active.`,
+        `Download the register as a CSV at any time, for your records or an auditor.`,
+        `Everyone who finishes a course gets a certificate.`,
+        `Name who your team should ask about AI, so staff know who to go to.`,
+        `Make a colleague a manager and they can see the team page too.`,
+      ])}
+
+      ${h2("5. Help")}
+      <p style="font-size:15px;line-height:1.55;margin:0 0 12px">Need more seats, or stuck on anything? Reply to this email, or write to ${help}.</p>
     </div>`;
-  const text = `${seatLine} ${args.seats === 1 ? "is" : "are"} ready for ${args.firmName}.\n\nYou are the lead. One seat is one person, and it opens every course:\n${items.text}\n\n1. Your account. Your own seat is included, and your team page shows who has joined and how far everyone has got.\nSet up my account: ${link}\n${team ? `\n${team.text}` : ""}`;
+
+  const text = [
+    `${seatLine} ${args.seats === 1 ? "is" : "are"} ready for ${args.firmName}.`,
+    `You are the admin for ${args.firmName}. One seat is one person, and every seat opens all of these courses:\n${items.text}`,
+    `Set up my admin account: ${link}`,
+    `1. SET UP YOUR OWN ACCOUNT (YOU, THE ADMIN)\n- Open the link above. Create your account with this email address and a password.\n- Your own seat is included. Your courses page: ${courses}\n- Your team page, where you run everything: ${teamPage}`,
+    `2. GIVE YOUR STAFF THEIR SEATS\n${team ? `- Your team link (quickest). Forward it to your staff by email or Teams; each person opens it, creates an account and is straight in:\n  ${team}\n- Or invite people by email: on your team page, paste your staff email list, one per line.` : "- Invite people by email: on your team page, paste your staff email list, one per line. Each person gets their own invite."}\nOne person only ever takes one seat. You have ${seatLine} in total, yours included.`,
+    `3. HOW YOUR STAFF SIGN IN\n- The first time: from ${team ? "the team link or " : ""}their invite email. They create an account with their work email and a password.\n- Every time after that: ${signIn}\n- Forgotten password: ${forgot}`,
+    `4. KEEPING TRACK\n- Your team page shows who is invited, started and finished, and when they were last active.\n- Download the register as a CSV at any time.\n- Everyone who finishes a course gets a certificate.`,
+    `5. HELP\nNeed more seats, or stuck? Reply to this email, or write to ${args.staffName}${args.staffEmail ? ` (${args.staffEmail})` : ""}.`,
+  ].join("\n\n") + "\n";
   return sendEmail({ to: args.to, subject: `${CYBER_SECURED_NAME} is ready for ${args.firmName}: ${seatLine}`, html, text, replyTo: args.staffEmail ?? undefined });
 }
 
-/* The team link, as a section of an email to the lead: what it is, the
- * link in full so it can be copied, and how to forward it. */
 function teamLinkBlock(teamLink: string): { html: string; text: string } {
   const say = "Forward this one link to your staff by email or Teams. Each person opens it, creates an account and is straight into the courses. One person only ever takes one seat, and your team page can make a new link at any time if this one ends up somewhere it should not.";
   return {
