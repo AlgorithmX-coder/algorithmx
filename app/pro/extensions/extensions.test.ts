@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { EXTENSIONS, PRO_EXT_COURSE, extensionFor, extensionHref, moduleHref, moduleNumberForId } from "./index";
-import { markTask, emptyAnswer, classifyLine, markClassify, markWrite, notYetLine, buildOnePager, isExtensionFinished, type ClassifyAnswer } from "./marking";
+import { markTask, emptyAnswer, classifyLine, markClassify, markRate, markWrite, notYetLine, rateLine, buildOnePager, isExtensionFinished, type ClassifyAnswer, type RateAnswer } from "./marking";
 import { rightAnswer, rightAnswers } from "./testAnswers";
 import { PRO_MODULE_COUNT, PRO_TOPIC_IDS, isProCourseFinished, moduleTopicIds } from "../learn/proCourse";
 import { unitForModuleN } from "../learn/proSave";
@@ -47,6 +47,7 @@ describe("the extension registry", () => {
     expect(extensionFor(11)?.title).toBe("What we fix first");
     expect(extensionFor(12)?.title).toBe("Ready for Cyber Essentials");
     expect(extensionFor(13)?.title).toBe("The morning shift");
+    expect(extensionFor(14)?.title).toBe("What the logs say");
     expect(extensionFor(22)).toBeNull();
     expect(extensionHref(1)).toBe("/pro/extension/1");
   });
@@ -260,6 +261,30 @@ describe("every extension's content", () => {
             }
           }
           for (const it of t.items) expect(it.why.length, `${t.id} ${it.id}`).toBeGreaterThan(20);
+        }
+      });
+      it("builds every rate table so its note tells the truth (rule 11), and calls a blank row not answered (rule 8)", () => {
+        for (const t of e.tasks) {
+          if (t.kind !== "rate") continue;
+          const top = t.scale.length - 1;
+          for (const r of t.rows) {
+            expect(r.why.length, `${t.id} ${r.id}`).toBeGreaterThan(20);
+            for (const c of t.cols) {
+              const v = t.answer[r.id]?.[c.id];
+              expect(Number.isInteger(v) && v >= 0 && v <= top, `${t.id} ${r.id} ${c.id}`).toBe(true);
+            }
+            // The one exception the note states: what matters most must be at the top, so the answer has it there.
+            for (const c of t.dominant[r.id] ?? []) expect(t.answer[r.id][c], `${t.id} ${r.id} ${c}`).toBe(top);
+          }
+          if (!t.words) continue;
+          const empty = emptyAnswer(t) as RateAnswer;
+          const res = markRate(t, empty);
+          for (const r of t.rows) {
+            const line = rateLine(t, res, empty, r.id);
+            expect(line.mark, r.id).toBe("blank");
+            expect(line.text, r.id).toMatch(/^Not answered yet: rate /);
+          }
+          expect(notYetLine(t, empty), t.id).toMatch(/left blank/);
         }
       });
       it("calls a blank item not answered yet, naming it, and never wrong (rule 8)", () => {
