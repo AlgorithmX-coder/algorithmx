@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T07:49:14.219Z",
+  "generatedAt": "2026-12-29T09:48:23.176Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -45006,14 +45006,14 @@
       "file": "/audio/voice/7cae82e06b8a5bd9.mp3"
     },
     {
-      "key": "8edb406cd7823bf4",
+      "key": "25d00673df888bc8",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Please check your account is safe. Type your password here.",
+      "text": "Please type your password to check your account.",
       "lines": [
-        "Please check your account is safe. Type your password here."
+        "Please type your password to check your account."
       ],
-      "file": "/audio/voice/8edb406cd7823bf4.mp3"
+      "file": "/audio/voice/25d00673df888bc8.mp3"
     },
     {
       "key": "dd2f3e40d7e3afc3",
