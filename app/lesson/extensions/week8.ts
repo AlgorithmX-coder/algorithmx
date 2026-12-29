@@ -28,12 +28,12 @@ import type { HeroesExtension } from "./types";
  *   Names (easy to hear apart, none from the week): Ruby, Oscar, Priya,
  *   Finn, Lily, Hugo.
  *   Undo Test rounds:
- *     Close friends story (dance move): Ruby screen recorded it, Oscar saved
+ *     Close friends story (dance move): Ruby recorded it, Oscar saved
  *       it, Priya sent it to her sister. True: close friends still got
  *       copies they can keep.
  *     Unsend button: Finn saved it first, Hugo took a screenshot, Lily
- *       already sent it on. True: unsend cannot reach a saved copy.
- *     Account closed: Hugo saved it last week, Lily reposted it, Oscar has
+ *       sent it on. True: unsend cannot reach a saved copy.
+ *     Account closed (old dog photo): Hugo kept a copy, Lily reposted it, Oscar has
  *       it in his downloads. True: closing your account leaves their copies.
  *   Ask Ring rounds:
  *     Picnic: Ruby yes, Oscar no (eyes shut, crop me out), Priya yes. Post.
@@ -124,10 +124,10 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
           {
             id: "w8x-story",
             caption: "A close friends story: your best dance move",
-            photoIcon: "🤳",
+            photoIcon: "🎉",
             readAloud: "A story just for close friends: your best dance move. Tap SHARE. Then tap DELETE, and check every phone.",
             friends: [
-              { id: "ruby", name: "Ruby", reaction: "Screen recorded it!" },
+              { id: "ruby", name: "Ruby", reaction: "Recorded it!" },
               { id: "oscar", name: "Oscar", reaction: "Saved the video!" },
               { id: "priya", name: "Priya", reaction: "Sent it to my sister!" },
             ],
@@ -142,12 +142,12 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
           {
             id: "w8x-unsend",
             caption: "A photo with an unsend button",
-            photoIcon: "↩️",
+            photoIcon: "📱",
             readAloud: "A photo with an unsend button. Share it, tap DELETE to unsend it, then check every friend's phone.",
             friends: [
               { id: "finn", name: "Finn", reaction: "Saved it first!" },
               { id: "hugo", name: "Hugo", reaction: "Screenshot!" },
-              { id: "lily", name: "Lily", reaction: "Already sent it on!" },
+              { id: "lily", name: "Lily", reaction: "Sent it on!" },
             ],
             cardPrompt: "So what is true?",
             cards: [
@@ -159,11 +159,11 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
           },
           {
             id: "w8x-closed",
-            caption: "Your old photo, then you close your account",
-            photoIcon: "🚪",
-            readAloud: "Your old photo, and now you close your whole account. Share it, delete it, and check every friend's phone.",
+            caption: "Your old dog photo, then you close your account",
+            photoIcon: "🐶",
+            readAloud: "Your old dog photo, and now you close your whole account. Share it, delete it, and check every friend's phone.",
             friends: [
-              { id: "hugo", name: "Hugo", reaction: "Saved it last week!" },
+              { id: "hugo", name: "Hugo", reaction: "Kept a copy!" },
               { id: "lily", name: "Lily", reaction: "Reposted it!" },
               { id: "oscar", name: "Oscar", reaction: "It's in my downloads!" },
             ],
@@ -228,7 +228,7 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
           {
             id: "w8x-picnic",
             caption: "Picnic: you, Ruby, Oscar and Priya",
-            photoIcon: "🧺",
+            photoIcon: "🍕",
             readAloud: "A picnic photo: you, Ruby, Oscar and Priya on a big blanket. Tap each friend to ask before you post.",
             friends: [
               { id: "ruby", name: "Ruby", answer: "yes", says: "Yes! I love that one.", readAloud: "Ruby says: Yes! I love that one." },
@@ -249,7 +249,7 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
           {
             id: "w8x-football",
             caption: "Football: you, Finn and Lily in team shirts",
-            photoIcon: "⚽",
+            photoIcon: "🏅",
             readAloud: "A football photo: you, Finn and Lily in your team shirts. Tap each friend to ask before you post.",
             friends: [
               { id: "finn", name: "Finn", answer: "yes", says: "Sure, post it!", readAloud: "Finn says: Sure, post it!" },
@@ -329,7 +329,7 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
         itemLabel: "Photo",
         fromLabel: "",
         doneLabel: "photos through the right door",
-        dialNote: "Faces and clues: a small door. Your secrets: Just me.",
+        dialNote: "Faces and clues: small door. Secrets: Just me.",
         stopLabels: {
           justMe: "Just me",
           friends: "Friends",
