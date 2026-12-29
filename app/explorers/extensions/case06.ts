@@ -387,7 +387,7 @@ export const CASE06_EXTENSION: ExplorersExtension = {
       ],
     },
     {
-      q: "Pip's message to Bea had a five-minute clock in it. Why did Bea need to name the other two levers as well?",
+      q: "There was a five-minute clock in Pip's message to Bea. Why did Bea need to name the other two levers as well?",
       skill: "Stacked levers",
       options: [
         { text: "Clocks are the only lever that really matters", reason: "Hurry was just one of three. Liking and fear were still pulling." },
