@@ -259,7 +259,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
           prompt: "Sam typed his PixelPlay password into the claim form. What now?",
           options: [
             {
-              text: "Change it in the real PixelPlay app, right away",
+              text: "Change it in the real PixelPlay app, now",
               correct: true,
               outcome: "Sam opens the PixelPlay app himself and sets a brand-new password. The one SIREN copied stops working.",
               why: "Yes. The stolen password works until it's changed, so change it in the real app now.",
@@ -287,7 +287,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
           prompt: "Sam used his bank card for the delivery fee. What should he do about that?",
           options: [
             {
-              text: "Nothing, it was only a small fee",
+              text: "Nothing, because it was only a small delivery fee",
               outcome: "A week later, more payments appear on his card.",
               why: "Small now, but SIREN has his card number. An adult and the bank need to know.",
             },
@@ -297,13 +297,13 @@ export const CASE02_EXTENSION: ExplorersExtension = {
               why: "A new card next time doesn't protect the one SIREN already has.",
             },
             {
-              text: "Tell a trusted adult now, so they can call the bank",
+              text: "Tell a trusted adult, who can call the bank",
               correct: true,
               outcome: "Sam tells his dad. Together they call the bank, which stops the card and watches for any more payments.",
               why: "Right. A grown-up can get the bank to stop it, and watch for more.",
             },
             {
-              text: "Ask SIREN to send the money back",
+              text: "Message SIREN and ask him to send the money back",
               outcome: "SIREN asks for Sam's card number again, so he can send a refund.",
               why: "SIREN never gives money back. He only asks for more.",
             },
@@ -330,7 +330,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
               why: "Following only helps it look real. Report it instead.",
             },
             {
-              text: "Report the post and the account so they're taken down",
+              text: "Report both the post and the fake account",
               correct: true,
               outcome: "The post and the fake account are reported, so they can be taken down before they reel in the next person.",
               why: "Yes. Reporting protects everyone after you.",
@@ -389,7 +389,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
       q: "The Golden Ticket was free, but it wanted a small delivery fee. What was that fee really for?",
       skill: "What free really costs",
       options: [
-        { text: "To get Sam's card number, and then ask for more", correct: true, reason: "Right. A real prize never asks you to pay first. The fee was the point, and then came a second one." },
+        { text: "To get Sam's card number, then ask for more", correct: true, reason: "Right. A real prize never asks you to pay first. The fee was the point, and then came a second one." },
         { text: "To cover the cost of posting the console", reason: "There was never a console to post. The fee was how SIREN made his money." },
         { text: "To prove that Sam was old enough to win", reason: "A fee doesn't prove anyone's age. It only takes money." },
         { text: "To make sure only real fans claimed a ticket", reason: "Everybody was told they were chosen. The fee was the catch, not a check." },
@@ -402,7 +402,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         { text: "Posters about prizes are always scams", reason: "Plenty of posters are real. It was the matching details that gave it away." },
         { text: "It was in capital letters, like a scam", reason: "Capitals prove nothing either way. Look for the details SIREN reuses." },
         { text: "It was at school, so it was about the same thing", reason: "Lots of messages turn up at school. Only the matching details link them." },
-        { text: "It had his address, his prize and his midnight clock", correct: true, reason: "Right. Those are his fingerprints. One scam can wear many costumes." },
+        { text: "It had his address, prize and midnight clock", correct: true, reason: "Right. Those are his fingerprints. One scam can wear many costumes." },
       ],
     },
     {
