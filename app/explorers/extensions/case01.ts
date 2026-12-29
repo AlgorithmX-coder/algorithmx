@@ -255,6 +255,7 @@ export const CASE01_EXTENSION: ExplorersExtension = {
         link: "pixelplay.account-restore.net/login",
       },
       friendSays: "Is this real? I tapped it and typed my PixelPlay password in before I thought about it.",
+      shuffle: true,
       steps: [
         {
           id: "first",

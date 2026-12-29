@@ -154,6 +154,48 @@
 .xext-log li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.5;color:var(--x-text)}
 .xext-log .n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:3px;background:var(--x-green);color:var(--x-ink);font-family:var(--mono);font-size:12px;font-weight:700}
 
+/* ============================================================ spot: tap the giveaways */
+.xext-doc{background:var(--sf-card);color:var(--sf-ink);border:1px solid var(--sf-edge);border-radius:6px;box-shadow:var(--sf-shadow);overflow:hidden}
+.xext-doc .xext-inbox-bar .dim{color:var(--sf-dim)}
+.xext-lines{list-style:none;margin:0;padding:6px 0}
+.xext-lines li{display:flex;flex-direction:column;gap:8px;padding:0 10px 8px}
+.xext-lines li:first-child{padding-top:4px}
+.xext-lines .xext-fb{margin:0 4px 6px;color:var(--x-text)}
+.xext-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;width:100%;text-align:left;
+  font-size:15.5px;line-height:1.55;color:inherit;background:transparent;border:1.5px dashed transparent;border-radius:5px;padding:9px 10px;transition:background .14s,border-color .14s}
+.xext-line:hover{background:rgba(0,0,0,.04);border-color:var(--sf-edge)}
+.xext-line[data-mono] .t{font-family:var(--mono);font-size:14.5px}
+.xext-line .chip{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:3px;padding:3px 7px;white-space:nowrap}
+.xext-line[data-state="tell"]{border:1.5px solid rgba(31,122,83,.6);background:rgba(31,122,83,.08)}
+.xext-line[data-state="tell"] .chip{color:#1f7a53}
+.xext-line[data-state="fine"]{border:1.5px solid var(--sf-edge);color:var(--sf-dim)}
+.xext-line[data-state="fine"] .chip{color:var(--sf-dim)}
+.xext-doc .xext-msg-link{margin:0;padding:4px 20px 16px}
+
+/* ============================================================ sort: one pile each */
+.xext-ctx{background:var(--x-panel);border:1px dashed rgba(var(--xa-rgb),.5);border-radius:6px;padding:12px 16px}
+.xext-ctx .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--xa);margin-bottom:6px}
+.xext-ctx ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px;line-height:1.5;color:var(--x-text)}
+.xext-sortcard{background:var(--sf-card);color:var(--sf-ink);border:1px solid var(--sf-edge);border-radius:6px;box-shadow:var(--sf-shadow);overflow:hidden}
+.xext-sortcard .meta{padding:9px 16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--sf-card2);border-bottom:1px solid var(--sf-edge);color:var(--sf-dim)}
+.xext-sortcard .t{margin:0;padding:16px;font-size:15.5px;line-height:1.6}
+.xext-sortcard[data-mono] .t{font-family:var(--mono);font-size:clamp(17px,2.6vw,21px);font-weight:700;overflow-wrap:anywhere}
+.xext-sortcard .xext-msg-link{margin:-8px 0 0}
+.xext-quads[data-bins="3"]{grid-template-columns:repeat(3,1fr)}
+.xext-quad small{display:block;margin-top:4px;font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--x-text2)}
+.xext-piles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.xext-pile{background:var(--x-panel);border:1px solid var(--x-line);border-radius:6px;padding:10px 12px;min-width:0}
+.xext-pile .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--x-green);margin-bottom:6px}
+.xext-pile ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.xext-pile li{font-size:12.5px;line-height:1.45;color:var(--x-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xext-pile li[data-mono]{font-family:var(--mono)}
+
+/* ============================================================ verdict: the call, then why */
+.xext-calls .xext-call{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px}
+.xext-calls .xext-call[data-mono] .c{font-family:var(--mono);font-size:clamp(14px,2.2vw,17px);overflow-wrap:anywhere}
+.xext-calls .xext-call small{font-family:var(--body);font-weight:400;font-size:12px;letter-spacing:0;color:var(--x-text2)}
+.xext-opts.xext-calls .xext-call{align-items:flex-start}
+
 /* ============================================================ agent debrief */
 .xext-pips{display:inline-flex;gap:6px}
 .xext-pips i{width:10px;height:10px;border-radius:50%;background:var(--x-line)}
@@ -194,6 +236,10 @@
   .xext-opt{font-size:13.5px;padding:12px 13px}
   .xext-addr{padding:16px 14px}
   .xext-mail .tag{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
+  .xext-lines li{padding:0 6px 6px}
+  .xext-line{font-size:14.5px;padding:8px}
+  .xext-quads[data-bins="3"]{grid-template-columns:1fr}
+  .xext-two.xext-calls{grid-template-columns:1fr}
   .xext-donecard{padding:20px 18px 22px}
   .xext-donecard .xext-h1{padding-right:0;margin-top:40px}
   .xext-row-end{flex-direction:column;align-items:stretch}
