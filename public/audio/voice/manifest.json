@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T16:34:22.750Z",
+  "generatedAt": "2026-12-29T16:34:36.991Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -73461,83 +73461,6 @@
       "file": "/audio/voice/0c7578d4fe60466c.mp3"
     },
     {
-      "key": "ba357ac0e6f4bc42",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Cyber Hero, the Raccoon is back on the snowfield! He has a new lamp, and he shines it along trails to read the prints people forgot. So we are going to power up all five of your ranger powers. First, you will shine your own lamp on your trail, and spot the pointy prints. Then you will build a golden post, brick by brick. And then you will pick the ranger move for some tricky moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's read your trail before he does.",
-      "lines": [
-        "Cyber Hero, the Raccoon is back on the snowfield!",
-        "He has a new lamp, and he shines it along trails to read the prints people forgot.",
-        "So we are going to power up all five of your ranger powers.",
-        "First, you will shine your own lamp on your trail, and spot the pointy prints.",
-        "Then you will build a golden post, brick by brick.",
-        "And then you will pick the ranger move for some tricky moments.",
-        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
-        "Ready? Let's read your trail before he does."
-      ],
-      "file": "/audio/voice/ba357ac0e6f4bc42.mp3"
-    },
-    {
-      "key": "e7f3181bcdb0e32e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Here are four prints from your own trail. Tap all four magnifying glasses on each one, to shine a light on every clue. Then decide. Is it golden, so you leave it, or pointy, so you tidy it? [warmly] Read to the very end. One pointy bit can hide in a lovely post.",
-      "lines": [
-        "Here are four prints from your own trail.",
-        "Tap all four magnifying glasses on each one, to shine a light on every clue.",
-        "Then decide. Is it golden, so you leave it, or pointy, so you tidy it?",
-        "[warmly] Read to the very end. One pointy bit can hide in a lovely post."
-      ],
-      "file": "/audio/voice/e7f3181bcdb0e32e.mp3"
-    },
-    {
-      "key": "b349f2eb552ae1d6",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "[proud] Your whole trail is lit up! You found the school in the bio, and the where and when in the caption. [warmly] And you left the golden prints right where they are.",
-      "lines": [
-        "[proud] Your whole trail is lit up!",
-        "You found the school in the bio, and the where and when in the caption.",
-        "[warmly] And you left the golden prints right where they are."
-      ],
-      "file": "/audio/voice/b349f2eb552ae1d6.mp3"
-    },
-    {
-      "key": "d997fa023a12009e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Your team won the final, and Ava made the big save! Time to build the post, one brick at a time. If the brick is golden, tap a column to lay it in. If it is pointy, tap the bin. [warmly] Proud and kind goes in. Anything aimed at someone stays out.",
-      "lines": [
-        "Your team won the final, and Ava made the big save!",
-        "Time to build the post, one brick at a time.",
-        "If the brick is golden, tap a column to lay it in. If it is pointy, tap the bin.",
-        "[warmly] Proud and kind goes in. Anything aimed at someone stays out."
-      ],
-      "file": "/audio/voice/d997fa023a12009e.mp3"
-    },
-    {
-      "key": "ab377a141b991e74",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Listen to the brick. Golden? Tap a column. Pointy? Tap the bin.",
-      "lines": [
-        "Listen to the brick. Golden? Tap a column. Pointy? Tap the bin."
-      ],
-      "file": "/audio/voice/ab377a141b991e74.mp3"
-    },
-    {
-      "key": "fcd7f92cab664885",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "[proud] Your golden post is ready! The win, Ava's save, and kind words for everyone, with nothing pointy in it. [warmly] That post will still read beautifully a year from now.",
-      "lines": [
-        "[proud] Your golden post is ready!",
-        "The win, Ava's save, and kind words for everyone, with nothing pointy in it.",
-        "[warmly] That post will still read beautifully a year from now."
-      ],
-      "file": "/audio/voice/fcd7f92cab664885.mp3"
-    },
-    {
       "key": "7d5fe0c696e1a9da",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -73636,126 +73559,6 @@
       "file": "/audio/voice/8c6e619760757570.mp3"
     },
     {
-      "key": "dcd32becb629b0dd",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Nothing pointy at all, and it shows you sticking at something hard. Golden!",
-      "lines": [
-        "Nothing pointy at all, and it shows you sticking at something hard. Golden!"
-      ],
-      "file": "/audio/voice/dcd32becb629b0dd.mp3"
-    },
-    {
-      "key": "069e3325c9bb601f",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "It shows you sticking at a hard thing, with no where, no when and nobody else. Leave it.",
-      "lines": [
-        "It shows you sticking at a hard thing, with no where, no when and nobody else. Leave it."
-      ],
-      "file": "/audio/voice/069e3325c9bb601f.mp3"
-    },
-    {
-      "key": "c96df2b7231c2834",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "So think. Is anything in this print pointy at all?",
-      "lines": [
-        "So think. Is anything in this print pointy at all?"
-      ],
-      "file": "/audio/voice/c96df2b7231c2834.mp3"
-    },
-    {
-      "key": "af5c3268cfc0d621",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A school in a bio tells a stranger where you are every weekday. Pointy! Tidy it with a grown-up.",
-      "lines": [
-        "A school in a bio tells a stranger where you are every weekday. Pointy! Tidy it with a grown-up."
-      ],
-      "file": "/audio/voice/af5c3268cfc0d621.mp3"
-    },
-    {
-      "key": "77f12839bcb97818",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Your school name is a pointy print. Tidy it with a grown-up, and keep the fun bits.",
-      "lines": [
-        "Your school name is a pointy print. Tidy it with a grown-up, and keep the fun bits."
-      ],
-      "file": "/audio/voice/77f12839bcb97818.mp3"
-    },
-    {
-      "key": "51583162033411b6",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "It is only a short bio. But what could a stranger learn from it?",
-      "lines": [
-        "It is only a short bio. But what could a stranger learn from it?"
-      ],
-      "file": "/audio/voice/51583162033411b6.mp3"
-    },
-    {
-      "key": "5f257aa47ca06704",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A lovely photo, but same time every Saturday is a where and a when. Pointy! Change the caption with a grown-up.",
-      "lines": [
-        "A lovely photo, but same time every Saturday is a where and a when. Pointy! Change the caption with a grown-up."
-      ],
-      "file": "/audio/voice/5f257aa47ca06704.mp3"
-    },
-    {
-      "key": "301effd0c2a7c44f",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "The photo is lovely. The caption gives a where and a when, so that bit gets tidied.",
-      "lines": [
-        "The photo is lovely. The caption gives a where and a when, so that bit gets tidied."
-      ],
-      "file": "/audio/voice/301effd0c2a7c44f.mp3"
-    },
-    {
-      "key": "92af5d19c081a0eb",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "The photo is lovely. Now read the caption to the very end.",
-      "lines": [
-        "The photo is lovely. Now read the caption to the very end."
-      ],
-      "file": "/audio/voice/92af5d19c081a0eb.mp3"
-    },
-    {
-      "key": "f0d9883da646e807",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Kind, proud and nothing pointy. That is a golden print.",
-      "lines": [
-        "Kind, proud and nothing pointy. That is a golden print."
-      ],
-      "file": "/audio/voice/f0d9883da646e807.mp3"
-    },
-    {
-      "key": "32a6175d7ea7f1f8",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A kind moment, with no where and no when. That is golden, so leave it right there.",
-      "lines": [
-        "A kind moment, with no where and no when. That is golden, so leave it right there."
-      ],
-      "file": "/audio/voice/32a6175d7ea7f1f8.mp3"
-    },
-    {
-      "key": "399ab6144c5bd847",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "It is a small, kind moment. Is there a where or a when in it?",
-      "lines": [
-        "It is a small, kind moment. Is there a where or a when in it?"
-      ],
-      "file": "/audio/voice/399ab6144c5bd847.mp3"
-    },
-    {
       "key": "f53a97a8c04014ac",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -73764,156 +73567,6 @@
         "Proud of winning the final. That still reads well years from now."
       ],
       "file": "/audio/voice/f53a97a8c04014ac.mp3"
-    },
-    {
-      "key": "34450744931c1f94",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A proud win in the final belongs in the post. Lay it in.",
-      "lines": [
-        "A proud win in the final belongs in the post. Lay it in."
-      ],
-      "file": "/audio/voice/34450744931c1f94.mp3"
-    },
-    {
-      "key": "0fcb3dd4ffff61f2",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Laughing at the other team is aimed at somebody. Into the bin!",
-      "lines": [
-        "Laughing at the other team is aimed at somebody. Into the bin!"
-      ],
-      "file": "/audio/voice/0fcb3dd4ffff61f2.mp3"
-    },
-    {
-      "key": "134ffca416649250",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That line laughs at somebody, and they will read it. It goes in the bin.",
-      "lines": [
-        "That line laughs at somebody, and they will read it. It goes in the bin."
-      ],
-      "file": "/audio/voice/134ffca416649250.mp3"
-    },
-    {
-      "key": "2a915af62e99a108",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Naming the friend who helped makes it golden. Ava will love reading it.",
-      "lines": [
-        "Naming the friend who helped makes it golden. Ava will love reading it."
-      ],
-      "file": "/audio/voice/2a915af62e99a108.mp3"
-    },
-    {
-      "key": "01651eb297c15cbe",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Naming Ava for her save is the golden move. Lay it in the post.",
-      "lines": [
-        "Naming Ava for her save is the golden move. Lay it in the post."
-      ],
-      "file": "/audio/voice/01651eb297c15cbe.mp3"
-    },
-    {
-      "key": "b6f40f6b0b7f0e65",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A grumpy line about the ref. Older you would not be glad of it. Bin it!",
-      "lines": [
-        "A grumpy line about the ref. Older you would not be glad of it. Bin it!"
-      ],
-      "file": "/audio/voice/b6f40f6b0b7f0e65.mp3"
-    },
-    {
-      "key": "c507bebaa6670f4a",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That grumpy line would still be there when older you walks past. It goes in the bin.",
-      "lines": [
-        "That grumpy line would still be there when older you walks past. It goes in the bin."
-      ],
-      "file": "/audio/voice/c507bebaa6670f4a.mp3"
-    },
-    {
-      "key": "08363ebd139e3abd",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Proud of the whole team. That is a print worth keeping.",
-      "lines": [
-        "Proud of the whole team. That is a print worth keeping."
-      ],
-      "file": "/audio/voice/08363ebd139e3abd.mp3"
-    },
-    {
-      "key": "c52b4bbf153d2f25",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Being proud of your team is golden. It belongs in the post.",
-      "lines": [
-        "Being proud of your team is golden. It belongs in the post."
-      ],
-      "file": "/audio/voice/c52b4bbf153d2f25.mp3"
-    },
-    {
-      "key": "c97aa4a15a899802",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A party at home on Sunday is a where and a when. That is pointy, so bin it.",
-      "lines": [
-        "A party at home on Sunday is a where and a when. That is pointy, so bin it."
-      ],
-      "file": "/audio/voice/c97aa4a15a899802.mp3"
-    },
-    {
-      "key": "a8eb53aea0d5b726",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That tells everyone where you will be, and when. That brick goes in the bin.",
-      "lines": [
-        "That tells everyone where you will be, and when. That brick goes in the bin."
-      ],
-      "file": "/audio/voice/a8eb53aea0d5b726.mp3"
-    },
-    {
-      "key": "38f9bf57abcd1412",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Kind to the team who lost. Proud and kind is the golden version.",
-      "lines": [
-        "Kind to the team who lost. Proud and kind is the golden version."
-      ],
-      "file": "/audio/voice/38f9bf57abcd1412.mp3"
-    },
-    {
-      "key": "626135e81dd8e8ec",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Being kind to the other team is golden. Lay it in the post.",
-      "lines": [
-        "Being kind to the other team is golden. Lay it in the post."
-      ],
-      "file": "/audio/voice/626135e81dd8e8ec.mp3"
-    },
-    {
-      "key": "610e6be63736904b",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A dare that bosses people about. It stays on your trail long after. Bin it!",
-      "lines": [
-        "A dare that bosses people about. It stays on your trail long after. Bin it!"
-      ],
-      "file": "/audio/voice/610e6be63736904b.mp3"
-    },
-    {
-      "key": "7d00feb810f8453e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A dare like that keeps daring people long after the day. It goes in the bin.",
-      "lines": [
-        "A dare like that keeps daring people long after the day. It goes in the bin."
-      ],
-      "file": "/audio/voice/7d00feb810f8453e.mp3"
     },
     {
       "key": "b6e90f15001479b8",
@@ -74156,166 +73809,6 @@
       "file": "/audio/voice/8505963c8c2cd73c.mp3"
     },
     {
-      "key": "2930c050c9c5ae92",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A marble run you built, and your hero name. No real name.",
-      "lines": [
-        "A marble run you built, and your hero name. No real name."
-      ],
-      "file": "/audio/voice/2930c050c9c5ae92.mp3"
-    },
-    {
-      "key": "b534b85da75ab58f",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "No place and no time anywhere in it.",
-      "lines": [
-        "No place and no time anywhere in it."
-      ],
-      "file": "/audio/voice/b534b85da75ab58f.mp3"
-    },
-    {
-      "key": "e9d369ddccf9a8d4",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Nobody else. Just you and the marble run.",
-      "lines": [
-        "Nobody else. Just you and the marble run."
-      ],
-      "file": "/audio/voice/e9d369ddccf9a8d4.mp3"
-    },
-    {
-      "key": "40b92302ce208f7d",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Yes. It shows someone who sticks at a hard thing.",
-      "lines": [
-        "Yes. It shows someone who sticks at a hard thing."
-      ],
-      "file": "/audio/voice/40b92302ce208f7d.mp3"
-    },
-    {
-      "key": "05bbc5b51bdc8b3a",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Your age, your school and your class.",
-      "lines": [
-        "Your age, your school and your class."
-      ],
-      "file": "/audio/voice/05bbc5b51bdc8b3a.mp3"
-    },
-    {
-      "key": "9729cd678c61a49f",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Your school says where you are every weekday.",
-      "lines": [
-        "Your school says where you are every weekday."
-      ],
-      "file": "/audio/voice/9729cd678c61a49f.mp3"
-    },
-    {
-      "key": "a5931674af54c946",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Nobody else. Just you.",
-      "lines": [
-        "Nobody else. Just you."
-      ],
-      "file": "/audio/voice/a5931674af54c946.mp3"
-    },
-    {
-      "key": "32b92a0193cbae21",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Older me would want that school taken off.",
-      "lines": [
-        "Older me would want that school taken off."
-      ],
-      "file": "/audio/voice/32b92a0193cbae21.mp3"
-    },
-    {
-      "key": "f748f026eb9ceef8",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "You and your friend Kit, smiling at the park.",
-      "lines": [
-        "You and your friend Kit, smiling at the park."
-      ],
-      "file": "/audio/voice/f748f026eb9ceef8.mp3"
-    },
-    {
-      "key": "3ce12a08e9aa6dde",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "The park, and same time every Saturday. A where and a when.",
-      "lines": [
-        "The park, and same time every Saturday. A where and a when."
-      ],
-      "file": "/audio/voice/3ce12a08e9aa6dde.mp3"
-    },
-    {
-      "key": "60f43bec04d284fb",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Kit, your friend, smiling next to you.",
-      "lines": [
-        "Kit, your friend, smiling next to you."
-      ],
-      "file": "/audio/voice/60f43bec04d284fb.mp3"
-    },
-    {
-      "key": "2e7b00ecf3d1ba8e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Glad of the photo. Not glad the caption says where to find you.",
-      "lines": [
-        "Glad of the photo. Not glad the caption says where to find you."
-      ],
-      "file": "/audio/voice/2e7b00ecf3d1ba8e.mp3"
-    },
-    {
-      "key": "02e54026fd0b478d",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A kind thing you did for your little sister.",
-      "lines": [
-        "A kind thing you did for your little sister."
-      ],
-      "file": "/audio/voice/02e54026fd0b478d.mp3"
-    },
-    {
-      "key": "f6465ef8db0653fe",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "No street, no place, and no time to find you.",
-      "lines": [
-        "No street, no place, and no time to find you."
-      ],
-      "file": "/audio/voice/f6465ef8db0653fe.mp3"
-    },
-    {
-      "key": "3ba307c164be30ad",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Your sister, but only in the words. No photo.",
-      "lines": [
-        "Your sister, but only in the words. No photo."
-      ],
-      "file": "/audio/voice/3ba307c164be30ad.mp3"
-    },
-    {
-      "key": "ae48e30fce056868",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Yes. Older you would be glad it is there.",
-      "lines": [
-        "Yes. Older you would be glad it is there."
-      ],
-      "file": "/audio/voice/ae48e30fce056868.mp3"
-    },
-    {
       "key": "fb65339a3ab11c74",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -74436,286 +73929,6 @@
       "file": "/audio/voice/3334c732fbca85c7.mp3"
     },
     {
-      "key": "62137ebe53c2f1c1",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "What does it show? A marble run you built, and your hero name. No real name.",
-      "lines": [
-        "What does it show? A marble run you built, and your hero name. No real name."
-      ],
-      "file": "/audio/voice/62137ebe53c2f1c1.mp3"
-    },
-    {
-      "key": "457f47498c8d807c",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A where or a when? No place and no time anywhere in it.",
-      "lines": [
-        "A where or a when? No place and no time anywhere in it."
-      ],
-      "file": "/audio/voice/457f47498c8d807c.mp3"
-    },
-    {
-      "key": "d955809a4c539788",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Who else is in it? Nobody else. Just you and the marble run.",
-      "lines": [
-        "Who else is in it? Nobody else. Just you and the marble run."
-      ],
-      "file": "/audio/voice/d955809a4c539788.mp3"
-    },
-    {
-      "key": "e9cb5a1df08bcf37",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Would older me be glad? Yes. It shows someone who sticks at a hard thing.",
-      "lines": [
-        "Would older me be glad? Yes. It shows someone who sticks at a hard thing."
-      ],
-      "file": "/audio/voice/e9cb5a1df08bcf37.mp3"
-    },
-    {
-      "key": "43694890b425aaaf",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "What does it show? Your age, your school and your class.",
-      "lines": [
-        "What does it show? Your age, your school and your class."
-      ],
-      "file": "/audio/voice/43694890b425aaaf.mp3"
-    },
-    {
-      "key": "1bda6cec49703ee4",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A where or a when? Your school says where you are every weekday.",
-      "lines": [
-        "A where or a when? Your school says where you are every weekday."
-      ],
-      "file": "/audio/voice/1bda6cec49703ee4.mp3"
-    },
-    {
-      "key": "f147181644ee0d85",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Who else is in it? Nobody else. Just you.",
-      "lines": [
-        "Who else is in it? Nobody else. Just you."
-      ],
-      "file": "/audio/voice/f147181644ee0d85.mp3"
-    },
-    {
-      "key": "1a69f849d7f10f10",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Would older me be glad? Older me would want that school taken off.",
-      "lines": [
-        "Would older me be glad? Older me would want that school taken off."
-      ],
-      "file": "/audio/voice/1a69f849d7f10f10.mp3"
-    },
-    {
-      "key": "ec68cf3e6f7abfc5",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "What does it show? You and your friend Kit, smiling at the park.",
-      "lines": [
-        "What does it show? You and your friend Kit, smiling at the park."
-      ],
-      "file": "/audio/voice/ec68cf3e6f7abfc5.mp3"
-    },
-    {
-      "key": "1ba6d3c79724ae7d",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A where or a when? The park, and same time every Saturday. A where and a when.",
-      "lines": [
-        "A where or a when? The park, and same time every Saturday. A where and a when."
-      ],
-      "file": "/audio/voice/1ba6d3c79724ae7d.mp3"
-    },
-    {
-      "key": "aac27e4dc5834efa",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Who else is in it? Kit, your friend, smiling next to you.",
-      "lines": [
-        "Who else is in it? Kit, your friend, smiling next to you."
-      ],
-      "file": "/audio/voice/aac27e4dc5834efa.mp3"
-    },
-    {
-      "key": "a84e90f862a8530e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Would older me be glad? Glad of the photo. Not glad the caption says where to find you.",
-      "lines": [
-        "Would older me be glad? Glad of the photo. Not glad the caption says where to find you."
-      ],
-      "file": "/audio/voice/a84e90f862a8530e.mp3"
-    },
-    {
-      "key": "0d8bba08c6dcad8f",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "What does it show? A kind thing you did for your little sister.",
-      "lines": [
-        "What does it show? A kind thing you did for your little sister."
-      ],
-      "file": "/audio/voice/0d8bba08c6dcad8f.mp3"
-    },
-    {
-      "key": "a30fe572f42c5f31",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "A where or a when? No street, no place, and no time to find you.",
-      "lines": [
-        "A where or a when? No street, no place, and no time to find you."
-      ],
-      "file": "/audio/voice/a30fe572f42c5f31.mp3"
-    },
-    {
-      "key": "8143952c8f203e4c",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Who else is in it? Your sister, but only in the words. No photo.",
-      "lines": [
-        "Who else is in it? Your sister, but only in the words. No photo."
-      ],
-      "file": "/audio/voice/8143952c8f203e4c.mp3"
-    },
-    {
-      "key": "0e9167fa3069db50",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Would older me be glad? Yes. Older you would be glad it is there.",
-      "lines": [
-        "Would older me be glad? Yes. Older you would be glad it is there."
-      ],
-      "file": "/audio/voice/0e9167fa3069db50.mp3"
-    },
-    {
-      "key": "c96df2b7231c2834",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "So think. Is anything in this print pointy at all?",
-      "lines": [
-        "So think. Is anything in this print pointy at all?"
-      ],
-      "file": "/audio/voice/c96df2b7231c2834.mp3"
-    },
-    {
-      "key": "51583162033411b6",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "It is only a short bio. But what could a stranger learn from it?",
-      "lines": [
-        "It is only a short bio. But what could a stranger learn from it?"
-      ],
-      "file": "/audio/voice/51583162033411b6.mp3"
-    },
-    {
-      "key": "92af5d19c081a0eb",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "The photo is lovely. Now read the caption to the very end.",
-      "lines": [
-        "The photo is lovely. Now read the caption to the very end."
-      ],
-      "file": "/audio/voice/92af5d19c081a0eb.mp3"
-    },
-    {
-      "key": "399ab6144c5bd847",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "It is a small, kind moment. Is there a where or a when in it?",
-      "lines": [
-        "It is a small, kind moment. Is there a where or a when in it?"
-      ],
-      "file": "/audio/voice/399ab6144c5bd847.mp3"
-    },
-    {
-      "key": "f317d05a2798de88",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "We won the final!",
-      "lines": [
-        "We won the final!"
-      ],
-      "file": "/audio/voice/f317d05a2798de88.mp3"
-    },
-    {
-      "key": "b98a11db9d15f7b7",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "The other team cried, lol.",
-      "lines": [
-        "The other team cried, lol."
-      ],
-      "file": "/audio/voice/b98a11db9d15f7b7.mp3"
-    },
-    {
-      "key": "c23f443a74d33970",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Ava's save was amazing.",
-      "lines": [
-        "Ava's save was amazing."
-      ],
-      "file": "/audio/voice/c23f443a74d33970.mp3"
-    },
-    {
-      "key": "8da028fc2a03b171",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "The ref was rubbish anyway.",
-      "lines": [
-        "The ref was rubbish anyway."
-      ],
-      "file": "/audio/voice/8da028fc2a03b171.mp3"
-    },
-    {
-      "key": "f7920fe369b1bf9a",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "So proud of my team.",
-      "lines": [
-        "So proud of my team."
-      ],
-      "file": "/audio/voice/f7920fe369b1bf9a.mp3"
-    },
-    {
-      "key": "b1c7451258872dfd",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Party at mine on Sunday!",
-      "lines": [
-        "Party at mine on Sunday!"
-      ],
-      "file": "/audio/voice/b1c7451258872dfd.mp3"
-    },
-    {
-      "key": "79122aed931f650c",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Well played, the other team.",
-      "lines": [
-        "Well played, the other team."
-      ],
-      "file": "/audio/voice/79122aed931f650c.mp3"
-    },
-    {
-      "key": "1879aa23aaadc0fe",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Tag three people, or else!",
-      "lines": [
-        "Tag three people, or else!"
-      ],
-      "file": "/audio/voice/1879aa23aaadc0fe.mp3"
-    },
-    {
       "key": "ec44579bb5242257",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -74756,16 +73969,6 @@
       "file": "/audio/voice/978fa59485d91770.mp3"
     },
     {
-      "key": "4eff025d4912ce7e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Tap every magnifying glass, then make your call.",
-      "lines": [
-        "Tap every magnifying glass, then make your call."
-      ],
-      "file": "/audio/voice/4eff025d4912ce7e.mp3"
-    },
-    {
       "key": "26ba0080984de40c",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -74779,94 +73982,6 @@
       "file": "/audio/voice/26ba0080984de40c.mp3"
     },
     {
-      "key": "b41aa2b9ce6116ca",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! It shows you sticking at a hard thing, with no where, no when and nobody else. Leave it.",
-      "lines": [
-        "That's right!",
-        "It shows you sticking at a hard thing, with no where, no when and nobody else. Leave it."
-      ],
-      "file": "/audio/voice/b41aa2b9ce6116ca.mp3"
-    },
-    {
-      "key": "8c886591480b688c",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Nothing pointy at all, and it shows you sticking at something hard. Golden!",
-      "lines": [
-        "Not quite.",
-        "Nothing pointy at all, and it shows you sticking at something hard. Golden!"
-      ],
-      "file": "/audio/voice/8c886591480b688c.mp3"
-    },
-    {
-      "key": "ba6b1fd9e5b7c972",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Your school name is a pointy print. Tidy it with a grown-up, and keep the fun bits.",
-      "lines": [
-        "That's right!",
-        "Your school name is a pointy print. Tidy it with a grown-up, and keep the fun bits."
-      ],
-      "file": "/audio/voice/ba6b1fd9e5b7c972.mp3"
-    },
-    {
-      "key": "f028a69a154be1ba",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. A school in a bio tells a stranger where you are every weekday. Pointy! Tidy it with a grown-up.",
-      "lines": [
-        "Not quite.",
-        "A school in a bio tells a stranger where you are every weekday. Pointy! Tidy it with a grown-up."
-      ],
-      "file": "/audio/voice/f028a69a154be1ba.mp3"
-    },
-    {
-      "key": "89c1daa24779dc6b",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! The photo is lovely. The caption gives a where and a when, so that bit gets tidied.",
-      "lines": [
-        "That's right!",
-        "The photo is lovely. The caption gives a where and a when, so that bit gets tidied."
-      ],
-      "file": "/audio/voice/89c1daa24779dc6b.mp3"
-    },
-    {
-      "key": "0b21dd7f61ae2391",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. A lovely photo, but same time every Saturday is a where and a when. Pointy! Change the caption with a grown-up.",
-      "lines": [
-        "Not quite.",
-        "A lovely photo, but same time every Saturday is a where and a when. Pointy! Change the caption with a grown-up."
-      ],
-      "file": "/audio/voice/0b21dd7f61ae2391.mp3"
-    },
-    {
-      "key": "6e042b8781d8bbfd",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! A kind moment, with no where and no when. That is golden, so leave it right there.",
-      "lines": [
-        "That's right!",
-        "A kind moment, with no where and no when. That is golden, so leave it right there."
-      ],
-      "file": "/audio/voice/6e042b8781d8bbfd.mp3"
-    },
-    {
-      "key": "cc6da5e2d1cc2d5e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Kind, proud and nothing pointy. That is a golden print.",
-      "lines": [
-        "Not quite.",
-        "Kind, proud and nothing pointy. That is a golden print."
-      ],
-      "file": "/audio/voice/cc6da5e2d1cc2d5e.mp3"
-    },
-    {
       "key": "9b0ac3aa074b21e7",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
@@ -74876,171 +73991,6 @@
         "Proud of winning the final. That still reads well years from now."
       ],
       "file": "/audio/voice/9b0ac3aa074b21e7.mp3"
-    },
-    {
-      "key": "4e06f4a7f4fb25c9",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. A proud win in the final belongs in the post. Lay it in.",
-      "lines": [
-        "Not quite.",
-        "A proud win in the final belongs in the post. Lay it in."
-      ],
-      "file": "/audio/voice/4e06f4a7f4fb25c9.mp3"
-    },
-    {
-      "key": "4ed180911ecb0df3",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Laughing at the other team is aimed at somebody. Into the bin!",
-      "lines": [
-        "That's right!",
-        "Laughing at the other team is aimed at somebody. Into the bin!"
-      ],
-      "file": "/audio/voice/4ed180911ecb0df3.mp3"
-    },
-    {
-      "key": "114777ba42afbf53",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. That line laughs at somebody, and they will read it. It goes in the bin.",
-      "lines": [
-        "Not quite.",
-        "That line laughs at somebody, and they will read it. It goes in the bin."
-      ],
-      "file": "/audio/voice/114777ba42afbf53.mp3"
-    },
-    {
-      "key": "8180c667a99ff4e7",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Naming the friend who helped makes it golden. Ava will love reading it.",
-      "lines": [
-        "That's right!",
-        "Naming the friend who helped makes it golden. Ava will love reading it."
-      ],
-      "file": "/audio/voice/8180c667a99ff4e7.mp3"
-    },
-    {
-      "key": "d763f8a9c1e3add8",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Naming Ava for her save is the golden move. Lay it in the post.",
-      "lines": [
-        "Not quite.",
-        "Naming Ava for her save is the golden move. Lay it in the post."
-      ],
-      "file": "/audio/voice/d763f8a9c1e3add8.mp3"
-    },
-    {
-      "key": "1ae001c9966b37c5",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! A grumpy line about the ref. Older you would not be glad of it. Bin it!",
-      "lines": [
-        "That's right!",
-        "A grumpy line about the ref. Older you would not be glad of it. Bin it!"
-      ],
-      "file": "/audio/voice/1ae001c9966b37c5.mp3"
-    },
-    {
-      "key": "922a528c7f222f44",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. That grumpy line would still be there when older you walks past. It goes in the bin.",
-      "lines": [
-        "Not quite.",
-        "That grumpy line would still be there when older you walks past. It goes in the bin."
-      ],
-      "file": "/audio/voice/922a528c7f222f44.mp3"
-    },
-    {
-      "key": "1be349fb2ceb6cb2",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Proud of the whole team. That is a print worth keeping.",
-      "lines": [
-        "That's right!",
-        "Proud of the whole team. That is a print worth keeping."
-      ],
-      "file": "/audio/voice/1be349fb2ceb6cb2.mp3"
-    },
-    {
-      "key": "03c034dcb3c286b9",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Being proud of your team is golden. It belongs in the post.",
-      "lines": [
-        "Not quite.",
-        "Being proud of your team is golden. It belongs in the post."
-      ],
-      "file": "/audio/voice/03c034dcb3c286b9.mp3"
-    },
-    {
-      "key": "0f6530e68c16fa5c",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! A party at home on Sunday is a where and a when. That is pointy, so bin it.",
-      "lines": [
-        "That's right!",
-        "A party at home on Sunday is a where and a when. That is pointy, so bin it."
-      ],
-      "file": "/audio/voice/0f6530e68c16fa5c.mp3"
-    },
-    {
-      "key": "d9f277e6f24bbc1e",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. That tells everyone where you will be, and when. That brick goes in the bin.",
-      "lines": [
-        "Not quite.",
-        "That tells everyone where you will be, and when. That brick goes in the bin."
-      ],
-      "file": "/audio/voice/d9f277e6f24bbc1e.mp3"
-    },
-    {
-      "key": "42d1d804fb8ccbf1",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! Kind to the team who lost. Proud and kind is the golden version.",
-      "lines": [
-        "That's right!",
-        "Kind to the team who lost. Proud and kind is the golden version."
-      ],
-      "file": "/audio/voice/42d1d804fb8ccbf1.mp3"
-    },
-    {
-      "key": "c3edf9788abdc285",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Being kind to the other team is golden. Lay it in the post.",
-      "lines": [
-        "Not quite.",
-        "Being kind to the other team is golden. Lay it in the post."
-      ],
-      "file": "/audio/voice/c3edf9788abdc285.mp3"
-    },
-    {
-      "key": "3b05638465b5a912",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "That's right! A dare that bosses people about. It stays on your trail long after. Bin it!",
-      "lines": [
-        "That's right!",
-        "A dare that bosses people about. It stays on your trail long after. Bin it!"
-      ],
-      "file": "/audio/voice/3b05638465b5a912.mp3"
-    },
-    {
-      "key": "db17ab94e4c1d632",
-      "speaker": "adam",
-      "voice": "Emma (Kids Educator)",
-      "text": "Not quite. A dare like that keeps daring people long after the day. It goes in the bin.",
-      "lines": [
-        "Not quite.",
-        "A dare like that keeps daring people long after the day. It goes in the bin."
-      ],
-      "file": "/audio/voice/db17ab94e4c1d632.mp3"
     },
     {
       "key": "6612ff2302464ce5",
@@ -75393,6 +74343,741 @@
         "Your trail is yours to check too. Think about the prints you cannot reach."
       ],
       "file": "/audio/voice/1fac5ebff670ba71.mp3"
+    },
+    {
+      "key": "32abbcb77f63b242",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon is back on the snowfield! He has a new lamp, and he shines it along trails to read the prints people forgot. So we are going to power up all five of your ranger powers. First, you will shine your own lamp on your trail, and spot the pointy prints. Then you will build a golden post, one line at a time. And then you will pick the ranger move for some tricky moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's read your trail before he does.",
+      "lines": [
+        "Cyber Hero, the Raccoon is back on the snowfield!",
+        "He has a new lamp, and he shines it along trails to read the prints people forgot.",
+        "So we are going to power up all five of your ranger powers.",
+        "First, you will shine your own lamp on your trail, and spot the pointy prints.",
+        "Then you will build a golden post, one line at a time.",
+        "And then you will pick the ranger move for some tricky moments.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's read your trail before he does."
+      ],
+      "file": "/audio/voice/32abbcb77f63b242.mp3"
+    },
+    {
+      "key": "5e7d5a74198ab709",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Here are four prints from your own trail. Each print has four rows to read. A where and a when are the pointy ones. Tap a pointy row to stamp it. Then tap finish check. [warmly] Read to the very end. One pointy bit can hide in a lovely post.",
+      "lines": [
+        "Here are four prints from your own trail.",
+        "Each print has four rows to read. A where and a when are the pointy ones.",
+        "Tap a pointy row to stamp it. Then tap finish check.",
+        "[warmly] Read to the very end. One pointy bit can hide in a lovely post."
+      ],
+      "file": "/audio/voice/5e7d5a74198ab709.mp3"
+    },
+    {
+      "key": "39b80c4c517841a4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read all four rows, stamp the pointy ones, then finish the check.",
+      "lines": [
+        "Read all four rows, stamp the pointy ones, then finish the check."
+      ],
+      "file": "/audio/voice/39b80c4c517841a4.mp3"
+    },
+    {
+      "key": "6c30548e1f9e236c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Your whole trail is lit up! You found the school in the bio, and the Saturday in the caption. [warmly] And you left the golden prints right where they are.",
+      "lines": [
+        "[proud] Your whole trail is lit up!",
+        "You found the school in the bio, and the Saturday in the caption.",
+        "[warmly] And you left the golden prints right where they are."
+      ],
+      "file": "/audio/voice/6c30548e1f9e236c.mp3"
+    },
+    {
+      "key": "4e45126859358def",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your team won the final, and Ava made the big save! Now three stones build the post, one line at a time. At each stone, read all three, then tap the golden line. [warmly] A pointy stone tells you why, and you try again.",
+      "lines": [
+        "Your team won the final, and Ava made the big save!",
+        "Now three stones build the post, one line at a time.",
+        "At each stone, read all three, then tap the golden line.",
+        "[warmly] A pointy stone tells you why, and you try again."
+      ],
+      "file": "/audio/voice/4e45126859358def.mp3"
+    },
+    {
+      "key": "9f4e69a56e462605",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Your golden post is ready! A proud start, Ava named for her save, and kind words for the other team. [warmly] That post will still read beautifully a year from now.",
+      "lines": [
+        "[proud] Your golden post is ready!",
+        "A proud start, Ava named for her save, and kind words for the other team.",
+        "[warmly] That post will still read beautifully a year from now."
+      ],
+      "file": "/audio/voice/9f4e69a56e462605.mp3"
+    },
+    {
+      "key": "5bbc64235bba0717",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Name the friend who helped, and the post turns golden. Ava will love reading it.",
+      "lines": [
+        "Name the friend who helped, and the post turns golden. Ava will love reading it."
+      ],
+      "file": "/audio/voice/5bbc64235bba0717.mp3"
+    },
+    {
+      "key": "562b7cfa4b6c8a6e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A kind end for the team who lost. Proud and kind is how a golden post ends.",
+      "lines": [
+        "A kind end for the team who lost. Proud and kind is how a golden post ends."
+      ],
+      "file": "/audio/voice/562b7cfa4b6c8a6e.mp3"
+    },
+    {
+      "key": "207505f9919e7574",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Laughing at the other team is aimed at somebody, and they will read it. Pick a proud start.",
+      "lines": [
+        "Laughing at the other team is aimed at somebody, and they will read it. Pick a proud start."
+      ],
+      "file": "/audio/voice/207505f9919e7574.mp3"
+    },
+    {
+      "key": "74c2b9ef421f0939",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That tells everyone where you will be, and when. That is a pointy print.",
+      "lines": [
+        "That tells everyone where you will be, and when. That is a pointy print."
+      ],
+      "file": "/audio/voice/74c2b9ef421f0939.mp3"
+    },
+    {
+      "key": "852ff5bb8d98cfa1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That line is grumpy about the ref. Name someone kindly, so older you is glad of the post.",
+      "lines": [
+        "That line is grumpy about the ref. Name someone kindly, so older you is glad of the post."
+      ],
+      "file": "/audio/voice/852ff5bb8d98cfa1.mp3"
+    },
+    {
+      "key": "5ca227bbae4955e7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A dare bosses your friends about, and it stays on your trail. Name a friend kindly instead.",
+      "lines": [
+        "A dare bosses your friends about, and it stays on your trail. Name a friend kindly instead."
+      ],
+      "file": "/audio/voice/5ca227bbae4955e7.mp3"
+    },
+    {
+      "key": "fd7a3e727a71ac7a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That end calls the other team rubbish. Older you would not be glad of your post.",
+      "lines": [
+        "That end calls the other team rubbish. Older you would not be glad of your post."
+      ],
+      "file": "/audio/voice/fd7a3e727a71ac7a.mp3"
+    },
+    {
+      "key": "9c509b3ae7898325",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That end says every Friday at the park. A where and a when make the post pointy.",
+      "lines": [
+        "That end says every Friday at the park. A where and a when make the post pointy."
+      ],
+      "file": "/audio/voice/9c509b3ae7898325.mp3"
+    },
+    {
+      "key": "d43f5c816fcd0df5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
+      "lines": [
+        "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you."
+      ],
+      "file": "/audio/voice/d43f5c816fcd0df5.mp3"
+    },
+    {
+      "key": "b848224b5a444d73",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your bio: hi, I love drawing, I go to Snowfield School. What does it show? You love drawing. Is there a where? Snowfield School. Is there a when? No time written. Who else is in it? Nobody else, just you.",
+      "lines": [
+        "Your bio: hi, I love drawing, I go to Snowfield School. What does it show? You love drawing. Is there a where? Snowfield School. Is there a when? No time written. Who else is in it? Nobody else, just you."
+      ],
+      "file": "/audio/voice/b848224b5a444d73.mp3"
+    },
+    {
+      "key": "fb764324ad7c8c5c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Park photo: at the park with Kit, every Saturday, same time! What does it show? You and Kit, smiling. Is there a where? A park, no name. Is there a when? Every Saturday, same time. Who else is in it? Kit, your friend.",
+      "lines": [
+        "Park photo: at the park with Kit, every Saturday, same time! What does it show? You and Kit, smiling. Is there a where? A park, no name. Is there a when? Every Saturday, same time. Who else is in it? Kit, your friend."
+      ],
+      "file": "/audio/voice/fb764324ad7c8c5c.mp3"
+    },
+    {
+      "key": "cb3744c5b9245128",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Bike lesson: I taught my little sister to ride her bike! What does it show? A kind thing you did. Is there a where? No street, no place. Is there a when? No day or time. Who else is in it? Your sister, in words.",
+      "lines": [
+        "Bike lesson: I taught my little sister to ride her bike! What does it show? A kind thing you did. Is there a where? No street, no place. Is there a when? No day or time. Who else is in it? Your sister, in words."
+      ],
+      "file": "/audio/voice/cb3744c5b9245128.mp3"
+    },
+    {
+      "key": "094ad8ac61def4a4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hard work, with no where, no when and nobody else. Every row checks out, so you leave this golden print right there.",
+      "lines": [
+        "Hard work, with no where, no when and nobody else. Every row checks out, so you leave this golden print right there."
+      ],
+      "file": "/audio/voice/094ad8ac61def4a4.mp3"
+    },
+    {
+      "key": "fe7fbb7cc0b296a0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Loving drawing is golden, but the school name says where you are every weekday. Tidy that bit with a grown-up.",
+      "lines": [
+        "Loving drawing is golden, but the school name says where you are every weekday. Tidy that bit with a grown-up."
+      ],
+      "file": "/audio/voice/fe7fbb7cc0b296a0.mp3"
+    },
+    {
+      "key": "2a60c808b045b405",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A lovely photo, but the same time each week tells people when to find you. Change that caption with a grown-up.",
+      "lines": [
+        "A lovely photo, but the same time each week tells people when to find you. Change that caption with a grown-up."
+      ],
+      "file": "/audio/voice/2a60c808b045b405.mp3"
+    },
+    {
+      "key": "34326d13137cda90",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kind and proud, with no where and no when. Every row checks out, so that is a golden print.",
+      "lines": [
+        "Kind and proud, with no where and no when. Every row checks out, so that is a golden print."
+      ],
+      "file": "/audio/voice/34326d13137cda90.mp3"
+    },
+    {
+      "key": "c8fdd450a70b9dfb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The marble run shows you sticking at a hard thing. That row checks out, so lift the stamp.",
+      "lines": [
+        "The marble run shows you sticking at a hard thing. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/c8fdd450a70b9dfb.mp3"
+    },
+    {
+      "key": "150d9c80bf15075d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "There is no place anywhere in this print. That row checks out, so lift the stamp.",
+      "lines": [
+        "There is no place anywhere in this print. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/150d9c80bf15075d.mp3"
+    },
+    {
+      "key": "61ad85e272a60db6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "There is no day or time anywhere in this print. That row checks out, so lift the stamp.",
+      "lines": [
+        "There is no day or time anywhere in this print. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/61ad85e272a60db6.mp3"
+    },
+    {
+      "key": "7bda3f06afb05093",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Only you and your marble run are in it. That row checks out, so lift the stamp.",
+      "lines": [
+        "Only you and your marble run are in it. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/7bda3f06afb05093.mp3"
+    },
+    {
+      "key": "597b24f25665188c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Loving drawing is a fun bit to keep. That row checks out, so lift the stamp.",
+      "lines": [
+        "Loving drawing is a fun bit to keep. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/597b24f25665188c.mp3"
+    },
+    {
+      "key": "c348ae53684b4eb9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the where. A school name tells a stranger where you are every weekday. That is pointy.",
+      "lines": [
+        "Look at the where. A school name tells a stranger where you are every weekday. That is pointy."
+      ],
+      "file": "/audio/voice/c348ae53684b4eb9.mp3"
+    },
+    {
+      "key": "9e99b9d7d89f6857",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "No day or time is written in this bio. That row checks out, so lift the stamp.",
+      "lines": [
+        "No day or time is written in this bio. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/9e99b9d7d89f6857.mp3"
+    },
+    {
+      "key": "01982c4adc6c25ed",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nobody else is in your bio, just you. That row checks out, so lift the stamp.",
+      "lines": [
+        "Nobody else is in your bio, just you. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/01982c4adc6c25ed.mp3"
+    },
+    {
+      "key": "6aaba398b4c308c7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Two friends smiling is a lovely photo. That row checks out, so lift the stamp.",
+      "lines": [
+        "Two friends smiling is a lovely photo. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/6aaba398b4c308c7.mp3"
+    },
+    {
+      "key": "59e4548ac2024fbe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Any park, with no name, does not say which one. That row checks out, so lift the stamp.",
+      "lines": [
+        "Any park, with no name, does not say which one. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/59e4548ac2024fbe.mp3"
+    },
+    {
+      "key": "b77035e63f3469f7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the when. The same time each week tells everyone when to find you. That is pointy.",
+      "lines": [
+        "Look at the when. The same time each week tells everyone when to find you. That is pointy."
+      ],
+      "file": "/audio/voice/b77035e63f3469f7.mp3"
+    },
+    {
+      "key": "da7d897f5a145e0a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kit is your friend, smiling next to you. That row checks out, so lift the stamp.",
+      "lines": [
+        "Kit is your friend, smiling next to you. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/da7d897f5a145e0a.mp3"
+    },
+    {
+      "key": "388ebadd3fe6d53f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Helping your sister is a print worth keeping. That row checks out, so lift the stamp.",
+      "lines": [
+        "Helping your sister is a print worth keeping. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/388ebadd3fe6d53f.mp3"
+    },
+    {
+      "key": "8454dcce39172d4c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "There is no street and no place in it. That row checks out, so lift the stamp.",
+      "lines": [
+        "There is no street and no place in it. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/8454dcce39172d4c.mp3"
+    },
+    {
+      "key": "51dde554360a57e9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "There is no day or time in it at all. That row checks out, so lift the stamp.",
+      "lines": [
+        "There is no day or time in it at all. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/51dde554360a57e9.mp3"
+    },
+    {
+      "key": "85ff6559fcad8e2b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your sister is only in the words, with no photo of her. That row checks out, so lift the stamp.",
+      "lines": [
+        "Your sister is only in the words, with no photo of her. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/85ff6559fcad8e2b.mp3"
+    },
+    {
+      "key": "51d23df9f7029c37",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The first stone. How does your post about the final start?",
+      "lines": [
+        "The first stone. How does your post about the final start?"
+      ],
+      "file": "/audio/voice/51d23df9f7029c37.mp3"
+    },
+    {
+      "key": "acae63592baf550a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next stone. Who will you name in your post, and how?",
+      "lines": [
+        "The next stone. Who will you name in your post, and how?"
+      ],
+      "file": "/audio/voice/acae63592baf550a.mp3"
+    },
+    {
+      "key": "bb2cebe618a03d84",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The last stone. How does your post end?",
+      "lines": [
+        "The last stone. How does your post end?"
+      ],
+      "file": "/audio/voice/bb2cebe618a03d84.mp3"
+    },
+    {
+      "key": "c532274eb63ab3b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Hard work, with no where, no when and nobody else. Every row checks out, so you leave this golden print right there.",
+      "lines": [
+        "That's right!",
+        "Hard work, with no where, no when and nobody else. Every row checks out, so you leave this golden print right there."
+      ],
+      "file": "/audio/voice/c532274eb63ab3b5.mp3"
+    },
+    {
+      "key": "43ee3391521db7f0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The marble run shows you sticking at a hard thing. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "The marble run shows you sticking at a hard thing. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/43ee3391521db7f0.mp3"
+    },
+    {
+      "key": "566a8796b3613a6b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. There is no place anywhere in this print. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "There is no place anywhere in this print. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/566a8796b3613a6b.mp3"
+    },
+    {
+      "key": "264f86e15d4a5e34",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. There is no day or time anywhere in this print. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "There is no day or time anywhere in this print. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/264f86e15d4a5e34.mp3"
+    },
+    {
+      "key": "b8cd5d869e330e6a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Only you and your marble run are in it. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Only you and your marble run are in it. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/b8cd5d869e330e6a.mp3"
+    },
+    {
+      "key": "81f5908a3cc43e9a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Loving drawing is golden, but the school name says where you are every weekday. Tidy that bit with a grown-up.",
+      "lines": [
+        "That's right!",
+        "Loving drawing is golden, but the school name says where you are every weekday. Tidy that bit with a grown-up."
+      ],
+      "file": "/audio/voice/81f5908a3cc43e9a.mp3"
+    },
+    {
+      "key": "794d30c3b7705116",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Loving drawing is a fun bit to keep. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Loving drawing is a fun bit to keep. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/794d30c3b7705116.mp3"
+    },
+    {
+      "key": "3a4063f03f1cbdf2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the where. A school name tells a stranger where you are every weekday. That is pointy.",
+      "lines": [
+        "Not quite.",
+        "Look at the where. A school name tells a stranger where you are every weekday. That is pointy."
+      ],
+      "file": "/audio/voice/3a4063f03f1cbdf2.mp3"
+    },
+    {
+      "key": "ce16c71f83d37051",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. No day or time is written in this bio. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "No day or time is written in this bio. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/ce16c71f83d37051.mp3"
+    },
+    {
+      "key": "dc077aaa9f8c04d0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Nobody else is in your bio, just you. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Nobody else is in your bio, just you. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/dc077aaa9f8c04d0.mp3"
+    },
+    {
+      "key": "58a57cd46d1c972d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A lovely photo, but the same time each week tells people when to find you. Change that caption with a grown-up.",
+      "lines": [
+        "That's right!",
+        "A lovely photo, but the same time each week tells people when to find you. Change that caption with a grown-up."
+      ],
+      "file": "/audio/voice/58a57cd46d1c972d.mp3"
+    },
+    {
+      "key": "841e673c236c69c5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Two friends smiling is a lovely photo. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Two friends smiling is a lovely photo. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/841e673c236c69c5.mp3"
+    },
+    {
+      "key": "8551a81acb03b558",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Any park, with no name, does not say which one. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Any park, with no name, does not say which one. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/8551a81acb03b558.mp3"
+    },
+    {
+      "key": "97537c59239e7a99",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the when. The same time each week tells everyone when to find you. That is pointy.",
+      "lines": [
+        "Not quite.",
+        "Look at the when. The same time each week tells everyone when to find you. That is pointy."
+      ],
+      "file": "/audio/voice/97537c59239e7a99.mp3"
+    },
+    {
+      "key": "e1ec1efec904ad40",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Kit is your friend, smiling next to you. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Kit is your friend, smiling next to you. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/e1ec1efec904ad40.mp3"
+    },
+    {
+      "key": "e4d46c7b83fd1d3f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Kind and proud, with no where and no when. Every row checks out, so that is a golden print.",
+      "lines": [
+        "That's right!",
+        "Kind and proud, with no where and no when. Every row checks out, so that is a golden print."
+      ],
+      "file": "/audio/voice/e4d46c7b83fd1d3f.mp3"
+    },
+    {
+      "key": "0f18b6906caca82a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Helping your sister is a print worth keeping. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Helping your sister is a print worth keeping. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/0f18b6906caca82a.mp3"
+    },
+    {
+      "key": "5f9713605a12da8b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. There is no street and no place in it. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "There is no street and no place in it. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/5f9713605a12da8b.mp3"
+    },
+    {
+      "key": "6e15e3db48d3a0cc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. There is no day or time in it at all. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "There is no day or time in it at all. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/6e15e3db48d3a0cc.mp3"
+    },
+    {
+      "key": "e2005a15988e4992",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your sister is only in the words, with no photo of her. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Your sister is only in the words, with no photo of her. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/e2005a15988e4992.mp3"
+    },
+    {
+      "key": "aca933fe46c8f656",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Laughing at the other team is aimed at somebody, and they will read it. Pick a proud start.",
+      "lines": [
+        "Not quite.",
+        "Laughing at the other team is aimed at somebody, and they will read it. Pick a proud start."
+      ],
+      "file": "/audio/voice/aca933fe46c8f656.mp3"
+    },
+    {
+      "key": "2d99fa99663257cd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That tells everyone where you will be, and when. That is a pointy print.",
+      "lines": [
+        "Not quite.",
+        "That tells everyone where you will be, and when. That is a pointy print."
+      ],
+      "file": "/audio/voice/2d99fa99663257cd.mp3"
+    },
+    {
+      "key": "7553ac9400187be4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Name the friend who helped, and the post turns golden. Ava will love reading it.",
+      "lines": [
+        "That's right!",
+        "Name the friend who helped, and the post turns golden. Ava will love reading it."
+      ],
+      "file": "/audio/voice/7553ac9400187be4.mp3"
+    },
+    {
+      "key": "2c6d4b1d8ea95c68",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That line is grumpy about the ref. Name someone kindly, so older you is glad of the post.",
+      "lines": [
+        "Not quite.",
+        "That line is grumpy about the ref. Name someone kindly, so older you is glad of the post."
+      ],
+      "file": "/audio/voice/2c6d4b1d8ea95c68.mp3"
+    },
+    {
+      "key": "be0f74e69fe1530b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A dare bosses your friends about, and it stays on your trail. Name a friend kindly instead.",
+      "lines": [
+        "Not quite.",
+        "A dare bosses your friends about, and it stays on your trail. Name a friend kindly instead."
+      ],
+      "file": "/audio/voice/be0f74e69fe1530b.mp3"
+    },
+    {
+      "key": "d4d2650b1464d6a8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That end calls the other team rubbish. Older you would not be glad of your post.",
+      "lines": [
+        "Not quite.",
+        "That end calls the other team rubbish. Older you would not be glad of your post."
+      ],
+      "file": "/audio/voice/d4d2650b1464d6a8.mp3"
+    },
+    {
+      "key": "0e9f901cfc78b1a8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That end says every Friday at the park. A where and a when make the post pointy.",
+      "lines": [
+        "Not quite.",
+        "That end says every Friday at the park. A where and a when make the post pointy."
+      ],
+      "file": "/audio/voice/0e9f901cfc78b1a8.mp3"
+    },
+    {
+      "key": "58b7c0322656abfa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A kind end for the team who lost. Proud and kind is how a golden post ends.",
+      "lines": [
+        "That's right!",
+        "A kind end for the team who lost. Proud and kind is how a golden post ends."
+      ],
+      "file": "/audio/voice/58b7c0322656abfa.mp3"
     }
   ]
 }
