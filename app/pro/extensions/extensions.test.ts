@@ -2,16 +2,35 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { EXTENSIONS, PRO_EXT_COURSE, extensionFor, extensionHref, moduleHref, moduleNumberForId } from "./index";
-import { markTask, emptyAnswer } from "./marking";
+import { markTask, emptyAnswer, classifyLine, markClassify, markWrite, notYetLine, buildOnePager, isExtensionFinished, type ClassifyAnswer } from "./marking";
+import { rightAnswer, rightAnswers } from "./testAnswers";
 import { PRO_MODULE_COUNT, PRO_TOPIC_IDS, isProCourseFinished, moduleTopicIds } from "../learn/proCourse";
 import { unitForModuleN } from "../learn/proSave";
 import { extensionTeaching, TEACHING_LIMIT } from "../learn/askTutorContext";
 import { deepLinkTopic, savedTopicHref } from "../learn/savedTopics";
 
 /* Every module Extension follows the same rules, so adding the next one is
- * only a content file. */
+ * only a content file. The checks below run on every registered extension,
+ * and carry the extension design standard (memory: extensions-design-
+ * standard, rules 2, 8, 10, 14 and 15 among them) into the build. */
 
 const all = [...EXTENSIONS.values()];
+
+/** Every string in an extension, as the learner reads it. */
+function strings(v: unknown): string[] {
+  if (typeof v === "string") return [v];
+  if (Array.isArray(v)) return v.flatMap(strings);
+  if (v && typeof v === "object") return Object.values(v).flatMap(strings);
+  return [];
+}
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/* Module 1 was built before rule 15's length check: its right reflection
+ * answers run about twice the length of its distractors. Reported to the
+ * owner 2026-12-29 rather than changed here; every later extension is held to
+ * the rule. */
+const LENGTH_CHECK_FROM_MODULE = 2;
 
 describe("the extension registry", () => {
   it("has Module 1's extension", () => {
@@ -25,6 +44,11 @@ describe("the extension registry", () => {
       expect(n).toBeGreaterThanOrEqual(1);
       expect(n).toBeLessThanOrEqual(PRO_MODULE_COUNT);
     }
+  });
+  it("gives every extension its own unit and its own route", () => {
+    const units = all.map((e) => e.unit);
+    expect(new Set(units).size).toBe(units.length);
+    expect(new Set(all.map((e) => extensionHref(e.module))).size).toBe(all.length);
   });
   it("saves each part-way place under its own unit, never a module's", () => {
     for (const e of all) {
@@ -161,10 +185,111 @@ describe("every extension's content", () => {
         for (const q of e.reflection) for (const o of q.options) expect(text).not.toContain(o.reason);
       });
       it("is written in house style: no em or en dashes, no 'firm', no prices", () => {
-        const src = JSON.stringify(e);
-        expect(src).not.toMatch(/[\u2014\u2013]/);
-        expect(src).not.toMatch(/\bfirms?\b/i);
-        expect(src).not.toMatch(/£\s?\d/);
+        for (const s of strings(e)) {
+          expect(s, s).not.toMatch(/[\u2014\u2013]/);
+          expect(s, s).not.toMatch(/\bfirms?\b/i);
+          expect(s, s).not.toMatch(/[£$€]|\bGBP\b|\bpounds?\b/i);
+        }
+      });
+      it("varies the right answer's place: no slot holds it more than twice in the reflection (rule 10)", () => {
+        const slots = e.reflection.map((q) => q.options.findIndex((o) => o.id === q.answer));
+        for (let i = 0; i < 4; i++) expect(slots.filter((s) => s === i).length, `slot ${"ABCD"[i]}: ${slots.join(",")}`).toBeLessThanOrEqual(2);
+      });
+      it.runIf(e.module >= LENGTH_CHECK_FROM_MODULE)("keeps distractors about as long as the right answer (rule 15)", () => {
+        const sets = [
+          ...e.reflection.map((q) => ({ id: q.id, options: q.options, answer: q.answer })),
+          ...e.tasks.flatMap((t) => (t.kind === "chain" ? [{ id: t.id, options: t.pick.options, answer: t.pick.answer }] : [])),
+        ];
+        let longest = 0;
+        for (const set of sets) {
+          const right = set.options.find((o) => o.id === set.answer)!.label.length;
+          const others = set.options.filter((o) => o.id !== set.answer).map((o) => o.label.length);
+          const mean = others.reduce((a, b) => a + b, 0) / others.length;
+          expect(right / mean, `${set.id}: right ${right}, others ${others.join(",")}`).toBeLessThanOrEqual(1.5);
+          if (right > Math.max(...others)) longest++;
+        }
+        // The right answer is not simply the longest one, set after set.
+        expect(longest, "sets where the right answer is the longest").toBeLessThanOrEqual(Math.ceil(sets.length / 2));
+      });
+      it("gives every chain pick a reason on every option, and starts its steps out of order", () => {
+        for (const t of e.tasks) {
+          if (t.kind !== "chain") continue;
+          expect(t.pick.options.filter((o) => o.id === t.pick.answer), t.id).toHaveLength(1);
+          for (const o of t.pick.options) expect(o.reason.length, `${t.id} ${o.id}`).toBeGreaterThan(20);
+          expect([...t.start].sort(), t.id).toEqual(t.steps.map((s) => s.id).sort());
+          expect(t.start, t.id).not.toEqual(t.steps.map((s) => s.id));
+        }
+      });
+      it("builds every classify task from real options, with a reason for every pick", () => {
+        for (const t of e.tasks) {
+          if (t.kind !== "classify") continue;
+          expect(new Set(t.items.map((i) => i.id)).size, t.id).toBe(t.items.length);
+          for (const f of t.fields) {
+            const ids = f.options.map((o) => o.id);
+            expect(new Set(ids).size, `${t.id} ${f.id}`).toBe(ids.length);
+            expect(f.miss.length, `${t.id} ${f.id}`).toBeGreaterThan(20);
+            for (const it of t.items) {
+              const ok = it.accept[f.id] ?? [];
+              expect(ok.length, `${t.id} ${it.id} ${f.id}`).toBeGreaterThan(0);
+              for (const a of ok) expect(ids, `${t.id} ${it.id} ${f.id}`).toContain(a);
+              for (const fid of Object.keys(it.notes ?? {})) expect(t.fields.map((x) => x.id)).toContain(fid);
+              for (const [oid] of Object.entries(it.notes?.[f.id] ?? {})) {
+                expect(ids, `${t.id} ${it.id} note ${oid}`).toContain(oid);
+                // A note explains a pick that does not fit: never one that is accepted.
+                expect(ok, `${t.id} ${it.id} note on accepted ${oid}`).not.toContain(oid);
+              }
+            }
+            // The right choice is not in the same place for every item (rule 10).
+            if (t.items.length >= 3) {
+              const at = new Set(t.items.map((it) => ids.indexOf(it.accept[f.id][0])));
+              expect(at.size, `${t.id} ${f.id}`).toBeGreaterThan(1);
+            }
+          }
+          for (const it of t.items) expect(it.why.length, `${t.id} ${it.id}`).toBeGreaterThan(20);
+        }
+      });
+      it("calls a blank item not answered yet, naming it, and never wrong (rule 8)", () => {
+        for (const t of e.tasks) {
+          if (t.kind !== "classify") continue;
+          const empty = emptyAnswer(t) as ClassifyAnswer;
+          const res = markClassify(t, empty);
+          for (const it of t.items) {
+            const line = classifyLine(t, res, empty, it.id);
+            expect(line.mark, it.id).toBe("blank");
+            expect(line.text, it.id).toMatch(/^Not answered yet: choose /);
+            expect(line.text, it.id).toContain(it.short ?? it.label);
+          }
+          expect(notYetLine(t, empty), t.id).toMatch(/left blank/);
+          expect(notYetLine(t, empty), t.id).not.toMatch(/do(es)? not fit/);
+        }
+      });
+      it("states counts that are true (rule 2): a number word over a classify task matches its items", () => {
+        for (const t of e.tasks) {
+          if (t.kind !== "classify") continue;
+          const said = `${t.label} ${t.summary}`.toLowerCase().match(new RegExp(`\\b(${NUMBER_WORDS.join("|")})\\b`, "g")) ?? [];
+          for (const w of said) expect(NUMBER_WORDS.indexOf(w), `${t.id}: "${w}"`).toBe(t.items.length);
+        }
+        expect(e.reflection.length).toBe(5);
+      });
+      it("lets its own model opening pass the opening's quality gate, and meet every check", () => {
+        const w = e.tasks.find((t) => t.id === e.deliverable.opening);
+        if (!w || w.kind !== "write") throw new Error("no opening");
+        const r = markWrite(w, { text: w.model, compared: true });
+        expect(r.ok, `${r.words} words, issue ${r.issue}`).toBe(true);
+        for (const c of w.checks) expect(r.checks[c.id], c.id).toBe(true);
+        expect(w.stuck.answer.join(" ")).toBe(w.model);
+      });
+      it("passes every task with its own right answers, finishes, and builds a full one-pager", () => {
+        const answers = rightAnswers(e);
+        for (const t of e.tasks) expect(markTask(t, rightAnswer(t)).ok, t.id).toBe(true);
+        const save = { passed: e.tasks.map((t) => t.id), reflection: Object.fromEntries(e.reflection.map((q) => [q.id, [q.answer]])) };
+        expect(isExtensionFinished(e, save)).toBe(true);
+        const sheet = buildOnePager(e, answers);
+        expect(sheet.rows.length + sheet.tables.length).toBeGreaterThan(0);
+        for (const t of sheet.tables) for (const r of t.rows) for (const c of r) expect(c.length, t.heading).toBeGreaterThan(0);
+        expect(sheet.opening.length).toBeGreaterThan(0);
+        // Rule 14: no "leave it out" style option ever prints.
+        for (const s of strings(sheet)) expect(s).not.toMatch(/leave it out/i);
       });
     });
   }
