@@ -221,7 +221,7 @@ const module06Extension: ExtensionManifest = {
         answer: "mfa",
         options: [
           { id: "insure", label: "Buy cyber insurance that covers paying a ransom", reason: "Insurance pays out after the files are locked. It does nothing at the first two steps, and a company that pays is worth coming back to." },
-          { id: "negotiate", label: "Hire a negotiator now, to lower any ransom", reason: "A negotiator only helps at the last step. By then the foothold has been found, sold and used." },
+          { id: "negotiate", label: "Hire a negotiator now, to lower any ransom", reason: "A negotiator only helps once the ransomware has gone off. By then the foothold has been found, sold and used." },
           { id: "mfa", label: "Add a second factor to the remote-access login", reason: "Right. With a second factor, a working password alone is not a foothold, so there is nothing for a broker to sell. The crew moves on to a softer target." },
           { id: "hide", label: "Take the company's name off its own website", reason: "The scan does not need the name: it finds any open login. And the login would still have no second factor." },
         ],
