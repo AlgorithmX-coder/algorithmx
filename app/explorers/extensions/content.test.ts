@@ -40,6 +40,7 @@ function messages(ext: ExplorersExtension): { id: string; text: string; link?: s
     if (s.kind === "response") out.push({ id: `${s.id}-forwarded`, text: s.forwarded.body, link: s.forwarded.link });
     if (s.kind === "spot") for (const d of s.docs) out.push({ id: d.id, text: d.lines.map((l) => l.text).join(" "), link: d.link });
     if (s.kind === "sort") for (const i of s.items) out.push({ id: i.id, text: i.text, link: i.link });
+    if (s.kind === "verdict") for (const i of s.items) if (i.evidence) out.push({ id: i.id, text: i.evidence.text, link: i.evidence.link });
   }
   return out;
 }

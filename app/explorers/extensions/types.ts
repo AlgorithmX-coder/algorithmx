@@ -255,6 +255,11 @@ export interface VerdictChoice {
 /** One call to make, then the reason for it. */
 export interface VerdictItem {
   id: string;
+  /** What this call is about, on a card above question 1 when each item has
+   *  its own (a message, a scene): `meta` on top (where it was seen, who sent
+   *  it), then the text, and the web address it talks about as one pretend
+   *  link. Leave it out when the choices are the evidence (Case 003). */
+  evidence?: { meta?: string; text: string; link?: string };
   /** Question 1's options. Exactly one is right. */
   choices: VerdictChoice[];
   /** Said when question 1 is answered wrong: back to the rule, never a

@@ -1214,6 +1214,19 @@ function VerdictView({ n, ext, snap, commit, say, speaking, onDone }: StageProps
       {stage.context && <Recap {...stage.context} />}
 
       <div className="xext-q" ref={cardRef} data-step-q="">
+        {item.evidence && (
+          <div className="xext-sortcard xext-evcard">
+            {item.evidence.meta && <div className="meta">{item.evidence.meta}</div>}
+            <p className="t">{item.evidence.text}</p>
+            {item.evidence.link && (
+              <p className="xext-msg-link">
+                <span className="lnk" role="img" aria-label={`The link in it: ${item.evidence.link}. It is pretend, so it can't be tapped.`}>
+                  <Addr text={item.evidence.link} />
+                </span>
+              </p>
+            )}
+          </div>
+        )}
         <div className="xext-q-k">
           1 · {stage.ask}
         </div>
