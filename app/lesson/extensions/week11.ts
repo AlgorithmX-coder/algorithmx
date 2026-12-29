@@ -461,7 +461,7 @@ export const WEEK_11_EXTENSION: HeroesExtension = {
       choices: [
         { text: "A week is the rule for telling", isCorrect: false, why: "There is no rule like that. Telling straight away is best, and late still counts." },
         { text: "So the sender gets in trouble", isCorrect: false, why: "It is not about trouble. Think about who stops carrying it when you tell." },
-        { text: "Grown-ups only help after a week", isCorrect: false, why: "Your team helps any time. Think about who stops carrying it when you tell." },
+        { text: "Help only comes after a week", isCorrect: false, why: "Your team helps any time. Think about who stops carrying it when you tell." },
         { text: "Your team can still help you", isCorrect: true, why: "Telling late still counts. Your team can still help, and you stop carrying it alone." },
       ],
     },
