@@ -363,7 +363,7 @@ const module08Extension: ExtensionManifest = {
       },
       stuck: {
         nudge: "Start with the moment someone at the front desk acted. Nothing could spread until it was on one PC.",
-        hint: "Opened, then downloaded, then spread, then scrambled, then the note. For the question, look at step four: why was the backup no help?",
+        hint: "Opened, then downloaded, then spread, then scrambled, then the note. For the question, look at the scrambling step: why was the backup no help?",
         why: "Ransomware spreads and scrambles everything it can reach before it shows itself. A backup it cannot reach is what turns a catastrophe into a bad day, with no payment.",
         answer: [
           "A \"proof approval\" attachment is opened and content enabled",
