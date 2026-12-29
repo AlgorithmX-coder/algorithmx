@@ -86,6 +86,14 @@ describe("classify: the line under each item", () => {
     const r = markClassify(task, a);
     expect(classifyLine(task, r, a, "b").text).toBe("What it is: Port 25 is mail between servers. What to do: Not the right step.");
   });
+  it("drops a question mark from a field's label when it leads a reason", () => {
+    const asked: Classify = { ...task, fields: [{ ...task.fields[0], label: "What is it?" }, task.fields[1]] };
+    const a = right();
+    a.b = { what: "web", act: "keep" };
+    const r = markClassify(asked, a);
+    expect(classifyLine(asked, r, a, "b").text).toBe("What is it: Port 25 is mail between servers. What to do: Not the right step.");
+    expect(classifyLine(asked, r, a, "b").parts[0]).toEqual({ label: "What is it", text: "Port 25 is mail between servers." });
+  });
   it("gives the reason once the item is right", () => {
     const a = right();
     const r = markClassify(task, a);
