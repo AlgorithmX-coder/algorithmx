@@ -252,6 +252,22 @@ describe.each(EXTENSION_CASES.map((n) => [n, extensionForCase(n) as ExplorersExt
     expect(new Set(at).size).toBeGreaterThanOrEqual(3);
   });
 
+  it("never makes the right option the longest one, so it can't be picked by shape (from Case 004 on)", () => {
+    // Cases 001 to 003 went live before this check; it guards every extension after them.
+    if (n < 4) return;
+    const sets: { id: string; opts: readonly { text: string; correct?: boolean }[] }[] = [];
+    for (const s of ext.stages) {
+      if (s.kind === "response") for (const st of s.steps) sets.push({ id: `${s.id}-${st.id}`, opts: st.options });
+      if (s.kind === "forensics" || s.kind === "verdict") for (const it of s.items) sets.push({ id: `${s.id}-${it.id}`, opts: it.reasons });
+    }
+    ext.reflection.forEach((q, i) => sets.push({ id: `q${i + 1}`, opts: q.options }));
+    for (const { id, opts } of sets) {
+      const right = opts.find((o) => o.correct)!.text.length;
+      const longestWrong = Math.max(...opts.filter((o) => !o.correct).map((o) => o.text.length));
+      expect(right, id).toBeLessThan(longestWrong);
+    }
+  });
+
   it("covers every skill of the case in the debrief", () => {
     const skills = new Set(ext.reflection.map((q) => q.skill));
     expect(skills.size).toBeGreaterThanOrEqual(3);
