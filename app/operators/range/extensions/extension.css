@@ -113,7 +113,7 @@
 .oxt-recap .bd { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 20px; padding: 2px 14px 12px; border-top: 1px solid var(--lineSoft); }
 .oxt-recap h4 { margin: 10px 0 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .oxt-recap ul { margin: 0; padding-left: 16px; }
-.oxt-recap li { font-size: 12.8px; line-height: 1.45; color: #cdd4e6; margin-bottom: 3px; }
+.oxt-recap li { font-size: 12.8px; line-height: 1.45; color: #cdd4e6; margin-bottom: 3px; overflow-wrap: anywhere; }
 
 /* the source email, beside stage 1 (inline on narrow screens) */
 .oxt-email { margin-top: 8px; padding: 10px 12px; border-radius: 9px; background: var(--carbon); border: 1px solid var(--lineSoft); font-size: 12.5px; color: #c9d2ea; line-height: 1.55; }
@@ -141,7 +141,7 @@
 .oxt-bk-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 9px 12px; border-radius: 9px; background: var(--carbon); border: 1px solid var(--lineSoft); }
 .oxt-bk-row[data-mark="wrong"] { border-color: var(--red); }
 .oxt-bk-row[data-mark="right"] { border-color: rgba(85, 217, 140, 0.55); }
-.oxt-bk-row .lb { flex: 1 1 220px; font-size: 13.5px; color: var(--ink); line-height: 1.4; }
+.oxt-bk-row .lb { flex: 1 1 220px; min-width: 0; font-size: 13.5px; color: var(--ink); line-height: 1.4; overflow-wrap: anywhere; }
 .oxt-bk-row .opts { display: flex; gap: 6px; flex-wrap: wrap; }
 .oxt-bk-row .note { flex-basis: 100%; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; color: var(--amber); }
 .oxt-bk-row[data-mark="right"] .note { color: var(--green); }

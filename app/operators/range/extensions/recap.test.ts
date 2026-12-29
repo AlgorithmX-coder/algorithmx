@@ -56,3 +56,34 @@ describe("a log in the recap", () => {
     expect(stageRecap(withLog("08"))).toEqual([{ title: "The log", items: ["flagged line (R)"], stage: 0 }]);
   });
 });
+
+describe("an order in the recap", () => {
+  const withOrder = {
+    ...ext,
+    recap: { title: "So far", stage: 0 },
+    stages: [
+      {
+        ...ext.stages[0],
+        parts: [
+          {
+            kind: "order" as const,
+            id: "o",
+            title: "The jobs",
+            prompt: "p",
+            cards: [
+              { text: "second job", step: 1, tag: "Next" },
+              { text: "third job", step: 2, tag: "Last" },
+              { text: "first job", step: 0, tag: "First" },
+            ],
+            hints: ["first hint, long enough", "second hint, long enough"] as [string, string],
+            solved: "s",
+          },
+        ],
+      },
+      ...ext.stages.slice(1),
+    ],
+  };
+  it("lists the cards in their right order, numbered, with the word for each place", () => {
+    expect(stageRecap(withOrder)).toEqual([{ title: "The jobs", items: ["1. first job (First)", "2. second job (Next)", "3. third job (Last)"], stage: 0 }]);
+  });
+});

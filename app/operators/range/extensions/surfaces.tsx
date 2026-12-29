@@ -434,7 +434,7 @@ function OrderSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
   }
   return (
     <PartCard n={n} title={part.title} prompt={part.prompt} solved={solved}>
-      <ol className="oxt-ord" aria-label="Night two, first job at the top">
+      <ol className="oxt-ord" aria-label={`${part.title}, first at the top`}>
         {safe.map((ci, pos) => {
           const c = part.cards[ci];
           const wrong = checked && !solved && m.wrongPositions.includes(pos);
