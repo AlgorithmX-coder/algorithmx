@@ -186,6 +186,7 @@
 .xext-sortcard .t{margin:0;padding:16px;font-size:15.5px;line-height:1.6}
 .xext-sortcard[data-mono] .t{font-family:var(--mono);font-size:clamp(17px,2.6vw,21px);font-weight:700;overflow-wrap:anywhere}
 .xext-sortcard .xext-msg-link{margin:-8px 0 0}
+.xext-evcard{margin-bottom:16px}
 .xext-quads[data-bins="3"]{grid-template-columns:repeat(3,1fr)}
 .xext-quad small{display:block;margin-top:4px;font-size:11px;font-weight:400;letter-spacing:.02em;color:var(--x-text2)}
 .xext-piles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}

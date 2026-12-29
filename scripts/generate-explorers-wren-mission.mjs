@@ -12,6 +12,7 @@
 //   node --env-file=.env.local scripts/generate-explorers-wren-mission.mjs 01
 //   node --env-file=.env.local scripts/generate-explorers-wren-mission.mjs 01 --only /audio/wren/m01-c1-b1.mp3
 //   node --env-file=.env.local scripts/generate-explorers-wren-mission.mjs 01 --dry
+//   ... 01ext --takes 1 --no-retake   (one take per clip, slips flagged, never retaken)
 //   ... 01 --takes 3 --log receipt.json   (3 clean takes per clip, closest to her
 //   typical pitch and pace kept; per-clip receipt of voice, settings, transcript)
 // Git Bash rewrites "/audio/..." arguments into Windows paths: prefix MSYS_NO_PATHCONV=1.
@@ -36,6 +37,11 @@ const logPath = logIdx >= 0 ? process.argv[logIdx + 1] : null;
 // typical pitch and pace, so neighbouring lines sound like one delivery.
 const takesIdx = process.argv.indexOf("--takes");
 const TAKES = takesIdx >= 0 ? Math.max(1, Number(process.argv[takesIdx + 1])) : 1;
+// --no-retake: exactly TAKES takes per clip, never an automatic retake. A take
+// that misses a word is kept and flagged CHECK BY EAR, so a homophone the
+// transcriber mishears ("bought" heard as "bot") costs nothing; re-record a
+// real slip by hand with --only.
+const NO_RETAKE = process.argv.includes("--no-retake");
 const missionArg = process.argv.slice(2).find((a, i, all) => /^\d+(?:ext)?$/.test(a) && !["--log", "--takes", "--skip"].includes(all[i - 1]));
 if (!missionArg) {
   console.error("usage: node scripts/generate-explorers-wren-mission.mjs <NN> [--only <path>] [--dry]");
@@ -381,7 +387,7 @@ for (const [path, text] of entries) {
   try {
     const clean = [];
     let best = null;
-    for (let take = 1; clean.length < TAKES && take < TAKES + MAX_TAKES; take++) {
+    for (let take = 1; clean.length < TAKES && take < TAKES + (NO_RETAKE ? 0 : MAX_TAKES - 1) + 1; take++) {
       const buf = await generate(spoken(text));
       const { words: heardWords, text: heard } = await wordTimestamps(buf);
       const words = withScriptMarks(heardWords, text);

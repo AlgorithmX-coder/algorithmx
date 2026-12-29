@@ -45,8 +45,8 @@ import {
   inboxRight,
   inboxSolved,
   inboxWrong,
-  questionLine,
   reasonLine,
+  screenClip,
   responseLine,
   responseSolved,
   sortRight,
@@ -186,8 +186,9 @@ export default function ExtensionRuntime({
   const voiceRate = useVoiceRate();
   const cycleVoiceRate = () => setVoiceRate(VOICE_RATES[(VOICE_RATES.indexOf(voiceRate) + 1) % VOICE_RATES.length]);
   // In the debrief she reads each question as it opens (not the options, as
-  // in the case's own skill checks).
-  const clip = phase === "brief" ? ext.briefing.voice : phase === "done" ? ext.debrief.voice : phase === "reflect" ? questionLine(ext, snap.reflect.idx).voice : ext.stages[Number(phase.slice(1)) - 1]?.voice;
+  // in the case's own skill checks). A finished extension reopened on its
+  // summary stays quiet: the closing line is said once, when the run ends.
+  const clip = screenClip(ext, phase, snap.reflect.idx, reopened);
   useIsoLayoutEffect(() => {
     if (clip) playWren(clip, voiceOn);
     else stopWren();
@@ -1213,6 +1214,19 @@ function VerdictView({ n, ext, snap, commit, say, speaking, onDone }: StageProps
       {stage.context && <Recap {...stage.context} />}
 
       <div className="xext-q" ref={cardRef} data-step-q="">
+        {item.evidence && (
+          <div className="xext-sortcard xext-evcard">
+            {item.evidence.meta && <div className="meta">{item.evidence.meta}</div>}
+            <p className="t">{item.evidence.text}</p>
+            {item.evidence.link && (
+              <p className="xext-msg-link">
+                <span className="lnk" role="img" aria-label={`The link in it: ${item.evidence.link}. It is pretend, so it can't be tapped.`}>
+                  <Addr text={item.evidence.link} />
+                </span>
+              </p>
+            )}
+          </div>
+        )}
         <div className="xext-q-k">
           1 · {stage.ask}
         </div>
