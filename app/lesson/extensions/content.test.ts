@@ -198,6 +198,47 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
             }
           }
         }
+        if (screen.type === "nameTagCheck") {
+          const real = screen.cases.filter((c) => c.chunks.every((k) => !k.isWrong));
+          expect(real.length).toBeGreaterThan(0);
+          expect(real.length).toBeLessThan(screen.cases.length);
+          for (const c of screen.cases) {
+            expect(c.chunks).toHaveLength(c.realChunks.length);
+            expect(c.readAloud.trim()).not.toBe("");
+            expect(c.rightWhy.trim()).not.toBe("");
+            c.chunks.forEach((k, i) => {
+              expect(k.teach.trim()).not.toBe("");
+              // A piece is marked wrong exactly when it differs from the real one above it.
+              expect(k.isWrong).toBe(k.text !== c.realChunks[i]);
+            });
+            // The read never spells an address (a lookalike cannot be heard).
+            expect(c.readAloud).not.toMatch(/@/);
+          }
+        }
+        if (screen.type === "firewallBuilder") {
+          expect(screen.bricks.some((b) => b.good)).toBe(true);
+          expect(screen.bricks.some((b) => !b.good)).toBe(true);
+          expect(new Set(screen.bricks.map((b) => b.id)).size).toBe(screen.bricks.length);
+          for (const b of screen.bricks) {
+            expect(b.text.trim().split(/\s+/).length).toBeLessThanOrEqual(5);
+            expect(b.readAloud.trim()).not.toBe("");
+            expect(b.why.trim()).not.toBe("");
+            expect(b.whyWrong.trim()).not.toBe("");
+            expect(b.why).not.toBe(b.whyWrong);
+          }
+        }
+        if (screen.type === "stringsAttached") {
+          const fair = screen.offers.filter((o) => o.wants === "nothing");
+          // Boards of three, each dealt at least one fair offer.
+          expect(fair.length).toBeGreaterThanOrEqual(Math.ceil(screen.offers.length / 3));
+          expect(fair.length).toBeLessThan(screen.offers.length);
+          for (const o of screen.offers) {
+            expect(o.readAloud.trim()).not.toBe("");
+            expect(o.why.trim()).not.toBe("");
+            expect(o.nudge.trim()).not.toBe("");
+            expect(o.why).not.toBe(o.nudge);
+          }
+        }
         if (screen.type === "chatSimulator") {
           for (const g of screen.choices) {
             expect(g.triggerAfterMessage).toBeGreaterThanOrEqual(0);
