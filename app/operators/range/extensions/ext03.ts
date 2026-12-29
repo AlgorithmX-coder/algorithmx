@@ -263,7 +263,7 @@ export const EXT03: ExtensionDef = {
             },
           ],
           fallback: { status: 200, title: "OK", lines: ["Order placed"], note: "Change one value at a time to see which one the server trusts." },
-          oneAtATime: "Not sent: change one value at a time. Put the others back to their starting values first, or the reply cannot tell you which change did it.",
+          oneAtATime: "Change one value at a time. Put the others back to their starting values first, or the reply cannot tell you which change did it.",
           hints: [
             "Send it once unchanged. Then try each value on its own (the price, then the coupon, then the header), putting the others back each time.",
             "Send the starting order, then unitPrice 1.00, then couponPct 100, then X-Role staff, one at a time. The price and the header are trusted; the coupon is checked.",
