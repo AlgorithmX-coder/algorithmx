@@ -285,6 +285,7 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
       const inManifest = new Set(manifest.entries.map((e) => path.basename(e.file)));
       const missing = files.filter((f) => !existsSync(path.join(VOICE_DIR, f)) || !inManifest.has(f));
       expect(missing, "unrecorded clips (run the narration recorder with --ext)").toEqual([]);
-    });
+      // The first call scans the whole course for its clip names: seconds on a busy machine.
+    }, 60_000);
   },
 );
