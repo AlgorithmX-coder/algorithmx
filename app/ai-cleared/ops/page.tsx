@@ -13,7 +13,6 @@ import OpsPanel from "./OpsPanel";
  * only. */
 export const dynamic = "force-dynamic";
 
-const PLAN: Record<string, string> = { TEAM: "Team", FIRM: "Firm", ENTERPRISE: "Enterprise" };
 
 export default async function OpsPage() {
   const session = await auth();
@@ -47,13 +46,12 @@ export default async function OpsPage() {
       <div className="cf-card op-table-wrap">
         <table className="op-table">
           <thead>
-            <tr><th>Firm</th><th>Plan</th><th>Seats</th><th>Claimed</th><th>Cleared</th><th>Standing</th><th>Fluent</th><th>Certs</th><th>Paid via</th><th>Last activity</th></tr>
+            <tr><th>Firm</th><th>Seats</th><th>Claimed</th><th>Cleared</th><th>Standing</th><th>Fluent</th><th>Certs</th><th>Paid via</th><th>Last activity</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
                 <td><Link href={`/ai-cleared/ops/${r.slug}`}><b>{r.name}</b></Link><small>{r.sector ?? "—"}{r.contactName ? ` · ${r.contactName}` : ""}</small></td>
-                <td>{PLAN[r.plan]}</td>
                 <td>{r.invited} / {r.seatsPurchased}</td>
                 <td>{r.claimed}</td>
                 <td>{r.cleared}</td>

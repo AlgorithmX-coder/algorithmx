@@ -19,7 +19,6 @@ import { PurchasesPanel, RevokeFirmButton, DeleteFirmButton, SeatsControl, type 
  * delete. */
 export const dynamic = "force-dynamic";
 
-const PLAN: Record<string, string> = { TEAM: "Team", FIRM: "Firm", ENTERPRISE: "Enterprise" };
 const COURSE_LABEL: Record<string, string> = { AI_CLEARED: "AI Cleared", AI_FLUENT: "AI Fluent", CYBER_PRO: "Cyber Pro", CYBER_SECURED: "Cyber Secured", CYBER_AWARENESS: "Cyber Awareness" };
 
 export default async function OpsFirmPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -60,7 +59,7 @@ export default async function OpsFirmPage({ params }: { params: Promise<{ slug: 
   return (
     <Frame firmName={ctx.org.name} meta={<><Link href="/ai-cleared/ops" className="cf-link">All firms</Link><span className="cf-meta">{firstNameOf(session.user.name, session.user.email)} · Staff</span></>} courseLink>
       <p className="cf-note" style={{ marginBottom: 14 }}>
-        {PLAN[ctx.org.plan]} plan · {ctx.org.seatsPurchased} Cyber Secured seats · {ctx.org.sector ?? "sector not set"} · contact {ctx.org.contactName ?? "not set"}{ctx.org.contactRole ? `, ${ctx.org.contactRole}` : ""} · {ctx.org.stripeCustomerId ? "paid through Stripe" : "manual deal"} · {calls} model call{calls === 1 ? "" : "s"} in the last 24 hours · created {ctx.org.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+        {ctx.org.seatsPurchased} Cyber Secured seats · {ctx.org.sector ?? "sector not set"} · contact {ctx.org.contactName ?? "not set"}{ctx.org.contactRole ? `, ${ctx.org.contactRole}` : ""} · {ctx.org.stripeCustomerId ? "paid through Stripe" : "manual deal"} · {calls} model call{calls === 1 ? "" : "s"} in the last 24 hours · created {ctx.org.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
         {ctx.org.revokedAt ? " · access closed" : ""}
       </p>
       <p className="cf-note" style={{ marginBottom: 14 }}>

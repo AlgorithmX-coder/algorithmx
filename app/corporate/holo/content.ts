@@ -516,7 +516,7 @@ export const AXC = {
     packs: [
       {
         name: "Every seat",
-        seats: "10 to 249 seats, one price",
+        seats: "As many seats as you need, one price",
         price: "£69",
         note: "The same price per seat, however many you buy. Live across your company the same day.",
         accent: "#0a7085",
