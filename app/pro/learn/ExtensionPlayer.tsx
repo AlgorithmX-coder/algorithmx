@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import "./extension.css";
 import StuckHelp from "./StuckHelp";
 import AskTutor from "./AskTutor";
@@ -52,7 +52,7 @@ import {
   type TreatAnswer,
   type WriteAnswer,
 } from "../extensions/marking";
-import { chainWords, classifyLine, countWord, notYetLine, registerLine, registerWords, writeIssueLine } from "../extensions/marking";
+import { chainWords, classifyLine, countWord, notYetLine, rateLine, rateWords, registerLine, registerWords, writeIssueLine } from "../extensions/marking";
 
 /* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
  * five tasks opened in order (each checked by extensions/marking.ts, each
@@ -83,19 +83,21 @@ function band(x: number, y: number): "low" | "mid" | "high" {
 
 function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: RateAnswer; set: (a: RateAnswer) => void; locked: boolean; checked: boolean }) {
   const res = checked ? markRate(task, ans) : null;
+  const w = rateWords(task);
   return (
     <div className="pxt-lab" data-locked={locked ? "" : undefined}>
-      <p className="pxt-lk">Impact if each is lost &middot; low, medium or high</p>
-      <table className="pxt-rate">
+      <p className="pxt-lk">{w.label}</p>
+      <table className="pxt-rate" style={task.cols.length === 3 ? undefined : ({ "--pxt-rate-cols": task.cols.length } as CSSProperties)}>
         <thead>
           <tr>
-            <th scope="col">Asset</th>
+            <th scope="col">{w.rowHead}</th>
             {task.cols.map((c) => <th key={c.id} scope="col"><span className="pxt-colfull">{c.label}</span><span className="pxt-colshort" aria-hidden="true">{c.short}</span></th>)}
           </tr>
         </thead>
         <tbody>
           {task.rows.map((r) => {
             const row = res?.rows[r.id];
+            const line = res ? rateLine(task, res, ans, r.id) : null;
             return (
               <Fragment key={r.id}>
                 <tr className="pxt-rate-row" data-fb={row ? "" : undefined}>
@@ -105,10 +107,12 @@ function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: Ra
                   </th>
                   {task.cols.map((c) => {
                     const v = ans[r.id]?.[c.id] ?? null;
+                    /* A task with its own words leaves a blank cell unmarked: blank is not wrong. */
+                    const cellMark = row ? (task.words && v === null ? undefined : row.cells[c.id]) : undefined;
                     return (
                       <td key={c.id}>
                         <span className="pxt-rate-cl" aria-hidden="true">{c.label}</span>
-                        <div className="pxt-seg" role="group" aria-label={`${r.label}: ${c.label}`} data-mark={row ? row.cells[c.id] : undefined}>
+                        <div className="pxt-seg" role="group" aria-label={`${r.label}: ${c.label}`} data-mark={cellMark}>
                           {task.scale.map((s, si) => (
                             <button key={s} type="button" disabled={locked} aria-pressed={v === si} aria-label={s} title={s}
                               onClick={() => set({ ...ans, [r.id]: { ...ans[r.id], [c.id]: si } })}>{s[0]}</button>
@@ -118,12 +122,12 @@ function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: Ra
                     );
                   })}
                 </tr>
-                {row && (
+                {row && line && (
                   <tr className="pxt-rate-fbrow">
                     <td colSpan={task.cols.length + 1} style={{ textAlign: "left" }}>
-                      <p className="pxt-fb" data-mark={row.mark}>
-                        {row.mark === "right" ? "Spot on. " : row.mark === "near" ? "Close enough. " : row.problem === "dominant" ? "The pillar that matters most here should be High." : row.problem === "flat" ? "If everything is High, nothing stands out. Which pillar matters most?" : "At least one rating is unset or two steps out."}
-                        {row.mark !== "off" && <span>{r.why}</span>}
+                      <p className="pxt-fb" data-mark={line.mark}>
+                        {line.text}
+                        {line.why && <span>{r.why}</span>}
                       </p>
                     </td>
                   </tr>
@@ -133,7 +137,7 @@ function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: Ra
           })}
         </tbody>
       </table>
-      <p className="pxt-small" style={{ margin: "6px 0 0" }}>L = low, M = medium, H = high. One step either way counts as close enough, except for the pillar that matters most to each asset: that one must be High.</p>
+      <p className="pxt-small" style={{ margin: "6px 0 0" }}>{w.note}</p>
     </div>
   );
 }

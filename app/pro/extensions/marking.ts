@@ -207,6 +207,40 @@ export function markRate(task: RateTask, ans: RateAnswer): RateResult {
   return { complete, ok: complete && Object.values(rows).every((r) => r.mark !== "off"), rows };
 }
 
+/** A rate table's on-screen words: the task's own, else Module 1's, word for word. */
+export function rateWords(task: RateTask): { label: string; rowHead: string; dominant: string; flat: string; note: string } {
+  return {
+    label: task.words?.label ?? "Impact if each is lost \u00b7 low, medium or high",
+    rowHead: task.words?.rowHead ?? "Asset",
+    dominant: task.words?.dominant ?? "The pillar that matters most here should be High.",
+    flat: task.words?.flat ?? "If everything is High, nothing stands out. Which pillar matters most?",
+    note: task.words?.note ?? "L = low, M = medium, H = high. One step either way counts as close enough, except for the pillar that matters most to each asset: that one must be High.",
+  };
+}
+
+/** The checked line under one row of a rate table. `why` says whether the
+ *  row's reason should follow (only once it counts). Module 1 (no `words`)
+ *  keeps its one line for a blank or far row; a task with its own words
+ *  names what is blank, or which column is two steps out. */
+export function rateLine(task: RateTask, res: RateResult, ans: RateAnswer, rowId: string): { mark: Mark | "blank"; text: string; why: boolean } {
+  const row = res.rows[rowId];
+  const r = task.rows.find((x) => x.id === rowId);
+  if (!row || !r) return { mark: "off", text: "", why: false };
+  if (row.mark === "right") return { mark: "right", text: "Spot on. ", why: true };
+  if (row.mark === "near") return { mark: "near", text: "Close enough. ", why: true };
+  const w = rateWords(task);
+  if (row.problem === "far" && task.words) {
+    const blank = task.cols.filter((c) => ans[rowId]?.[c.id] === null || ans[rowId]?.[c.id] === undefined);
+    if (blank.length === task.cols.length) return { mark: "blank", text: `Not answered yet: rate ${r.short ?? r.label} in every column.`, why: false };
+    if (blank.length) return { mark: "blank", text: `Not finished: rate ${r.short ?? r.label} for ${listCodes(blank.map((c) => c.label))}.`, why: false };
+    const far = task.cols.filter((c) => row.cells[c.id] === "off").map((c) => c.label);
+    return { mark: "off", text: `${listCodes(far)} ${far.length > 1 ? "are" : "is"} two steps out. ${task.words.far ?? ""}`.trim(), why: false };
+  }
+  if (row.problem === "dominant") return { mark: "off", text: w.dominant, why: false };
+  if (row.problem === "flat") return { mark: "off", text: w.flat, why: false };
+  return { mark: "off", text: "At least one rating is unset or two steps out.", why: false };
+}
+
 /* ---- register ---- */
 
 export interface RegisterResult {
@@ -285,6 +319,15 @@ export const NOT_YET_DEFAULT = "Look at the lines marked above, change what you 
  *  blank before anything else, so an empty answer is never called wrong. */
 export function notYetLine(task: ExtensionTask, ans: unknown): string {
   const a = (ans ?? emptyAnswer(task)) as AnyAnswer;
+  if (task.kind === "rate" && task.words) {
+    const ra = a as RateAnswer;
+    const open = task.rows.filter((r) => task.cols.some((c) => ra[r.id]?.[c.id] === null || ra[r.id]?.[c.id] === undefined)).map((r) => r.short ?? r.label);
+    if (open.length) {
+      const many = open.length > 1;
+      const list = listCodes(open);
+      return `${list.charAt(0).toUpperCase()}${list.slice(1)} still ${many ? "have" : "has"} a rating left blank. Rate every column, then check again.`;
+    }
+  }
   if (task.kind === "register") {
     const res = markRegister(task, a as RegisterAnswer);
     const open = task.items.filter((it) => res.items[it.id].blank.length > 0 || res.items[it.id].place === "none").map((it) => it.code);

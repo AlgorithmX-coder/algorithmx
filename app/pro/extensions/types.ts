@@ -23,7 +23,8 @@ import type { StuckText } from "../learn/StuckHelp";
  *  the scale, and the note under the table says so. */
 export interface RateTask {
   kind: "rate";
-  rows: { id: string; label: string; detail?: string; why: string }[];
+  /** `short`: the row's name in a sentence ("question 2"); the label when left out. */
+  rows: { id: string; label: string; short?: string; detail?: string; why: string }[];
   cols: { id: string; label: string; short: string }[];
   /** Lowest first, for example ["Low", "Medium", "High"]. */
   scale: string[];
@@ -31,6 +32,25 @@ export interface RateTask {
   answer: Record<string, Record<string, number>>;
   /** The column(s) that matter most for each row: must be rated at the top. */
   dominant: Record<string, string[]>;
+  /** The table's own words, for a table that is not Module 1's C, I and A
+   *  of assets. Each one left out is Module 1's wording, word for word. A
+   *  task that sets `words` also gets its own lines for a row left blank
+   *  ("Not answered yet: ...") and for a cell two steps out, naming the
+   *  column, where Module 1 keeps its one shared line. */
+  words?: {
+    /** The small caps line over the table. Default: "Impact if each is lost \u00b7 low, medium or high". */
+    label?: string;
+    /** The heading over the row names. Default: "Asset". */
+    rowHead?: string;
+    /** When a dominant column is not at the top. Default: "The pillar that matters most here should be High." */
+    dominant?: string;
+    /** When every column is at the top but should not be. Default: "If everything is High, nothing stands out. Which pillar matters most?" */
+    flat?: string;
+    /** After the column(s) two steps out are named: what to look at again. */
+    far?: string;
+    /** The line under the table. Default: Module 1's note about the pillar that matters most. */
+    note?: string;
+  };
 }
 
 export interface SlotOption { id: string; label: string; /** How it reads inside the risk sentence. */ phrase: string }

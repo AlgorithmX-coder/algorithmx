@@ -19,6 +19,8 @@ import {
   levelFor,
   markChain,
   markRate,
+  rateLine,
+  rateWords,
   markRegister,
   markTask,
   markTreat,
@@ -506,5 +508,55 @@ describe("the reflection", () => {
     const r = reflectionResult(module01, p);
     expect(r).toMatchObject({ total: 5, answered: 5, firstTry: 4, done: true });
     expect(reflectionResult(module01, {})).toMatchObject({ answered: 0, firstTry: 0, done: false });
+  });
+});
+
+describe("rate: a table with its own words (Module 1 keeps its own)", () => {
+  it("gives Module 1 exactly its old lines and labels", () => {
+    expect(rateWords(rate)).toEqual({
+      label: "Impact if each is lost \u00b7 low, medium or high",
+      rowHead: "Asset",
+      dominant: "The pillar that matters most here should be High.",
+      flat: "If everything is High, nothing stands out. Which pillar matters most?",
+      note: "L = low, M = medium, H = high. One step either way counts as close enough, except for the pillar that matters most to each asset: that one must be High.",
+    });
+    const empty = emptyAnswer(rate) as RateAnswer;
+    expect(rateLine(rate, markRate(rate, empty), empty, "records")).toEqual({ mark: "off", text: "At least one rating is unset or two steps out.", why: false });
+    expect(notYetLine(rate, empty)).toBe(NOT_YET_DEFAULT);
+    const a = rightRate();
+    a.xray.i = 1;
+    expect(rateLine(rate, markRate(rate, a), a, "xray").text).toBe("The pillar that matters most here should be High.");
+    a.records = { c: 2, i: 2, a: 2 };
+    expect(rateLine(rate, markRate(rate, a), a, "records").text).toBe("If everything is High, nothing stands out. Which pillar matters most?");
+    const right = rightRate();
+    expect(rateLine(rate, markRate(rate, right), right, "records")).toEqual({ mark: "right", text: "Spot on. ", why: true });
+  });
+
+  const own: Of<"rate"> = {
+    ...rate,
+    rows: rate.rows.map((r) => (r.id === "records" ? { ...r, short: "the records" } : r)),
+    words: { label: "Own label", rowHead: "Question", dominant: "The log that answers it should be High.", flat: "Not every log answers it.", far: "Ask what that log records.", note: "Own note." },
+  };
+  it("uses the task's own words", () => {
+    const w = rateWords(own);
+    expect([w.label, w.rowHead, w.note]).toEqual(["Own label", "Question", "Own note."]);
+    const a = rightRate();
+    a.xray.i = 1;
+    expect(rateLine(own, markRate(own, a), a, "xray").text).toBe("The log that answers it should be High.");
+  });
+  it("calls a blank row not answered yet, naming it, never wrong (rule 8)", () => {
+    const empty = emptyAnswer(own) as RateAnswer;
+    expect(rateLine(own, markRate(own, empty), empty, "records")).toEqual({ mark: "blank", text: "Not answered yet: rate the records in every column.", why: false });
+    const half = rightRate() as RateAnswer;
+    half.booking = { c: 0, i: null, a: null };
+    expect(rateLine(own, markRate(own, half), half, "booking").text).toBe(`Not finished: rate ${own.rows.find((r) => r.id === "booking")!.label} for ${own.cols[1].label} and ${own.cols[2].label}.`);
+    expect(notYetLine(own, empty)).toMatch(/^The records, .* still have a rating left blank\. Rate every column, then check again\.$/);
+    expect(notYetLine(own, half)).toMatch(/still has a rating left blank/);
+  });
+  it("names the column two steps out", () => {
+    const a = rightRate();
+    a.booking.c = 2;
+    expect(rateLine(own, markRate(own, a), a, "booking")).toEqual({ mark: "off", text: `${own.cols[0].label} is two steps out. Ask what that log records.`, why: false });
+    expect(notYetLine(own, a)).toBe(NOT_YET_DEFAULT);
   });
 });
