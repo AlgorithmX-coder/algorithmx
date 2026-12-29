@@ -330,6 +330,11 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-lvl[data-lvl="Low"] { background: #ddf6e8; color: #1d7a4a; }
 .pxt-ex { font-size: 13px; line-height: 1.55; color: #2c2850; background: #ece8ff; border-radius: 8px; padding: 10px 12px; margin-top: 4px; white-space: pre-wrap; }
 .pxt-ex b { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #6b56d6; margin-bottom: 3px; }
+/* a one-pager of classify tables: one column, each table under its own heading */
+.pxt-sheet[data-layout="stack"] { grid-template-columns: 1fr; gap: 14px; }
+.pxt-sheet-t { margin-top: 12px; }
+.pxt-sheet-t h4 { font-family: var(--display); font-size: 13.5px; color: #1d1a33; margin: 0 0 4px; }
+.pxt-sheet-t td:first-child { font-weight: 600; }
 .pxt-sheet ol { list-style: decimal; margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; line-height: 1.5; color: #1d1a33; }
 .pxt-done-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
 .pxt-small { font-size: 12.5px; color: var(--faint); }
@@ -401,6 +406,7 @@ button.pxt-task-h { cursor: pointer; }
   .pxt-sheet tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 9px 0; border-bottom: 1px solid #ebe8f7; }
   .pxt-sheet td { border: 0; padding: 0; }
   .pxt-sheet td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .pxt-sheet-t td[data-col]::before { content: attr(data-col); display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6790; margin-bottom: 1px; }
 }
 
 @media print {

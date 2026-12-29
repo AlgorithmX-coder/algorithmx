@@ -563,7 +563,10 @@ export function markTask(task: ExtensionTask, ans: unknown, top: readonly string
 export interface OnePager {
   title: string;
   subtitle: string;
+  /** The risk table (Module 1); empty when the extension has none. */
   rows: { code: string; risk: string; level: Level; score: number; action: string }[];
+  /** Tables from classify tasks: the item, then the learner's own choice for each field. */
+  tables: SheetTable[];
   opening: string;
   /** Points for the practice manager: these go on the page. */
   notes: string[];
@@ -571,6 +574,8 @@ export interface OnePager {
    *  never on it or in its PDF (the page is for the practice manager). */
   feedback: string[];
 }
+
+export interface SheetTable { heading: string; columns: string[]; rows: string[][] }
 
 function taskById<K extends ExtensionTask["kind"]>(ext: ExtensionManifest, id: string, kind: K): Extract<ExtensionTask, { kind: K }> | null {
   const t = ext.tasks.find((x) => x.id === id);
@@ -582,11 +587,11 @@ function taskById<K extends ExtensionTask["kind"]>(ext: ExtensionManifest, id: s
  *  control they chose for it, and their opening. Highest level first. */
 export function buildOnePager(ext: ExtensionManifest, answers: Record<string, unknown>): OnePager {
   const d = ext.deliverable;
-  const reg = taskById(ext, d.register, "register");
-  const treat = taskById(ext, d.treat, "treat");
+  const reg = d.register ? taskById(ext, d.register, "register") : null;
+  const treat = d.treat ? taskById(ext, d.treat, "treat") : null;
   const write = taskById(ext, d.opening, "write");
-  const regAns = (answers[d.register] as RegisterAnswer | undefined) ?? (reg ? (emptyAnswer(reg) as RegisterAnswer) : { picks: {}, place: {} });
-  const treatAns = (answers[d.treat] as TreatAnswer | undefined) ?? {};
+  const regAns = (reg ? (answers[reg.id] as RegisterAnswer | undefined) : undefined) ?? (reg ? (emptyAnswer(reg) as RegisterAnswer) : { picks: {}, place: {} });
+  const treatAns = (treat ? (answers[treat.id] as TreatAnswer | undefined) : undefined) ?? {};
   const writeAns = (answers[d.opening] as WriteAnswer | undefined) ?? { text: "", compared: false };
 
   const rows: OnePager["rows"] = (reg?.items ?? []).map((it) => {
@@ -601,10 +606,25 @@ export function buildOnePager(ext: ExtensionManifest, answers: Record<string, un
   const order = reg ? rankRisks(reg, regAns).map((id) => reg.items.find((i) => i.id === id)?.code) : [];
   rows.sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
 
+  /* Each classify table carries only what the learner chose: a choice left blank stays blank. */
+  const tables: SheetTable[] = (d.tables ?? []).flatMap((spec) => {
+    const t = taskById(ext, spec.from, "classify");
+    if (!t) return [];
+    const ans = (answers[t.id] as ClassifyAnswer | undefined) ?? {};
+    return [{
+      heading: spec.heading,
+      columns: [t.itemHead, ...t.fields.map((f) => f.label)],
+      rows: t.items.map((it) => [it.sheet ?? it.label, ...t.fields.map((f) => {
+        const o = f.options.find((x) => x.id === ans[it.id]?.[f.id]);
+        return o ? o.short ?? o.label : "";
+      })]),
+    }];
+  });
+
   const feedback: string[] = [];
-  if (write) {
+  if (write && d.topCheck && d.topNote) {
     const met = markWrite(write, writeAns).checks[d.topCheck];
     feedback.push(met ? d.topNote.met : d.topNote.missed);
   }
-  return { title: d.title, subtitle: d.subtitle, rows, opening: writeAns.text.trim(), notes: [...d.notes], feedback };
+  return { title: d.title, subtitle: d.subtitle, rows, tables, opening: writeAns.text.trim(), notes: [...d.notes], feedback };
 }

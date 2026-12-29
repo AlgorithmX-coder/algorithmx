@@ -126,12 +126,21 @@ describe("every extension's content", () => {
         for (const t of e.tasks) expect(markTask(t, emptyAnswer(t)).ok, t.id).toBe(false);
       });
       it("points its one-pager at real tasks of the right kind", () => {
-        const kind = (id: string) => e.tasks.find((t) => t.id === id)?.kind;
-        expect(kind(e.deliverable.register)).toBe("register");
-        expect(kind(e.deliverable.treat)).toBe("treat");
-        expect(kind(e.deliverable.opening)).toBe("write");
-        const w = e.tasks.find((t) => t.id === e.deliverable.opening);
-        expect(w && w.kind === "write" && w.checks.some((c) => c.id === e.deliverable.topCheck)).toBe(true);
+        const d = e.deliverable;
+        const kind = (id: string | undefined) => e.tasks.find((t) => t.id === id)?.kind;
+        // A risk table needs both its register and its treat task; classify tables name classify tasks.
+        expect(!!d.register).toBe(!!d.treat);
+        if (d.register) {
+          expect(kind(d.register)).toBe("register");
+          expect(kind(d.treat)).toBe("treat");
+        }
+        for (const t of d.tables ?? []) expect(kind(t.from), t.from).toBe("classify");
+        expect(!!d.register || (d.tables ?? []).length > 0).toBe(true);
+        expect(kind(d.opening)).toBe("write");
+        // The note beside the page needs its check, and the check needs its note.
+        expect(!!d.topCheck).toBe(!!d.topNote);
+        const w = e.tasks.find((t) => t.id === d.opening);
+        if (d.topCheck) expect(w && w.kind === "write" && w.checks.some((c) => c.id === d.topCheck)).toBe(true);
       });
       it("checks that each treat task covers its register's risks", () => {
         for (const t of e.tasks) {

@@ -160,6 +160,8 @@ export interface ClassifyTask {
     detail?: string;
     /** Accepted option ids, per field. */
     accept: Record<string, string[]>;
+    /** How the item reads in the one-pager table ("Port 23, the CCTV recorder"); the label when left out. */
+    sheet?: string;
     /** Shown once every field of the item is right. */
     why: string;
     /** For a pick that does not fit: notes[fieldId][optionId]. */
@@ -225,15 +227,21 @@ export interface ExtensionManifest {
     subtitle: string;
     /** File name for the PDF, without ".pdf". */
     fileName: string;
-    /** The register task the table is built from, and the treat task its first actions come from. */
-    register: string;
-    treat: string;
+    /** The heading over the finished one-pager. Default: "A one-page risk summary, written by you". */
+    heading?: string;
+    /** A risk table (Module 1): the register task its rows come from, and the
+     *  treat task its first actions come from. Give both or neither. */
+    register?: string;
+    treat?: string;
+    /** Tables built from classify tasks, in this order, each under its own
+     *  heading: the item, then the learner's own choice for each field. */
+    tables?: { from: string; heading: string }[];
     /** The write task whose text is the opening. */
     opening: string;
     /** The write-task check that means "names the same top risk as the model". */
-    topCheck: string;
+    topCheck?: string;
     /** The line about that check, met or not: shown to the learner beside the one-pager, never on it. */
-    topNote: { met: string; missed: string };
+    topNote?: { met: string; missed: string };
     notes: string[];
   };
   /** What finishing unlocks, in a line (the portfolio link). */

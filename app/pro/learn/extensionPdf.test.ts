@@ -22,7 +22,8 @@ vi.mock("jspdf", async () => {
   return { ...real, jsPDF: Pinned, default: Pinned };
 });
 
-import { downloadOnePagerPdf, pdfSafe } from "./extensionPdf";
+import { jsPDF } from "jspdf";
+import { downloadOnePagerPdf, drawOnePager, pdfSafe } from "./extensionPdf";
 import { buildOnePager } from "../extensions/marking";
 import { EXTENSIONS } from "../extensions";
 import { rightAnswers } from "../extensions/testAnswers";
@@ -42,6 +43,20 @@ async function pdfFor(ext: typeof module01, answers = rightAnswers(ext)) {
   return made[0];
 }
 
+/* Right answers, but where a field accepts several, the one with the longest wording, and a long opening. */
+function longestAnswers(ext: typeof module01) {
+  const opening = "The biggest problem is the one the whole team can see every day, and it needs fixing first, this week, before anything else on this page. ".repeat(3).trim();
+  const out = rightAnswers(ext, opening);
+  for (const t of ext.tasks) {
+    if (t.kind !== "classify") continue;
+    out[t.id] = Object.fromEntries(t.items.map((i) => [i.id, Object.fromEntries(t.fields.map((f) => {
+      const words = (id: string) => { const o = f.options.find((x) => x.id === id); return (o?.short ?? o?.label ?? "").length; };
+      return [f.id, [...i.accept[f.id]].sort((a, b) => words(b) - words(a))[0]];
+    }))]));
+  }
+  return out;
+}
+
 describe("the one-pager PDF", () => {
   it("keeps Module 1's PDF exactly as it was", async () => {
     const { doc, name } = await pdfFor(module01);
@@ -56,6 +71,10 @@ describe("the one-pager PDF", () => {
     it(`fits Module ${ext.module}'s one-pager on one A4 page`, async () => {
       const { doc } = await pdfFor(ext);
       expect(doc.getNumberOfPages()).toBe(1);
+      // The content ends clear of the footer at 284 mm, even with the longest choices and a full opening.
+      const long = longestAnswers(ext);
+      const y = drawOnePager(new jsPDF({ unit: "mm", format: "a4" }), buildOnePager(ext, long), OPTS(ext.module));
+      expect(y).toBeLessThan(276);
     });
   }
 
