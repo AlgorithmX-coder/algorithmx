@@ -147,6 +147,7 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-cls-d { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 .pxt-selects[data-fields="1"] { grid-template-columns: 1fr; max-width: 560px; }
 .pxt-selects[data-fields="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pxt-selects[data-wide] { grid-template-columns: 1fr; max-width: none; }
 .pxt-selects select[data-mark="blank"] { border-color: var(--amber); }
 .pxt-cls .pxt-fb { margin-top: 10px; }
 .pxt-fb[data-mark="blank"] { color: var(--amber); }

@@ -230,6 +230,8 @@ describe("every extension's content", () => {
             const ids = f.options.map((o) => o.id);
             expect(new Set(ids).size, `${t.id} ${f.id}`).toBe(ids.length);
             expect(f.miss.length, `${t.id} ${f.id}`).toBeGreaterThan(20);
+            // A closed box shows its whole choice: long ones stack the boxes full width, which holds about 76 characters.
+            for (const o of f.options) expect(o.label.length, `${t.id} ${f.id} ${o.id}`).toBeLessThanOrEqual(76);
             for (const it of t.items) {
               const ok = it.accept[f.id] ?? [];
               expect(ok.length, `${t.id} ${it.id} ${f.id}`).toBeGreaterThan(0);

@@ -428,8 +428,14 @@ function WriteBody({ task, ans, set, passed }: { task: WriteTask; ans: WriteAnsw
   );
 }
 
+/** The longest choice, in characters, that fits a box in half the card. */
+const CLASSIFY_HALF_WIDTH = 38;
+
 function ClassifyBody({ task, ans, set, locked, checked }: { task: ClassifyTask; ans: ClassifyAnswer; set: (a: ClassifyAnswer) => void; locked: boolean; checked: boolean }) {
   const res = checked ? markClassify(task, ans) : null;
+  // A choice too long to show in half the card puts the boxes one under the
+  // other, so no closed box ever cuts its words off.
+  const wide = task.fields.some((f) => f.options.some((o) => o.label.length > CLASSIFY_HALF_WIDTH));
   return (
     <div className="pxt-lab" data-locked={locked ? "" : undefined}>
       <p className="pxt-lk">{task.label}</p>
@@ -441,7 +447,7 @@ function ClassifyBody({ task, ans, set, locked, checked }: { task: ClassifyTask;
             <div key={it.id} className="pxt-risk pxt-cls" data-item={it.id} data-mark={line?.mark}>
               <div className="pxt-risk-h">{it.label}</div>
               {it.detail && <p className="pxt-cls-d">{it.detail}</p>}
-              <div className="pxt-selects" data-fields={task.fields.length}>
+              <div className="pxt-selects" data-fields={task.fields.length} data-wide={wide ? "" : undefined}>
                 {task.fields.map((f) => (
                   <label key={f.id}>
                     {f.label}
