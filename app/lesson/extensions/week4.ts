@@ -144,7 +144,7 @@ export const WEEK_4_EXTENSION: HeroesExtension = {
             chunks: [
               { text: "C0met Kart", isWrong: true, teach: "Look at the name. There is a zero where the O should be. One tiny swap makes a copycat." },
               { text: "team@cometkart", isWrong: false, teach: "The address matches the real one letter for letter. Lift that mark." },
-              { text: ".com", isWrong: false, teach: "Dot com matches the real ending. Lift that mark." },
+              { text: ".com", isWrong: false, teach: "The ending, dot com, matches the real one. Lift that mark." },
             ],
             readAloud: "A message says it's from Comet Kart, your racing game. Compare its name, its address and its ending with the real tag above. Look very closely.",
             rightWhy: "Just one swap, a zero hiding where the O should be. One swapped piece is enough to make a copycat.",
