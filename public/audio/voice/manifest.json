@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:28:04.735Z",
+  "generatedAt": "2026-12-29T13:30:42.372Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -68765,6 +68765,49 @@
         "The app never asks. Heroes check because a share cannot come back."
       ],
       "file": "/audio/voice/2ab7d9cce484ce01.mp3"
+    },
+    {
+      "key": "5da633720463f74c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So what is true?",
+      "lines": [
+        "So what is true?"
+      ],
+      "file": "/audio/voice/5da633720463f74c.mp3"
+    },
+    {
+      "key": "5da633720463f74c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So what is true?",
+      "lines": [
+        "So what is true?"
+      ],
+      "file": "/audio/voice/5da633720463f74c.mp3"
+    },
+    {
+      "key": "5da633720463f74c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "So what is true?",
+      "lines": [
+        "So what is true?"
+      ],
+      "file": "/audio/voice/5da633720463f74c.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
     }
   ]
 }
