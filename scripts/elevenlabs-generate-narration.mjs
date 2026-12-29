@@ -2353,12 +2353,16 @@ async function generateBlock(speaker, lines, source, skipRecord) {
 }
 
 if (LIST_KEYS) {
+  const out = [];
   for (const b of blocks) {
     const voice = voiceFor(b.speaker, b.source);
     // Same text the recorder hashes (years said as words), or a block with a
     // year in it lists a file that was never written.
-    console.log(`${hashKey(b.speaker, voice.id, sayYears(joinBlock(b.lines)))}.mp3 ${b.source}`);
+    out.push(`${hashKey(b.speaker, voice.id, sayYears(joinBlock(b.lines)))}.mp3 ${b.source}`);
   }
+  // One write, and leave only once it has gone: exiting straight after
+  // thousands of prints can cut the end of the list off when read by a program.
+  await new Promise((done) => process.stdout.write(out.join("\n") + "\n", done));
   process.exit(0);
 }
 
