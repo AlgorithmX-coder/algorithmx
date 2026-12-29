@@ -71,14 +71,6 @@ const FORCE = process.argv.includes("--force");
  * the mapping, so an audit can be scoped to one week - which is how the
  * course is being brought up to standard. */
 const LIST_KEYS = process.argv.includes("--keys");
-/* --no-retake: generate each line ONCE. Line-take normally buys up to five
- * takes of a line whose transcript does not match its script, and most of
- * those mismatches are the transcriber ("Grandad" heard as "granddad"), so a
- * run was billed about twice its script. With this flag a mismatched take is
- * kept and logged as FLAG for a person to judge by its transcript; only a take
- * with no usable audio gets one more try (scripts/lib/line-take.mjs).
- * Re-record a real slip afterwards with --redo. Default unchanged. */
-const NO_RETAKE = process.argv.includes("--no-retake");
 /* --redo=<file>: re-record exactly the clips named in that file, nothing else.
  *
  * The audits print the clips they object to, one filename per line, and the
@@ -2248,7 +2240,6 @@ async function generateBlock(speaker, lines, source, skipRecord) {
       key: KEY, voiceId: voice.id, model: MODELS_IN_PRIORITY_ORDER[0], lines, outFile: tmpOut,
       settings: slow ? { ...VOICE_SETTINGS, speed: SLOW_SPEED } : VOICE_SETTINGS,
       ...(slow ? { targetWpm: SLOW_TARGET_WPM } : {}),
-      noRetake: NO_RETAKE,
     });
     renameSync(tmpOut, filepath);
     const { appendFile } = await import("node:fs/promises");
