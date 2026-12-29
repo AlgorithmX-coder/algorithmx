@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T20:54:17.237Z",
+  "generatedAt": "2026-12-29T20:54:39.868Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -82072,6 +82072,1712 @@
         "Posting more changes nothing. Think about what a feed leaves out."
       ],
       "file": "/audio/voice/b6528f99131c02a5.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "97267ad5dc7a574a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the moment, then tap the hero move.",
+      "lines": [
+        "Read the moment, then tap the hero move."
+      ],
+      "file": "/audio/voice/97267ad5dc7a574a.mp3"
+    },
+    {
+      "key": "d691305472d87e55",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 18 is done! [warmly] Now you get to choose. You can go straight on to Week 19. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 18 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 19.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/d691305472d87e55.mp3"
+    },
+    {
+      "key": "e71c5c0838d5f284",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon is hopping from screen to screen! He is looking for one that somebody forgot to shut. So we are going to power up all five of your visitor powers. First, you will look back at some shared screens, and spot what was left open. Then you will walk the leaving path, one move at a time. And then you will pick the hero move for some tricky moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's shut every screen before he hops on.",
+      "lines": [
+        "Cyber Hero, the Raccoon is hopping from screen to screen!",
+        "He is looking for one that somebody forgot to shut.",
+        "So we are going to power up all five of your visitor powers.",
+        "First, you will look back at some shared screens, and spot what was left open.",
+        "Then you will walk the leaving path, one move at a time.",
+        "And then you will pick the hero move for some tricky moments.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's shut every screen before he hops on."
+      ],
+      "file": "/audio/voice/e71c5c0838d5f284.mp3"
+    },
+    {
+      "key": "75bf1f4258ce5a2a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Here are four snapshots of shared screens, just after somebody walked away. Each one has four rows to read. Stamp every row that was left open. Then tap finish check. [warmly] Read to the very end. One open row can hide on a tidy screen.",
+      "lines": [
+        "Here are four snapshots of shared screens, just after somebody walked away.",
+        "Each one has four rows to read. Stamp every row that was left open.",
+        "Then tap finish check.",
+        "[warmly] Read to the very end. One open row can hide on a tidy screen."
+      ],
+      "file": "/audio/voice/75bf1f4258ce5a2a.mp3"
+    },
+    {
+      "key": "85f54df6675e5d37",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read all four rows, stamp the ones left open, then finish the check.",
+      "lines": [
+        "Read all four rows, stamp the ones left open, then finish the check."
+      ],
+      "file": "/audio/voice/85f54df6675e5d37.mp3"
+    },
+    {
+      "key": "fef42d3a0fd360ad",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every screen looked back at! You found Mo's homework, Zac's open console, and the password on Gran's phone. [warmly] And you spotted the one screen left all shut, on the school computer.",
+      "lines": [
+        "[proud] Every screen looked back at!",
+        "You found Mo's homework, Zac's open console, and the password on Gran's phone.",
+        "[warmly] And you spotted the one screen left all shut, on the school computer."
+      ],
+      "file": "/audio/voice/fef42d3a0fd360ad.mp3"
+    },
+    {
+      "key": "2f0910df5f8605f2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You finished your drawing on the family tablet. Lovely! Now leave it like a good visitor, one stone at a time. At each stone, read all three, then tap the move that comes next. [warmly] A wobbly stone tells you why, and you try again.",
+      "lines": [
+        "You finished your drawing on the family tablet. Lovely!",
+        "Now leave it like a good visitor, one stone at a time.",
+        "At each stone, read all three, then tap the move that comes next.",
+        "[warmly] A wobbly stone tells you why, and you try again."
+      ],
+      "file": "/audio/voice/2f0910df5f8605f2.mp3"
+    },
+    {
+      "key": "2bd63131abb67a64",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] You left that tablet like a proper visitor! You closed up, logged out and locked it. [warmly] And then you looked back, the move almost everybody skips.",
+      "lines": [
+        "[proud] You left that tablet like a proper visitor!",
+        "You closed up, logged out and locked it.",
+        "[warmly] And then you looked back, the move almost everybody skips."
+      ],
+      "file": "/audio/voice/2bd63131abb67a64.mp3"
+    },
+    {
+      "key": "e5fc6e5705d34ee5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now some tricky moments land, one at a time. Each one needs its own visitor power. Listen to the moment, then tap what a hero would do. [warmly] Think about which power fits each one.",
+      "lines": [
+        "Now some tricky moments land, one at a time.",
+        "Each one needs its own visitor power.",
+        "Listen to the moment, then tap what a hero would do.",
+        "[warmly] Think about which power fits each one."
+      ],
+      "file": "/audio/voice/e5fc6e5705d34ee5.mp3"
+    },
+    {
+      "key": "bc60bfbd870e74ba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every moment got its own hero move! You said no thank you on Elsie's tablet, and you fitted a lock on your own phone first. [warmly] You put the lid down on Dad's email, and you looked back before you left.",
+      "lines": [
+        "[proud] Every moment got its own hero move!",
+        "You said no thank you on Elsie's tablet, and you fitted a lock on your own phone first.",
+        "[warmly] You put the lid down on Dad's email, and you looked back before you left."
+      ],
+      "file": "/audio/voice/bc60bfbd870e74ba.mp3"
+    },
+    {
+      "key": "84901113b22c961d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, you stopped the Raccoon's screen hop. Hooray! You looked back at four screens, left the tablet like a visitor, and picked every hero move. [warmly] All five of your powers are stronger now. Go on to Week 19, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, you stopped the Raccoon's screen hop. Hooray!",
+        "You looked back at four screens, left the tablet like a visitor, and picked every hero move.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 19, or head back to your map."
+      ],
+      "file": "/audio/voice/84901113b22c961d.mp3"
+    },
+    {
+      "key": "dece2d999b1d3e60",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You use the class laptop a lot. Why is it still a shared screen?",
+      "lines": [
+        "You use the class laptop a lot. Why is it still a shared screen?"
+      ],
+      "file": "/audio/voice/dece2d999b1d3e60.mp3"
+    },
+    {
+      "key": "b1e71233a29b2e2c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You locked the tablet. Why look back as well?",
+      "lines": [
+        "You locked the tablet. Why look back as well?"
+      ],
+      "file": "/audio/voice/b1e71233a29b2e2c.mp3"
+    },
+    {
+      "key": "d68d793671147f41",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grandad's tablet has no lock. Why fit one, even a simple one?",
+      "lines": [
+        "Grandad's tablet has no lock. Why fit one, even a simple one?"
+      ],
+      "file": "/audio/voice/d68d793671147f41.mp3"
+    },
+    {
+      "key": "12acce67e355e2bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why ask whose is this, before anything else?",
+      "lines": [
+        "Why ask whose is this, before anything else?"
+      ],
+      "file": "/audio/voice/12acce67e355e2bc.mp3"
+    },
+    {
+      "key": "345dc37414ca2818",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why say no thank you to the balloon on a borrowed screen?",
+      "lines": [
+        "Why say no thank you to the balloon on a borrowed screen?"
+      ],
+      "file": "/audio/voice/345dc37414ca2818.mp3"
+    },
+    {
+      "key": "da4e36256b729fdf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Close everything you opened first, so nothing of yours is left lying about.",
+      "lines": [
+        "Close everything you opened first, so nothing of yours is left lying about."
+      ],
+      "file": "/audio/voice/da4e36256b729fdf.mp3"
+    },
+    {
+      "key": "6b5be56fac34343f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Logging out takes your name off the tablet, so nobody can carry on as you.",
+      "lines": [
+        "Logging out takes your name off the tablet, so nobody can carry on as you."
+      ],
+      "file": "/audio/voice/6b5be56fac34343f.mp3"
+    },
+    {
+      "key": "43b1ac0cd30712b4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A lock is the front door. Now the tablet is shut behind you.",
+      "lines": [
+        "A lock is the front door. Now the tablet is shut behind you."
+      ],
+      "file": "/audio/voice/43b1ac0cd30712b4.mp3"
+    },
+    {
+      "key": "643df89a6c97db3b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Things can open up behind you. One look back takes two seconds.",
+      "lines": [
+        "Things can open up behind you. One look back takes two seconds."
+      ],
+      "file": "/audio/voice/643df89a6c97db3b.mp3"
+    },
+    {
+      "key": "4c9c952642ec2b79",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not your screen, so you are a visitor. A saved password would let the next person be you.",
+      "lines": [
+        "It is not your screen, so you are a visitor. A saved password would let the next person be you."
+      ],
+      "file": "/audio/voice/4c9c952642ec2b79.mp3"
+    },
+    {
+      "key": "149c543b25c139ec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Any lock beats no lock. Once your own phone has a front door, saving is fine.",
+      "lines": [
+        "Any lock beats no lock. Once your own phone has a front door, saving is fine."
+      ],
+      "file": "/audio/voice/149c543b25c139ec.mp3"
+    },
+    {
+      "key": "e5a20c04a5583f60",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Whose is this? Dad's. So the lid goes down, and you carry on with your drawing.",
+      "lines": [
+        "Whose is this? Dad's. So the lid goes down, and you carry on with your drawing."
+      ],
+      "file": "/audio/voice/e5a20c04a5583f60.mp3"
+    },
+    {
+      "key": "723c3dd9a7808be5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The look back takes two seconds, and it catches what you missed.",
+      "lines": [
+        "The look back takes two seconds, and it catches what you missed."
+      ],
+      "file": "/audio/voice/723c3dd9a7808be5.mp3"
+    },
+    {
+      "key": "90d905e86a757109",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Old or new makes no difference. Think about who else sits there.",
+      "lines": [
+        "Old or new makes no difference. Think about who else sits there."
+      ],
+      "file": "/audio/voice/90d905e86a757109.mp3"
+    },
+    {
+      "key": "47aebdff54dbb815",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "What is on it does not matter. Think about who else sits there.",
+      "lines": [
+        "What is on it does not matter. Think about who else sits there."
+      ],
+      "file": "/audio/voice/47aebdff54dbb815.mp3"
+    },
+    {
+      "key": "0a6e967c43d2007f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Anybody else using it makes it shared. So on that laptop, you are a visitor.",
+      "lines": [
+        "Anybody else using it makes it shared. So on that laptop, you are a visitor."
+      ],
+      "file": "/audio/voice/0a6e967c43d2007f.mp3"
+    },
+    {
+      "key": "0a650147dd6134f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Size does not matter. Think about who else sits there.",
+      "lines": [
+        "Size does not matter. Think about who else sits there."
+      ],
+      "file": "/audio/voice/0a650147dd6134f1.mp3"
+    },
+    {
+      "key": "00b769a3c0b8fc6a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A shared screen can change while you put your shoes on. The look back catches it.",
+      "lines": [
+        "A shared screen can change while you put your shoes on. The look back catches it."
+      ],
+      "file": "/audio/voice/00b769a3c0b8fc6a.mp3"
+    },
+    {
+      "key": "5697d8a575ef55bb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not a goodbye. Think about what can change after you lock it.",
+      "lines": [
+        "It is not a goodbye. Think about what can change after you lock it."
+      ],
+      "file": "/audio/voice/5697d8a575ef55bb.mp3"
+    },
+    {
+      "key": "71805692f00af64f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A lock works on its own. Think about what can change after you lock it.",
+      "lines": [
+        "A lock works on its own. Think about what can change after you lock it."
+      ],
+      "file": "/audio/voice/71805692f00af64f.mp3"
+    },
+    {
+      "key": "8338fa4f1f1fb3d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It will still be there. Think about what can change after you lock it.",
+      "lines": [
+        "It will still be there. Think about what can change after you lock it."
+      ],
+      "file": "/audio/voice/8338fa4f1f1fb3d4.mp3"
+    },
+    {
+      "key": "3d73125fa87a0f35",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Looks are not the point. Think about a front door left wide open.",
+      "lines": [
+        "Looks are not the point. Think about a front door left wide open."
+      ],
+      "file": "/audio/voice/3d73125fa87a0f35.mp3"
+    },
+    {
+      "key": "1b04403acb2d8341",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It works fine without one. Think about a front door left wide open.",
+      "lines": [
+        "It works fine without one. Think about a front door left wide open."
+      ],
+      "file": "/audio/voice/1b04403acb2d8341.mp3"
+    },
+    {
+      "key": "4453dfb2c2c5cb9f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "This is not about clever codes. Think about a front door left wide open.",
+      "lines": [
+        "This is not about clever codes. Think about a front door left wide open."
+      ],
+      "file": "/audio/voice/4453dfb2c2c5cb9f.mp3"
+    },
+    {
+      "key": "201535a13bfd84f5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Most people who pick up a locked tablet just put it down again. Any lock beats none.",
+      "lines": [
+        "Most people who pick up a locked tablet just put it down again. Any lock beats none."
+      ],
+      "file": "/audio/voice/201535a13bfd84f5.mp3"
+    },
+    {
+      "key": "49d14b72de76038f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not about getting caught. Think about who the thing belongs to.",
+      "lines": [
+        "It is not about getting caught. Think about who the thing belongs to."
+      ],
+      "file": "/audio/voice/49d14b72de76038f.mp3"
+    },
+    {
+      "key": "87aa518916c037dd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every thing on the shelf belongs to somebody. Once you know who, you know what to do.",
+      "lines": [
+        "Every thing on the shelf belongs to somebody. Once you know who, you know what to do."
+      ],
+      "file": "/audio/voice/87aa518916c037dd.mp3"
+    },
+    {
+      "key": "4af1eed82c0ec4cf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fun is not the test. Think about who the thing belongs to.",
+      "lines": [
+        "Fun is not the test. Think about who the thing belongs to."
+      ],
+      "file": "/audio/voice/4af1eed82c0ec4cf.mp3"
+    },
+    {
+      "key": "592ed181766bcbf9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is kinder than a rule. Think about who the thing belongs to.",
+      "lines": [
+        "It is kinder than a rule. Think about who the thing belongs to."
+      ],
+      "file": "/audio/voice/592ed181766bcbf9.mp3"
+    },
+    {
+      "key": "27ba8fc713bf97d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Speed is not the problem. Think about who picks it up next.",
+      "lines": [
+        "Speed is not the problem. Think about who picks it up next."
+      ],
+      "file": "/audio/voice/27ba8fc713bf97d7.mp3"
+    },
+    {
+      "key": "cc5e5cfe0f41463e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Length makes no difference. Think about who picks it up next.",
+      "lines": [
+        "Length makes no difference. Think about who picks it up next."
+      ],
+      "file": "/audio/voice/cc5e5cfe0f41463e.mp3"
+    },
+    {
+      "key": "f2695d30f4dc2e71",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The screen cannot tell who is holding it. It just hands your account over.",
+      "lines": [
+        "The screen cannot tell who is holding it. It just hands your account over."
+      ],
+      "file": "/audio/voice/f2695d30f4dc2e71.mp3"
+    },
+    {
+      "key": "712bd3c005e53ef2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The balloon is real. Think about who picks it up next.",
+      "lines": [
+        "The balloon is real. Think about who picks it up next."
+      ],
+      "file": "/audio/voice/712bd3c005e53ef2.mp3"
+    },
+    {
+      "key": "e2503781250e2cc3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Locking first leaves your drawing open behind the door. Close what you opened first.",
+      "lines": [
+        "Locking first leaves your drawing open behind the door. Close what you opened first."
+      ],
+      "file": "/audio/voice/e2503781250e2cc3.mp3"
+    },
+    {
+      "key": "9305be8836b66182",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next person would find everything still open. A good visitor tidies up first.",
+      "lines": [
+        "The next person would find everything still open. A good visitor tidies up first."
+      ],
+      "file": "/audio/voice/9305be8836b66182.mp3"
+    },
+    {
+      "key": "7961a27f257beb95",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Quiet is nice, but your name is still on it. Log out next.",
+      "lines": [
+        "Quiet is nice, but your name is still on it. Log out next."
+      ],
+      "file": "/audio/voice/7961a27f257beb95.mp3"
+    },
+    {
+      "key": "d9b061bb90c282d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saving it would let the next person be you. Log out instead.",
+      "lines": [
+        "Saving it would let the next person be you. Log out instead."
+      ],
+      "file": "/audio/voice/d9b061bb90c282d7.mp3"
+    },
+    {
+      "key": "1c6a070d7a21ddf1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A dim screen is just as open as a bright one. Lock it.",
+      "lines": [
+        "A dim screen is just as open as a bright one. Lock it."
+      ],
+      "file": "/audio/voice/1c6a070d7a21ddf1.mp3"
+    },
+    {
+      "key": "a488246c70110dc5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Face down still opens for anyone who picks it up. Lock it.",
+      "lines": [
+        "Face down still opens for anyone who picks it up. Lock it."
+      ],
+      "file": "/audio/voice/a488246c70110dc5.mp3"
+    },
+    {
+      "key": "5ff4c40cd3a038a8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nobody needs telling. The look back is the bit that really helps.",
+      "lines": [
+        "Nobody needs telling. The look back is the bit that really helps."
+      ],
+      "file": "/audio/voice/5ff4c40cd3a038a8.mp3"
+    },
+    {
+      "key": "c923b25d47c0e176",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Almost done. Things can open up behind you, so look back once.",
+      "lines": [
+        "Almost done. Things can open up behind you, so look back once."
+      ],
+      "file": "/audio/voice/c923b25d47c0e176.mp3"
+    },
+    {
+      "key": "41106785cbbcae24",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Elsie is lovely, but the tablet cannot tell her from anyone else who picks it up.",
+      "lines": [
+        "Elsie is lovely, but the tablet cannot tell her from anyone else who picks it up."
+      ],
+      "file": "/audio/voice/41106785cbbcae24.mp3"
+    },
+    {
+      "key": "4c9c952642ec2b79",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is not your screen, so you are a visitor. A saved password would let the next person be you.",
+      "lines": [
+        "It is not your screen, so you are a visitor. A saved password would let the next person be you."
+      ],
+      "file": "/audio/voice/4c9c952642ec2b79.mp3"
+    },
+    {
+      "key": "44ad31945aab9241",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Coming back is not the point. Anyone who picks it up before then could be you.",
+      "lines": [
+        "Coming back is not the point. Anyone who picks it up before then could be you."
+      ],
+      "file": "/audio/voice/44ad31945aab9241.mp3"
+    },
+    {
+      "key": "ab114877bb4023d9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is yours, but with no front door, anybody who picks it up gets straight in.",
+      "lines": [
+        "It is yours, but with no front door, anybody who picks it up gets straight in."
+      ],
+      "file": "/audio/voice/ab114877bb4023d9.mp3"
+    },
+    {
+      "key": "189c9074f5f31467",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Hiding is not a lock. The front door lives in Settings, under Lock.",
+      "lines": [
+        "Hiding is not a lock. The front door lives in Settings, under Lock."
+      ],
+      "file": "/audio/voice/189c9074f5f31467.mp3"
+    },
+    {
+      "key": "149c543b25c139ec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Any lock beats no lock. Once your own phone has a front door, saving is fine.",
+      "lines": [
+        "Any lock beats no lock. Once your own phone has a front door, saving is fine."
+      ],
+      "file": "/audio/voice/149c543b25c139ec.mp3"
+    },
+    {
+      "key": "e5a20c04a5583f60",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Whose is this? Dad's. So the lid goes down, and you carry on with your drawing.",
+      "lines": [
+        "Whose is this? Dad's. So the lid goes down, and you carry on with your drawing."
+      ],
+      "file": "/audio/voice/e5a20c04a5583f60.mp3"
+    },
+    {
+      "key": "a77c02ba6e80fed7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Whose is this comes first. It is Dad's work, so it is not yours to read.",
+      "lines": [
+        "Whose is this comes first. It is Dad's work, so it is not yours to read."
+      ],
+      "file": "/audio/voice/a77c02ba6e80fed7.mp3"
+    },
+    {
+      "key": "1d11e79cf2eaf6cf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Deleting changes Dad's things. Leave his things as you found them.",
+      "lines": [
+        "Deleting changes Dad's things. Leave his things as you found them."
+      ],
+      "file": "/audio/voice/1d11e79cf2eaf6cf.mp3"
+    },
+    {
+      "key": "8bb7f0de130ef8b4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Locked is great, but things can open up behind you. One look back first.",
+      "lines": [
+        "Locked is great, but things can open up behind you. One look back first."
+      ],
+      "file": "/audio/voice/8bb7f0de130ef8b4.mp3"
+    },
+    {
+      "key": "723c3dd9a7808be5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The look back takes two seconds, and it catches what you missed.",
+      "lines": [
+        "The look back takes two seconds, and it catches what you missed."
+      ],
+      "file": "/audio/voice/723c3dd9a7808be5.mp3"
+    },
+    {
+      "key": "16a111ec3e89fdb6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "No need. A locked screen is already a shut door. Just look back, then go.",
+      "lines": [
+        "No need. A locked screen is already a shut door. Just look back, then go."
+      ],
+      "file": "/audio/voice/16a111ec3e89fdb6.mp3"
+    },
+    {
+      "key": "0386d7d295001c0e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Kitchen tablet: Mo used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved.",
+      "lines": [
+        "Kitchen tablet: Mo used it for homework, then went out to play. Anything left open? Homework, still open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, never saved."
+      ],
+      "file": "/audio/voice/0386d7d295001c0e.mp3"
+    },
+    {
+      "key": "7b9139e9e85dd7a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "School computer: Ivy finished her story and logged off for the day. Anything left open? Nothing left open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, she said no.",
+      "lines": [
+        "School computer: Ivy finished her story and logged off for the day. Anything left open? Nothing left open. Still logged in? Logged out. Is it locked? Locked. Password saved? No, she said no."
+      ],
+      "file": "/audio/voice/7b9139e9e85dd7a5.mp3"
+    },
+    {
+      "key": "e17bcd0b6ee51acd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Living room console: Zac paused his game and ran off for tea. Anything left open? Game paused, not closed. Still logged in? Still signed in as Zac. Is it locked? No lock at all. Password saved? No password asked.",
+      "lines": [
+        "Living room console: Zac paused his game and ran off for tea. Anything left open? Game paused, not closed. Still logged in? Still signed in as Zac. Is it locked? No lock at all. Password saved? No password asked."
+      ],
+      "file": "/audio/voice/e17bcd0b6ee51acd.mp3"
+    },
+    {
+      "key": "ac4c51055096507b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Gran's phone: you borrowed it for one photo, and logged in to send it. Anything left open? Nothing left open. Still logged in? Logged out. Is it locked? Gran's lock is on. Password saved? Yes, password saved.",
+      "lines": [
+        "Gran's phone: you borrowed it for one photo, and logged in to send it. Anything left open? Nothing left open. Still logged in? Logged out. Is it locked? Gran's lock is on. Password saved? Yes, password saved."
+      ],
+      "file": "/audio/voice/ac4c51055096507b.mp3"
+    },
+    {
+      "key": "f5cbf265aedefe35",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Logged out and locked, but the homework was still open behind the door. Close everything first.",
+      "lines": [
+        "Logged out and locked, but the homework was still open behind the door. Close everything first."
+      ],
+      "file": "/audio/voice/f5cbf265aedefe35.mp3"
+    },
+    {
+      "key": "77de65f927a437b3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Everything closed, logged out, locked, and the balloon got a no. That is a clean leave.",
+      "lines": [
+        "Everything closed, logged out, locked, and the balloon got a no. That is a clean leave."
+      ],
+      "file": "/audio/voice/77de65f927a437b3.mp3"
+    },
+    {
+      "key": "a66c5f2141f373fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Open three ways: the game, Zac's name and no lock at all. Anybody on that sofa can be Zac.",
+      "lines": [
+        "Open three ways: the game, Zac's name and no lock at all. Anybody on that sofa can be Zac."
+      ],
+      "file": "/audio/voice/a66c5f2141f373fc.mp3"
+    },
+    {
+      "key": "450ca8488d8238e7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Closed, logged out and locked, but the balloon got a yes. Your password went home in Gran's pocket.",
+      "lines": [
+        "Closed, logged out and locked, but the balloon got a yes. Your password went home in Gran's pocket."
+      ],
+      "file": "/audio/voice/450ca8488d8238e7.mp3"
+    },
+    {
+      "key": "5f9964eb734dd525",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open.",
+      "lines": [
+        "Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open."
+      ],
+      "file": "/audio/voice/5f9964eb734dd525.mp3"
+    },
+    {
+      "key": "c905e2557c006170",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp.",
+      "lines": [
+        "Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/c905e2557c006170.mp3"
+    },
+    {
+      "key": "d69031d093dd253e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The tablet is locked, so its front door is shut. That row checks out, so lift the stamp.",
+      "lines": [
+        "The tablet is locked, so its front door is shut. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/d69031d093dd253e.mp3"
+    },
+    {
+      "key": "3d53b9fdb7b10263",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "No password was saved on it. That row checks out, so lift the stamp.",
+      "lines": [
+        "No password was saved on it. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/3d53b9fdb7b10263.mp3"
+    },
+    {
+      "key": "a58e8764c320a7b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ivy closed everything she opened. That row checks out, so lift the stamp.",
+      "lines": [
+        "Ivy closed everything she opened. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/a58e8764c320a7b2.mp3"
+    },
+    {
+      "key": "7e3909ad58c4eb88",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ivy logged out, so nobody can carry on as her. That row checks out, so lift the stamp.",
+      "lines": [
+        "Ivy logged out, so nobody can carry on as her. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/7e3909ad58c4eb88.mp3"
+    },
+    {
+      "key": "1f8ff4f8cc4d42fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The computer is locked behind her. That row checks out, so lift the stamp.",
+      "lines": [
+        "The computer is locked behind her. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/1f8ff4f8cc4d42fc.mp3"
+    },
+    {
+      "key": "22d5be361ba83e24",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Ivy told the balloon no thank you. That row checks out, so lift the stamp.",
+      "lines": [
+        "Ivy told the balloon no thank you. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/22d5be361ba83e24.mp3"
+    },
+    {
+      "key": "f25deba4ac721288",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at what is left open. A paused game is still open for anyone on the sofa. That row is open.",
+      "lines": [
+        "Look at what is left open. A paused game is still open for anyone on the sofa. That row is open."
+      ],
+      "file": "/audio/voice/f25deba4ac721288.mp3"
+    },
+    {
+      "key": "353f1c5d821abcfb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at who is logged in. It still says Zac, so anyone can play as him. That row is open.",
+      "lines": [
+        "Look at who is logged in. It still says Zac, so anyone can play as him. That row is open."
+      ],
+      "file": "/audio/voice/353f1c5d821abcfb.mp3"
+    },
+    {
+      "key": "c5d93d9c33dda7b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the lock row. No lock means the front door is standing open. That row is open.",
+      "lines": [
+        "Look at the lock row. No lock means the front door is standing open. That row is open."
+      ],
+      "file": "/audio/voice/c5d93d9c33dda7b1.mp3"
+    },
+    {
+      "key": "8998eeb5305f909a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nothing asked to save a password here. That row checks out, so lift the stamp.",
+      "lines": [
+        "Nothing asked to save a password here. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/8998eeb5305f909a.mp3"
+    },
+    {
+      "key": "bc45f1561b54accb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You closed what you opened. That row checks out, so lift the stamp.",
+      "lines": [
+        "You closed what you opened. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/bc45f1561b54accb.mp3"
+    },
+    {
+      "key": "6310bfe580601904",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You logged out of Gran's phone. That row checks out, so lift the stamp.",
+      "lines": [
+        "You logged out of Gran's phone. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/6310bfe580601904.mp3"
+    },
+    {
+      "key": "b7674a6e0e2b842a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Gran's lock is on, so the door is shut. That row checks out, so lift the stamp.",
+      "lines": [
+        "Gran's lock is on, so the door is shut. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/b7674a6e0e2b842a.mp3"
+    },
+    {
+      "key": "f1ac2374f473f6b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look at the password row. A saved password lets anyone with Gran's phone be you. That row is open.",
+      "lines": [
+        "Look at the password row. A saved password lets anyone with Gran's phone be you. That row is open."
+      ],
+      "file": "/audio/voice/f1ac2374f473f6b1.mp3"
+    },
+    {
+      "key": "3475013617d5b52b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The first stone. You have finished your drawing. What is your first move?",
+      "lines": [
+        "The first stone. You have finished your drawing. What is your first move?"
+      ],
+      "file": "/audio/voice/3475013617d5b52b.mp3"
+    },
+    {
+      "key": "6e0df864ba2e6828",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next stone. Everything is closed. What comes next?",
+      "lines": [
+        "The next stone. Everything is closed. What comes next?"
+      ],
+      "file": "/audio/voice/6e0df864ba2e6828.mp3"
+    },
+    {
+      "key": "e33ae06822254eb3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The third stone. Your name is off the tablet. What now?",
+      "lines": [
+        "The third stone. Your name is off the tablet. What now?"
+      ],
+      "file": "/audio/voice/e33ae06822254eb3.mp3"
+    },
+    {
+      "key": "38feb57e05b8b37f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The last stone. The tablet is locked. Is there one more move?",
+      "lines": [
+        "The last stone. The tablet is locked. Is there one more move?"
+      ],
+      "file": "/audio/voice/38feb57e05b8b37f.mp3"
+    },
+    {
+      "key": "7fe581efe9844805",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You are at your friend Elsie's house, on her tablet. A balloon asks to save your password.",
+      "lines": [
+        "You are at your friend Elsie's house, on her tablet. A balloon asks to save your password."
+      ],
+      "file": "/audio/voice/7fe581efe9844805.mp3"
+    },
+    {
+      "key": "afe953bab26a60cc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "This is your own phone, but it has no lock on it yet. A balloon asks to save your password.",
+      "lines": [
+        "This is your own phone, but it has no lock on it yet. A balloon asks to save your password."
+      ],
+      "file": "/audio/voice/afe953bab26a60cc.mp3"
+    },
+    {
+      "key": "7138fa4b41e8dd34",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You pick up the family tablet to draw. Dad's work email is open on the screen.",
+      "lines": [
+        "You pick up the family tablet to draw. Dad's work email is open on the screen."
+      ],
+      "file": "/audio/voice/7138fa4b41e8dd34.mp3"
+    },
+    {
+      "key": "792cce7f6cc00ce6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You logged out of the library computer and locked it. Your friend Rosie says: come on, we're late, you locked it already!",
+      "lines": [
+        "You logged out of the library computer and locked it. Your friend Rosie says: come on, we're late, you locked it already!"
+      ],
+      "file": "/audio/voice/792cce7f6cc00ce6.mp3"
+    },
+    {
+      "key": "2431ee64211c8860",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Logged out and locked, but the homework was still open behind the door. Close everything first.",
+      "lines": [
+        "That's right!",
+        "Logged out and locked, but the homework was still open behind the door. Close everything first."
+      ],
+      "file": "/audio/voice/2431ee64211c8860.mp3"
+    },
+    {
+      "key": "05b71bab30f2241a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open.",
+      "lines": [
+        "Not quite.",
+        "Look at what is left open. Mo's homework is still up, so the next person sees it. That row is open."
+      ],
+      "file": "/audio/voice/05b71bab30f2241a.mp3"
+    },
+    {
+      "key": "ac6b069469766935",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Mo logged out, so the tablet is not wearing his name. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/ac6b069469766935.mp3"
+    },
+    {
+      "key": "c984646016381a4c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The tablet is locked, so its front door is shut. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "The tablet is locked, so its front door is shut. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/c984646016381a4c.mp3"
+    },
+    {
+      "key": "ac6fe3fb12c861f3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. No password was saved on it. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "No password was saved on it. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/ac6fe3fb12c861f3.mp3"
+    },
+    {
+      "key": "d6a44a616770906a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Everything closed, logged out, locked, and the balloon got a no. That is a clean leave.",
+      "lines": [
+        "That's right!",
+        "Everything closed, logged out, locked, and the balloon got a no. That is a clean leave."
+      ],
+      "file": "/audio/voice/d6a44a616770906a.mp3"
+    },
+    {
+      "key": "0a95d023a989def9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Ivy closed everything she opened. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Ivy closed everything she opened. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/0a95d023a989def9.mp3"
+    },
+    {
+      "key": "0643bffb920f6cce",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Ivy logged out, so nobody can carry on as her. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Ivy logged out, so nobody can carry on as her. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/0643bffb920f6cce.mp3"
+    },
+    {
+      "key": "b08349ea946f1396",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The computer is locked behind her. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "The computer is locked behind her. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/b08349ea946f1396.mp3"
+    },
+    {
+      "key": "4e5672ca03611835",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Ivy told the balloon no thank you. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Ivy told the balloon no thank you. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/4e5672ca03611835.mp3"
+    },
+    {
+      "key": "2a487d69ab45572e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Open three ways: the game, Zac's name and no lock at all. Anybody on that sofa can be Zac.",
+      "lines": [
+        "That's right!",
+        "Open three ways: the game, Zac's name and no lock at all. Anybody on that sofa can be Zac."
+      ],
+      "file": "/audio/voice/2a487d69ab45572e.mp3"
+    },
+    {
+      "key": "acc2fceda04b8f9e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at what is left open. A paused game is still open for anyone on the sofa. That row is open.",
+      "lines": [
+        "Not quite.",
+        "Look at what is left open. A paused game is still open for anyone on the sofa. That row is open."
+      ],
+      "file": "/audio/voice/acc2fceda04b8f9e.mp3"
+    },
+    {
+      "key": "9c0405272d309867",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at who is logged in. It still says Zac, so anyone can play as him. That row is open.",
+      "lines": [
+        "Not quite.",
+        "Look at who is logged in. It still says Zac, so anyone can play as him. That row is open."
+      ],
+      "file": "/audio/voice/9c0405272d309867.mp3"
+    },
+    {
+      "key": "dbc3b2cddc3ffea5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the lock row. No lock means the front door is standing open. That row is open.",
+      "lines": [
+        "Not quite.",
+        "Look at the lock row. No lock means the front door is standing open. That row is open."
+      ],
+      "file": "/audio/voice/dbc3b2cddc3ffea5.mp3"
+    },
+    {
+      "key": "be2489534c39a95e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Nothing asked to save a password here. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Nothing asked to save a password here. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/be2489534c39a95e.mp3"
+    },
+    {
+      "key": "1ae3c99daa941eca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Closed, logged out and locked, but the balloon got a yes. Your password went home in Gran's pocket.",
+      "lines": [
+        "That's right!",
+        "Closed, logged out and locked, but the balloon got a yes. Your password went home in Gran's pocket."
+      ],
+      "file": "/audio/voice/1ae3c99daa941eca.mp3"
+    },
+    {
+      "key": "51ab8925eddec45c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. You closed what you opened. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "You closed what you opened. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/51ab8925eddec45c.mp3"
+    },
+    {
+      "key": "11db11f42e09bff5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. You logged out of Gran's phone. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "You logged out of Gran's phone. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/11db11f42e09bff5.mp3"
+    },
+    {
+      "key": "5aae9b5d07a40eab",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Gran's lock is on, so the door is shut. That row checks out, so lift the stamp.",
+      "lines": [
+        "Not quite.",
+        "Gran's lock is on, so the door is shut. That row checks out, so lift the stamp."
+      ],
+      "file": "/audio/voice/5aae9b5d07a40eab.mp3"
+    },
+    {
+      "key": "c4f2d3c4a7685294",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look at the password row. A saved password lets anyone with Gran's phone be you. That row is open.",
+      "lines": [
+        "Not quite.",
+        "Look at the password row. A saved password lets anyone with Gran's phone be you. That row is open."
+      ],
+      "file": "/audio/voice/c4f2d3c4a7685294.mp3"
+    },
+    {
+      "key": "189ea5e09a1fa0bd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Close everything you opened first, so nothing of yours is left lying about.",
+      "lines": [
+        "That's right!",
+        "Close everything you opened first, so nothing of yours is left lying about."
+      ],
+      "file": "/audio/voice/189ea5e09a1fa0bd.mp3"
+    },
+    {
+      "key": "e7ffc90f2560c89a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Locking first leaves your drawing open behind the door. Close what you opened first.",
+      "lines": [
+        "Not quite.",
+        "Locking first leaves your drawing open behind the door. Close what you opened first."
+      ],
+      "file": "/audio/voice/e7ffc90f2560c89a.mp3"
+    },
+    {
+      "key": "e47a706763a5f38d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The next person would find everything still open. A good visitor tidies up first.",
+      "lines": [
+        "Not quite.",
+        "The next person would find everything still open. A good visitor tidies up first."
+      ],
+      "file": "/audio/voice/e47a706763a5f38d.mp3"
+    },
+    {
+      "key": "2c5d3e68d6643c75",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Quiet is nice, but your name is still on it. Log out next.",
+      "lines": [
+        "Not quite.",
+        "Quiet is nice, but your name is still on it. Log out next."
+      ],
+      "file": "/audio/voice/2c5d3e68d6643c75.mp3"
+    },
+    {
+      "key": "06c92cb74850f06e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Logging out takes your name off the tablet, so nobody can carry on as you.",
+      "lines": [
+        "That's right!",
+        "Logging out takes your name off the tablet, so nobody can carry on as you."
+      ],
+      "file": "/audio/voice/06c92cb74850f06e.mp3"
+    },
+    {
+      "key": "c139e0565f503dbc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Saving it would let the next person be you. Log out instead.",
+      "lines": [
+        "Not quite.",
+        "Saving it would let the next person be you. Log out instead."
+      ],
+      "file": "/audio/voice/c139e0565f503dbc.mp3"
+    },
+    {
+      "key": "2648a5e3c9f13abe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A dim screen is just as open as a bright one. Lock it.",
+      "lines": [
+        "Not quite.",
+        "A dim screen is just as open as a bright one. Lock it."
+      ],
+      "file": "/audio/voice/2648a5e3c9f13abe.mp3"
+    },
+    {
+      "key": "2589723fc1d21521",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Face down still opens for anyone who picks it up. Lock it.",
+      "lines": [
+        "Not quite.",
+        "Face down still opens for anyone who picks it up. Lock it."
+      ],
+      "file": "/audio/voice/2589723fc1d21521.mp3"
+    },
+    {
+      "key": "9445d4be78efaeaf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A lock is the front door. Now the tablet is shut behind you.",
+      "lines": [
+        "That's right!",
+        "A lock is the front door. Now the tablet is shut behind you."
+      ],
+      "file": "/audio/voice/9445d4be78efaeaf.mp3"
+    },
+    {
+      "key": "8a1dc5f2242d5c41",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Things can open up behind you. One look back takes two seconds.",
+      "lines": [
+        "That's right!",
+        "Things can open up behind you. One look back takes two seconds."
+      ],
+      "file": "/audio/voice/8a1dc5f2242d5c41.mp3"
+    },
+    {
+      "key": "bca9b973473abbaa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Nobody needs telling. The look back is the bit that really helps.",
+      "lines": [
+        "Not quite.",
+        "Nobody needs telling. The look back is the bit that really helps."
+      ],
+      "file": "/audio/voice/bca9b973473abbaa.mp3"
+    },
+    {
+      "key": "1f83054f27748ac0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Almost done. Things can open up behind you, so look back once.",
+      "lines": [
+        "Not quite.",
+        "Almost done. Things can open up behind you, so look back once."
+      ],
+      "file": "/audio/voice/1f83054f27748ac0.mp3"
+    },
+    {
+      "key": "590ed13fe0aa6f41",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Elsie is lovely, but the tablet cannot tell her from anyone else who picks it up.",
+      "lines": [
+        "Not quite.",
+        "Elsie is lovely, but the tablet cannot tell her from anyone else who picks it up."
+      ],
+      "file": "/audio/voice/590ed13fe0aa6f41.mp3"
+    },
+    {
+      "key": "bdd4b15c42083c34",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! It is not your screen, so you are a visitor. A saved password would let the next person be you.",
+      "lines": [
+        "That's right!",
+        "It is not your screen, so you are a visitor. A saved password would let the next person be you."
+      ],
+      "file": "/audio/voice/bdd4b15c42083c34.mp3"
+    },
+    {
+      "key": "9670ee41beb97fe4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Coming back is not the point. Anyone who picks it up before then could be you.",
+      "lines": [
+        "Not quite.",
+        "Coming back is not the point. Anyone who picks it up before then could be you."
+      ],
+      "file": "/audio/voice/9670ee41beb97fe4.mp3"
+    },
+    {
+      "key": "de31ebc28d52d726",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is yours, but with no front door, anybody who picks it up gets straight in.",
+      "lines": [
+        "Not quite.",
+        "It is yours, but with no front door, anybody who picks it up gets straight in."
+      ],
+      "file": "/audio/voice/de31ebc28d52d726.mp3"
+    },
+    {
+      "key": "6028b14159da152b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Hiding is not a lock. The front door lives in Settings, under Lock.",
+      "lines": [
+        "Not quite.",
+        "Hiding is not a lock. The front door lives in Settings, under Lock."
+      ],
+      "file": "/audio/voice/6028b14159da152b.mp3"
+    },
+    {
+      "key": "fbb868e62510b45a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Any lock beats no lock. Once your own phone has a front door, saving is fine.",
+      "lines": [
+        "That's right!",
+        "Any lock beats no lock. Once your own phone has a front door, saving is fine."
+      ],
+      "file": "/audio/voice/fbb868e62510b45a.mp3"
+    },
+    {
+      "key": "1b4ef2b2ceb195a2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Whose is this? Dad's. So the lid goes down, and you carry on with your drawing.",
+      "lines": [
+        "That's right!",
+        "Whose is this? Dad's. So the lid goes down, and you carry on with your drawing."
+      ],
+      "file": "/audio/voice/1b4ef2b2ceb195a2.mp3"
+    },
+    {
+      "key": "32426ee0b7c606e0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Whose is this comes first. It is Dad's work, so it is not yours to read.",
+      "lines": [
+        "Not quite.",
+        "Whose is this comes first. It is Dad's work, so it is not yours to read."
+      ],
+      "file": "/audio/voice/32426ee0b7c606e0.mp3"
+    },
+    {
+      "key": "3a0ae15529251ad5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Deleting changes Dad's things. Leave his things as you found them.",
+      "lines": [
+        "Not quite.",
+        "Deleting changes Dad's things. Leave his things as you found them."
+      ],
+      "file": "/audio/voice/3a0ae15529251ad5.mp3"
+    },
+    {
+      "key": "3ea4c7d68704cb1d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Locked is great, but things can open up behind you. One look back first.",
+      "lines": [
+        "Not quite.",
+        "Locked is great, but things can open up behind you. One look back first."
+      ],
+      "file": "/audio/voice/3ea4c7d68704cb1d.mp3"
+    },
+    {
+      "key": "ca6553e37784ef0d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The look back takes two seconds, and it catches what you missed.",
+      "lines": [
+        "That's right!",
+        "The look back takes two seconds, and it catches what you missed."
+      ],
+      "file": "/audio/voice/ca6553e37784ef0d.mp3"
+    },
+    {
+      "key": "7b19374e05a09ea6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. No need. A locked screen is already a shut door. Just look back, then go.",
+      "lines": [
+        "Not quite.",
+        "No need. A locked screen is already a shut door. Just look back, then go."
+      ],
+      "file": "/audio/voice/7b19374e05a09ea6.mp3"
+    },
+    {
+      "key": "c482d34f71517f9d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Old or new makes no difference. Think about who else sits there.",
+      "lines": [
+        "Not quite.",
+        "Old or new makes no difference. Think about who else sits there."
+      ],
+      "file": "/audio/voice/c482d34f71517f9d.mp3"
+    },
+    {
+      "key": "deed3e70f5ec753a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. What is on it does not matter. Think about who else sits there.",
+      "lines": [
+        "Not quite.",
+        "What is on it does not matter. Think about who else sits there."
+      ],
+      "file": "/audio/voice/deed3e70f5ec753a.mp3"
+    },
+    {
+      "key": "2abb4f6f35ec7760",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Anybody else using it makes it shared. So on that laptop, you are a visitor.",
+      "lines": [
+        "That's right!",
+        "Anybody else using it makes it shared. So on that laptop, you are a visitor."
+      ],
+      "file": "/audio/voice/2abb4f6f35ec7760.mp3"
+    },
+    {
+      "key": "0b860a7cafc82ab8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Size does not matter. Think about who else sits there.",
+      "lines": [
+        "Not quite.",
+        "Size does not matter. Think about who else sits there."
+      ],
+      "file": "/audio/voice/0b860a7cafc82ab8.mp3"
+    },
+    {
+      "key": "e80ff292f0095b48",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A shared screen can change while you put your shoes on. The look back catches it.",
+      "lines": [
+        "That's right!",
+        "A shared screen can change while you put your shoes on. The look back catches it."
+      ],
+      "file": "/audio/voice/e80ff292f0095b48.mp3"
+    },
+    {
+      "key": "d541fd8a8ff4c386",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not a goodbye. Think about what can change after you lock it.",
+      "lines": [
+        "Not quite.",
+        "It is not a goodbye. Think about what can change after you lock it."
+      ],
+      "file": "/audio/voice/d541fd8a8ff4c386.mp3"
+    },
+    {
+      "key": "b45a8e6d7ffaa3e1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A lock works on its own. Think about what can change after you lock it.",
+      "lines": [
+        "Not quite.",
+        "A lock works on its own. Think about what can change after you lock it."
+      ],
+      "file": "/audio/voice/b45a8e6d7ffaa3e1.mp3"
+    },
+    {
+      "key": "61e9687ec7895ef2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It will still be there. Think about what can change after you lock it.",
+      "lines": [
+        "Not quite.",
+        "It will still be there. Think about what can change after you lock it."
+      ],
+      "file": "/audio/voice/61e9687ec7895ef2.mp3"
+    },
+    {
+      "key": "c98e2af08c97b477",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Looks are not the point. Think about a front door left wide open.",
+      "lines": [
+        "Not quite.",
+        "Looks are not the point. Think about a front door left wide open."
+      ],
+      "file": "/audio/voice/c98e2af08c97b477.mp3"
+    },
+    {
+      "key": "978372b51eb7dcc7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It works fine without one. Think about a front door left wide open.",
+      "lines": [
+        "Not quite.",
+        "It works fine without one. Think about a front door left wide open."
+      ],
+      "file": "/audio/voice/978372b51eb7dcc7.mp3"
+    },
+    {
+      "key": "71139721ddf27c26",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. This is not about clever codes. Think about a front door left wide open.",
+      "lines": [
+        "Not quite.",
+        "This is not about clever codes. Think about a front door left wide open."
+      ],
+      "file": "/audio/voice/71139721ddf27c26.mp3"
+    },
+    {
+      "key": "88dc80d8b9b83df9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Most people who pick up a locked tablet just put it down again. Any lock beats none.",
+      "lines": [
+        "That's right!",
+        "Most people who pick up a locked tablet just put it down again. Any lock beats none."
+      ],
+      "file": "/audio/voice/88dc80d8b9b83df9.mp3"
+    },
+    {
+      "key": "4f86f00fc7812151",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is not about getting caught. Think about who the thing belongs to.",
+      "lines": [
+        "Not quite.",
+        "It is not about getting caught. Think about who the thing belongs to."
+      ],
+      "file": "/audio/voice/4f86f00fc7812151.mp3"
+    },
+    {
+      "key": "7d50d52b11e273e5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Every thing on the shelf belongs to somebody. Once you know who, you know what to do.",
+      "lines": [
+        "That's right!",
+        "Every thing on the shelf belongs to somebody. Once you know who, you know what to do."
+      ],
+      "file": "/audio/voice/7d50d52b11e273e5.mp3"
+    },
+    {
+      "key": "534ea707acabee58",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Fun is not the test. Think about who the thing belongs to.",
+      "lines": [
+        "Not quite.",
+        "Fun is not the test. Think about who the thing belongs to."
+      ],
+      "file": "/audio/voice/534ea707acabee58.mp3"
+    },
+    {
+      "key": "59d44dd91bf8b16a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is kinder than a rule. Think about who the thing belongs to.",
+      "lines": [
+        "Not quite.",
+        "It is kinder than a rule. Think about who the thing belongs to."
+      ],
+      "file": "/audio/voice/59d44dd91bf8b16a.mp3"
+    },
+    {
+      "key": "eb7b77c470592d17",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Speed is not the problem. Think about who picks it up next.",
+      "lines": [
+        "Not quite.",
+        "Speed is not the problem. Think about who picks it up next."
+      ],
+      "file": "/audio/voice/eb7b77c470592d17.mp3"
+    },
+    {
+      "key": "2cb51f607be5913d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Length makes no difference. Think about who picks it up next.",
+      "lines": [
+        "Not quite.",
+        "Length makes no difference. Think about who picks it up next."
+      ],
+      "file": "/audio/voice/2cb51f607be5913d.mp3"
+    },
+    {
+      "key": "7580661b8a5981bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The screen cannot tell who is holding it. It just hands your account over.",
+      "lines": [
+        "That's right!",
+        "The screen cannot tell who is holding it. It just hands your account over."
+      ],
+      "file": "/audio/voice/7580661b8a5981bc.mp3"
+    },
+    {
+      "key": "b42d919d74ee58e4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The balloon is real. Think about who picks it up next.",
+      "lines": [
+        "Not quite.",
+        "The balloon is real. Think about who picks it up next."
+      ],
+      "file": "/audio/voice/b42d919d74ee58e4.mp3"
     },
     {
       "key": "26ba0080984de40c",
