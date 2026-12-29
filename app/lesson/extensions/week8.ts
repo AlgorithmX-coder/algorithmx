@@ -281,7 +281,7 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
                 readAloud: "Priya says: I don't like my face in that one. Leave me out, please.",
                 noMove: "leaveOut",
                 why: "Priya answered for her own face, so out she goes. Hugo's yes only counts for Hugo.",
-                whyWrong: "Priya asked to be left out, not for the whole photo to stay hidden. Leave her out, and Hugo's yes still counts.",
+                whyWrong: "Priya asked to be left out, not for the whole photo to stay hidden. Leave her out, and Hugo can still be in it.",
               },
             ],
             why: "Hugo can only answer for his own face. Priya answered for hers, and her no was the one that counted.",
@@ -476,7 +476,7 @@ export const WEEK_8_EXTENSION: HeroesExtension = {
       prompt: "A photo shows your face and your school crest. Why not use the Everyone door?",
       choices: [
         { text: "The Everyone door is always broken", isCorrect: false, why: "The door works fine. Think about who is behind it." },
-        { text: "Crests look blurry for everyone", isCorrect: false, why: "Blurry or sharp, a crest still tells. Think about who could see it." },
+        { text: "Crests look blurry for everyone", isCorrect: false, why: "Blurry or sharp, a crest is still a clue. A stranger could spot it." },
         { text: "Everyone means strangers, forever", isCorrect: true, why: "The Everyone door opens to the whole world. A face and a crest need a smaller door." },
         { text: "Everyone would get bored of it", isCorrect: false, why: "Bored or not, that is not it. Think about strangers seeing your face and school." },
       ],
