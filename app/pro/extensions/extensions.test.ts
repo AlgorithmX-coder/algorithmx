@@ -51,6 +51,7 @@ describe("the extension registry", () => {
     expect(extensionFor(15)?.title).toBe("Before they come for us");
     expect(extensionFor(16)?.title).toBe("When the alarm went");
     expect(extensionFor(17)?.title).toBe("Before the supplier review");
+    expect(extensionFor(18)?.title).toBe("Two small scripts");
     expect(extensionFor(22)).toBeNull();
     expect(extensionHref(1)).toBe("/pro/extension/1");
   });
@@ -156,6 +157,13 @@ describe("every extension's content", () => {
       });
       it("links each reflection question's topic straight to that topic of its module", () => {
         const topics = moduleTopicIds(e.module);
+        /* Module 18, the Code Lab, has one topic and nothing to deep-link to:
+         * its links go to the Code Lab itself (the player's fallback). */
+        if (topics.length === 1) {
+          for (const q of e.reflection) expect(savedTopicHref(q.topic.id), q.id).toBeNull();
+          expect(moduleHref(e.module)).toBe("/pro/code");
+          return;
+        }
         for (const q of e.reflection) {
           const href = savedTopicHref(q.topic.id);
           expect(href, q.id).toBe(`${moduleHref(e.module)}?topic=${q.topic.id}`);
