@@ -41,6 +41,7 @@ import InfoNarration from "@/app/components/lesson/InfoNarration";
 import VerdictVoice from "@/app/components/lesson/VerdictVoice";
 import { SPOKEN_GATE_MAX_MS } from "@/app/lib/gameEngine/spokenGate";
 import { isAudioMuted, subscribeAudioMute } from "@/app/lib/audioMute";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -79,6 +80,9 @@ export interface PauseDecideProps {
   /** Optional spoken payoff on the complete beat (Sarah's "you're protected"
    *  line); the beat's guard holds Continue until she finishes. */
   completeNarration?: { speaker?: "adam" | "layla"; lines: string[] };
+  /** Complete-beat title and line overrides (defaults keep Week 2's words). */
+  completeTitle?: string;
+  completeLine?: string;
   onComplete: (score: number) => void;
   onCorrect?: () => void;
   onWrong?: () => void;
@@ -121,11 +125,15 @@ export default function PauseDecide({
   threat,
   speakScenarios = false,
   completeNarration,
+  completeTitle = "Pause power: mastered!",
+  completeLine = "Backup team: always one tap away.",
   onComplete,
   onCorrect,
   onWrong,
   onAnswered,
 }: PauseDecideProps) {
+  // In an extension nothing counts, so the first-try score is left out.
+  const bonus = useBonusPlay();
   const audio = useGameAudio();
   const fx = useExerciseFeedback();
   const intensity = useMotionIntensity();
@@ -587,12 +595,9 @@ export default function PauseDecide({
 
       {finished && (
         <ExerciseCompleteBeat
-          title="Pause power: mastered!"
+          title={completeTitle}
           stars={stars}
-          statLines={[
-            `${correctCount}/${total} safe choices first try`,
-            "Backup team: always one tap away.",
-          ]}
+          statLines={[...(bonus ? [] : [`${correctCount}/${total} safe choices first try`]), completeLine]}
           narration={completeNarration}
           onContinue={() => onComplete(correctCount)}
         />

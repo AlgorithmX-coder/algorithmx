@@ -54,6 +54,15 @@ import RequestInspector from "@/app/components/exercises/RequestInspector";
 import PopupPanic from "@/app/components/exercises/PopupPanic";
 import ClueStamper from "@/app/components/exercises/ClueStamper";
 import ChatSimulator from "@/app/components/exercises/ChatSimulator";
+import NameTagCheck from "@/app/components/exercises/NameTagCheck";
+import FirewallBuilder from "@/app/components/exercises/FirewallBuilder";
+import StringsAttached from "@/app/components/exercises/StringsAttached";
+import OddsJar from "@/app/components/exercises/OddsJar";
+import TruePriceLever from "@/app/components/exercises/signatures/TruePriceLever";
+import PauseDecide from "@/app/components/exercises/PauseDecide";
+import UndoTest from "@/app/components/exercises/UndoTest";
+import AskRing from "@/app/components/exercises/AskRing";
+import BelieveOMeter from "@/app/components/exercises/BelieveOMeter";
 import QuickCheck from "@/app/components/exercises/QuickCheck";
 import { WorldBackdrop } from "@/app/components/game/missionWorldStyles";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
@@ -490,6 +499,249 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
             onComplete={onDone}
           />
         </div>
+      </LessonStage>
+    );
+  }
+  if (screen.type === "nameTagCheck") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1c0418 0%, #33082b 100%)">
+        <NameTagCheck
+          cases={screen.cases}
+          hints={screen.hints}
+          skin={screen.skin}
+          pieceLabels={screen.pieceLabels}
+          realLabel={screen.realLabel}
+          checkLabel={screen.checkLabel}
+          itemLabel={screen.itemLabel}
+          boardPrompt={screen.boardPrompt}
+          doneLabel={screen.doneLabel}
+          caughtLabel={screen.caughtLabel}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          stampLabel={screen.stampLabel}
+          closeLabel={screen.closeLabel}
+          realSeal={screen.realSeal}
+          fakeSeal={screen.fakeSeal}
+          realToast={screen.realToast}
+          fakeToast={screen.fakeToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "firewallBuilder") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #1a1033 100%)">
+        <FirewallBuilder
+          skin={screen.skin}
+          bricks={screen.bricks}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          wallLabel={screen.wallLabel}
+          binLabel={screen.binLabel}
+          layToast={screen.layToast}
+          binToast={screen.binToast}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "stringsAttached") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1c0418 0%, #33082b 100%)">
+        <StringsAttached
+          skin={screen.skin}
+          offers={screen.offers}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          tokenLabels={screen.tokenLabels}
+          scamToast={screen.scamToast}
+          fairToast={screen.fairToast}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "oddsJar") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0a2e 0%, #2d1245 100%)">
+        <OddsJar
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          openLabel={screen.openLabel}
+          spentLabel={screen.spentLabel}
+          costPerOpen={screen.costPerOpen}
+          coinWord={screen.coinWord}
+          marbleTotal={screen.marbleTotal}
+          jarNote={screen.jarNote}
+          trueToast={screen.trueToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "truePriceLever") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0a2e 0%, #2d1245 100%)">
+        <TruePriceLever
+          deals={screen.deals}
+          startCoins={screen.startCoins}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          shopLabel={screen.shopLabel}
+          leverHint={screen.leverHint}
+          buyLabel={screen.buyLabel}
+          walkLabel={screen.walkLabel}
+          fakeStamp={screen.fakeStamp}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          printedLine={screen.printedLine}
+          narration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "chooseYourPath") {
+    // Only the device presentation (PauseDecide) is used in an extension.
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0a0a2a 0%, #12163a 100%)">
+        <PauseDecide
+          scenarios={screen.scenarios}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          introNarration={screen.narration}
+          threat={screen.threat}
+          speakScenarios={screen.speakScenarios}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "undoTest") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0d05 0%, #2e1808 100%)">
+        <UndoTest
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          shareLabel={screen.shareLabel}
+          deleteLabel={screen.deleteLabel}
+          goneChip={screen.goneChip}
+          theirCopyChip={screen.theirCopyChip}
+          youLabel={screen.youLabel}
+          trueToast={screen.trueToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "askRing") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0d05 0%, #2e1808 100%)">
+        <AskRing
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          postLabel={screen.postLabel}
+          keepOffLabel={screen.keepOffLabel}
+          leaveOutLabel={screen.leaveOutLabel}
+          dontPostLabel={screen.dontPostLabel}
+          yesChip={screen.yesChip}
+          noChip={screen.noChip}
+          leftOutChip={screen.leftOutChip}
+          postToast={screen.postToast}
+          keptToast={screen.keptToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "believeOMeter") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1c0418 0%, #33082b 100%)">
+        <BelieveOMeter
+          skin={screen.skin}
+          offers={screen.offers}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          stopLabels={screen.stopLabels}
+          lockLabel={screen.lockLabel}
+          itemLabel={screen.itemLabel}
+          fromLabel={screen.fromLabel}
+          doneLabel={screen.doneLabel}
+          dialNote={screen.dialNote}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
       </LessonStage>
     );
   }

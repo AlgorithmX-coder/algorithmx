@@ -39,7 +39,7 @@
  * never upper-cased on either.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useGameAudio } from "@/app/lib/gameEngine/useGameAudio";
 import { useExerciseFeedback } from "@/app/lib/gameEngine/useExerciseFeedback";
@@ -58,6 +58,7 @@ import GameButton from "@/app/components/lesson/GameButton";
 import { useVerdictVoice } from "@/app/components/lesson/VerdictVoice";
 import PixIcon from "@/app/components/lesson/PixIcon";
 import { SPOKEN_GATE_MAX_MS } from "@/app/lib/gameEngine/spokenGate";
+import { tagColumnWeights, tagPieceWords } from "./nameTagPieces";
 
 const AUDIO_ONLY_STYLE = {
   position: "absolute",
@@ -140,6 +141,69 @@ const mask = (idx: Iterable<number>) => { let m = 0; for (const i of idx) m |= 1
 // Letters the copycats swap most: shown in a font where the swap is legible.
 const TAG_FONT = "'JetBrains Mono', 'Cascadia Mono', ui-monospace, Menlo, monospace";
 const LABEL_FONT = "'Space Grotesk', sans-serif";
+/* The tag skin's piece rows (see tagRowVars). 600px and under is a phone. */
+const TAG_ROW_CSS =
+  ".ntc-tagrow{display:grid;gap:8px;grid-template-columns:var(--ntc-even)}" +
+  "@media (max-width:600px){.ntc-tagrow{grid-template-columns:var(--ntc-fit)}}";
+
+/**
+ * The SWAPPED! stamp never overflows its piece: on a phone a short piece
+ * (".win") gets a narrow column, so the stamp is scaled down to the piece's
+ * width with the CSS `scale` property, which composes with motion's own
+ * transform. Wide pieces keep the stamp at full size, as always.
+ */
+function fitStampToPiece(el: HTMLSpanElement | null) {
+  const box = el?.parentElement;
+  if (!el || !box || !el.offsetWidth) return;
+  const s = Math.min(1, (box.clientWidth - 6) / el.offsetWidth);
+  el.style.scale = s < 1 ? s.toFixed(3) : "";
+}
+
+/**
+ * One tag piece's text. It wraps only at a space, after "@" or after an inner
+ * dot (nameTagPieces.ts), never mid-word; if a run is still wider than its
+ * box, the text shrinks until it fits, down to 11px, instead of breaking.
+ */
+function TagText({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const words = useMemo(() => tagPieceWords(text), [text]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    let lastW = -1;
+    const fit = () => {
+      const w = box.clientWidth;
+      if (w === lastW) return;
+      lastW = w;
+      el.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(el).fontSize) || 15;
+      while (size > 11 && el.scrollWidth > el.clientWidth + 0.5) {
+        size -= 0.5;
+        el.style.fontSize = `${size}px`;
+      }
+    };
+    fit();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    ro?.observe(box);
+    return () => ro?.disconnect();
+  }, [text]);
+  return (
+    <span ref={ref} style={{ display: "block", overflowWrap: "normal", wordBreak: "normal" }}>
+      {words.map((runs, wi) => (
+        <span key={wi}>
+          {wi > 0 && " "}
+          {runs.map((r, ri) => (
+            <span key={ri}>
+              {ri > 0 && <wbr />}
+              <span style={{ whiteSpace: "nowrap" }}>{r}</span>
+            </span>
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** Week 4's words: the tag skin's defaults (exactly the values it always had). */
 const TAG_COPY = {
@@ -364,6 +428,19 @@ export default function NameTagCheck({
   const hintText = caseWrongs >= 3 ? (hints?.tier3 ?? copy.tier3) : caseWrongs === 2 ? hints?.tier2 : caseWrongs === 1 ? hints?.tier1 : undefined;
   const hintTier = (caseWrongs >= 3 ? 3 : caseWrongs === 2 ? 2 : 1) as 1 | 2 | 3;
 
+  /* The tag skin's piece columns: equal thirds on a wide screen (as always);
+     on a phone, room in proportion to each column's longest unbreakable run,
+     so "office@puddlehill" wraps after the "@" instead of mid-word. */
+  const tagRowVars = useMemo(() => {
+    const n = c?.chunks.length ?? 3;
+    const even = `repeat(${n}, minmax(0, 1fr))`;
+    const weights = c ? tagColumnWeights([c.realChunks, c.chunks.map((k) => k.text)]) : [];
+    return {
+      "--ntc-even": even,
+      "--ntc-fit": weights.length ? weights.map((w) => `minmax(0, ${w}fr)`).join(" ") : even,
+    } as React.CSSProperties;
+  }, [c]);
+
   const tagShell = (top: boolean) => ({
     position: "relative" as const,
     borderRadius: 16,
@@ -436,6 +513,7 @@ export default function NameTagCheck({
 
   return (
     <ExerciseFrame maxWidth={900} decor>
+      <style href="ntc-tagrow" precedence="default">{TAG_ROW_CSS}</style>
       {fx.layer()}
       {verdict.element}
 
@@ -483,10 +561,10 @@ export default function NameTagCheck({
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 10, fontWeight: 800, letterSpacing: "0.22em", textTransform: "uppercase", color: "#8a5a12", marginBottom: 8 }}>
               {`✅ ${realLabel}`}
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: `repeat(${c.realChunks.length}, minmax(0, 1fr))`, gap: 8 }}>
+            <div className="ntc-tagrow" style={tagRowVars}>
               {c.realChunks.map((t, i) => (
-                <div key={i} style={{ borderRadius: 10, background: "rgba(255,255,255,0.55)", border: "2px solid rgba(138,90,18,0.25)", padding: "10px 8px", textAlign: "center", fontFamily: TAG_FONT, fontSize: 15, fontWeight: 700, color: "#2a1a08", wordBreak: "break-word", lineHeight: 1.25 }}>
-                  {t}
+                <div key={i} style={{ borderRadius: 10, background: "rgba(255,255,255,0.55)", border: "2px solid rgba(138,90,18,0.25)", padding: "10px 8px", textAlign: "center", fontFamily: TAG_FONT, fontSize: 15, fontWeight: 700, color: "#2a1a08", lineHeight: 1.25, minWidth: 0 }}>
+                  <TagText text={t} />
                 </div>
               ))}
             </div>
@@ -499,7 +577,7 @@ export default function NameTagCheck({
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 10, fontWeight: 800, letterSpacing: "0.22em", textTransform: "uppercase", color: "#8a5a12", marginBottom: 8 }}>
               {`❓ ${checkLabel}`}
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: `repeat(${c.chunks.length}, minmax(0, 1fr))`, gap: 8 }}>
+            <div className="ntc-tagrow" style={tagRowVars}>
               {c.chunks.map((ch, i) => {
                 const on = marked.has(i);
                 const sealed = phase === "sealed";
@@ -528,29 +606,28 @@ export default function NameTagCheck({
                       fontSize: 15,
                       fontWeight: 700,
                       color: "#2a1a08",
-                      wordBreak: "break-word",
                       lineHeight: 1.25,
+                      minWidth: 0,
                       cursor: speaking ? "wait" : "pointer",
                       overflow: "hidden",
                     }}
                   >
-                    {ch.text}
+                    <TagText text={ch.text} />
                     {sealed && <span aria-hidden style={{ position: "absolute", top: 4, right: 6, fontSize: 14 }}>{ch.isWrong ? "🐾" : "✅"}</span>}
+                    {/* Centres the stamp, so a phone's fit-scale pivots on its own middle. */}
+                    <span aria-hidden style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
                     <AnimatePresence>
                       {on && (
                         <motion.span
                           key="mark"
                           aria-hidden
+                          ref={fitStampToPiece}
                           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.6, rotate: -14 }}
                           animate={{ opacity: 1, scale: 1, rotate: -8 }}
                           exit={{ opacity: 0, transition: { duration: 0.12 } }}
                           transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 420, damping: 16 }}
                           style={{
-                            position: "absolute",
-                            left: "50%",
-                            top: "50%",
-                            x: "-50%",
-                            y: "-50%",
+                            flex: "none",
                             padding: "3px 8px",
                             border: "3px solid #d5262e",
                             borderRadius: 6,
@@ -569,6 +646,7 @@ export default function NameTagCheck({
                         </motion.span>
                       )}
                     </AnimatePresence>
+                    </span>
                   </motion.button>
                 );
               })}

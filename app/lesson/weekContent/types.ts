@@ -1001,6 +1001,10 @@ export type ScreenDef = (
       introTitle?: string;
       introSubtitle?: string;
       introIcon?: string;
+      /** `device` presentation only: complete-beat title and line overrides
+       *  (a week extension's own words; the weeks keep the defaults). */
+      completeTitle?: string;
+      completeLine?: string;
     }
   | {
       /**
@@ -1113,6 +1117,8 @@ export type ScreenDef = (
       fakeStamp?: string;
       completeTitle?: string;
       completeLine?: string;
+      /** The first finish stat line. Default: "<n> true prices printed". */
+      printedLine?: string;
       hints?: { tier1: string; tier2: string };
     }
   | {
