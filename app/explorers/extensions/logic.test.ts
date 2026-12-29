@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EXPLORERS_EXTENSIONS } from "./index";
 import { fileMessage, findStage, freshSnap, hasTwoPartEnding, inboxStage, isExtSnapFor, nextToSort, openingStep, ownerOf, reflectOrder, snapLabel, splitOwner, spotCount, spotDocDone, spotTap, stageNo } from "./logic";
 import type { ExplorersExtension, ResponseStage, SortStage, SpotStage, VerdictStage } from "./types";
-import { callReason, callRight, callWrong, feedbackLines, inboxWrong, sortRight, sortWrong, spotDocDoneLine, spotLine, verdictRight } from "./voice";
+import { callReason, callRight, callWrong, feedbackLines, inboxWrong, screenClip, sortRight, sortWrong, spotDocDoneLine, spotLine, verdictRight } from "./voice";
 
 const ext = EXPLORERS_EXTENSIONS[1];
 const valid = isExtSnapFor(ext);
@@ -256,5 +256,17 @@ describe("sort: one pile each", () => {
     expect(nextToSort(SORT, [2, 0, 1], [])?.id).toBe("z");
     expect(nextToSort(SORT, [2, 0, 1], ["z"])?.id).toBe("x");
     expect(nextToSort(SORT, [2, 0, 1], ["z", "x", "y"])).toBeNull();
+  });
+});
+
+describe("the clip each screen opens with", () => {
+  it("says the closing line as a run ends, and stays quiet when a finished extension is reopened (UAT 2026-12-29)", () => {
+    expect(screenClip(ext, "done", 0, false)).toBe(ext.debrief.voice);
+    expect(screenClip(ext, "done", 0, true)).toBeNull();
+  });
+  it("says the briefing, each stage's instruction and the debrief question being asked", () => {
+    expect(screenClip(ext, "brief", 0, true)).toBe(ext.briefing.voice);
+    expect(screenClip(ext, "s2", 0, false)).toBe(ext.stages[1].voice);
+    expect(screenClip(ext, "reflect", 3, false)).toBe("/audio/wren/m01-ext-q4.mp3");
   });
 });

@@ -153,6 +153,20 @@ export function answerLine(ext: ExplorersExtension, qi: number, i: number): Line
 }
 export const TRY_AGAIN = "Have another go.";
 
+/* ---------------------------------------------------------- the screen's own line */
+
+/** The clip a screen opens with: the briefing, a stage's instruction, the
+ *  debrief question being asked, or the closing line. A finished extension
+ *  reopened on its summary opens silent (UAT 2026-12-29: the closing line
+ *  played again on every visit), so the closing line is said once, as the
+ *  run ends. Null means no clip. */
+export function screenClip(ext: ExplorersExtension, phase: "brief" | "s1" | "s2" | "s3" | "reflect" | "done", reflectIdx: number, reopened: boolean): string | null {
+  if (phase === "brief") return ext.briefing.voice;
+  if (phase === "done") return reopened ? null : ext.debrief.voice;
+  if (phase === "reflect") return questionLine(ext, reflectIdx).voice;
+  return ext.stages[Number(phase.slice(1)) - 1]?.voice ?? null;
+}
+
 /* ---------------------------------------------------------- every line */
 
 /** Every feedback line and debrief question WREN can say, keyed by clip.
