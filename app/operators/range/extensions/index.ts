@@ -31,3 +31,8 @@ export function extensionCode(moduleNo: number): string {
 export function extensionHref(moduleNo: number): string {
   return `/operators/extension/${moduleNo}`;
 }
+
+/** About how long the reflection and the debrief take, for the stages overview.
+ *  An extension's `minutes` is its stages' minutes plus these two. */
+export const REFLECT_MINUTES = 5;
+export const DEBRIEF_MINUTES = 3;

@@ -6,7 +6,7 @@
  * The house rule from the module: a check that is not right marks the wrong
  * picks, and says something is missing, but never reveals the full answer. */
 
-import type { BucketItem, BucketKey, ComposeSlot, LogLine, OrderCard, PickOption, ReflectionQuestion } from "./types";
+import type { BucketItem, BucketKey, ComposeSlot, ExtensionPart, LogLine, OrderCard, PickOption, ProbeField, ReflectionQuestion } from "./types";
 
 /** Picks keyed by item index (as a string, because the save is JSON). */
 export type IndexPicks<T> = Record<string, T>;
@@ -154,3 +154,109 @@ export const reveal = {
   compose: (slots: readonly ComposeSlot[]): IndexPicks<number> => Object.fromEntries(slots.map((s, i) => [String(i), Math.max(0, s.options.findIndex((o) => o.correct))])),
   pickAll: (options: readonly PickOption[]): number[] => options.flatMap((o, i) => (o.correct ? [i] : [])),
 };
+
+/* ---------- work it out and type it ("answer") ---------- */
+
+type AnswerPart = Extract<ExtensionPart, { kind: "answer" }>;
+
+export type AnswerMark =
+  | { state: "blank" }
+  | { state: "right" }
+  /** Right letters, wrong capitals, on an answer where capitals matter. */
+  | { state: "case"; note: string }
+  /** A likely wrong answer, with its own note. */
+  | { state: "near"; note: string }
+  | { state: "wrong"; note: string };
+
+export const CASE_NOTE = "Right answer, wrong capitals. Type it exactly as the document writes it.";
+export const ANSWER_BLANK = "Not answered yet: type your answer in the box, then check it.";
+
+/** An answer as compared: no spaces round it or doubled inside it, no quotes or
+ *  angle brackets wrapped round it, and no full stop at the end (people end a
+ *  typed answer like a sentence). */
+export function tidyAnswer(v: string): string {
+  let t = v.trim().replace(/\s+/g, " ");
+  t = t.replace(/^["'<“‘]+|["'>”’]+$/g, "").trim();
+  if (t.endsWith(".")) t = t.slice(0, -1).trimEnd();
+  return t;
+}
+
+/** How a typed answer is marked: blank, right, right but for capitals, a
+ *  likely mistake with its own note, or any other wrong answer. */
+export function markAnswer(part: Pick<AnswerPart, "accept" | "caseSensitive" | "near" | "miss">, value: string): AnswerMark {
+  const t = tidyAnswer(value);
+  if (!t) return { state: "blank" };
+  const same = (a: string, b: string) => (part.caseSensitive ? a === b : a.toLowerCase() === b.toLowerCase());
+  if (part.accept.some((a) => same(tidyAnswer(a), t))) return { state: "right" };
+  if (part.caseSensitive && part.accept.some((a) => tidyAnswer(a).toLowerCase() === t.toLowerCase())) return { state: "case", note: CASE_NOTE };
+  const near = part.near.find((n) => tidyAnswer(n.answer).toLowerCase() === t.toLowerCase());
+  if (near) return { state: "near", note: near.note };
+  return { state: "wrong", note: part.miss };
+}
+
+/* ---------- send a request and read the reply ("probe") ---------- */
+
+type ProbePart = Extract<ExtensionPart, { kind: "probe" }>;
+
+/** A request no reply matched: the part's fallback answers it. */
+export const PROBE_FALLBACK = -1;
+/** A request that changed more than one value at once (see ProbePart.oneAtATime). */
+export const PROBE_MANY = -2;
+
+/** The values a probe starts on: each field's first option. */
+export function probeStart(part: Pick<ProbePart, "fields">): Record<string, string> {
+  return Object.fromEntries(part.fields.map((f) => [f.key, f.options[0] ?? ""]));
+}
+
+/** The fields whose value differs from where it started. */
+export function probeChanged(part: Pick<ProbePart, "fields">, values: Record<string, string>): string[] {
+  const start = probeStart(part);
+  return part.fields.filter((f) => (values[f.key] ?? start[f.key]) !== start[f.key]).map((f) => f.key);
+}
+
+/** Which reply answers these values: a reply index, PROBE_MANY or PROBE_FALLBACK. */
+export function probeAnswer(part: Pick<ProbePart, "fields" | "replies" | "oneAtATime">, values: Record<string, string>): number {
+  const v = { ...probeStart(part), ...values };
+  if (part.oneAtATime && probeChanged(part, v).length > 1) return PROBE_MANY;
+  const i = part.replies.findIndex((r) => Object.entries(r.when).every(([k, want]) => v[k] === want));
+  return i < 0 ? PROBE_FALLBACK : i;
+}
+
+/** How far the proof has got: `got` is every reply received so far. */
+export function probeProof(part: Pick<ProbePart, "replies">, got: readonly number[]) {
+  const needed = part.replies.flatMap((r, i) => (r.needed ? [i] : []));
+  const found = needed.filter((i) => got.includes(i)).length;
+  return { needed: needed.length, found, solved: needed.length > 0 && found === needed.length };
+}
+
+/** "POST /api/order", with any {key} in the path filled in. */
+export function probePath(part: Pick<ProbePart, "path" | "fields">, values: Record<string, string>): string {
+  const v = { ...probeStart(part), ...values };
+  return part.path.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
+}
+
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/** base64 of plain text, the same on the server, in the browser and in tests
+ *  (the practice values are plain ASCII). */
+export function base64(text: string): string {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const [a, b, c] = [bytes[i], bytes[i + 1], bytes[i + 2]];
+    const n = (a << 16) | ((b ?? 0) << 8) | (c ?? 0);
+    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + (b === undefined ? "=" : B64[(n >> 6) & 63]) + (c === undefined ? "=" : B64[n & 63]);
+  }
+  return out;
+}
+
+/** A field's value as it goes in the request (encoded where the field says so). */
+export function probeSent(field: Pick<ProbeField, "encode">, value: string): string {
+  return field.encode === "base64" ? base64(value) : value;
+}
+
+/** "stuck? reveal" on a probe: one request for each reply the proof needs,
+ *  each changing only what that reply names. */
+export function probeReveal(part: Pick<ProbePart, "fields" | "replies">): { values: Record<string, string>; reply: number }[] {
+  return part.replies.flatMap((r, i) => (r.needed ? [{ values: { ...probeStart(part), ...r.when }, reply: i }] : []));
+}

@@ -59,11 +59,72 @@ export interface ComposeSlot {
 /** Two hints, then "stuck? reveal", on every part (the module's own pattern). */
 export type Hints = [string, string];
 
+/** A log part's words, for a part that is not an activity log (a raw HTTP
+ *  response read line by line, say). Every one is optional; the defaults are
+ *  the activity log's own words. */
+export interface LogTerms {
+  /** The thing named on each flagged line ("rule"; "leak"): "Name the rule for every line you flag". */
+  rule?: string;
+  /** The label before the choices on a flagged line ("rule broken:"; "what it leaks:"). */
+  ruleLabel?: string;
+  /** What there is more of while some are still missed ("slips"; "leaks"). */
+  slips?: string;
+  /** What is being read ("the log"; "the response"). */
+  source?: string;
+}
+
+/** One public document or source the learner reads (an "answer" part). Shown
+ *  whole, line by line: everything a question relies on must be in it. */
+export interface EvidenceDoc {
+  /** The kind of source, in capitals on its tab ("WEBSITE", "CERT LOG"). */
+  tag: string;
+  /** Where it was read ("kestrelferries.range/crew"). */
+  via: string;
+  title: string;
+  lines: string[];
+}
+
+/** A wrong answer the learner is likely to type, with what to look at again. */
+export interface NearAnswer {
+  answer: string;
+  note: string;
+}
+
+/** One value of a modelled request that the learner can change ("probe" part). */
+export interface ProbeField {
+  /** The key the replies match on ("email", "unitPrice"). */
+  key: string;
+  /** How it is shown in the request ("email", "X-Role (header)"). */
+  label: string;
+  /** The values the learner can send, as buttons. The first is the starting value. */
+  options: string[];
+  /** "base64": each option is shown as written and sent base64-encoded, as an
+   *  unsigned session cookie is. The request shows both. */
+  encode?: "base64";
+}
+
+/** What the modelled system says back to one request. */
+export interface ProbeReply {
+  /** The field values this reply answers. A field it does not name matches any value. */
+  when: Record<string, string>;
+  /** The HTTP status (200); unused for a blocked request. */
+  status: number;
+  /** One line after the status ("OK", "Forbidden"). */
+  title: string;
+  lines: string[];
+  /** What this reply tells the tester, shown under it. */
+  note: string;
+  /** Getting this reply is part of what the part asks the learner to prove. */
+  needed?: boolean;
+  /** The request is outside the job: the range does not send it, and the note says why. */
+  blocked?: boolean;
+}
+
 export type ExtensionPart =
   | { kind: "buckets"; id: string; title: string; prompt: string; labels: Record<BucketKey, string>; items: BucketItem[]; hints: Hints; solved: string }
   | { kind: "pick"; id: string; title: string; prompt: string; options: PickOption[]; hints: Hints }
   | { kind: "pickAll"; id: string; title: string; prompt: string; options: PickOption[]; hints: Hints }
-  | { kind: "log"; id: string; title: string; file: string; window: string; rules: string[]; lines: LogLine[]; hints: Hints; solved: string }
+  | { kind: "log"; id: string; title: string; file: string; window: string; rules: string[]; lines: LogLine[]; hints: Hints; solved: string; terms?: LogTerms }
   | { kind: "order"; id: string; title: string; prompt: string; cards: OrderCard[]; hints: Hints; solved: string }
   | {
       kind: "compose";
@@ -78,6 +139,55 @@ export type ExtensionPart =
       slots: ComposeSlot[];
       hints: Hints;
       solved: string;
+    }
+  | {
+      /** Work something out from public documents and type it (a login email, a hostname). */
+      kind: "answer";
+      id: string;
+      title: string;
+      prompt: string;
+      docs: EvidenceDoc[];
+      /** The label over the answer box ("The IT manager's most likely email"). */
+      label: string;
+      placeholder: string;
+      /** Every answer that is right. Compared after trimming and closing up spaces,
+       *  ignoring capitals unless `caseSensitive`. The first is the one a reveal fills in. */
+      accept: string[];
+      caseSensitive?: boolean;
+      /** Likely wrong answers, each with its own note. */
+      near: NearAnswer[];
+      /** The note for any other wrong answer. It points back at the documents. */
+      miss: string;
+      hints: Hints;
+      solved: string;
+      /** What the recap shows for this part on later stages (default: the first accepted answer). */
+      recap?: string[];
+    }
+  | {
+      /** Send requests to a modelled practice system, change one value at a
+       *  time, and read what comes back, until the things asked for are proved. */
+      kind: "probe";
+      id: string;
+      title: string;
+      prompt: string;
+      /** The practice host, shown in the window bar ("staging.fernwaybikes.range"). */
+      host: string;
+      method: "GET" | "POST";
+      /** The path; "{key}" is replaced with that field's value ("{path}"). */
+      path: string;
+      fields: ProbeField[];
+      /** Checked in order: the first whose `when` matches answers. */
+      replies: ProbeReply[];
+      /** The reply when none matches. */
+      fallback: Omit<ProbeReply, "when" | "needed" | "blocked">;
+      /** Set: a request that changes more than one field from its starting value
+       *  is not sent, and this says why (one change at a time, or the reply
+       *  cannot say which change did it). */
+      oneAtATime?: string;
+      hints: Hints;
+      solved: string;
+      /** What the recap shows for this part on later stages (default: nothing). */
+      recap?: string[];
     };
 
 export interface ExtensionStage {
@@ -134,8 +244,9 @@ export interface ExtensionDef {
     /** Questions a centre can use with a group, or a learner on their own. */
     talk: string[];
   };
-  /** Show one stage's finished result again on the stages after it, in a
-   *  panel the learner can open and close (recap.ts). Module 1 recaps the
-   *  scope from stage 1, which stage 2 checks Kit's log against. */
-  recap?: { title: string; stage: number };
+  /** Show earlier stages' finished results again on the stages after them, in
+   *  a panel the learner can open and close (recap.ts). Module 1 recaps the
+   *  scope from stage 1, which stage 2 checks Kit's log against. `stage` is
+   *  one stage index or several; each one shows from the stage after it on. */
+  recap?: { title: string; stage: number | number[] };
 }

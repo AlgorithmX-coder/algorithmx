@@ -1,13 +1,15 @@
-/* The agreed result of an earlier stage, shown again on the stages after it
+/* The agreed result of earlier stages, shown again on the stages after them
  * (ExtensionDef.recap). Module 1's extension uses it for the scope: stage 1
  * drafts it, and stages 2 to 4 are checked against it, so the learner can see
- * it without going back.
+ * it without going back. A later extension can recap more than one stage
+ * (what was found in stages 2 and 3, on the report in stage 4).
  *
  * Built from the stage's own parts. A part only clears when its answer is
  * right (or revealed), so the right answers ARE the learner's finished
  * result: a sort gives one group per bucket, a pick its right option, a
- * pick-all its right options. Other kinds of part are left out. Pure, so it
- * is tested on its own (recap.test.ts). */
+ * pick-all its right options, a typed answer the answer (or its own recap
+ * lines), a probe its own recap lines. Other kinds of part are left out.
+ * Pure, so it is tested on its own (recap.test.ts). */
 
 import type { BucketKey, ExtensionDef } from "./types";
 
@@ -15,30 +17,53 @@ export interface RecapGroup {
   /** "Put in the scope", "The time window". */
   title: string;
   items: string[];
+  /** The stage it comes from, from 0. */
+  stage: number;
 }
 
 const BUCKET_ORDER: BucketKey[] = ["in", "out", "ask"];
 
-export function stageRecap(ext: ExtensionDef): RecapGroup[] {
+/** The stages an extension recaps, lowest first. */
+export function recapStages(ext: ExtensionDef): number[] {
   if (!ext.recap) return [];
-  const stage = ext.stages[ext.recap.stage];
-  if (!stage) return [];
+  const s = Array.isArray(ext.recap.stage) ? ext.recap.stage : [ext.recap.stage];
+  return [...new Set(s.filter((i) => Number.isInteger(i) && i >= 0 && i < ext.stages.length))].sort((a, b) => a - b);
+}
+
+/** The recap groups, from every recapped stage before `before` (all of them when it is left out). */
+export function stageRecap(ext: ExtensionDef, before: number = Infinity): RecapGroup[] {
   const out: RecapGroup[] = [];
-  for (const p of stage.parts) {
-    if (p.kind === "buckets") {
-      for (const b of BUCKET_ORDER) {
-        const items = p.items.filter((it) => it.bucket === b).map((it) => it.label);
-        if (items.length) out.push({ title: p.labels[b], items });
+  for (const si of recapStages(ext)) {
+    if (si >= before) continue;
+    for (const p of ext.stages[si].parts) {
+      if (p.kind === "buckets") {
+        for (const b of BUCKET_ORDER) {
+          const items = p.items.filter((it) => it.bucket === b).map((it) => it.label);
+          if (items.length) out.push({ title: p.labels[b], items, stage: si });
+        }
+      } else if (p.kind === "pick" || p.kind === "pickAll") {
+        const items = p.options.filter((o) => o.correct).map((o) => o.text);
+        if (items.length) out.push({ title: p.title, items, stage: si });
+      } else if (p.kind === "answer") {
+        const items = p.recap ?? (p.accept[0] ? [p.accept[0]] : []);
+        if (items.length) out.push({ title: p.title, items, stage: si });
+      } else if (p.kind === "probe" && p.recap?.length) {
+        out.push({ title: p.title, items: p.recap, stage: si });
       }
-    } else if (p.kind === "pick" || p.kind === "pickAll") {
-      const items = p.options.filter((o) => o.correct).map((o) => o.text);
-      if (items.length) out.push({ title: p.title, items });
     }
   }
   return out;
 }
 
-/** Whether the recap shows on this stage (every stage after the one it recaps). */
+/** Whether the recap shows on this stage (every stage after the first one it recaps). */
 export function recapShowsOn(ext: ExtensionDef, stageIndex: number): boolean {
-  return !!ext.recap && stageIndex > ext.recap.stage && stageRecap(ext).length > 0;
+  return stageRecap(ext, stageIndex).length > 0;
+}
+
+/** "From stage 1", "From stages 2 and 3": where the recap shown on this stage comes from. */
+export function recapFrom(ext: ExtensionDef, stageIndex: number): string {
+  const s = [...new Set(stageRecap(ext, stageIndex).map((g) => g.stage + 1))];
+  if (s.length === 0) return "";
+  if (s.length === 1) return `From stage ${s[0]}`;
+  return `From stages ${s.slice(0, -1).join(", ")} and ${s[s.length - 1]}`;
 }
