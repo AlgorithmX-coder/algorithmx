@@ -55,7 +55,7 @@ import type { HeroesExtension } from "./types";
  *   Use it: Isla says "Just type a different birthday. Then you can join the
  *     13+ app!"; Jay says "Make your whole profile clear for anyone. You'll
  *     get loads of followers!"; Kai says "Post our plan! Park gates, Saturday
- *     at ten. Can't wait!"; Theo says "Everyone's holiday looks perfect. My
+ *     at ten. So much fun!"; Theo says "Everyone's holiday looks perfect. My
  *     summer was so boring."
  *
  * Every spoken string lives in this file: the recorder
@@ -341,8 +341,8 @@ export const WEEK_17_EXTENSION: HeroesExtension = {
             id: "w17x-plan",
             from: "Kai",
             fromIcon: "👤",
-            message: "Post our plan! Park gates, Saturday at ten. Can't wait!",
-            readAloud: "Your friend Kai says: post our plan! Park gates, Saturday at ten. Can't wait!",
+            message: "Post our plan! Park gates, Saturday at ten. So much fun!",
+            readAloud: "Your friend Kai says: post our plan! Park gates, Saturday at ten. So much fun!",
             replies: [
               { text: "Take the map out, keep the fun.", isSafe: true, why: "Park gates plus Saturday at ten is a map. Say we are off to play, and the fun stays.", explanation: "Park gates plus Saturday at ten is a map. Say we are off to play, and the fun stays." },
               { text: "Post it all. It's only the park.", isSafe: false, explanation: "A place and a time stuck together make a map. Anybody reading it knows where to wait." },
@@ -416,7 +416,7 @@ export const WEEK_17_EXTENSION: HeroesExtension = {
       power: "Room Reader",
       prompt: "An app says thirteen plus. Why is that not a telling off?",
       choices: [
-        { text: "You must have done something wrong", isCorrect: false, why: "Nobody is cross with you. Think about what the number is a label on." },
+        { text: "You must have done something very wrong", isCorrect: false, why: "Nobody is cross with you. Think about what the number is a label on." },
         { text: "It's a label on the room, not on you", isCorrect: true, why: "The number says what goes on inside. It never says a thing about you." },
         { text: "The app thinks you are not clever", isCorrect: false, why: "Clever has nothing to do with it. Think about what the number is a label on." },
         { text: "The number changes every week", isCorrect: false, why: "The number stays put. Think about what the number is a label on." },
@@ -467,7 +467,7 @@ export const WEEK_17_EXTENSION: HeroesExtension = {
         { text: "You only see their best minute", isCorrect: true, why: "Feeds show a chosen minute. Your whole day is up against their best bit." },
         { text: "Their days really are better", isCorrect: false, why: "Everybody has boring bits. Think about what a feed leaves out." },
         { text: "Your screen is far too small", isCorrect: false, why: "Screen size has nothing to do with it. Think about what a feed leaves out." },
-        { text: "You did not post enough today", isCorrect: false, why: "Posting more changes nothing. Think about what a feed leaves out." },
+        { text: "You did not post enough things today", isCorrect: false, why: "Posting more changes nothing. Think about what a feed leaves out." },
       ],
     },
   ],
