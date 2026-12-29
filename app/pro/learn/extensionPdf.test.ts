@@ -78,6 +78,29 @@ describe("the one-pager PDF", () => {
     });
   }
 
+  for (const ext of EXTENSIONS.values()) {
+    if (!ext.deliverable.tables?.length) continue;
+    it(`keeps every table cell in Module ${ext.module}'s one-pager inside its own column`, () => {
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const drawn: { x: number; width: number; size: number }[] = [];
+      const text = doc.text.bind(doc);
+      // Record where each line is drawn and how wide it is in the font it is drawn in.
+      (doc as unknown as { text: typeof doc.text }).text = ((t: string | string[], x: number, y: number, o?: object) => {
+        for (const line of Array.isArray(t) ? t : [t]) drawn.push({ x, width: doc.getTextWidth(line), size: doc.getFontSize() });
+        return text(t, x, y, o);
+      }) as typeof doc.text;
+      drawOnePager(doc, buildOnePager(ext, longestAnswers(ext)), OPTS(ext.module));
+      // Table cells are 9.5pt: a cell starting at a column's left edge ends before the next column starts.
+      const cells = drawn.filter((d) => d.size === 9.5);
+      expect(cells.length).toBeGreaterThan(0);
+      const starts = [...new Set(cells.map((c) => c.x))].sort((a, b) => a - b);
+      for (const c of cells) {
+        const next = starts.find((x) => x > c.x) ?? 210 - 18;
+        expect(c.x + c.width, `cell at x=${c.x}`).toBeLessThanOrEqual(next - 1);
+      }
+    });
+  }
+
   it("folds typed text onto the built-in font", () => {
     expect(pdfSafe("\u201cHi\u201d \u2013 it\u2019s\u2026")).toBe("\"Hi\" - it's...");
   });
