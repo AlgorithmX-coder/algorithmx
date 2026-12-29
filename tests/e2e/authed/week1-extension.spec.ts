@@ -24,7 +24,8 @@ test.describe("Week 1 extension", () => {
   });
 
   test("a week with no extension is a 404, not a broken page", async ({ page }) => {
-    const res = await page.goto("/lesson/2/extension");
+    // Week numbers past the course never have one; real weeks gain theirs in turn.
+    const res = await page.goto("/lesson/21/extension");
     expect(res?.status()).toBe(404);
   });
 

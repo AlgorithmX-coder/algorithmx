@@ -46,6 +46,12 @@ export interface BuilderPart {
 
 export interface UsernameBuilderProps {
   slots: BuilderSlot[];
+  /** Copy overrides; the defaults are Week 2's Secret Identity Machine. */
+  introTitle?: string;
+  introSubtitle?: string;
+  /** The complete beat's lines and encouragement (defaults: Week 2's). */
+  completeLines?: string[];
+  completeEncouragement?: string;
   parts: BuilderPart[];
   hints?: { tier1: string; tier2: string };
   introNarration?: { speaker?: "adam" | "layla"; lines: string[] };
@@ -126,6 +132,10 @@ function SlotTray({
 
 export default function UsernameBuilder({
   slots,
+  introTitle,
+  introSubtitle,
+  completeLines,
+  completeEncouragement,
   parts,
   hints,
   introNarration,
@@ -221,8 +231,8 @@ export default function UsernameBuilder({
 
       {showIntro && (
         <ExerciseIntroBeat
-          title="The Secret Identity Machine"
-          subtitle="Forge a hero name that says NOTHING about the real you."
+          title={introTitle ?? "The Secret Identity Machine"}
+          subtitle={introSubtitle ?? "Forge a hero name that says NOTHING about the real you."}
           icon="🎭"
           narration={introNarration}
           threat={threat}
@@ -376,11 +386,13 @@ export default function UsernameBuilder({
         <ExerciseCompleteBeat
           title={`${forgedName}: identity sealed!`}
           stars={stars}
-          statLines={[
-            "No real name. No school. No birthday.",
-            "The Raccoon can stare all day and learn NOTHING.",
-          ]}
-          encouragement="Your mask has no holes, Cyber Hero!"
+          statLines={
+            completeLines ?? [
+              "No real name. No school. No birthday.",
+              "The Raccoon can stare all day and learn NOTHING.",
+            ]
+          }
+          encouragement={completeEncouragement ?? "Your mask has no holes, Cyber Hero!"}
           narration={completeNarration}
           onContinue={() => onComplete(slots.length)}
         />
