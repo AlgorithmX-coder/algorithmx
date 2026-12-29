@@ -94,8 +94,7 @@ describe("Module 1 extension (The Kickoff Pack)", () => {
   it("keeps the owning-up slot about the teammate's slip", () => {
     const note = ext.stages[3].parts[0];
     if (note.kind !== "compose") throw new Error("stage 4 is the note");
-    const own = note.slots[note.slots.length - 1];
-    expect(own.label).toBe("Owning up");
-    expect(own.options.find((o) => o.correct)?.text).toMatch(/Tillstone/);
+    const own = note.slots.find((s) => s.label === "Owning up");
+    expect(own?.options.find((o) => o.correct)?.text).toMatch(/Tillstone/);
   });
 });

@@ -486,6 +486,8 @@ function OrderSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
 }
 
 /* ---------- a note built from slots ---------- */
+import { noteLines } from "./marking";
+
 function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<ExtensionPart, { kind: "compose" }>; n: string; callsign: string; onSolved: () => void }) {
   const [picks, setPicks] = useKeep<IndexPicks<number>>("picks", {});
   const [checked, setChecked] = useKeep("checked", false);
@@ -526,11 +528,15 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
             </span>
           </div>
           <p>{part.greeting}</p>
-          {part.slots.map((s, si) => {
-            const p = picks[String(si)];
-            const o = Number.isInteger(p) ? s.options[p] : undefined;
-            return o ? <p key={si}>{o.text}</p> : <p key={si} className="gap">[{s.label.toLowerCase()}]</p>;
-          })}
+          {noteLines(part.slots, picks).map((l, si) =>
+            l.kind === "text" ? (
+              <p key={si}>{l.text}</p>
+            ) : l.kind === "gap" ? (
+              <p key={si} className="gap">
+                [{l.label.toLowerCase()}]
+              </p>
+            ) : null,
+          )}
           <div className="so">{part.signoff.replace("{callsign}", callsign)}</div>
         </div>
       </div>
