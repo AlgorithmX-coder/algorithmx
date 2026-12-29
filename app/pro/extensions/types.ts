@@ -53,8 +53,22 @@ export interface RegisterTask {
     place: { x: number; y: number };
     top?: boolean;
     why: string;
+    /** Its own line when a pick does not fit, in place of the register's. */
+    misfit?: string;
   }[];
   grid: { x: string[]; y: string[]; xAxis: string; yAxis: string };
+  /** The register's own words, for items that are not threat + weakness +
+   *  asset (a vulnerability, say). Each one left out is Module 1's wording. */
+  words?: {
+    /** The small caps line over the items. Default: "Write each risk · threat + weakness + asset". */
+    compose?: string;
+    /** What each item's lead is, on its card: "Threat: A phishing email". Default: "Threat". */
+    lead?: string;
+    /** When a pick does not fit. Default: "That weakness or asset does not fit this threat. Check the site notes." */
+    misfit?: string;
+    /** What every item needs, in the not-yet line. Default: "a weakness, an asset and a square on the grid". */
+    needs?: string;
+  };
 }
 
 export type ControlKind = "preventive" | "detective" | "corrective";

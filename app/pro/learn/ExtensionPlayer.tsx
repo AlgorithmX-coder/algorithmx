@@ -52,7 +52,7 @@ import {
   type TreatAnswer,
   type WriteAnswer,
 } from "../extensions/marking";
-import { chainWords, classifyLine, notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
+import { chainWords, classifyLine, countWord, notYetLine, registerLine, registerWords, writeIssueLine } from "../extensions/marking";
 
 /* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
  * five tasks opened in order (each checked by extensions/marking.ts, each
@@ -140,6 +140,7 @@ function RateBody({ task, ans, set, locked, checked }: { task: RateTask; ans: Ra
 
 function RegisterBody({ task, ans, set, locked, checked }: { task: RegisterTask; ans: RegisterAnswer; set: (a: RegisterAnswer) => void; locked: boolean; checked: boolean }) {
   const res = checked ? markRegister(task, ans) : null;
+  const words = registerWords(task);
   const [picked, setPicked] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const place = (id: string, p: { x: number; y: number } | null) => { set({ ...ans, place: { ...ans.place, [id]: p } }); setPicked(null); };
@@ -181,13 +182,13 @@ function RegisterBody({ task, ans, set, locked, checked }: { task: RegisterTask;
   return (
     <>
       <div className="pxt-lab" data-locked={locked ? "" : undefined}>
-        <p className="pxt-lk">Write each risk &middot; threat + weakness + asset</p>
+        <p className="pxt-lk">{words.compose}</p>
         <div className="pxt-compose">
           {task.items.map((it) => {
             const r = res?.items[it.id];
             return (
               <div key={it.id} className="pxt-risk" data-mark={r ? (r.composed ? "right" : "off") : undefined}>
-                <div className="pxt-risk-h"><span className="pxt-code">{it.code}</span>Threat: {it.lead}</div>
+                <div className="pxt-risk-h"><span className="pxt-code">{it.code}</span>{words.lead}: {it.lead}</div>
                 <div className="pxt-selects">
                   {task.slots.map((s) => (
                     <label key={s.id}>
@@ -242,7 +243,7 @@ function RegisterBody({ task, ans, set, locked, checked }: { task: RegisterTask;
           {unplaced.length === 0 && !locked && (
             picked
               ? <button type="button" className="pxt-link" style={{ marginTop: 0 }} onClick={() => place(picked, null)}>Take it off the grid</button>
-              : <span className="pxt-tray-empty">All four are on the grid. Tap one to move it.</span>
+              : <span className="pxt-tray-empty">All {countWord(task.items.length).toLowerCase()} are on the grid. Tap one to move it.</span>
           )}
         </div>
       </div>

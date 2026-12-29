@@ -28,6 +28,7 @@ import {
   notYetLine,
   chainWords,
   registerLine,
+  registerWords,
   writeIssueLine,
   NOT_YET_DEFAULT,
   type ChainAnswer,
@@ -339,6 +340,36 @@ describe("blank answers get their own message, never 'wrong'", () => {
     const b = rightRegister();
     b.picks.r3.weakness = "usb";
     expect(notYetLine(reg, b)).toBe(NOT_YET_DEFAULT);
+  });
+  it("register: keeps Module 1's wording, word for word, when the task sets none", () => {
+    expect(registerWords(reg)).toEqual({
+      compose: "Write each risk \u00b7 threat + weakness + asset",
+      lead: "Threat",
+      misfit: "That weakness or asset does not fit this threat. Check the site notes.",
+      needs: "a weakness, an asset and a square on the grid",
+    });
+    const a = rightRegister();
+    a.picks.r3.weakness = "usb";
+    expect(registerLine(reg, markRegister(reg, a), "r3").text).toBe("That weakness or asset does not fit this threat. Check the site notes.");
+  });
+  it("register: uses a task's own words, and an item's own line for a pick that does not fit", () => {
+    const own = {
+      ...reg,
+      words: { compose: "Rank each flaw", lead: "Flaw", misfit: "That does not fit this flaw.", needs: "how exposed it is, what it could give an attacker and a square on the grid" },
+      items: reg.items.map((i) => (i.id === "r4" ? { ...i, misfit: "Read the camera PC's notes again." } : i)),
+    };
+    expect(registerWords(own)).toEqual(own.words);
+    const a = rightRegister();
+    a.picks.r3.weakness = "usb";
+    a.picks.r4.asset = "records";
+    const res = markRegister(own, a);
+    expect(registerLine(own, res, "r3").text).toBe("That does not fit this flaw.");
+    expect(registerLine(own, res, "r4").text).toBe("Read the camera PC's notes again.");
+    const b = rightRegister();
+    b.place.r2 = null;
+    expect(notYetLine(own, b)).toBe("R2 is not finished yet: each risk needs how exposed it is, what it could give an attacker and a square on the grid. Finish it, then check again.");
+    // Words left out fall back to Module 1's, one by one.
+    expect(registerWords({ ...reg, words: { lead: "Flaw" } }).compose).toBe("Write each risk \u00b7 threat + weakness + asset");
   });
   it("chain: says when only the control is missing", () => {
     expect(notYetLine(chain, { order: chain.steps.map((s) => s.id), pick: null })).toBe("The order is right. The only thing missing is the control: pick the one that breaks the chain, then check again.");

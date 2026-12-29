@@ -238,6 +238,16 @@ export function markRegister(task: RegisterTask, ans: RegisterAnswer): RegisterR
   return { complete, ok, items };
 }
 
+/** A register's on-screen words: the task's own, else Module 1's, word for word. */
+export function registerWords(task: RegisterTask): { compose: string; lead: string; misfit: string; needs: string } {
+  return {
+    compose: task.words?.compose ?? "Write each risk \u00b7 threat + weakness + asset",
+    lead: task.words?.lead ?? "Threat",
+    misfit: task.words?.misfit ?? "That weakness or asset does not fit this threat. Check the site notes.",
+    needs: task.words?.needs ?? "a weakness, an asset and a square on the grid",
+  };
+}
+
 /** "the weakness it uses and the asset it reaches", from the slot labels. */
 function slotWords(task: RegisterTask, ids: string[]): string {
   const words = ids.map((id) => {
@@ -257,7 +267,7 @@ export function registerLine(task: RegisterTask, res: RegisterResult, itemId: st
     const then = r.place === "none" ? " Then place it on the grid." : "";
     return { mark: "off", text: `Not finished: choose ${slotWords(task, r.blank)}.${then}`, why: false };
   }
-  if (!r.composed) return { mark: "off", text: "That weakness or asset does not fit this threat. Check the site notes.", why: false };
+  if (!r.composed) return { mark: "off", text: task.items.find((i) => i.id === itemId)?.misfit ?? registerWords(task).misfit, why: false };
   if (r.place === "none") return { mark: "off", text: "Not on the grid yet: drag it into a square, or tap it and then a square.", why: false };
   if (r.place === "off") return { mark: "off", text: "More than one square out. Ask how easy it is to reach, and what it reaches.", why: false };
   if (!r.topExact) return { mark: "off", text: "This is your top risk, so it needs its exact square: the easiest to reach and the worst if it happens.", why: false };
@@ -280,7 +290,7 @@ export function notYetLine(task: ExtensionTask, ans: unknown): string {
     const open = task.items.filter((it) => res.items[it.id].blank.length > 0 || res.items[it.id].place === "none").map((it) => it.code);
     if (open.length) {
       const many = open.length > 1;
-      return `${listCodes(open)} ${many ? "are" : "is"} not finished yet: each risk needs a weakness, an asset and a square on the grid. Finish ${many ? "them" : "it"}, then check again.`;
+      return `${listCodes(open)} ${many ? "are" : "is"} not finished yet: each risk needs ${registerWords(task).needs}. Finish ${many ? "them" : "it"}, then check again.`;
     }
   }
   if (task.kind === "chain") {
@@ -314,7 +324,7 @@ export function notYetLine(task: ExtensionTask, ans: unknown): string {
 }
 
 /** "Two", "Three" ... for a count in a sentence; figures past ten. */
-function countWord(n: number): string {
+export function countWord(n: number): string {
   const w = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n];
   return w ?? String(n);
 }
