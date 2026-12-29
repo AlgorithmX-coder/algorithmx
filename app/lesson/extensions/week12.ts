@@ -256,7 +256,7 @@ export const WEEK_12_EXTENSION: HeroesExtension = {
         completeNarration: {
           speaker: "adam",
           lines: [
-            "[proud] Your golden post is built!",
+            "[proud] Your golden post is ready!",
             "The win, Ava's save, and kind words for everyone, with nothing pointy in it.",
             "[warmly] That post will still read beautifully a year from now.",
           ],
