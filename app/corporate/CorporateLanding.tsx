@@ -241,7 +241,7 @@ const PILLARS = [
   },
 ];
 
-/* Per person, per year, VAT on top. Owner, 2026-12-28: every seat is £69,
+/* Per person, per year, no VAT (not VAT registered yet). Owner, 2026-12-28: every seat is £69,
    however many are bought. One seat opens all three courses. */
 const PACKS = [
   { name: "Every seat", seats: "10 to 249 seats, one price", price: "£69", note: "The same price per seat, however many you buy. Live in your firm the same day.", accent: "#0a7085", buy: "/corporate/buy" },
@@ -255,7 +255,7 @@ const FAQS = [
   { q: "Does it cover AI hallucination?", a: "Yes, by name and by habit. AI Cleared module 4 shows the three shapes it takes (invented citations, invented figures, confident wrong answers), why it happens, and the two-minute check staff run before anything AI-written goes to a client. AI Fluent carries it into the work: the figure the tool guessed in a table, the source that reads perfectly and does not exist, and verification as a reflex." },
   { q: "Does our data go into the courses?", a: "The courses run entirely on invented clients, colleagues and messages. The AI sandbox stops any send that contains something that looks like a real identifier and explains why. The practice chats are never stored: the platform keeps each person's progress and scores, and a prompt only if they save it to their own AI Fluent playbook, which is private to them. For your firm we hold its name and its seats, and that is all." },
   { q: "Does it make us compliant?", a: "It gives you training and a record of it: a register showing who has finished each course, module by module, which is the kind of evidence auditors, insurers and clients ask to see. Your own policies and legal advice stay yours, and the free policy below is written as a starting point for your review." },
-  { q: "How is it licensed?", a: "One seat per person, per year, and every seat opens all three courses. Every seat is £69, however many you buy; VAT is added on top. Larger firms can group people by team on the register; please get in touch to find out about the onboarding process." },
+  { q: "How is it licensed?", a: "One seat per person, per year, and every seat opens all three courses. Every seat is £69, however many you buy. Larger firms can group people by team on the register; please get in touch to find out about the onboarding process." },
 ];
 
 export default function CorporateLanding({ checkoutLive = false }: { checkoutLive?: boolean }) {
@@ -548,7 +548,7 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
           <FadeUp>
             <p style={eyebrow}>{"// Pricing"}</p>
             <h2 style={h2}>One seat per person. <span className="corp-grad">All three courses included.</span></h2>
-            <p style={lede}>Per person, per year, plus VAT. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register, the free policy and each quarterly Threat Briefing the day it is released.</p>
+            <p style={lede}>Per person, per year. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register, the free policy and each quarterly Threat Briefing the day it is released.</p>
           </FadeUp>
           <div className="corp-packs" style={{ marginTop: 36 }}>
             {PACKS.map((k, i) => (
@@ -557,7 +557,7 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
                   <span className="corp-pack-name">{k.name}</span>
                   <span className="corp-pack-seats">{k.seats}</span>
                   <span className="corp-pack-price">{k.price}</span>
-                  <span className="corp-pack-unit">per person, per year, plus VAT</span>
+                  <span className="corp-pack-unit">per person, per year</span>
                   <ul className="corp-pack-incl">
                     <li>AI Cleared</li>
                     <li>AI Fluent</li>

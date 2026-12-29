@@ -22,7 +22,7 @@ const OG_ALT = "Attacks change daily. Train your staff to stop them. Cyber Secur
 export const metadata: Metadata = {
   title: "Cyber Secured by AlgorithmX | AI and cyber training for every member of staff",
   description:
-    "One seat per person opens three courses: AI Cleared to use Copilot, ChatGPT, Gemini and Claude safely, AI Fluent to get real work out of them, and Cyber Awareness to spot the attacks aimed at staff. Built on real, reported incidents, with every completion on your team register. £69 per person per year plus VAT.",
+    "One seat per person opens three courses: AI Cleared to use Copilot, ChatGPT, Gemini and Claude safely, AI Fluent to get real work out of them, and Cyber Awareness to spot the attacks aimed at staff. Built on real, reported incidents, with every completion on your team register. £69 per person per year.",
   alternates: { canonical: "https://algorithmx.io/corporate" },
   openGraph: {
     title: "Cyber Secured by AlgorithmX",
