@@ -111,3 +111,36 @@ describe("a recap from more than one stage", () => {
     expect(recapFrom(ext, 3)).toBe("From stages 2 and 3");
   });
 });
+
+describe("a recap of a log part", () => {
+  const ext = {
+    stages: [
+      {
+        parts: [
+          {
+            kind: "log",
+            id: "l",
+            title: "What the response gives away",
+            file: "",
+            window: "",
+            rules: ["Software version", "Secret"],
+            lines: [
+              { time: "01", text: "HTTP/1.1 200 OK", note: "" },
+              { time: "02", text: "Server: nginx/1.18.0", rule: "Software version", note: "" },
+              { time: "03", text: "  var key = \"k\";", rule: "Secret", note: "" },
+            ],
+            hints: ["", ""],
+            solved: "",
+          },
+        ],
+      },
+      { parts: [] },
+    ],
+    recap: { title: "What you found", stage: 0 },
+  } as unknown as ExtensionDef;
+  it("lists only the flagged lines, each with what it leaks", () => {
+    expect(stageRecap(ext, 1)).toEqual([
+      { title: "What the response gives away", items: ["Server: nginx/1.18.0 (Software version)", "var key = \"k\"; (Secret)"], stage: 0 },
+    ]);
+  });
+});
