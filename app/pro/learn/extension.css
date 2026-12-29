@@ -150,6 +150,9 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-selects select[data-mark="blank"] { border-color: var(--amber); }
 .pxt-cls .pxt-fb { margin-top: 10px; }
 .pxt-fb[data-mark="blank"] { color: var(--amber); }
+.pxt-fb span[data-part] { display: block; color: inherit; }
+.pxt-fb span[data-part] + span[data-part] { margin-top: 4px; }
+.pxt-fb span[data-part] b { font-weight: 600; }
 
 /* register: the risk grid */
 .pxt-rg { display: grid; grid-template-columns: 70px repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(96px, auto)) 26px; gap: 6px; }

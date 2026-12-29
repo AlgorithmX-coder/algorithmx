@@ -363,23 +363,26 @@ export function classifyNote(task: ClassifyTask, itemId: string, fieldId: string
 
 /** The checked line under one item: what is still blank (never called wrong),
  *  why each wrong pick does not fit, or the reason once it is all right. */
-export function classifyLine(task: ClassifyTask, res: ClassifyResult, ans: ClassifyAnswer, itemId: string): { mark: "right" | "off" | "blank"; text: string; why: string } {
+/** One line under an item card. `parts` holds the same text split per field (label, note), so the player can show each on its own line; `text` joins them. */
+export type ClassifyLine = { mark: "right" | "off" | "blank"; text: string; why: string; parts: { label?: string; text: string }[] };
+
+export function classifyLine(task: ClassifyTask, res: ClassifyResult, ans: ClassifyAnswer, itemId: string): ClassifyLine {
   const it = task.items.find((i) => i.id === itemId);
   const r = res.items[itemId];
-  if (!it || !r) return { mark: "off", text: "", why: "" };
-  if (r.ok) return { mark: "right", text: "Right. ", why: it.why };
-  const parts: string[] = [];
+  if (!it || !r) return { mark: "off", text: "", why: "", parts: [] };
+  if (r.ok) return { mark: "right", text: "Right. ", why: it.why, parts: [{ text: "Right. " }] };
+  const parts: { label?: string; text: string }[] = [];
   if (r.blank.length) {
     const names = listCodes(r.blank.map((id) => task.fields.find((f) => f.id === id)?.name ?? id));
-    parts.push(r.blank.length === task.fields.length ? `Not answered yet: choose ${names} for ${itemName(it)}.` : `Not finished: choose ${names} for ${itemName(it)}.`);
+    parts.push({ text: r.blank.length === task.fields.length ? `Not answered yet: choose ${names} for ${itemName(it)}.` : `Not finished: choose ${names} for ${itemName(it)}.` });
   }
   const labelled = task.fields.length > 1;
   for (const fid of r.wrong) {
     const f = task.fields.find((x) => x.id === fid);
     const note = classifyNote(task, itemId, fid, ans[itemId]?.[fid] ?? "");
-    parts.push(labelled && f ? `${f.label}: ${note}` : note);
+    parts.push(labelled && f ? { label: f.label, text: note } : { text: note });
   }
-  return { mark: r.wrong.length ? "off" : "blank", text: parts.join(" "), why: "" };
+  return { mark: r.wrong.length ? "off" : "blank", text: parts.map((x) => (x.label ? `${x.label}: ${x.text}` : x.text)).join(" "), why: "", parts };
 }
 
 /** "A phishing email exploits ... to reach ...", from the learner's own picks. */
