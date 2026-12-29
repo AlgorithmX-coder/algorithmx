@@ -324,7 +324,7 @@ export const WEEK_20_EXTENSION: HeroesExtension = {
                 readAloud: "Nia says: Not that one, I'm mid yawn! Crop me out?",
                 noMove: "leaveOut",
                 why: "Nia asked to be cropped out, so out she goes. Leo and Omar said yes, so the rest can go up.",
-                whyWrong: "Nia only asked to be left out. She did not ask for the whole photo to stay off.",
+                whyWrong: "Listen to Nia again. She only asked to be left out, not for the whole photo to stay off.",
               },
               { id: "omar2", name: "Omar", answer: "yes", says: "Post it, it's funny!", readAloud: "Omar says: Post it, it's funny!" },
             ],
