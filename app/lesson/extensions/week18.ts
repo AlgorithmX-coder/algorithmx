@@ -124,7 +124,7 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
           what: "Password saved?",
         },
         boardPrompt: "Read all four · tap a row left open to stamp it · tap again to lift it · then finish the check",
-        caughtLabel: { one: "open row found", many: "open rows found" },
+        caughtLabel: { one: "screen left open", many: "screens left open" },
         threat: {
           raccoonLine: "Four screens, four quick goodbyes. Somebody ALWAYS leaves one little thing open. Heh heh!",
         },
@@ -186,7 +186,7 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
           {
             id: "w18x-gran",
             handle: "Gran's phone",
-            avatar: "👪",
+            avatar: "📲",
             pitch: "You borrowed it for one photo, and logged in to send it.",
             readAloud: "Gran's phone: you borrowed it for one photo, and logged in to send it. Anything left open? Nothing left open. Still logged in? Logged out. Is it locked? Gran's lock is on. Password saved? Yes, password saved.",
             clues: [
