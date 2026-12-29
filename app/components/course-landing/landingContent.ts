@@ -95,7 +95,7 @@ const FAQ_FIRM = {
 };
 const FAQ_PRICE = {
   q: "What does it cost?",
-  a: "One payment of {price}, VAT included, and the course is yours for life. It runs in your web browser, so there is nothing to install.",
+  a: "One payment of {price}, and the course is yours for life. It runs in your web browser, so there is nothing to install.",
 };
 
 const AI_TOOLS_FAQ = {

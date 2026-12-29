@@ -609,7 +609,7 @@ export default function CourseLanding({
                   <b>{price}</b>
                   <span>
                     once
-                    <small>VAT included · lifetime access</small>
+                    <small>lifetime access</small>
                   </span>
                 </div>
                 {buyButton("clp-buy-btn")}
@@ -688,7 +688,7 @@ export default function CourseLanding({
                   See what you learn
                 </a>
               </div>
-              <p className="clp-close-small">{price} once, VAT included, yours for life.</p>
+              <p className="clp-close-small">{price} once, yours for life.</p>
             </div>
           </FadeUp>
         </section>

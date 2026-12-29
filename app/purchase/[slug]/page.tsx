@@ -2,7 +2,7 @@
  * /purchase/[slug]: where one person buys one course for themselves.
  *
  *   1. buy (checkout open, or staff while it is shut). An order summary at
- *      the catalogue price, VAT included, and the 14-day cancellation tick.
+ *      the catalogue price and the 14-day cancellation tick.
  *      The button creates a Stripe Checkout Session (./actions.ts); nothing
  *      is granted here. The Stripe webhook writes the PURCHASE entitlement
  *      once the payment clears (app/lib/consumerCheckout.ts).
@@ -24,7 +24,7 @@ import { auth } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 import { hasEntitlement } from "@/app/lib/entitlements";
 import { FIRM_BUY_PATH, isFirmProduct } from "@/app/lib/cyberSecured";
-import { consumerCourse, formatPence, purchasePath, vatIncludedPence, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
+import { consumerCourse, formatPence, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { consumerPurchaseRecorded } from "@/app/lib/consumerCheckout";
 import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
@@ -132,7 +132,6 @@ function BuyView({
   preview: boolean;
 }) {
   const price = formatPence(course.pence);
-  const vat = formatPence(vatIncludedPence(course.pence));
   return (
     <PurchaseFrame>
       <FadeIn>
@@ -161,8 +160,6 @@ function BuyView({
           >
             <div style={{ fontFamily: "'DM Sans', system-ui, sans-serif", color: C.text, fontSize: 14, lineHeight: 1.5 }}>
               One payment, yours for life.
-              <br />
-              <span style={{ fontSize: 12.5, opacity: 0.8 }}>Includes {vat} VAT.</span>
             </div>
             <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontWeight: 900, fontSize: 32, color: C.textBright }} data-price-pence={course.pence}>
               {price}
