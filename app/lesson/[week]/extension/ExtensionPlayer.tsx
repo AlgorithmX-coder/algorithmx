@@ -71,7 +71,7 @@ type Filing = "saving" | "saved" | "failed";
 
 /** The words for a step: the resume card, the save label and a problem report. */
 export function stepLabel(ext: HeroesExtension, step: number): string {
-  if (step === OPENER) return "The Raccoon's Rematch";
+  if (step === OPENER) return ext.opener.title ?? ext.shortTitle;
   if (step >= FIRST_CHALLENGE && step < REFLECTION_INTRO) return ext.challenges[step - FIRST_CHALLENGE]?.label ?? "a challenge";
   if (step === REFLECTION_INTRO) return "Power Check";
   if (step >= FIRST_QUESTION && step < FINISH) return `Power Check, question ${step - FIRST_QUESTION + 1} of ${ext.reflection.length}`;
