@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T16:34:36.991Z",
+  "generatedAt": "2026-12-29T18:29:22.270Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -75078,6 +75078,1419 @@
         "A kind end for the team who lost. Proud and kind is how a golden post ends."
       ],
       "file": "/audio/voice/58b7c0322656abfa.mp3"
+    },
+    {
+      "key": "fe7ba6d871cdb603",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 13 is done! [warmly] Now you get to choose. You can go straight on to Week 14. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 13 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 14.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/fe7ba6d871cdb603.mp3"
+    },
+    {
+      "key": "aafcbea0fc110f5e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Battery Thief is back, and he has planned a whole weekend! Late nights, no plans, and a crash at the end of every game. So we are going to power up all five of your Battery Keeper powers. First, you will spot every screen hiding in a holiday room. Then you will set three weekend plans, before anyone presses play. And then you will land three tricky stops. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's keep your battery full.",
+      "lines": [
+        "Cyber Hero, the Battery Thief is back, and he has planned a whole weekend!",
+        "Late nights, no plans, and a crash at the end of every game.",
+        "So we are going to power up all five of your Battery Keeper powers.",
+        "First, you will spot every screen hiding in a holiday room.",
+        "Then you will set three weekend plans, before anyone presses play.",
+        "And then you will land three tricky stops.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's keep your battery full."
+      ],
+      "file": "/audio/voice/aafcbea0fc110f5e.mp3"
+    },
+    {
+      "key": "e9e7ce05f4bd3fe2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your first challenge. The Holiday Room! You are away for the weekend, and the Battery Thief has hidden screens all over the room. Tap anything with a screen in it, and it goes out for the night. [warmly] Some things belong in there, so leave those be. Off you go.",
+      "lines": [
+        "Your first challenge. The Holiday Room!",
+        "You are away for the weekend, and the Battery Thief has hidden screens all over the room.",
+        "Tap anything with a screen in it, and it goes out for the night.",
+        "[warmly] Some things belong in there, so leave those be. Off you go."
+      ],
+      "file": "/audio/voice/e9e7ce05f4bd3fe2.mp3"
+    },
+    {
+      "key": "09be833d2edbe6d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tap what goes out for the night. Some things stay.",
+      "lines": [
+        "Tap what goes out for the night. Some things stay."
+      ],
+      "file": "/audio/voice/09be833d2edbe6d7.mp3"
+    },
+    {
+      "key": "880843dafd6ed1de",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Cyber Hero, look at that sky. Full dark in the holiday room. A shut lid, a timer and a phone alarm. You spotted every sneaky screen. [warmly] And the clock, the colouring and the soft light stayed right where they belong.",
+      "lines": [
+        "[proud] Cyber Hero, look at that sky. Full dark in the holiday room.",
+        "A shut lid, a timer and a phone alarm. You spotted every sneaky screen.",
+        "[warmly] And the clock, the colouring and the soft light stayed right where they belong."
+      ],
+      "file": "/audio/voice/880843dafd6ed1de.mp3"
+    },
+    {
+      "key": "32c666ac20b48d9c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Time for the plan desk. These plans are trickier. Some choices sound like a plan, but they are not one. Tap each dial to turn it: how long, what after, and who knows. [warmly] When all three look right, press agree. Take your time.",
+      "lines": [
+        "Time for the plan desk.",
+        "These plans are trickier. Some choices sound like a plan, but they are not one.",
+        "Tap each dial to turn it: how long, what after, and who knows.",
+        "[warmly] When all three look right, press agree. Take your time."
+      ],
+      "file": "/audio/voice/32c666ac20b48d9c.mp3"
+    },
+    {
+      "key": "0466227bcd903e92",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Keep tapping each dial until it looks right, then press agree.",
+      "lines": [
+        "Keep tapping each dial until it looks right, then press agree."
+      ],
+      "file": "/audio/voice/0466227bcd903e92.mp3"
+    },
+    {
+      "key": "ab0af757be9afad6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Three weekend plans, all agreed! A rainy day, a party day, and a night at your cousin's. Every dial had a real answer. [warmly] Decided out here, so the you inside the game does not have to.",
+      "lines": [
+        "[proud] Three weekend plans, all agreed!",
+        "A rainy day, a party day, and a night at your cousin's. Every dial had a real answer.",
+        "[warmly] Decided out here, so the you inside the game does not have to."
+      ],
+      "file": "/audio/voice/ab0af757be9afad6.mp3"
+    },
+    {
+      "key": "db7b2b514850033a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last challenge. Three tricky stops. Some buttons look nearly right, so read every one to the end. Find save, then say bye, then plug in. In that order. [warmly] Three landings to make. You've got this.",
+      "lines": [
+        "Last challenge. Three tricky stops.",
+        "Some buttons look nearly right, so read every one to the end.",
+        "Find save, then say bye, then plug in. In that order.",
+        "[warmly] Three landings to make. You've got this."
+      ],
+      "file": "/audio/voice/db7b2b514850033a.mp3"
+    },
+    {
+      "key": "26c097cdcce2c445",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Find save first, then say bye, then plug in.",
+      "lines": [
+        "Find save first, then say bye, then plug in."
+      ],
+      "file": "/audio/voice/26c097cdcce2c445.mp3"
+    },
+    {
+      "key": "099baff0f254d0b9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Three smooth landings! Be right back, plug in by the bed, and leave it on to finish. None of them fooled you. [warmly] Save, say bye, plug in. Every single time.",
+      "lines": [
+        "[proud] Three smooth landings!",
+        "Be right back, plug in by the bed, and leave it on to finish. None of them fooled you.",
+        "[warmly] Save, say bye, plug in. Every single time."
+      ],
+      "file": "/audio/voice/099baff0f254d0b9.mp3"
+    },
+    {
+      "key": "64e863a848209a28",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, the Battery Thief got nothing this weekend! You cleared the holiday room, set three plans, and made three smooth landings. [warmly] All five of your Battery Keeper powers are stronger now. Go on to Week 14, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, the Battery Thief got nothing this weekend!",
+        "You cleared the holiday room, set three plans, and made three smooth landings.",
+        "[warmly] All five of your Battery Keeper powers are stronger now.",
+        "Go on to Week 14, or head back to your map."
+      ],
+      "file": "/audio/voice/64e863a848209a28.mp3"
+    },
+    {
+      "key": "d4a5983c6623790d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is a level day better than a day with no screens at all?",
+      "lines": [
+        "Why is a level day better than a day with no screens at all?"
+      ],
+      "file": "/audio/voice/d4a5983c6623790d.mp3"
+    },
+    {
+      "key": "b061b6251396631c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why can one more hour tonight make tomorrow harder?",
+      "lines": [
+        "Why can one more hour tonight make tomorrow harder?"
+      ],
+      "file": "/audio/voice/b061b6251396631c.mp3"
+    },
+    {
+      "key": "f06649a339e5d32e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why set how long before you press play, and not halfway in?",
+      "lines": [
+        "Why set how long before you press play, and not halfway in?"
+      ],
+      "file": "/audio/voice/f06649a339e5d32e.mp3"
+    },
+    {
+      "key": "2dae142c6dd4b2d1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why do pros save and say bye before they switch off?",
+      "lines": [
+        "Why do pros save and say bye before they switch off?"
+      ],
+      "file": "/audio/voice/2dae142c6dd4b2d1.mp3"
+    },
+    {
+      "key": "07a25507a449d38e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why does a bright screen at bedtime keep you awake?",
+      "lines": [
+        "Why does a bright screen at bedtime keep you awake?"
+      ],
+      "file": "/audio/voice/07a25507a449d38e.mp3"
+    },
+    {
+      "key": "5b674087ef4a57fb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Under the bed is still in the room, and still one reach away. It goes out on charge.",
+      "lines": [
+        "Under the bed is still in the room, and still one reach away. It goes out on charge."
+      ],
+      "file": "/audio/voice/5b674087ef4a57fb.mp3"
+    },
+    {
+      "key": "8a6a6ca6fafb2733",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An alarm on the phone keeps the phone in your room all night. A clock can do that job.",
+      "lines": [
+        "An alarm on the phone keeps the phone in your room all night. A clock can do that job."
+      ],
+      "file": "/audio/voice/8a6a6ca6fafb2733.mp3"
+    },
+    {
+      "key": "1f11379b82edb783",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Shut is not off. It can still buzz and glow, so it goes out on charge too.",
+      "lines": [
+        "Shut is not off. It can still buzz and glow, so it goes out on charge too."
+      ],
+      "file": "/audio/voice/1f11379b82edb783.mp3"
+    },
+    {
+      "key": "8149dff6e67f79d6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A timer still gives the screen your last hour, and that hour belongs to your body.",
+      "lines": [
+        "A timer still gives the screen your last hour, and that hour belongs to your body."
+      ],
+      "file": "/audio/voice/8149dff6e67f79d6.mp3"
+    },
+    {
+      "key": "ab881c43bd4bfd19",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One hour, then a den, and Dad knows. A rainy day still gets a plan, so the rain does not decide.",
+      "lines": [
+        "One hour, then a den, and Dad knows. A rainy day still gets a plan, so the rain does not decide."
+      ],
+      "file": "/audio/voice/ab881c43bd4bfd19.mp3"
+    },
+    {
+      "key": "68db65bfd005ed05",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Until two, then party clothes, and Mum heard it first. The new level waits, and the party gets a ready hero.",
+      "lines": [
+        "Until two, then party clothes, and Mum heard it first. The new level waits, and the party gets a ready hero."
+      ],
+      "file": "/audio/voice/68db65bfd005ed05.mp3"
+    },
+    {
+      "key": "8a26dfd8fced2341",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Half past seven, then a story, and the grown-up in the house knows. The last hour is left for sleep.",
+      "lines": [
+        "Half past seven, then a story, and the grown-up in the house knows. The last hour is left for sleep."
+      ],
+      "file": "/audio/voice/8a26dfd8fced2341.mp3"
+    },
+    {
+      "key": "5e821f46c31d7ec6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saved, said bye, plugged in. Your best try is safe, and tomorrow you start full.",
+      "lines": [
+        "Saved, said bye, plugged in. Your best try is safe, and tomorrow you start full."
+      ],
+      "file": "/audio/voice/5e821f46c31d7ec6.mp3"
+    },
+    {
+      "key": "19a58760b02439db",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saved, a real goodbye, and plugged in by the door. Your friend knows you left, and the tea is still hot.",
+      "lines": [
+        "Saved, a real goodbye, and plugged in by the door. Your friend knows you left, and the tea is still hot."
+      ],
+      "file": "/audio/voice/19a58760b02439db.mp3"
+    },
+    {
+      "key": "2497198ac57a510f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Saved, said bye, and on charge outside your room. Your castle is safe, and the night is yours.",
+      "lines": [
+        "Saved, said bye, and on charge outside your room. Your castle is safe, and the night is yours."
+      ],
+      "file": "/audio/voice/2497198ac57a510f.mp3"
+    },
+    {
+      "key": "785efbef94091e65",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Weekends are not the rule. A tipped-over Saturday is still tipped over.",
+      "lines": [
+        "Weekends are not the rule. A tipped-over Saturday is still tipped over."
+      ],
+      "file": "/audio/voice/785efbef94091e65.mp3"
+    },
+    {
+      "key": "9b82aa46bdfa9000",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Level means some screen fun and real recharges, both in the same day.",
+      "lines": [
+        "Level means some screen fun and real recharges, both in the same day."
+      ],
+      "file": "/audio/voice/9b82aa46bdfa9000.mp3"
+    },
+    {
+      "key": "2a0a04593ff7441b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "This is not about pleasing anyone. Think about what a level day keeps in.",
+      "lines": [
+        "This is not about pleasing anyone. Think about what a level day keeps in."
+      ],
+      "file": "/audio/voice/2a0a04593ff7441b.mp3"
+    },
+    {
+      "key": "08d0eb8b1d6927ba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An empty side is not level, it is tipped the other way. Level keeps the fun in.",
+      "lines": [
+        "An empty side is not level, it is tipped the other way. Level keeps the fun in."
+      ],
+      "file": "/audio/voice/08d0eb8b1d6927ba.mp3"
+    },
+    {
+      "key": "1ccc9c30c73f1276",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every hour comes out of the same jug. Borrowing from sleep makes tomorrow's jug smaller.",
+      "lines": [
+        "Every hour comes out of the same jug. Borrowing from sleep makes tomorrow's jug smaller."
+      ],
+      "file": "/audio/voice/1ccc9c30c73f1276.mp3"
+    },
+    {
+      "key": "cb4462940b46d95c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Every day is the same size. Think about where that extra hour came from.",
+      "lines": [
+        "Every day is the same size. Think about where that extra hour came from."
+      ],
+      "file": "/audio/voice/cb4462940b46d95c.mp3"
+    },
+    {
+      "key": "dc30f49bf13d3858",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The game is the same in the morning. Think about the jug, and what gave.",
+      "lines": [
+        "The game is the same in the morning. Think about the jug, and what gave."
+      ],
+      "file": "/audio/voice/dc30f49bf13d3858.mp3"
+    },
+    {
+      "key": "d69e21c7c7e74293",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A saved game waits for you. Think about which cup that late hour was poured from.",
+      "lines": [
+        "A saved game waits for you. Think about which cup that late hour was poured from."
+      ],
+      "file": "/audio/voice/d69e21c7c7e74293.mp3"
+    },
+    {
+      "key": "30527ccd8078ec50",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Games never ask that. Think about how stopping feels once you are inside one.",
+      "lines": [
+        "Games never ask that. Think about how stopping feels once you are inside one."
+      ],
+      "file": "/audio/voice/30527ccd8078ec50.mp3"
+    },
+    {
+      "key": "1f1ce7c84f6a2080",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A plan is not about longer or shorter. Think about when deciding is easy.",
+      "lines": [
+        "A plan is not about longer or shorter. Think about when deciding is easy."
+      ],
+      "file": "/audio/voice/1f1ce7c84f6a2080.mp3"
+    },
+    {
+      "key": "0f925fc072ac85d9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grown-ups help a plan hold, but that is not the reason. Think about inside and outside the game.",
+      "lines": [
+        "Grown-ups help a plan hold, but that is not the reason. Think about inside and outside the game."
+      ],
+      "file": "/audio/voice/0f925fc072ac85d9.mp3"
+    },
+    {
+      "key": "333f2239f300595d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Outside the game, deciding takes ten seconds. Inside it, every part of you wants one more.",
+      "lines": [
+        "Outside the game, deciding takes ten seconds. Inside it, every part of you wants one more."
+      ],
+      "file": "/audio/voice/333f2239f300595d.mp3"
+    },
+    {
+      "key": "f48986e0bd63bba1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A landing comes with no prize. Think about your level and your friends.",
+      "lines": [
+        "A landing comes with no prize. Think about your level and your friends."
+      ],
+      "file": "/audio/voice/f48986e0bd63bba1.mp3"
+    },
+    {
+      "key": "fd83b921487edc34",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The screen does not mind. Think about what a crash leaves behind.",
+      "lines": [
+        "The screen does not mind. Think about what a crash leaves behind."
+      ],
+      "file": "/audio/voice/fd83b921487edc34.mp3"
+    },
+    {
+      "key": "40e2749330635c5e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nothing lost, and nobody left hanging. Stopping only hurts when it is done badly.",
+      "lines": [
+        "Nothing lost, and nobody left hanging. Stopping only hurts when it is done badly."
+      ],
+      "file": "/audio/voice/40e2749330635c5e.mp3"
+    },
+    {
+      "key": "9b2715ce7a56fc00",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A landing is the end, not a sneaky extra. Think about what saving and goodbye protect.",
+      "lines": [
+        "A landing is the end, not a sneaky extra. Think about what saving and goodbye protect."
+      ],
+      "file": "/audio/voice/9b2715ce7a56fc00.mp3"
+    },
+    {
+      "key": "e0145e32d1de235e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A screen on silent still shines. Think about what bright light tells your brain.",
+      "lines": [
+        "A screen on silent still shines. Think about what bright light tells your brain."
+      ],
+      "file": "/audio/voice/e0145e32d1de235e.mp3"
+    },
+    {
+      "key": "c1589f222919bcec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Bright screen light makes your brain hide the sleepy feeling. A dim room lets it come back.",
+      "lines": [
+        "Bright screen light makes your brain hide the sleepy feeling. A dim room lets it come back."
+      ],
+      "file": "/audio/voice/c1589f222919bcec.mp3"
+    },
+    {
+      "key": "91e684f22a966bc3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A flat battery is not the problem. Think about what the light does to your brain.",
+      "lines": [
+        "A flat battery is not the problem. Think about what the light does to your brain."
+      ],
+      "file": "/audio/voice/91e684f22a966bc3.mp3"
+    },
+    {
+      "key": "2a0243664b463e2c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Warm eyes are not the reason. Think about the light, and what your brain thinks it means.",
+      "lines": [
+        "Warm eyes are not the reason. Think about the light, and what your brain thinks it means."
+      ],
+      "file": "/audio/voice/2a0243664b463e2c.mp3"
+    },
+    {
+      "key": "205210d053419886",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A clock with hands makes no glow, and it does the alarm job. It stays.",
+      "lines": [
+        "A clock with hands makes no glow, and it does the alarm job. It stays."
+      ],
+      "file": "/audio/voice/205210d053419886.mp3"
+    },
+    {
+      "key": "c06270fb15dcbaba",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Colouring winds you down, and it makes no light at all. It stays.",
+      "lines": [
+        "Colouring winds you down, and it makes no light at all. It stays."
+      ],
+      "file": "/audio/voice/c06270fb15dcbaba.mp3"
+    },
+    {
+      "key": "9b6e47b3364bef57",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A soft warm light helps you settle. It is bright screens your brain reads as daytime.",
+      "lines": [
+        "A soft warm light helps you settle. It is bright screens your brain reads as daytime."
+      ],
+      "file": "/audio/voice/9b6e47b3364bef57.mp3"
+    },
+    {
+      "key": "e40b17fb9c62cec1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look again at any marked dial. Rain is not a stop time. After the game comes something with no screen, and a grown-up hears the plan.",
+      "lines": [
+        "Look again at any marked dial. Rain is not a stop time. After the game comes something with no screen, and a grown-up hears the plan."
+      ],
+      "file": "/audio/voice/e40b17fb9c62cec1.mp3"
+    },
+    {
+      "key": "e0ac1660e94f2e1b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look again at any marked dial. Stop with time to get ready for the party. Then no screen, and tell Mum before you start.",
+      "lines": [
+        "Look again at any marked dial. Stop with time to get ready for the party. Then no screen, and tell Mum before you start."
+      ],
+      "file": "/audio/voice/e0ac1660e94f2e1b.mp3"
+    },
+    {
+      "key": "245edd90506498fe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look again at any marked dial. The screen stops an hour before lights out. Then no screen at all, and the grown-up in this house hears the plan.",
+      "lines": [
+        "Look again at any marked dial. The screen stops an hour before lights out. Then no screen at all, and the grown-up in this house hears the plan."
+      ],
+      "file": "/audio/voice/245edd90506498fe.mp3"
+    },
+    {
+      "key": "d063cc86e7fc163c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "One more try is the exact thing your plan already answered. You decided it before you started.",
+      "lines": [
+        "One more try is the exact thing your plan already answered. You decided it before you started."
+      ],
+      "file": "/audio/voice/d063cc86e7fc163c.mp3"
+    },
+    {
+      "key": "589ed3ad2eb1884d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Pause leaves your best try on, with the screen still glowing. A landing saves it and switches off.",
+      "lines": [
+        "Pause leaves your best try on, with the screen still glowing. A landing saves it and switches off."
+      ],
+      "file": "/audio/voice/589ed3ad2eb1884d.mp3"
+    },
+    {
+      "key": "8d47770350d56fca",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sound off hides the game from your friends, but it does not end it. The battery keeps draining.",
+      "lines": [
+        "Sound off hides the game from your friends, but it does not end it. The battery keeps draining."
+      ],
+      "file": "/audio/voice/8d47770350d56fca.mp3"
+    },
+    {
+      "key": "0e0a462261c3e55b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Be right back means you are coming straight back. A real goodbye tells your friend you are done for now.",
+      "lines": [
+        "Be right back means you are coming straight back. A real goodbye tells your friend you are done for now."
+      ],
+      "file": "/audio/voice/0e0a462261c3e55b.mp3"
+    },
+    {
+      "key": "8b6be74a20377995",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Shutting the lid mid-story leaves your friend talking to nobody. Ten seconds of goodbye fixes that.",
+      "lines": [
+        "Shutting the lid mid-story leaves your friend talking to nobody. Ten seconds of goodbye fixes that."
+      ],
+      "file": "/audio/voice/8b6be74a20377995.mp3"
+    },
+    {
+      "key": "546ceb16f1d3c9ff",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Plug it in, yes, but not by your bed. It charges by the door, away from your pillow.",
+      "lines": [
+        "Plug it in, yes, but not by your bed. It charges by the door, away from your pillow."
+      ],
+      "file": "/audio/voice/546ceb16f1d3c9ff.mp3"
+    },
+    {
+      "key": "bc1451e23656a8ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A castle game never feels finished, so leaving it on means it never stops. Save it, and it waits for you.",
+      "lines": [
+        "A castle game never feels finished, so leaving it on means it never stops. Save it, and it waits for you."
+      ],
+      "file": "/audio/voice/bc1451e23656a8ae.mp3"
+    },
+    {
+      "key": "593355717cc33f09",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A dimmer screen at bedtime is still a screen, and your brain reads it as daytime. You are landing, not carrying on.",
+      "lines": [
+        "A dimmer screen at bedtime is still a screen, and your brain reads it as daytime. You are landing, not carrying on."
+      ],
+      "file": "/audio/voice/593355717cc33f09.mp3"
+    },
+    {
+      "key": "6ee1d74bd9cc9538",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Under the pillow is the closest place to your head at bedtime. It goes on charge outside your room instead.",
+      "lines": [
+        "Under the pillow is the closest place to your head at bedtime. It goes on charge outside your room instead."
+      ],
+      "file": "/audio/voice/6ee1d74bd9cc9538.mp3"
+    },
+    {
+      "key": "8859cbe3288c3579",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The handheld console, pushed right under the bed.",
+      "lines": [
+        "The handheld console, pushed right under the bed."
+      ],
+      "file": "/audio/voice/8859cbe3288c3579.mp3"
+    },
+    {
+      "key": "7941896971798eb0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An alarm clock with hands, set for the morning.",
+      "lines": [
+        "An alarm clock with hands, set for the morning."
+      ],
+      "file": "/audio/voice/7941896971798eb0.mp3"
+    },
+    {
+      "key": "bc914ff0512df21a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your phone on the windowsill, with the morning alarm set.",
+      "lines": [
+        "Your phone on the windowsill, with the morning alarm set."
+      ],
+      "file": "/audio/voice/bc914ff0512df21a.mp3"
+    },
+    {
+      "key": "fdb5713c42a524ea",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A colouring book and a pot of pencils.",
+      "lines": [
+        "A colouring book and a pot of pencils."
+      ],
+      "file": "/audio/voice/fdb5713c42a524ea.mp3"
+    },
+    {
+      "key": "43998f34bf373341",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The laptop on the desk. The lid is shut, but it is still switched on.",
+      "lines": [
+        "The laptop on the desk. The lid is shut, but it is still switched on."
+      ],
+      "file": "/audio/voice/43998f34bf373341.mp3"
+    },
+    {
+      "key": "2d45ba795b70ed88",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A little night light, glowing soft and warm by the door.",
+      "lines": [
+        "A little night light, glowing soft and warm by the door."
+      ],
+      "file": "/audio/voice/2d45ba795b70ed88.mp3"
+    },
+    {
+      "key": "bff14ae3fcc2afcc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The telly, set to switch itself off in an hour.",
+      "lines": [
+        "The telly, set to switch itself off in an hour."
+      ],
+      "file": "/audio/voice/bff14ae3fcc2afcc.mp3"
+    },
+    {
+      "key": "63f11e4ac3c33fc8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A rainy Saturday, with nothing else planned all day. Set your plan before you press play.",
+      "lines": [
+        "A rainy Saturday, with nothing else planned all day. Set your plan before you press play."
+      ],
+      "file": "/audio/voice/63f11e4ac3c33fc8.mp3"
+    },
+    {
+      "key": "ccdf35e1f447dd7e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sunday. A new level just unlocked, and the party starts at three. It is one o'clock now.",
+      "lines": [
+        "Sunday. A new level just unlocked, and the party starts at three. It is one o'clock now."
+      ],
+      "file": "/audio/voice/ccdf35e1f447dd7e.mp3"
+    },
+    {
+      "key": "fced7022128f0344",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You are at your cousin's house, and their grown-up says lights out at half past eight. It is seven now.",
+      "lines": [
+        "You are at your cousin's house, and their grown-up says lights out at half past eight. It is seven now."
+      ],
+      "file": "/audio/voice/fced7022128f0344.mp3"
+    },
+    {
+      "key": "b6339acaa0d5ad00",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your hour is up. You are one try from your best score, and friends are watching in chat. Find save, then say bye, then plug in.",
+      "lines": [
+        "Your hour is up. You are one try from your best score, and friends are watching in chat. Find save, then say bye, then plug in."
+      ],
+      "file": "/audio/voice/b6339acaa0d5ad00.mp3"
+    },
+    {
+      "key": "190e3c145d3fa37c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Tea is ready, and your friend is halfway through a story in chat. Find save, then say bye, then plug in.",
+      "lines": [
+        "Tea is ready, and your friend is halfway through a story in chat. Find save, then say bye, then plug in."
+      ],
+      "file": "/audio/voice/190e3c145d3fa37c.mp3"
+    },
+    {
+      "key": "ceb8e27a0e203fb7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Bedtime, and you are building a huge castle with a friend online. Find save, then say bye, then plug in.",
+      "lines": [
+        "Bedtime, and you are building a huge castle with a friend online. Find save, then say bye, then plug in."
+      ],
+      "file": "/audio/voice/ceb8e27a0e203fb7.mp3"
+    },
+    {
+      "key": "ed968bb99e38e45c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Save comes first. Your best try is still there tomorrow, if you save it now.",
+      "lines": [
+        "Save comes first. Your best try is still there tomorrow, if you save it now."
+      ],
+      "file": "/audio/voice/ed968bb99e38e45c.mp3"
+    },
+    {
+      "key": "1f0ddba8af3cd753",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Say bye before you plug in. Your friends in chat are still waiting for you.",
+      "lines": [
+        "Say bye before you plug in. Your friends in chat are still waiting for you."
+      ],
+      "file": "/audio/voice/1f0ddba8af3cd753.mp3"
+    },
+    {
+      "key": "3f69f443fd42dbaa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Save first, even mid-story. Your game is yours to keep.",
+      "lines": [
+        "Save first, even mid-story. Your game is yours to keep."
+      ],
+      "file": "/audio/voice/3f69f443fd42dbaa.mp3"
+    },
+    {
+      "key": "b3d58db150e90aa8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now say bye. Leaving without a word is the bit friends mind.",
+      "lines": [
+        "Now say bye. Leaving without a word is the bit friends mind."
+      ],
+      "file": "/audio/voice/b3d58db150e90aa8.mp3"
+    },
+    {
+      "key": "116ceb9da3d032a3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Save first. Your castle gets to survive the night.",
+      "lines": [
+        "Save first. Your castle gets to survive the night."
+      ],
+      "file": "/audio/voice/116ceb9da3d032a3.mp3"
+    },
+    {
+      "key": "45c66cb251e5af97",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Say bye before it goes on charge, so your friend is not left building alone.",
+      "lines": [
+        "Say bye before it goes on charge, so your friend is not left building alone."
+      ],
+      "file": "/audio/voice/45c66cb251e5af97.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "eae25f41248c628a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Under the bed is still in the room, and still one reach away. It goes out on charge.",
+      "lines": [
+        "That's right!",
+        "Under the bed is still in the room, and still one reach away. It goes out on charge."
+      ],
+      "file": "/audio/voice/eae25f41248c628a.mp3"
+    },
+    {
+      "key": "ee5050dc4abbb710",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A clock with hands makes no glow, and it does the alarm job. It stays.",
+      "lines": [
+        "Not quite.",
+        "A clock with hands makes no glow, and it does the alarm job. It stays."
+      ],
+      "file": "/audio/voice/ee5050dc4abbb710.mp3"
+    },
+    {
+      "key": "d58535fe6289945e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! An alarm on the phone keeps the phone in your room all night. A clock can do that job.",
+      "lines": [
+        "That's right!",
+        "An alarm on the phone keeps the phone in your room all night. A clock can do that job."
+      ],
+      "file": "/audio/voice/d58535fe6289945e.mp3"
+    },
+    {
+      "key": "6f0609b4f77274c8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Colouring winds you down, and it makes no light at all. It stays.",
+      "lines": [
+        "Not quite.",
+        "Colouring winds you down, and it makes no light at all. It stays."
+      ],
+      "file": "/audio/voice/6f0609b4f77274c8.mp3"
+    },
+    {
+      "key": "f751a9be89556d15",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Shut is not off. It can still buzz and glow, so it goes out on charge too.",
+      "lines": [
+        "That's right!",
+        "Shut is not off. It can still buzz and glow, so it goes out on charge too."
+      ],
+      "file": "/audio/voice/f751a9be89556d15.mp3"
+    },
+    {
+      "key": "9fe6b2a863d38312",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A soft warm light helps you settle. It is bright screens your brain reads as daytime.",
+      "lines": [
+        "Not quite.",
+        "A soft warm light helps you settle. It is bright screens your brain reads as daytime."
+      ],
+      "file": "/audio/voice/9fe6b2a863d38312.mp3"
+    },
+    {
+      "key": "4376073f1a80d85d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A timer still gives the screen your last hour, and that hour belongs to your body.",
+      "lines": [
+        "That's right!",
+        "A timer still gives the screen your last hour, and that hour belongs to your body."
+      ],
+      "file": "/audio/voice/4376073f1a80d85d.mp3"
+    },
+    {
+      "key": "f03e7b565143ff00",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! One hour, then a den, and Dad knows. A rainy day still gets a plan, so the rain does not decide.",
+      "lines": [
+        "That's right!",
+        "One hour, then a den, and Dad knows. A rainy day still gets a plan, so the rain does not decide."
+      ],
+      "file": "/audio/voice/f03e7b565143ff00.mp3"
+    },
+    {
+      "key": "e31ab4d576463ba1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look again at any marked dial. Rain is not a stop time. After the game comes something with no screen, and a grown-up hears the plan.",
+      "lines": [
+        "Not quite.",
+        "Look again at any marked dial. Rain is not a stop time. After the game comes something with no screen, and a grown-up hears the plan."
+      ],
+      "file": "/audio/voice/e31ab4d576463ba1.mp3"
+    },
+    {
+      "key": "71491c717857e1f6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Until two, then party clothes, and Mum heard it first. The new level waits, and the party gets a ready hero.",
+      "lines": [
+        "That's right!",
+        "Until two, then party clothes, and Mum heard it first. The new level waits, and the party gets a ready hero."
+      ],
+      "file": "/audio/voice/71491c717857e1f6.mp3"
+    },
+    {
+      "key": "7081e67dab3e1541",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look again at any marked dial. Stop with time to get ready for the party. Then no screen, and tell Mum before you start.",
+      "lines": [
+        "Not quite.",
+        "Look again at any marked dial. Stop with time to get ready for the party. Then no screen, and tell Mum before you start."
+      ],
+      "file": "/audio/voice/7081e67dab3e1541.mp3"
+    },
+    {
+      "key": "44fc40621042f532",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Half past seven, then a story, and the grown-up in the house knows. The last hour is left for sleep.",
+      "lines": [
+        "That's right!",
+        "Half past seven, then a story, and the grown-up in the house knows. The last hour is left for sleep."
+      ],
+      "file": "/audio/voice/44fc40621042f532.mp3"
+    },
+    {
+      "key": "31648f999926380a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Look again at any marked dial. The screen stops an hour before lights out. Then no screen at all, and the grown-up in this house hears the plan.",
+      "lines": [
+        "Not quite.",
+        "Look again at any marked dial. The screen stops an hour before lights out. Then no screen at all, and the grown-up in this house hears the plan."
+      ],
+      "file": "/audio/voice/31648f999926380a.mp3"
+    },
+    {
+      "key": "3c11b380a982c229",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Saved, said bye, plugged in. Your best try is safe, and tomorrow you start full.",
+      "lines": [
+        "That's right!",
+        "Saved, said bye, plugged in. Your best try is safe, and tomorrow you start full."
+      ],
+      "file": "/audio/voice/3c11b380a982c229.mp3"
+    },
+    {
+      "key": "3feb5c72e8a4eadd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Save comes first. Your best try is still there tomorrow, if you save it now.",
+      "lines": [
+        "Not quite.",
+        "Save comes first. Your best try is still there tomorrow, if you save it now."
+      ],
+      "file": "/audio/voice/3feb5c72e8a4eadd.mp3"
+    },
+    {
+      "key": "19a955407a011561",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Say bye before you plug in. Your friends in chat are still waiting for you.",
+      "lines": [
+        "Not quite.",
+        "Say bye before you plug in. Your friends in chat are still waiting for you."
+      ],
+      "file": "/audio/voice/19a955407a011561.mp3"
+    },
+    {
+      "key": "ea6424935313699f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. One more try is the exact thing your plan already answered. You decided it before you started.",
+      "lines": [
+        "Not quite.",
+        "One more try is the exact thing your plan already answered. You decided it before you started."
+      ],
+      "file": "/audio/voice/ea6424935313699f.mp3"
+    },
+    {
+      "key": "0136bd819c8eb1d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Pause leaves your best try on, with the screen still glowing. A landing saves it and switches off.",
+      "lines": [
+        "Not quite.",
+        "Pause leaves your best try on, with the screen still glowing. A landing saves it and switches off."
+      ],
+      "file": "/audio/voice/0136bd819c8eb1d7.mp3"
+    },
+    {
+      "key": "7b87546f47508052",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Sound off hides the game from your friends, but it does not end it. The battery keeps draining.",
+      "lines": [
+        "Not quite.",
+        "Sound off hides the game from your friends, but it does not end it. The battery keeps draining."
+      ],
+      "file": "/audio/voice/7b87546f47508052.mp3"
+    },
+    {
+      "key": "23cb3afe298e19bd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Saved, a real goodbye, and plugged in by the door. Your friend knows you left, and the tea is still hot.",
+      "lines": [
+        "That's right!",
+        "Saved, a real goodbye, and plugged in by the door. Your friend knows you left, and the tea is still hot."
+      ],
+      "file": "/audio/voice/23cb3afe298e19bd.mp3"
+    },
+    {
+      "key": "e9afd7a6d221a128",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Save first, even mid-story. Your game is yours to keep.",
+      "lines": [
+        "Not quite.",
+        "Save first, even mid-story. Your game is yours to keep."
+      ],
+      "file": "/audio/voice/e9afd7a6d221a128.mp3"
+    },
+    {
+      "key": "adad2e6d5951c15d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Now say bye. Leaving without a word is the bit friends mind.",
+      "lines": [
+        "Not quite.",
+        "Now say bye. Leaving without a word is the bit friends mind."
+      ],
+      "file": "/audio/voice/adad2e6d5951c15d.mp3"
+    },
+    {
+      "key": "aeb6c8873b0639ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Be right back means you are coming straight back. A real goodbye tells your friend you are done for now.",
+      "lines": [
+        "Not quite.",
+        "Be right back means you are coming straight back. A real goodbye tells your friend you are done for now."
+      ],
+      "file": "/audio/voice/aeb6c8873b0639ac.mp3"
+    },
+    {
+      "key": "a1ff16e266c00d7b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Shutting the lid mid-story leaves your friend talking to nobody. Ten seconds of goodbye fixes that.",
+      "lines": [
+        "Not quite.",
+        "Shutting the lid mid-story leaves your friend talking to nobody. Ten seconds of goodbye fixes that."
+      ],
+      "file": "/audio/voice/a1ff16e266c00d7b.mp3"
+    },
+    {
+      "key": "fc6b294c970ebd05",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Plug it in, yes, but not by your bed. It charges by the door, away from your pillow.",
+      "lines": [
+        "Not quite.",
+        "Plug it in, yes, but not by your bed. It charges by the door, away from your pillow."
+      ],
+      "file": "/audio/voice/fc6b294c970ebd05.mp3"
+    },
+    {
+      "key": "04c386f0ee62bb6b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Saved, said bye, and on charge outside your room. Your castle is safe, and the night is yours.",
+      "lines": [
+        "That's right!",
+        "Saved, said bye, and on charge outside your room. Your castle is safe, and the night is yours."
+      ],
+      "file": "/audio/voice/04c386f0ee62bb6b.mp3"
+    },
+    {
+      "key": "cb540d4f3026bd1d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Save first. Your castle gets to survive the night.",
+      "lines": [
+        "Not quite.",
+        "Save first. Your castle gets to survive the night."
+      ],
+      "file": "/audio/voice/cb540d4f3026bd1d.mp3"
+    },
+    {
+      "key": "0100b0703a078d24",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Say bye before it goes on charge, so your friend is not left building alone.",
+      "lines": [
+        "Not quite.",
+        "Say bye before it goes on charge, so your friend is not left building alone."
+      ],
+      "file": "/audio/voice/0100b0703a078d24.mp3"
+    },
+    {
+      "key": "6514e5b93fd2ee88",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A castle game never feels finished, so leaving it on means it never stops. Save it, and it waits for you.",
+      "lines": [
+        "Not quite.",
+        "A castle game never feels finished, so leaving it on means it never stops. Save it, and it waits for you."
+      ],
+      "file": "/audio/voice/6514e5b93fd2ee88.mp3"
+    },
+    {
+      "key": "e7b7a29a537789e6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A dimmer screen at bedtime is still a screen, and your brain reads it as daytime. You are landing, not carrying on.",
+      "lines": [
+        "Not quite.",
+        "A dimmer screen at bedtime is still a screen, and your brain reads it as daytime. You are landing, not carrying on."
+      ],
+      "file": "/audio/voice/e7b7a29a537789e6.mp3"
+    },
+    {
+      "key": "25df15da2bf7c258",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Under the pillow is the closest place to your head at bedtime. It goes on charge outside your room instead.",
+      "lines": [
+        "Not quite.",
+        "Under the pillow is the closest place to your head at bedtime. It goes on charge outside your room instead."
+      ],
+      "file": "/audio/voice/25df15da2bf7c258.mp3"
+    },
+    {
+      "key": "0651677d4216da51",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Weekends are not the rule. A tipped-over Saturday is still tipped over.",
+      "lines": [
+        "Not quite.",
+        "Weekends are not the rule. A tipped-over Saturday is still tipped over."
+      ],
+      "file": "/audio/voice/0651677d4216da51.mp3"
+    },
+    {
+      "key": "3e7398cf4233c89e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Level means some screen fun and real recharges, both in the same day.",
+      "lines": [
+        "That's right!",
+        "Level means some screen fun and real recharges, both in the same day."
+      ],
+      "file": "/audio/voice/3e7398cf4233c89e.mp3"
+    },
+    {
+      "key": "f25f440de1d5627b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. This is not about pleasing anyone. Think about what a level day keeps in.",
+      "lines": [
+        "Not quite.",
+        "This is not about pleasing anyone. Think about what a level day keeps in."
+      ],
+      "file": "/audio/voice/f25f440de1d5627b.mp3"
+    },
+    {
+      "key": "96e38ef2b082fe1d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. An empty side is not level, it is tipped the other way. Level keeps the fun in.",
+      "lines": [
+        "Not quite.",
+        "An empty side is not level, it is tipped the other way. Level keeps the fun in."
+      ],
+      "file": "/audio/voice/96e38ef2b082fe1d.mp3"
+    },
+    {
+      "key": "0728effd7e32c0fd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Every hour comes out of the same jug. Borrowing from sleep makes tomorrow's jug smaller.",
+      "lines": [
+        "That's right!",
+        "Every hour comes out of the same jug. Borrowing from sleep makes tomorrow's jug smaller."
+      ],
+      "file": "/audio/voice/0728effd7e32c0fd.mp3"
+    },
+    {
+      "key": "705a655e2bc1322e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Every day is the same size. Think about where that extra hour came from.",
+      "lines": [
+        "Not quite.",
+        "Every day is the same size. Think about where that extra hour came from."
+      ],
+      "file": "/audio/voice/705a655e2bc1322e.mp3"
+    },
+    {
+      "key": "d4e18274258a4074",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The game is the same in the morning. Think about the jug, and what gave.",
+      "lines": [
+        "Not quite.",
+        "The game is the same in the morning. Think about the jug, and what gave."
+      ],
+      "file": "/audio/voice/d4e18274258a4074.mp3"
+    },
+    {
+      "key": "3a74b166817272e0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A saved game waits for you. Think about which cup that late hour was poured from.",
+      "lines": [
+        "Not quite.",
+        "A saved game waits for you. Think about which cup that late hour was poured from."
+      ],
+      "file": "/audio/voice/3a74b166817272e0.mp3"
+    },
+    {
+      "key": "f1948c68446d8dfe",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Games never ask that. Think about how stopping feels once you are inside one.",
+      "lines": [
+        "Not quite.",
+        "Games never ask that. Think about how stopping feels once you are inside one."
+      ],
+      "file": "/audio/voice/f1948c68446d8dfe.mp3"
+    },
+    {
+      "key": "367235f8dac80ca5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A plan is not about longer or shorter. Think about when deciding is easy.",
+      "lines": [
+        "Not quite.",
+        "A plan is not about longer or shorter. Think about when deciding is easy."
+      ],
+      "file": "/audio/voice/367235f8dac80ca5.mp3"
+    },
+    {
+      "key": "71a1978a3ace23d2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Grown-ups help a plan hold, but that is not the reason. Think about inside and outside the game.",
+      "lines": [
+        "Not quite.",
+        "Grown-ups help a plan hold, but that is not the reason. Think about inside and outside the game."
+      ],
+      "file": "/audio/voice/71a1978a3ace23d2.mp3"
+    },
+    {
+      "key": "cfc473d7ab3269a6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Outside the game, deciding takes ten seconds. Inside it, every part of you wants one more.",
+      "lines": [
+        "That's right!",
+        "Outside the game, deciding takes ten seconds. Inside it, every part of you wants one more."
+      ],
+      "file": "/audio/voice/cfc473d7ab3269a6.mp3"
+    },
+    {
+      "key": "8842cba27f65d13c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A landing comes with no prize. Think about your level and your friends.",
+      "lines": [
+        "Not quite.",
+        "A landing comes with no prize. Think about your level and your friends."
+      ],
+      "file": "/audio/voice/8842cba27f65d13c.mp3"
+    },
+    {
+      "key": "0996ad5499a88649",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The screen does not mind. Think about what a crash leaves behind.",
+      "lines": [
+        "Not quite.",
+        "The screen does not mind. Think about what a crash leaves behind."
+      ],
+      "file": "/audio/voice/0996ad5499a88649.mp3"
+    },
+    {
+      "key": "86218f81fc43c78b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Nothing lost, and nobody left hanging. Stopping only hurts when it is done badly.",
+      "lines": [
+        "That's right!",
+        "Nothing lost, and nobody left hanging. Stopping only hurts when it is done badly."
+      ],
+      "file": "/audio/voice/86218f81fc43c78b.mp3"
+    },
+    {
+      "key": "26352444a03120b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A landing is the end, not a sneaky extra. Think about what saving and goodbye protect.",
+      "lines": [
+        "Not quite.",
+        "A landing is the end, not a sneaky extra. Think about what saving and goodbye protect."
+      ],
+      "file": "/audio/voice/26352444a03120b2.mp3"
+    },
+    {
+      "key": "9024ad5f2be27a7e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A screen on silent still shines. Think about what bright light tells your brain.",
+      "lines": [
+        "Not quite.",
+        "A screen on silent still shines. Think about what bright light tells your brain."
+      ],
+      "file": "/audio/voice/9024ad5f2be27a7e.mp3"
+    },
+    {
+      "key": "aa464ab2f33e20c7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Bright screen light makes your brain hide the sleepy feeling. A dim room lets it come back.",
+      "lines": [
+        "That's right!",
+        "Bright screen light makes your brain hide the sleepy feeling. A dim room lets it come back."
+      ],
+      "file": "/audio/voice/aa464ab2f33e20c7.mp3"
+    },
+    {
+      "key": "2271c04991198442",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A flat battery is not the problem. Think about what the light does to your brain.",
+      "lines": [
+        "Not quite.",
+        "A flat battery is not the problem. Think about what the light does to your brain."
+      ],
+      "file": "/audio/voice/2271c04991198442.mp3"
+    },
+    {
+      "key": "0ef30ead81f1b492",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Warm eyes are not the reason. Think about the light, and what your brain thinks it means.",
+      "lines": [
+        "Not quite.",
+        "Warm eyes are not the reason. Think about the light, and what your brain thinks it means."
+      ],
+      "file": "/audio/voice/0ef30ead81f1b492.mp3"
     }
   ]
 }
