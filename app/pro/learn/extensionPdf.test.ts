@@ -82,11 +82,12 @@ describe("the one-pager PDF", () => {
     if (!ext.deliverable.tables?.length) continue;
     it(`keeps every table cell in Module ${ext.module}'s one-pager inside its own column`, () => {
       const doc = new jsPDF({ unit: "mm", format: "a4" });
-      const drawn: { x: number; width: number; size: number }[] = [];
+      const drawn: { x: number; width: number; size: number; line: string }[] = [];
       const text = doc.text.bind(doc);
       // Record where each line is drawn and how wide it is in the font it is drawn in.
       (doc as unknown as { text: typeof doc.text }).text = ((t: string | string[], x: number, y: number, o?: object) => {
-        for (const line of Array.isArray(t) ? t : [t]) drawn.push({ x, width: doc.getTextWidth(line), size: doc.getFontSize() });
+        const space = (o as { charSpace?: number } | undefined)?.charSpace ?? 0;
+        for (const line of Array.isArray(t) ? t : [t]) drawn.push({ x, width: doc.getTextWidth(line) + space * line.length, size: doc.getFontSize(), line });
         return text(t, x, y, o);
       }) as typeof doc.text;
       drawOnePager(doc, buildOnePager(ext, longestAnswers(ext)), OPTS(ext.module));
@@ -97,6 +98,14 @@ describe("the one-pager PDF", () => {
       for (const c of cells) {
         const next = starts.find((x) => x > c.x) ?? 210 - 18;
         expect(c.x + c.width, `cell at x=${c.x}`).toBeLessThanOrEqual(next - 1);
+      }
+      // Column headings are 7.5pt capitals with letter spacing, and end before the next column too.
+      const heads = new Set(buildOnePager(ext, longestAnswers(ext)).tables.flatMap((tb) => tb.columns.map((c) => pdfSafe(c).toUpperCase())));
+      const drawnHeads = drawn.filter((d) => d.size === 7.5 && heads.has(d.line));
+      expect(drawnHeads.length).toBeGreaterThan(0);
+      for (const h of drawnHeads) {
+        const next = starts.find((x) => x > h.x) ?? 210 - 18;
+        expect(h.x + h.width, `heading "${h.line}" at x=${h.x}`).toBeLessThanOrEqual(next - 1);
       }
     });
   }
