@@ -393,6 +393,8 @@ button.pxt-task-h { cursor: pointer; }
   .pxt-rate tr.pxt-rate-fbrow { margin-bottom: 16px; }
   .pxt-rate tr > th[scope="row"], .pxt-rate tr > td[colspan] { grid-column: 1 / -1; padding: 0; }
   .pxt-rate tr > td { padding: 0; }
+  /* A column name that wraps to two lines must not push its buttons out of line with the others. */
+  .pxt-rate .pxt-rate-row > td { display: flex; flex-direction: column; justify-content: flex-end; }
   .pxt-rate-cl { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--faint); margin-bottom: 4px; text-align: center; }
   .pxt-rate .pxt-seg { display: flex; width: 100%; }
   .pxt-rate .pxt-seg button { flex: 1; min-width: 0; }
