@@ -46,20 +46,54 @@ function Goal({ text }: { text: string }) {
   );
 }
 
+/* A glossary term. Hovering (or tabbing to it) previews the meaning; a click
+ * pins it open, so a click never looks like it did nothing, and a second
+ * click unpins it. Esc, or a click anywhere else, closes it. */
 function GlossTerm({ term, definition }: { term: string; definition: string }) {
-  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [peek, setPeek] = useState(false);
+  const open = pinned || peek;
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!open) return;
+    const close = () => {
+      setPinned(false);
+      setPeek(false);
+    };
     const onDown = (e: Event) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
     };
     document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
   return (
-    <span ref={ref} className="oxt-gl" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>
+    <span ref={ref} className="oxt-gl" onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        data-pinned={pinned ? "" : undefined}
+        onClick={() => {
+          // Unpinning also ends the hover preview, so the second click visibly closes it.
+          if (pinned) setPeek(false);
+          setPinned(!pinned);
+        }}
+        onFocus={(e) => {
+          // Keyboard focus previews it; a mouse click focuses the button too,
+          // and that must not count as a preview or the click would undo it.
+          if (e.currentTarget.matches(":focus-visible")) setPeek(true);
+        }}
+        onBlur={() => {
+          setPeek(false);
+          setPinned(false);
+        }}
+      >
         {term}
       </button>
       {open && (
