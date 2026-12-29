@@ -1234,9 +1234,40 @@ model SchoolEnquiry {
   handledAt DateTime?
   handledBy String?
   createdAt DateTime  @default(now())
+  /// Where the conversation has got to: "new" (nobody has replied yet) or
+  /// "talking" (staff have written back from /admin). The invoice and
+  /// onboarding steps add their own stages. Ticking "Done" (handledAt)
+  /// closes it whatever the stage.
+  stage     String    @default("new")
+  messages  EnquiryMessage[]
 
   @@index([createdAt])
   @@index([handledAt])
+}
+
+// ---------------------------------------------------------------------------
+// The conversation with an enquirer (owner, 2026-12-28: "respond to them on
+// the admin portal"). "out" is an email staff sent from /admin, through
+// Resend, with Reply-To set to the team inbox so the answer lands there.
+// "in" is their reply, pasted in by staff so the whole conversation reads
+// in one place. Deleted with the enquiry.
+// ---------------------------------------------------------------------------
+
+model EnquiryMessage {
+  id        String        @id @default(cuid())
+  enquiryId String
+  enquiry   SchoolEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  /// "out" (we sent it) or "in" (their reply, added by staff).
+  direction String
+  subject   String?
+  body      String
+  /// The staff member who sent it, or who added their reply.
+  staffId   String?
+  /// Resend's id for an "out" message; empty in local dev.
+  emailId   String?
+  createdAt DateTime      @default(now())
+
+  @@index([enquiryId, createdAt])
 }
 
 // ---------------------------------------------------------------------------

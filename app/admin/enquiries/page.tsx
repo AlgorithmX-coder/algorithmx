@@ -48,6 +48,7 @@ export default async function AdminEnquiriesPage() {
           size: e.size,
           message: e.message,
           emailed: e.emailed,
+          stage: e.stage,
           came: day(e.createdAt),
         }))}
       />

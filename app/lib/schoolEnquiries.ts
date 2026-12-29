@@ -94,6 +94,8 @@ export interface EnquiryRow {
   message: string;
   /** False means the lead is here but nobody was emailed about it. */
   emailed: boolean;
+  /** "new" until staff reply from /admin, then "talking". */
+  stage: string;
   handledAt: Date | null;
   createdAt: Date;
 }
@@ -130,6 +132,7 @@ export async function listEnquiries(args?: {
       size: sizeLabel(r.size, kind),
       message: r.message ?? "",
       emailed: r.emailed,
+      stage: r.stage,
       handledAt: r.handledAt,
       createdAt: r.createdAt,
     };
