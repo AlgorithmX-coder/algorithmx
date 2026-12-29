@@ -13,7 +13,7 @@ import { useMemo, type ReactNode } from "react";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
 import type { BucketKey, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
-import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
+import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
 
 const BUCKETS: BucketKey[] = ["in", "out", "ask"];
 const LETTER = (i: number) => String.fromCharCode(65 + i);
@@ -266,7 +266,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
           </button>
           {checked && !m.solved && (
             <span className="oxt-msg" data-tone="warn" role="status">
-              {m.wrongPicks.length > 0 ? "One of your picks does not belong. See why, then change it." : "Not the full set yet: at least one is missing."}
+              {pickAllMessage(m)}
             </span>
           )}
         </div>

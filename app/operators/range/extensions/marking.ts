@@ -25,6 +25,17 @@ export function markPickAll(options: readonly PickOption[], picked: readonly num
   return { wrongPicks, missing, solved: set.size > 0 && wrongPicks.length === 0 && missing === 0 };
 }
 
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
+
+/** What a pick-all check says when it is not right yet: how many picks do not
+ *  belong (one, two, ...), or that one is missing. Never which ones are missing. */
+export function pickAllMessage(m: { wrongPicks: readonly number[]; missing: number }): string {
+  const n = m.wrongPicks.length;
+  if (n === 1) return "One of your picks does not belong. See why, then change it.";
+  if (n > 1) return `${COUNT_WORDS[n] ?? n} of your picks do not belong. See why, then change them.`;
+  return "Not the full set yet: at least one is missing.";
+}
+
 /** The log audit. `flags` maps a line index to the rule picked for it ("" while
  *  it is flagged with no rule chosen yet); a line that is not flagged is absent. */
 export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
