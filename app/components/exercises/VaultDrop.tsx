@@ -42,6 +42,7 @@ import HintBubble from "@/app/components/lesson/HintBubble";
 import InfoNarration from "@/app/components/lesson/InfoNarration";
 import PixIcon from "@/app/components/lesson/PixIcon";
 import { SPOKEN_GATE_MAX_MS } from "@/app/lib/gameEngine/spokenGate";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 
 /** "treasure" = Week 2's Treasure Table (default); "dock" = Week 9's Delivery Dock. */
 export type VaultDropSkin = "treasure" | "dock";
@@ -221,6 +222,8 @@ export default function VaultDrop({
 }: VaultDropProps) {
   const audio = useGameAudio();
   const fx = useExerciseFeedback();
+  // Inside an extension nothing counts, so the first-try score is left out.
+  const bonus = useBonusPlay();
   const intensity = useMotionIntensity();
   const reduce = intensity < 1;
   const dock = skin === "dock";
@@ -995,7 +998,7 @@ export default function VaultDrop({
           title={completeTitle ?? (dock ? DOCK_COPY.completeTitle : "Every treasure sorted!")}
           stars={stars}
           statLines={[
-            `${correctCount}/${shownItems.length} sorted first try`,
+            ...(bonus ? [] : [`${correctCount}/${shownItems.length} sorted first try`]),
             dock
               ? `${pinned.length} on the shelf · ${vaulted} sent back`
               : `${vaulted} locked in the vault · ${pinned.length} pinned to share`,

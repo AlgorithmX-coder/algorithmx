@@ -53,6 +53,7 @@ import HintBubble from "@/app/components/lesson/HintBubble";
 import InfoNarration from "@/app/components/lesson/InfoNarration";
 import PixIcon from "@/app/components/lesson/PixIcon";
 import { SPOKEN_GATE_MAX_MS } from "@/app/lib/gameEngine/spokenGate";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -167,6 +168,8 @@ export default function PopupPanic({
   const intensity = useMotionIntensity();
   const fx = useExerciseFeedback();
   const audio = useGameAudio();
+  // Inside an extension nothing counts, so the first-try score is left out.
+  const bonus = useBonusPlay();
   // `request` now means "the judged-card mechanic" - W3's chat requests and
   // W16's maze doors run the same one. "popup" keeps the X-vs-OK mechanic.
   const request = skin !== "popup";
@@ -350,9 +353,13 @@ export default function PopupPanic({
           title={completeTitle ?? (door ? "Every door called!" : request ? "Every request judged!" : "All pop-ups closed!")}
           stars={stars}
           statLines={[
-            request
-              ? `${firstTryCount} of ${shownPopups.length} called right first try`
-              : `${closedCount} of ${shownPopups.length} dismissed`,
+            ...(request && bonus
+              ? []
+              : [
+                  request
+                    ? `${firstTryCount} of ${shownPopups.length} called right first try`
+                    : `${closedCount} of ${shownPopups.length} dismissed`,
+                ]),
             completeLine ??
               (wrongTotal === 0
                 ? (door ? "Not one painted sign fooled you." : request ? "Not one red flag slipped past you." : "Not once fooled by an OK button.")

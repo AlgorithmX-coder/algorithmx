@@ -28,8 +28,29 @@ export type ReflectionQuestion = Extract<ScreenDef, { type: "quickCheck" }> & {
   choices: { text: string; isCorrect: boolean; why: string }[];
 };
 
-/** The three challenges. Each is an existing exercise engine's screen. */
-export type ChallengeScreen = Extract<ScreenDef, { type: "weakSorter" | "passcodeForge" | "replyCards" }>;
+/** The exercise engines an extension may play. Each one, inside an extension,
+ *  speaks its instruction and its verdicts, and shows no star, score or XP
+ *  (BonusPlayContext). Add an engine here only with its case in
+ *  ExtensionPlayer's Challenge and its teaching check in content.test.ts. */
+export const CHALLENGE_ENGINES = [
+  // Week 1: passwords
+  "weakSorter",
+  "passcodeForge",
+  "replyCards",
+  // Week 2: private info
+  "vaultDrop",
+  "usernameBuilder",
+  "requestInspector",
+  // Week 3: stranger danger
+  "popupPanic",
+  "clueStamper",
+  "chatSimulator",
+] as const;
+export type ChallengeEngine = (typeof CHALLENGE_ENGINES)[number];
+
+/** The three challenges. Each is an existing exercise engine's screen, ideally
+ *  one the child met in that week, with new and harder content. */
+export type ChallengeScreen = Extract<ScreenDef, { type: ChallengeEngine }>;
 
 export interface HeroesExtension {
   /** The week this extends. */

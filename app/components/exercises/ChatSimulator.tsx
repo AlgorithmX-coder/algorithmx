@@ -13,6 +13,7 @@ import ExerciseIntroBeat from "@/app/components/lesson/ExerciseBeats";
 import InfoNarration from "@/app/components/lesson/InfoNarration";
 import { useVerdictVoice } from "@/app/components/lesson/VerdictVoice";
 import { SPOKEN_GATE_MAX_MS } from "@/app/lib/gameEngine/spokenGate";
+import { useBonusPlay } from "@/app/components/lesson/BonusPlayContext";
 
 // Audio-only narration (Sarah reads the bubbles that are already on screen).
 const AUDIO_ONLY_STYLE = {
@@ -916,6 +917,8 @@ function Summary({
   onContinue: () => void;
 }) {
   const perfect = total > 0 && score === total;
+  // Inside an extension nothing counts: no score, and no line that grades it.
+  const bonus = useBonusPlay();
   return (
     <div
       style={{
@@ -937,10 +940,12 @@ function Summary({
           marginBottom: 6,
         }}
       >
-        🛡️ Safety Score: {score}/{total}
+        {bonus ? "🛡️ Chat over" : `🛡️ Safety Score: ${score}/${total}`}
       </div>
       <div style={{ fontSize: 13, color: "rgba(125,240,255,0.55)", marginBottom: 14, lineHeight: 1.5 }}>
-        {perfect
+        {bonus
+          ? "Feel it. Stop. Tell a trusted grown-up."
+          : perfect
           ? "You stayed safe! A real Cyber Hero!"
           : score > 0
             ? "Solid thinking. Review the tricky moments to spot them next time."
