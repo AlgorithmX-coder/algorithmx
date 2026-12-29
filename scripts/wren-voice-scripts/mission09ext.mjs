@@ -146,7 +146,7 @@ export const mission09extVoiceScripts = {
   "/audio/wren/m09-ext-s3-report-2.mp3":
     "[warm] They use PixelPlay's report button, with the chats as evidence. The platform can stop it reaching anyone else. Right. A proper report, with the evidence, protects the next player too.",
   "/audio/wren/m09-ext-s3-report-3.mp3":
-    "[warm] Ruby is safe, but the account carries on with everyone else on the server. Blocking protects one player. A report protects the rest. Try this step again.",
+    "[warm] That keeps Ruby safe, but the account carries on with everyone else on the server. Blocking protects one player. A report protects the rest. Try this step again.",
   "/audio/wren/m09-ext-s3-report-4.mp3":
     "[warm] Anger gives the account a reply to work with, and the chat keeps going. No last word. Stop replying, and report it. Try this step again.",
   "/audio/wren/m09-ext-s3-solved.mp3":
