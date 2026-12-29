@@ -147,6 +147,19 @@ const TAG_ROW_CSS =
   "@media (max-width:600px){.ntc-tagrow{grid-template-columns:var(--ntc-fit)}}";
 
 /**
+ * The SWAPPED! stamp never overflows its piece: on a phone a short piece
+ * (".win") gets a narrow column, so the stamp is scaled down to the piece's
+ * width with the CSS `scale` property, which composes with motion's own
+ * transform. Wide pieces keep the stamp at full size, as always.
+ */
+function fitStampToPiece(el: HTMLSpanElement | null) {
+  const box = el?.parentElement;
+  if (!el || !box || !el.offsetWidth) return;
+  const s = Math.min(1, (box.clientWidth - 6) / el.offsetWidth);
+  el.style.scale = s < 1 ? s.toFixed(3) : "";
+}
+
+/**
  * One tag piece's text. It wraps only at a space, after "@" or after an inner
  * dot (nameTagPieces.ts), never mid-word; if a run is still wider than its
  * box, the text shrinks until it fits, down to 11px, instead of breaking.
@@ -601,21 +614,20 @@ export default function NameTagCheck({
                   >
                     <TagText text={ch.text} />
                     {sealed && <span aria-hidden style={{ position: "absolute", top: 4, right: 6, fontSize: 14 }}>{ch.isWrong ? "🐾" : "✅"}</span>}
+                    {/* Centres the stamp, so a phone's fit-scale pivots on its own middle. */}
+                    <span aria-hidden style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
                     <AnimatePresence>
                       {on && (
                         <motion.span
                           key="mark"
                           aria-hidden
+                          ref={fitStampToPiece}
                           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.6, rotate: -14 }}
                           animate={{ opacity: 1, scale: 1, rotate: -8 }}
                           exit={{ opacity: 0, transition: { duration: 0.12 } }}
                           transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 420, damping: 16 }}
                           style={{
-                            position: "absolute",
-                            left: "50%",
-                            top: "50%",
-                            x: "-50%",
-                            y: "-50%",
+                            flex: "none",
                             padding: "3px 8px",
                             border: "3px solid #d5262e",
                             borderRadius: 6,
@@ -634,6 +646,7 @@ export default function NameTagCheck({
                         </motion.span>
                       )}
                     </AnimatePresence>
+                    </span>
                   </motion.button>
                 );
               })}
