@@ -25,6 +25,17 @@ export function markPickAll(options: readonly PickOption[], picked: readonly num
   return { wrongPicks, missing, solved: set.size > 0 && wrongPicks.length === 0 && missing === 0 };
 }
 
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
+
+/** What a pick-all check says when it is not right yet: how many picks do not
+ *  belong (one, two, ...), or that one is missing. Never which ones are missing. */
+export function pickAllMessage(m: { wrongPicks: readonly number[]; missing: number }): string {
+  const n = m.wrongPicks.length;
+  if (n === 1) return "One of your picks does not belong. See why, then change it.";
+  if (n > 1) return `${COUNT_WORDS[n] ?? n} of your picks do not belong. See why, then change them.`;
+  return "Not the full set yet: at least one is missing.";
+}
+
 /** The log audit. `flags` maps a line index to the rule picked for it ("" while
  *  it is flagged with no rule chosen yet); a line that is not flagged is absent. */
 export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
@@ -41,6 +52,24 @@ export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
   });
   const unnamed = lines.filter((_, i) => flags[String(i)] === "").length;
   return { flagged, unnamed, wrongFlags, wrongRules, missed, solved: wrongFlags.length === 0 && wrongRules.length === 0 && missed === 0 };
+}
+
+export type LogFeedback = { kind: "fine" | "rule"; text: string };
+
+/** What a checked log says under each wrong flag (UAT 12-28: both mistakes used
+ *  to look the same). A fine line flagged at all says why it is fine (its note).
+ *  A slip flagged with the wrong rule gets its clue, which points at what to
+ *  look at without naming the rule. A slip with no rule picked yet gets
+ *  nothing here: the counter already asks for the rule. */
+export function logFeedback(lines: readonly LogLine[], flags: IndexPicks<string>): IndexPicks<LogFeedback> {
+  const out: IndexPicks<LogFeedback> = {};
+  lines.forEach((ln, i) => {
+    const f = flags[String(i)];
+    if (f === undefined) return;
+    if (!ln.rule) out[String(i)] = { kind: "fine", text: ln.note };
+    else if (f !== "" && f !== ln.rule) out[String(i)] = { kind: "rule", text: ln.clue ?? "Read the line again: which rule did it really break?" };
+  });
+  return out;
 }
 
 /** The order cards. `order` lists card indexes top to bottom. */
@@ -84,6 +113,20 @@ export function markCompose(slots: readonly ComposeSlot[], picks: IndexPicks<num
     return Number.isInteger(p) && !s.options[p]?.correct ? [i] : [];
   });
   return { allPicked, wrong, solved: allPicked && wrong.length === 0 };
+}
+
+export type NoteLine = { kind: "text"; text: string } | { kind: "gap"; label: string } | { kind: "none" };
+
+/** The note as it reads so far, one entry per slot: the picked sentence, a gap
+ *  for a slot not filled yet, or nothing at all for a "leave it out" pick
+ *  (UAT 12-28: that choice used to print its own words in the email). */
+export function noteLines(slots: readonly ComposeSlot[], picks: IndexPicks<number>): NoteLine[] {
+  return slots.map((s, i) => {
+    const p = picks[String(i)];
+    const o = Number.isInteger(p) ? s.options[p] : undefined;
+    if (!o) return { kind: "gap", label: s.label };
+    return o.leaveOut ? { kind: "none" } : { kind: "text", text: o.text };
+  });
 }
 
 /** The reflection. `tries` maps a question index to the option indexes picked,

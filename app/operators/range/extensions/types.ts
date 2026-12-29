@@ -26,6 +26,9 @@ export interface PickOption {
   text: string;
   correct?: boolean;
   reason: string;
+  /** A compose slot only: picking this leaves the slot's line out of the note
+   *  ("(Leave it out: ...)"), so nothing of it is printed in the email. */
+  leaveOut?: boolean;
 }
 
 /** One line of an activity log to audit. `rule` names the broken rule; a fine line has none. */
@@ -34,6 +37,9 @@ export interface LogLine {
   text: string;
   rule?: string;
   note: string;
+  /** A slip only: the nudge shown when it is flagged with the wrong rule. It
+   *  points at what to look at, never names the rule itself. */
+  clue?: string;
 }
 
 /** One task card to put in order. `step` is its place, from 0. */
@@ -128,4 +134,8 @@ export interface ExtensionDef {
     /** Questions a centre can use with a group, or a learner on their own. */
     talk: string[];
   };
+  /** Show one stage's finished result again on the stages after it, in a
+   *  panel the learner can open and close (recap.ts). Module 1 recaps the
+   *  scope from stage 1, which stage 2 checks Kit's log against. */
+  recap?: { title: string; stage: number };
 }

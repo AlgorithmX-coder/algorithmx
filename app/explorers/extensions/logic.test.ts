@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXPLORERS_EXTENSIONS } from "./index";
-import { fileMessage, freshSnap, hasTwoPartEnding, inboxStage, isExtSnapFor, openingStep, ownerOf, snapLabel, splitOwner } from "./logic";
+import { fileMessage, freshSnap, hasTwoPartEnding, inboxStage, isExtSnapFor, openingStep, ownerOf, reflectOrder, snapLabel, splitOwner } from "./logic";
+import { inboxWrong, verdictRight } from "./voice";
 
 const ext = EXPLORERS_EXTENSIONS[1];
 const valid = isExtSnapFor(ext);
@@ -42,14 +43,47 @@ describe("filing a message in the mixed inbox", () => {
   });
 });
 
+describe("what WREN says on an answer", () => {
+  const msgs = inboxStage(ext).messages;
+  const scary = msgs.find((m) => m.real && m.feeling === "fear")!;
+  const calmFake = msgs.find((m) => !m.real && m.feeling === "calm")!;
+  it("says which half of a filing was wrong, with one clip per kind of hint", () => {
+    const both = inboxWrong(ext, scary, { feelingWrong: true, verdictWrong: true });
+    expect(both.text).toMatch(/^Look at the feeling again\. Something in this message is pushing you/);
+    expect(both.text).toMatch(/Check the address, and read its last two chunks\.$/);
+    expect(inboxWrong(ext, calmFake, { feelingWrong: true, verdictWrong: false }).text).toMatch(/You got real or fake right\.$/);
+    const addr = inboxWrong(ext, scary, { feelingWrong: false, verdictWrong: true });
+    expect(addr.text).toMatch(/^You got the feeling right\./);
+    // the same hint for every message is the same clip
+    expect(inboxWrong(ext, calmFake, { feelingWrong: false, verdictWrong: true })).toEqual(addr);
+    expect(both.voice).toBe("/audio/wren/m01-ext-s1-hint-both-urgent.mp3");
+  });
+  it("confirms question 1 without the reason", () => {
+    const st = ext.stages[1];
+    if (st.kind !== "forensics") throw new Error("stage 2 is forensics");
+    const glued = st.items.find((i) => i.id === "glued")!;
+    const real = st.items.find((i) => i.id === "pathlookalike")!;
+    expect(verdictRight(ext, glued)).toEqual({ text: "Right. It's a disguise. Now, why?", voice: "/audio/wren/m01-ext-s2-yes-disguise.mp3" });
+    expect(verdictRight(ext, real)).toEqual({ text: "Right. It really is GameHub. Now, why?", voice: "/audio/wren/m01-ext-s2-yes-gamehub.mp3" });
+  });
+});
+
 describe("the save", () => {
-  it("starts on stage 1 with every order shuffled once and kept", () => {
+  it("starts on stage 1 with every order shuffled once and kept, the debrief's as written", () => {
     const s = freshSnap(ext);
     expect(s.step).toBe("s1");
     expect(valid(s)).toBe(true);
     expect([...s.inbox.order].sort()).toEqual(inboxStage(ext).messages.map((_, i) => i));
     expect(s.reflect.orders).toHaveLength(5);
-    for (const o of s.reflect.orders) expect([...o].sort()).toEqual([0, 1, 2, 3]);
+    // never shuffled, so the right answer sits where the content puts it (UAT 2026-12-28)
+    for (let run = 0; run < 20; run++) for (const o of freshSnap(ext).reflect.orders) expect(o).toEqual([0, 1, 2, 3]);
+    expect(reflectOrder(4)).toEqual([0, 1, 2, 3]);
+  });
+
+  it("still carries on from a save made when the debrief was shuffled", () => {
+    const s = freshSnap(ext);
+    const old = { ...s, step: "reflect", reflect: { orders: s.reflect.orders.map(() => [3, 1, 0, 2]), idx: 2, solved: false } };
+    expect(valid(old)).toBe(true);
   });
 
   it("comes back from the account exactly as saved (carry on never reshuffles)", () => {

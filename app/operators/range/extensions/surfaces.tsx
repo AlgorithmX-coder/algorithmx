@@ -13,7 +13,7 @@ import { useMemo, type ReactNode } from "react";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
 import type { BucketKey, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
-import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
+import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
 
 const BUCKETS: BucketKey[] = ["in", "out", "ask"];
 const LETTER = (i: number) => String.fromCharCode(65 + i);
@@ -266,7 +266,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
           </button>
           {checked && !m.solved && (
             <span className="oxt-msg" data-tone="warn" role="status">
-              {m.wrongPicks.length > 0 ? "One of your picks does not belong. See why, then change it." : "Not the full set yet: at least one is missing."}
+              {pickAllMessage(m)}
             </span>
           )}
         </div>
@@ -286,6 +286,8 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
 }
 
 /* ---------- the log audit ---------- */
+import { logFeedback } from "./marking";
+
 function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; onSolved: () => void }) {
   const [flags, setFlags] = useKeep<IndexPicks<string>>("flags", {});
   const [checked, setChecked] = useKeep("checked", false);
@@ -319,8 +321,10 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
     : m.unnamed > 0
       ? "Name the rule for every line you flag."
       : m.wrongFlags.length + m.wrongRules.length > 0
-        ? `${m.wrongFlags.length + m.wrongRules.length} of your flags ${m.wrongFlags.length + m.wrongRules.length === 1 ? "is" : "are"} not right (marked amber).${m.missed > 0 ? " And the log has more slips than that." : ""}`
+        ? `${m.wrongFlags.length + m.wrongRules.length} of your flags ${m.wrongFlags.length + m.wrongRules.length === 1 ? "is" : "are"} not right (marked amber, with a note on each).${m.missed > 0 ? " And the log has more slips than that." : ""}`
         : "Good so far, but the log has more slips than that.";
+  // Under each wrong flag: "not a slip" and why, or "right to flag, wrong rule" and a clue.
+  const feedback = bad ? logFeedback(part.lines, flags) : {};
   return (
     <section className="oxt-card" data-solved={solved ? "" : undefined} aria-label={part.title}>
       <div className="tb">
@@ -336,6 +340,7 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
           const on = f !== undefined;
           const state = solved ? (ln.rule ? "caught" : "ok") : on ? "on" : undefined;
           const wrong = bad && (m.wrongFlags.includes(i) || m.wrongRules.includes(i));
+          const fb = feedback[String(i)];
           return (
             <div key={i} className="oxt-ln" data-flag={state} data-mark={wrong ? "wrong" : undefined}>
               <span className="ts">{ln.time}</span>
@@ -351,6 +356,12 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
                       {r}
                     </button>
                   ))}
+                </div>
+              )}
+              {!solved && fb && (
+                <div className="why" data-tone="warn">
+                  <b>{fb.kind === "fine" ? "NOT A SLIP" : "RIGHT TO FLAG, WRONG RULE"}</b>
+                  {fb.text}
                 </div>
               )}
               {solved && (
@@ -475,6 +486,8 @@ function OrderSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
 }
 
 /* ---------- a note built from slots ---------- */
+import { noteLines } from "./marking";
+
 function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<ExtensionPart, { kind: "compose" }>; n: string; callsign: string; onSolved: () => void }) {
   const [picks, setPicks] = useKeep<IndexPicks<number>>("picks", {});
   const [checked, setChecked] = useKeep("checked", false);
@@ -515,11 +528,15 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
             </span>
           </div>
           <p>{part.greeting}</p>
-          {part.slots.map((s, si) => {
-            const p = picks[String(si)];
-            const o = Number.isInteger(p) ? s.options[p] : undefined;
-            return o ? <p key={si}>{o.text}</p> : <p key={si} className="gap">[{s.label.toLowerCase()}]</p>;
-          })}
+          {noteLines(part.slots, picks).map((l, si) =>
+            l.kind === "text" ? (
+              <p key={si}>{l.text}</p>
+            ) : l.kind === "gap" ? (
+              <p key={si} className="gap">
+                [{l.label.toLowerCase()}]
+              </p>
+            ) : null,
+          )}
           <div className="so">{part.signoff.replace("{callsign}", callsign)}</div>
         </div>
       </div>

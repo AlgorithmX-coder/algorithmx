@@ -28,6 +28,9 @@ export interface InboxMessage {
   address: string;
   subject: string;
   body: string;
+  /** The link the body talks about ("the link below", "sign in here"),
+   *  shown under it as a link that cannot be tapped. */
+  link?: string;
   feeling: Feeling;
   real: boolean;
   /** Why it feels the way it does. Shown when the feeling half is filed wrong, and once filed. */
@@ -73,8 +76,8 @@ export interface ForensicsItem {
   real: boolean;
   /** The two chunks before the first slash, highlighted once solved. */
   owner: string;
-  /** Shown when the real/fake call is wrong. */
-  verdictNote: string;
+  /** Question 2. The right one's `why` is the explanation, so question 1
+   *  only ever confirms the call (voice.ts verdictRight). */
   reasons: Reason[];
 }
 
@@ -137,7 +140,9 @@ export interface ReflectionOption {
 }
 
 /** One "Agent debrief" question. Four options, exactly one right; a wrong pick
- *  shows its reason and can be tried again. Never scored against the learner. */
+ *  shows its reason and can be tried again. Never scored against the learner.
+ *  The options are shown in the order written, so put the right one in a
+ *  different place from question to question. */
 export interface ReflectionQuestion {
   q: string;
   /** Which of the case's skills it checks ("The feeling is the clue"). */

@@ -18,11 +18,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import "./extension.css";
+import { useSidePanel } from "./sidePanel";
 import { KeepScope, useFrameLabel, useKeep } from "../keep";
 import { worldOf } from "../Engagement";
 import { CURRICULUM } from "../curriculum";
 import { ExtensionPartView, ReflectionResult, ReflectionRun } from "./surfaces";
 import { extensionCode } from "./index";
+import { recapShowsOn, stageRecap } from "./recap";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import type { ExtensionDef } from "./types";
 
@@ -46,20 +48,54 @@ function Goal({ text }: { text: string }) {
   );
 }
 
+/* A glossary term. Hovering (or tabbing to it) previews the meaning; a click
+ * pins it open, so a click never looks like it did nothing, and a second
+ * click unpins it. Esc, or a click anywhere else, closes it. */
 function GlossTerm({ term, definition }: { term: string; definition: string }) {
-  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [peek, setPeek] = useState(false);
+  const open = pinned || peek;
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!open) return;
+    const close = () => {
+      setPinned(false);
+      setPeek(false);
+    };
     const onDown = (e: Event) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
     };
     document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
   return (
-    <span ref={ref} className="oxt-gl" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>
+    <span ref={ref} className="oxt-gl" onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        data-pinned={pinned ? "" : undefined}
+        onClick={() => {
+          // Unpinning also ends the hover preview, so the second click visibly closes it.
+          if (pinned) setPeek(false);
+          setPinned(!pinned);
+        }}
+        onFocus={(e) => {
+          // Keyboard focus previews it; a mouse click focuses the button too,
+          // and that must not count as a preview or the click would undo it.
+          if (e.currentTarget.matches(":focus-visible")) setPeek(true);
+        }}
+        onBlur={() => {
+          setPeek(false);
+          setPinned(false);
+        }}
+      >
         {term}
       </button>
       {open && (
@@ -128,12 +164,40 @@ function StageBar({ names, current }: { names: string[]; current: number }) {
   );
 }
 
+/** The button that shows the panel again (in the shell's flag row); the
+ *  panel's own Hide button hands focus to it, and it hands focus back. */
+const SIDE_SHOW_ID = "oxt-side-show";
+const SIDE_HIDE_ID = "oxt-side-hide";
+
 function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
   const n = ext.stages.length;
   const total = ext.stages.reduce((s, st) => s + st.minutes, 0) + REFLECT_MINUTES + DEBRIEF_MINUTES;
+  const side = useSidePanel();
+  const hide = () => {
+    side.setOpen(false);
+    requestAnimationFrame(() => document.getElementById(SIDE_SHOW_ID)?.focus());
+  };
+  // Esc closes the narrow-screen sheet, as it would any panel laid over the page.
+  useEffect(() => {
+    if (!side.narrow || !side.open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      side.setOpen(false);
+      requestAnimationFrame(() => document.getElementById(SIDE_SHOW_ID)?.focus());
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [side]);
   return (
-    <aside className="oxt-side" aria-label="The job, step by step">
-      <h2>The job, step by step</h2>
+    <>
+    {side.narrow && side.open && <div className="oxt-sideback" aria-hidden="true" onClick={hide} />}
+    <aside id="oxt-side" className="oxt-side" aria-label="The job, step by step">
+      <div className="oxt-side-hd">
+        <h2>The job, step by step</h2>
+        <button id={SIDE_HIDE_ID} type="button" className="oxt-sidebtn" aria-expanded={side.open} aria-controls="oxt-side" aria-label="Hide the job, step by step" onClick={hide}>
+          Hide<i aria-hidden="true">×</i>
+        </button>
+      </div>
       <div className="sub">
         Same topic as Module {ext.moduleNo}: {ext.topics}. Nothing new is taught; it is all applied harder.
       </div>
@@ -171,6 +235,7 @@ function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
         <b>about {total} minutes</b>
       </div>
     </aside>
+    </>
   );
 }
 
@@ -180,6 +245,39 @@ function SourceNote({ ext, where }: { ext: ExtensionDef; where: "side" | "inline
     <div className="oxt-email" data-where={where}>
       <div className="from">{ext.source.from}</div>&ldquo;{ext.source.body}&rdquo;
     </div>
+  );
+}
+
+/** The agreed result of an earlier stage (ExtensionDef.recap), in a panel the
+ *  learner can open and close. Open on the stage straight after it (stage 2
+ *  checks Kit's log against the scope), closed further on. */
+function StageRecap({ ext, si }: { ext: ExtensionDef; si: number }) {
+  const from = ext.recap?.stage ?? 0;
+  const [open, setOpen] = useState(si === from + 1);
+  if (!ext.recap || !recapShowsOn(ext, si)) return null;
+  const id = `oxt-recap-s${si}`;
+  return (
+    <section className="oxt-recap" aria-label={ext.recap.title}>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        <span className="k">From stage {from + 1}</span>
+        <b>{ext.recap.title}</b>
+        <span className="tg" aria-hidden="true">{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && (
+        <div id={id} className="bd">
+          {stageRecap(ext).map((g) => (
+            <div key={g.title}>
+              <h4>{g.title}</h4>
+              <ul>
+                {g.items.map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -204,6 +302,7 @@ function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: num
       </div>
       <Goal text={stage.goal} />
       {si === 0 && <SourceNote ext={ext} where="inline" />}
+      <StageRecap ext={ext} si={si} />
       <div className="oxt-parts">
         {stage.parts.slice(0, shown).map((p, pi) => (
           <KeepScope key={p.id} id={p.id}>
@@ -257,7 +356,60 @@ function Reflection({ ext, onDone }: { ext: ExtensionDef; onDone: () => void }) 
   );
 }
 
-function Debrief({ ext, filing, onRetry, next }: { ext: ExtensionDef; filing?: ExtensionFiling; onRetry?: () => void; next: ReactNode }) {
+import { finishedNote, notePart } from "./finished";
+import type { IndexPicks } from "./marking";
+
+/** The note the learner wrote, on the debrief: their own picks when they were
+ *  kept, otherwise the model note, and the label says which it is. */
+function FinishedNote({ ext, callsign }: { ext: ExtensionDef; callsign: string }) {
+  const part = notePart(ext);
+  const [picks] = useKeep<IndexPicks<number> | null>(part?.key ?? "note/none", null);
+  if (!part) return null;
+  const note = finishedNote(part.slots, picks);
+  const who = part.to.split(",")[0].trim();
+  const label =
+    note.source === "yours"
+      ? `Your note to ${who}, as you sent it`
+      : note.source === "partly"
+        ? `Your note to ${who}. A line added to the job after you finished shows the model answer.`
+        : "The model note. Your own copy was not kept, because you finished before notes were saved.";
+  return (
+    <div className="oxt-sent" data-source={note.source}>
+      <div className="k">{label}</div>
+      <div className="oxt-letter">
+        <div className="hd">
+          <span>
+            To: <b>{part.to}</b>
+          </span>
+          <span>
+            Subject: <b>{part.subject}</b>
+          </span>
+        </div>
+        <p>{part.greeting}</p>
+        {note.lines.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+        <div className="so">{part.signoff.replace("{callsign}", callsign)}</div>
+      </div>
+    </div>
+  );
+}
+
+function Debrief({
+  ext,
+  callsign,
+  filing,
+  onRetry,
+  onPlayAgain,
+  next,
+}: {
+  ext: ExtensionDef;
+  callsign: string;
+  filing?: ExtensionFiling;
+  onRetry?: () => void;
+  onPlayAgain?: () => void;
+  next: ReactNode;
+}) {
   const code = `M${pad(ext.moduleNo)}`;
   return (
     <div className="oxt-done" role="status">
@@ -283,7 +435,13 @@ function Debrief({ ext, filing, onRetry, next }: { ext: ExtensionDef; filing?: E
         <Link className="oxt-btn" data-tone="ghost" href="/operators/portfolio">
           Back to the portfolio
         </Link>
+        {onPlayAgain && (
+          <button type="button" className="oxt-btn" data-tone="ghost" onClick={onPlayAgain}>
+            Play it again
+          </button>
+        )}
       </div>
+      <FinishedNote ext={ext} callsign={callsign} />
       <div className="oxt-talk">
         <div className="k">Talk it through · in a group or with whoever is next to you</div>
         <ul>
@@ -302,6 +460,7 @@ export default function ExtensionShell({
   filing,
   onFinish,
   onRetry,
+  onPlayAgain,
   live = true,
 }: {
   ext: ExtensionDef;
@@ -311,6 +470,8 @@ export default function ExtensionShell({
   /** The learner finished the last stage: record it. */
   onFinish?: () => void;
   onRetry?: () => void;
+  /** Shown on a finished extension opened again: start the job afresh. */
+  onPlayAgain?: () => void;
   /** False on a preview with no account: no Portfolio link. */
   live?: boolean;
 }) {
@@ -326,6 +487,7 @@ export default function ExtensionShell({
     }
   }, [step]);
   useFrameLabel(step < 0 ? "the brief" : null);
+  const side = useSidePanel();
 
   const names = ["Brief", ...ext.stages.map((s) => s.title), "Reflect", "Debrief"];
   /* Where a problem report says the learner was (read when they press Send). */
@@ -340,7 +502,7 @@ export default function ExtensionShell({
   ) : null;
 
   return (
-    <div className="oxt" style={{ ["--world" as string]: world.accent }}>
+    <div className="oxt" data-side={side.open ? "open" : "closed"} style={{ ["--world" as string]: world.accent }}>
       <div className="oxt-wrap">
         <main id="main">
           <div className="oxt-head">
@@ -366,6 +528,22 @@ export default function ExtensionShell({
           <div className="oxt-flagrow">
             <span className="oxt-xflag">Extension</span>
             <span className="oxt-xopt">Optional · about {ext.minutes} minutes · practice range only</span>
+            {!side.open && (
+              <button
+                id={SIDE_SHOW_ID}
+                type="button"
+                className="oxt-sidebtn"
+                data-kind="show"
+                aria-expanded="false"
+                aria-controls="oxt-side"
+                onClick={() => {
+                  side.setOpen(true);
+                  requestAnimationFrame(() => document.getElementById(SIDE_HIDE_ID)?.focus());
+                }}
+              >
+                <i aria-hidden="true">☰</i>Show the job, step by step
+              </button>
+            )}
           </div>
           <StageBar names={names} current={step + 1} />
 
@@ -427,7 +605,7 @@ export default function ExtensionShell({
             </KeepScope>
           )}
 
-          {step > n && <Debrief ext={ext} filing={filing} onRetry={onRetry} next={nextLink} />}
+          {step > n && <Debrief ext={ext} callsign={callsign} filing={filing} onRetry={onRetry} onPlayAgain={onPlayAgain} next={nextLink} />}
         </main>
         <Side ext={ext} step={step} />
       </div>

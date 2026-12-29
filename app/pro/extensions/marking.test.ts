@@ -5,10 +5,15 @@ import type { ExtensionTask } from "./types";
 type Of<K extends ExtensionTask["kind"]> = Extract<ExtensionTask, { kind: K }>;
 import {
   buildOnePager,
+  rankRisks,
+  topRisks,
+  layersNeeded,
   emptyAnswer,
   extensionResumeLabel,
   isExtensionFinished,
   pickReflection,
+  resumeAt,
+  returnTarget,
   reflectionResult,
   tasksDone,
   levelFor,
@@ -20,6 +25,10 @@ import {
   markWrite,
   parseExtensionSave,
   riskSentence,
+  notYetLine,
+  registerLine,
+  writeIssueLine,
+  NOT_YET_DEFAULT,
   type ChainAnswer,
   type RateAnswer,
   type RegisterAnswer,
@@ -44,9 +53,10 @@ const rightRegister = (): RegisterAnswer => ({
   picks: Object.fromEntries(reg.items.map((i) => [i.id, Object.fromEntries(reg.slots.map((s) => [s.id, i.accept[s.id][0]]))])),
   place: Object.fromEntries(reg.items.map((i) => [i.id, { ...i.place }])),
 });
+/* Two fitting layers on every risk, so it passes whichever two are on top. */
 const rightTreat = (): TreatAnswer =>
   Object.fromEntries(treat.items.map((i) => {
-    const fit = i.controls.filter((c) => c.fits).slice(0, i.minLayers);
+    const fit = i.controls.filter((c) => c.fits).slice(0, 2);
     return [i.id, { treatment: i.accept[0], ticked: fit.map((c) => c.id), tags: Object.fromEntries(fit.map((c) => [c.id, c.kind])) }];
   }));
 const rightChain = (): ChainAnswer => ({ order: chain.steps.map((s) => s.id), pick: chain.pick.answer });
@@ -137,14 +147,16 @@ describe("register: compose each risk, place it, one square out is near", () => 
 });
 
 describe("treat: a fitting treatment, fitting controls, the right tags, enough layers", () => {
+  const modelTop = () => topRisks(treat, reg, rightRegister());
   it("passes the content's own answer", () => {
-    expect(markTreat(treat, rightTreat()).ok).toBe(true);
+    expect(markTreat(treat, rightTreat(), modelTop()).ok).toBe(true);
   });
   it("needs more than one layer on the top two risks", () => {
     const a = rightTreat();
     a.r1 = { ...a.r1, ticked: a.r1.ticked.slice(0, 1) };
-    const r = markTreat(treat, a);
+    const r = markTreat(treat, a, modelTop());
     expect(r.items.r1.enough).toBe(false);
+    expect(r.items.r1.needed).toBe(2);
     expect(r.ok).toBe(false);
   });
   it("refuses insurance as a control: transfer, not a fix", () => {
@@ -172,6 +184,62 @@ describe("treat: a fitting treatment, fitting controls, the right tags, enough l
     expect(markTreat(treat, a).items.r3.treatment).toBe(true);
     a.r1 = { ...a.r1, treatment: "transfer" };
     expect(markTreat(treat, a).items.r1.treatment).toBe(false);
+  });
+});
+
+describe("treat: 'your top two' are the learner's own, from their grid in task 2", () => {
+  const one = (id: string): TreatAnswer[string] => {
+    const fit = treat.items.find((i) => i.id === id)!.controls.filter((c) => c.fits)[0];
+    return { treatment: "reduce", ticked: [fit.id], tags: { [fit.id]: fit.kind } };
+  };
+  it("ranks by level, then impact, then likelihood, then register order", () => {
+    expect(rankRisks(reg, rightRegister())).toEqual(["r1", "r2", "r3", "r4"]);
+    // Same score (6): the one that would hurt more first.
+    const a = rightRegister();
+    a.place.r3 = { x: 2, y: 1 }; // likely, medium: 6
+    expect(rankRisks(reg, a).slice(0, 2)).toEqual(["r1", "r2"]); // R2 possible, high: also 6, but more impact
+    // Same square: register order.
+    const b = rightRegister();
+    b.place.r3 = { x: 2, y: 2 };
+    expect(rankRisks(reg, b)).toEqual(["r1", "r3", "r2", "r4"]);
+    // Nothing placed yet: the expected squares.
+    expect(rankRisks(reg, emptyAnswer(reg) as RegisterAnswer)).toEqual(["r1", "r2", "r3", "r4"]);
+  });
+  it("the UAT case: guest Wi-Fi ranked second on the grid needs two layers, ransomware third needs one", () => {
+    const grid = rightRegister();
+    grid.place.r3 = { x: 2, y: 2 }; // the tester's second
+    expect(markRegister(reg, grid).ok).toBe(true); // a grid that passes task 2
+    const top = topRisks(treat, reg, grid);
+    expect(top).toEqual(["r1", "r3"]);
+    const a = rightTreat();
+    a.r2 = one("r2");
+    a.r3 = one("r3");
+    const r = markTreat(treat, a, top);
+    expect(r.items.r2).toMatchObject({ needed: 1, enough: true, ok: true });
+    expect(r.items.r3).toMatchObject({ needed: 2, enough: false, ok: false });
+    a.r3 = rightTreat().r3;
+    expect(markTreat(treat, a, top).ok).toBe(true);
+    expect(markTask(treat, a, top).ok).toBe(true);
+  });
+  it("every risk that can land in the top two has enough fitting controls to pass", () => {
+    for (const i of treat.items) expect(i.controls.filter((c) => c.fits).length, i.id).toBeGreaterThanOrEqual(treat.top!.layers);
+  });
+  it("every grid that passes task 2 keeps R1, the top risk, first", () => {
+    const squares = (p: { x: number; y: number }) => [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => ({ x: p.x + dx, y: p.y + dy }))).filter((q) => q.x >= 0 && q.x <= 2 && q.y >= 0 && q.y <= 2);
+    const [r2, r3, r4] = ["r2", "r3", "r4"].map((id) => squares(reg.items.find((i) => i.id === id)!.place));
+    for (const p2 of r2) for (const p3 of r3) for (const p4 of r4) {
+      const g = rightRegister();
+      Object.assign(g.place, { r2: p2, r3: p3, r4: p4 });
+      expect(markRegister(reg, g).ok).toBe(true);
+      expect(topRisks(treat, reg, g)[0]).toBe("r1");
+      expect(layersNeeded(treat, "r1", topRisks(treat, reg, g))).toBe(2);
+    }
+  });
+  it("orders the one-pager the same way", () => {
+    const grid = rightRegister();
+    grid.place.r3 = { x: 2, y: 2 };
+    const sheet = buildOnePager(module01, { register: grid, treat: rightTreat() });
+    expect(sheet.rows.map((r) => r.code)).toEqual(["R1", "R3", "R2", "R4"]);
   });
 });
 
@@ -206,11 +274,99 @@ describe("write: long enough, written as sentences, then compared", () => {
   });
 });
 
+describe("write: a sensible opening, not just twenty words", () => {
+  const ready = (text: string) => markWrite(write, { text, compared: false });
+  it("refuses one word over and over (the UAT case: 'a' twenty times)", () => {
+    const r = ready(Array(20).fill("a").join(" "));
+    expect(r.longEnough).toBe(true);
+    expect(r.issue).toBe("repeats");
+    expect(r.ready).toBe(false);
+    expect(markWrite(write, { text: Array(20).fill("a").join(" "), compared: true }).ok).toBe(false);
+    expect(ready(Array(10).fill("login risk").join(" ")).issue).toBe("repeats");
+    expect(markTask(write, { text: Array(20).fill("a").join(" "), compared: true }).ok).toBe(false);
+  });
+  it("refuses too few different real words, and keyboard mashing", () => {
+    expect(ready("a b c d e f g h i j k l m n o p q r s t u").issue).toBe("variety");
+    expect(ready("sdf ghj klm qwr tzx vbn sdf ghj klm qwr tzx vbn sdf ghj klm qwr tzx vbn sdf ghj").issue).not.toBeNull();
+    expect(ready("ok ok so so it is to be or no ok so it is to be or no as is login").issue).toBe("variety");
+  });
+  it("refuses real sentences that say nothing about the practice", () => {
+    const r = ready("I really enjoyed this module and I think everyone should learn more about staying safe online because it matters a great deal today.");
+    expect(r.issue).toBe("scenario");
+    expect(r.ready).toBe(false);
+  });
+  it("accepts honest openings, including ones that differ from the model", () => {
+    const good = [
+      opening,
+      write.model,
+      "The biggest risk is that all staff share one login with no MFA, so a single phishing email could open every patient record. First, give everyone their own login with MFA.",
+      "Ransomware could lock the server and the backup together, because the backup drive stays plugged in. Unplug it and keep a second copy offline this week.",
+      "Patient records are at risk because everybody uses the same password and nobody checks who signs in. Start by giving each person their own account with a second check.",
+      "Right now one convincing email could let someone into every patient's record using the reception login. The first job is separate logins with two-factor checks for every member of staff.",
+    ];
+    for (const text of good) expect(ready(text).issue, text).toBeNull();
+    for (const text of good) expect(ready(text).ready, text).toBe(true);
+  });
+  it("explains what is missing in plain words", () => {
+    expect(writeIssueLine(write, "repeats")).toMatch(/own sentences/);
+    expect(writeIssueLine(write, "variety")).toMatch(/your own words/);
+    expect(writeIssueLine(write, "scenario")).toBe(write.mention!.hint);
+  });
+});
+
+describe("blank answers get their own message, never 'wrong'", () => {
+  it("register: names what is still blank on each risk", () => {
+    const a = rightRegister();
+    a.picks.r2 = { weakness: null, asset: null };
+    a.place.r2 = null;
+    a.picks.r4 = { weakness: "oldos", asset: null };
+    const res = markRegister(reg, a);
+    expect(res.items.r2.blank).toEqual(["weakness", "asset"]);
+    expect(registerLine(reg, res, "r2")).toEqual({ mark: "off", text: "Not finished: choose the weakness it uses and the asset it reaches. Then place it on the grid.", why: false });
+    expect(registerLine(reg, res, "r4").text).toBe("Not finished: choose the asset it reaches.");
+    expect(registerLine(reg, res, "r1")).toEqual({ mark: "right", text: "Spot on. ", why: true });
+    expect(notYetLine(reg, a)).toBe("R2 and R4 are not finished yet: each risk needs a weakness, an asset and a square on the grid. Finish them, then check again.");
+  });
+  it("register: a wrong pick and an unplaced risk read differently from a blank one", () => {
+    const a = rightRegister();
+    a.picks.r3.weakness = "usb";
+    a.place.r4 = null;
+    const res = markRegister(reg, a);
+    expect(registerLine(reg, res, "r3").text).toMatch(/does not fit this threat/);
+    expect(registerLine(reg, res, "r4").text).toMatch(/^Not on the grid yet/);
+    expect(notYetLine(reg, a)).toMatch(/^R4 is not finished yet/);
+    const b = rightRegister();
+    b.picks.r3.weakness = "usb";
+    expect(notYetLine(reg, b)).toBe(NOT_YET_DEFAULT);
+  });
+  it("chain: says when only the control is missing", () => {
+    expect(notYetLine(chain, { order: chain.steps.map((s) => s.id), pick: null })).toBe("The order is right. The only thing missing is the control: pick the one that breaks the chain, then check again.");
+    expect(notYetLine(chain, { order: chain.start, pick: null })).toMatch(/no control is picked yet/);
+    expect(notYetLine(chain, { order: chain.steps.map((s) => s.id), pick: "training" })).toMatch(/^The order is right\. The control you picked/);
+    expect(notYetLine(chain, { order: chain.start, pick: chain.pick.answer })).toMatch(/^The control is right/);
+    expect(notYetLine(chain, { order: chain.start, pick: "training" })).toBe(NOT_YET_DEFAULT);
+  });
+});
+
+describe("rate: the note under the table tells the truth", () => {
+  it("every pillar that must be High is High in the answer, so 'except the one that matters most' is the only exception", () => {
+    for (const r of rate.rows) for (const c of rate.dominant[r.id]) expect(rate.answer[r.id][c], `${r.id} ${c}`).toBe(rate.scale.length - 1);
+  });
+  it("rating patient records' confidentiality Medium is one step out, yet still not enough", () => {
+    const a = rightRate();
+    a.records.c = 1;
+    const r = markRate(rate, a);
+    expect(r.rows.records.cells.c).toBe("near");
+    expect(r.rows.records.problem).toBe("dominant");
+    expect(r.ok).toBe(false);
+  });
+});
+
 describe("the whole extension", () => {
   const answers = { rate: rightRate(), register: rightRegister(), treat: rightTreat(), chain: rightChain(), write: { text: opening, compared: true } as WriteAnswer };
 
   it("every task passes on the content's own answers", () => {
-    for (const t of module01.tasks) expect(markTask(t, answers[t.id as keyof typeof answers]).ok, t.id).toBe(true);
+    for (const t of module01.tasks) expect(markTask(t, answers[t.id as keyof typeof answers], topRisks(treat, reg, answers.register)).ok, t.id).toBe(true);
   });
   it("is finished only when every task is passed and every reflection question answered", () => {
     const all = module01.tasks.map((t) => t.id);
@@ -229,11 +385,20 @@ describe("the whole extension", () => {
     expect(sheet.rows[0].action).toBe("Named accounts for every member of staff, with MFA");
     expect(sheet.rows[3].action).toBe("Cannot patch, so isolate it: no internet, its own network");
     expect(sheet.opening).toBe(opening);
-    expect(sheet.notes[0]).toBe(module01.deliverable.topNote.met);
+    expect(sheet.feedback).toEqual([module01.deliverable.topNote.met]);
   });
-  it("says so when the opening misses the top risk", () => {
+  it("says so when the opening misses the top risk, to the learner and not on the page", () => {
     const sheet = buildOnePager(module01, { ...answers, write: { text: "The booking site and the waiting room matter most to the practice and its patients every single day.", compared: true } });
-    expect(sheet.notes[0]).toBe(module01.deliverable.topNote.missed);
+    expect(sheet.feedback).toEqual([module01.deliverable.topNote.missed]);
+    expect(sheet.notes).not.toContain(module01.deliverable.topNote.missed);
+  });
+  it("puts nothing addressed to the learner on the page itself (it is for the practice manager)", () => {
+    for (const write of [answers.write, { text: "The booking site and the waiting room matter most to the practice and its patients every single day.", compared: true }]) {
+      const sheet = buildOnePager(module01, { ...answers, write });
+      const page = [sheet.title, sheet.subtitle, ...sheet.notes, ...sheet.rows.flatMap((r) => [r.risk, r.action])].join(" ");
+      expect(page).not.toMatch(/model answer|compared with|your opening|prepared by you/i);
+      expect(sheet.notes).toEqual(module01.deliverable.notes);
+    }
   });
   it("reads a damaged save as a fresh start, and keeps a good one", () => {
     expect(parseExtensionSave(module01, null)).toEqual({ v: 1, open: 0, answers: {}, passed: [], reflection: {} });
@@ -241,6 +406,24 @@ describe("the whole extension", () => {
     // Reflection picks: unknown questions and options dropped, repeats counted once, nothing kept after the right answer.
     expect(parseExtensionSave(module01, { reflection: { q1: ["a", "a", "zz", "c", "d"], nope: ["a"], q2: "a" } }).reflection).toEqual({ q1: ["a", "c"] });
     expect(parseExtensionSave(module01, { open: 2, passed: ["rate", "register"], answers: {} }).open).toBe(2);
+  });
+  it("on coming back, opens the next unfinished task, not the one just passed", () => {
+    const s = { v: 1 as const, open: 2, answers: { rate: {}, register: {}, treat: {} }, passed: ["rate", "register", "treat"], reflection: {} };
+    expect(resumeAt(module01, s).open).toBe(3);
+    expect(returnTarget(module01, resumeAt(module01, s))).toEqual({ kind: "task", id: "chain" });
+    // An unfinished task left open stays open.
+    expect(resumeAt(module01, { ...s, open: 3 }).open).toBe(3);
+    // Part-way through task 1: back to task 1. A fresh start stays at the top.
+    expect(returnTarget(module01, { v: 1, open: 0, answers: { rate: {} }, passed: [], reflection: {} })).toEqual({ kind: "task", id: "rate" });
+    expect(returnTarget(module01, { v: 1, open: 0, answers: {}, passed: [], reflection: {} })).toBeNull();
+  });
+  it("on coming back after the tasks, goes to the reflection, or the one-pager once finished", () => {
+    const all = module01.tasks.map((t) => t.id);
+    const rightPicks = Object.fromEntries(module01.reflection.map((q) => [q.id, [q.answer]]));
+    const done = { v: 1 as const, open: 4, answers: {}, passed: all, reflection: {} };
+    expect(resumeAt(module01, done)).toBe(done);
+    expect(returnTarget(module01, done)).toEqual({ kind: "reflection" });
+    expect(returnTarget(module01, { ...done, reflection: rightPicks })).toEqual({ kind: "done" });
   });
   it("labels the saved place", () => {
     expect(extensionResumeLabel(module01, { v: 1, open: 1, answers: {}, passed: ["rate"], reflection: {} })).toBe("Your first risk assessment, task 2 of 5: Build the risk register");

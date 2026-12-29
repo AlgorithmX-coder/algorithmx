@@ -162,6 +162,9 @@ if (typeof window !== "undefined") {
  *  of the line that replaced it, or the next tap cuts her off mid-sentence. */
 let playToken = 0;
 
+/** How long a clip that has stopped moving keeps the screen locked. */
+const STALL_MS = 8000;
+
 export function playWren(url: string, enabled: boolean, onEnded?: () => void) {
   if (typeof window === "undefined" || !enabled) return;
   const el = getWrenEl();
@@ -174,6 +177,9 @@ export function playWren(url: string, enabled: boolean, onEnded?: () => void) {
     el.onended = null;
     el.onerror = null;
     el.onloadedmetadata = null;
+    el.onplaying = null;
+    el.ontimeupdate = null;
+    el.onwaiting = null;
     el.src = url;
     el.volume = 0.55;
     el.playbackRate = voiceRate;
@@ -186,11 +192,31 @@ export function playWren(url: string, enabled: boolean, onEnded?: () => void) {
     // Refine the unlock to the real clip length once known; hard cap as a backstop
     // so a stuck/blocked clip can never leave the UI locked forever.
     el.onloadedmetadata = () => {
-      // duration + margin once known; a generous backstop otherwise. Must exceed
-      // the longest clip (~24s test intro) so `speaking` never clears mid-clip.
-      const ms = Number.isFinite(el.duration) ? el.duration * 1000 + 900 : 60000;
+      // duration + margin once known, with room for the sound to start; a
+      // generous backstop otherwise. Must exceed the longest clip (~24s test
+      // intro) so `speaking` never clears mid-clip.
+      const ms = Number.isFinite(el.duration) ? Math.max(el.duration * 1000 + 900, 20000) : 60000;
       clearSafety();
       safetyTimer = setTimeout(done, ms);
+    };
+    // A clip that is slow to start or stalls part way (a slow connection)
+    // still has its full length to go, and at a slower talking speed it runs
+    // longer than its length. Counting from metadata unlocked the screen
+    // early, so a tap cut her off mid-line (UAT 2026-12-28, Copycat stage 3).
+    // So the count restarts from where she really is every time she moves on
+    // (each `timeupdate`), at her real speed, and never drops below a stall
+    // allowance: a clip that stops moving still gets 8s to pick up again.
+    const rearm = () => {
+      if (!Number.isFinite(el.duration)) return;
+      clearSafety();
+      const left = ((el.duration - el.currentTime) / (el.playbackRate || 1)) * 1000 + 900;
+      safetyTimer = setTimeout(done, Math.max(left, STALL_MS));
+    };
+    el.onplaying = rearm;
+    el.ontimeupdate = rearm;
+    el.onwaiting = () => {
+      clearSafety();
+      safetyTimer = setTimeout(done, 20000);
     };
     safetyTimer = setTimeout(done, 60000);
     void el.play().catch(() => {

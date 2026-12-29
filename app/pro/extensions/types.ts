@@ -19,7 +19,8 @@ import type { StuckText } from "../learn/StuckHelp";
 
 /** Rate each row against each column on a short scale (for example the C, I
  *  and A impact of four assets, low / medium / high). One step out is close
- *  enough; the row's dominant column(s) must be at the top of the scale. */
+ *  enough, except the row's dominant column(s): those must be at the top of
+ *  the scale, and the note under the table says so. */
 export interface RateTask {
   kind: "rate";
   rows: { id: string; label: string; detail?: string; why: string }[];
@@ -64,12 +65,18 @@ export interface TreatTask {
   kind: "treat";
   /** The register task whose items are treated (their codes and sentences show here). */
   from: string;
+  /** The learner's own top risks (their `count` highest on their grid in the
+   *  register task, ranked by marking.ts rankRisks) each need `layers`
+   *  layers, whichever risks those are. Every item must have at least that
+   *  many fitting controls. */
+  top?: { count: number; layers: number };
   treatments: { id: string; label: string; note: string }[];
   items: {
     id: string;
     accept: string[];
     /** Overrides a treatment's general note for this item. */
     notes?: Record<string, string>;
+    /** Layers it needs when it is not one of the learner's top risks. */
     minLayers: number;
     controls: {
       id: string;
@@ -99,6 +106,12 @@ export interface WriteTask {
   prompt: string;
   placeholder: string;
   minWords: number;
+  /** Different real words (three letters or more) it needs before it can be
+   *  compared; half of minWords when left out. Stops "a a a ..." counting. */
+  minDistinct?: number;
+  /** It must mention something from the scenario (any of these, lower case),
+   *  with the line shown when it does not. */
+  mention?: { anyOf: string[]; hint: string };
   model: string;
   /** Self-check lines shown with the model answer; met when the learner's text
    *  contains any of the words (lower case). */
@@ -168,7 +181,7 @@ export interface ExtensionManifest {
     opening: string;
     /** The write-task check that means "names the same top risk as the model". */
     topCheck: string;
-    /** The line about that check on the one-pager, met or not. */
+    /** The line about that check, met or not: shown to the learner beside the one-pager, never on it. */
     topNote: { met: string; missed: string };
     notes: string[];
   };

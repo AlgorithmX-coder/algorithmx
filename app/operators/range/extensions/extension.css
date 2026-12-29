@@ -102,6 +102,16 @@
 .oxt-pill[data-state="current"] b { color: var(--indigo2); }
 .oxt-goal { font-size: 14px; color: var(--soft); line-height: 1.55; padding: 11px 14px; border-radius: 10px; background: rgba(139, 123, 255, 0.05); border: 1px solid var(--line); margin-bottom: 12px; }
 .oxt-goal b { color: var(--ink); }
+/* The agreed result of an earlier stage, shown again (recap.ts): stage 1's scope on stages 2 to 4. */
+.oxt-recap { margin-bottom: 12px; border: 1px solid rgba(232, 163, 61, 0.35); border-radius: 12px; background: rgba(232, 163, 61, 0.04); }
+.oxt-recap > button { width: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; padding: 9px 14px; background: none; border: 0; color: var(--ink); text-align: left; cursor: pointer; }
+.oxt-recap > button .k { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); }
+.oxt-recap > button b { font-family: var(--disp); font-size: 14.5px; font-weight: 700; }
+.oxt-recap > button .tg { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--indigo2); text-decoration: underline; text-underline-offset: 3px; }
+.oxt-recap .bd { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 20px; padding: 2px 14px 12px; border-top: 1px solid var(--lineSoft); }
+.oxt-recap h4 { margin: 10px 0 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+.oxt-recap ul { margin: 0; padding-left: 16px; }
+.oxt-recap li { font-size: 12.8px; line-height: 1.45; color: #cdd4e6; margin-bottom: 3px; }
 
 /* the source email, beside stage 1 (inline on narrow screens) */
 .oxt-email { margin-top: 8px; padding: 10px 12px; border-radius: 9px; background: var(--carbon); border: 1px solid var(--lineSoft); font-size: 12.5px; color: #c9d2ea; line-height: 1.55; }
@@ -181,6 +191,8 @@
 .oxt-ln[data-flag="caught"] .oxt-rules button[data-on] { border-color: var(--green); color: #c9f5da; background: rgba(85, 217, 140, 0.1); }
 .oxt-ln .why { grid-column: 2 / 4; font-family: var(--sans); font-size: 12.5px; color: var(--soft); line-height: 1.5; }
 .oxt-ln .why b { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--green); margin-right: 6px; }
+.oxt-ln .why[data-tone="warn"] { color: #f3dcb6; }
+.oxt-ln .why[data-tone="warn"] b { color: var(--amber); }
 .oxt-counter { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--lineSoft); }
 .oxt-counter .c { font-family: var(--mono); font-size: 12px; color: var(--soft); }
 .oxt-counter .c b { color: var(--red); }
@@ -248,6 +260,11 @@
 .oxt-badge { font-family: var(--mono); font-size: 11px; color: var(--amber2); border: 1px dashed rgba(232, 163, 61, 0.6); border-radius: 8px; padding: 8px 11px; }
 .oxt-badge[data-state="saving"] { color: var(--soft); border-color: var(--lineSoft); }
 .oxt-badge[data-state="failed"] { color: var(--amber); border-style: solid; }
+/* the note to the client, kept on the debrief (finished.ts) */
+.oxt-sent { margin: 18px auto 0; max-width: 640px; text-align: left; }
+.oxt-sent .k { font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; text-transform: none; color: var(--soft); font-weight: 700; margin-bottom: 8px; line-height: 1.5; }
+.oxt-sent[data-source="model"] .k, .oxt-sent[data-source="partly"] .k { color: var(--amber2); }
+.oxt-sent .oxt-letter p { color: inherit; font-size: 13.5px; line-height: 1.6; max-width: none; margin: 0 0 8px; }
 /* The reflection: the module idea each question ties back to, and the score on the debrief. */
 .oxt-idea { margin: -2px 0 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--mute); }
 .oxt-idea b { color: var(--cyan); font-weight: 600; }
@@ -273,6 +290,18 @@
 .oxt-st[data-state="done"] .n { color: var(--green); border-color: rgba(85, 217, 140, 0.6); background: rgba(85, 217, 140, 0.08); }
 .oxt-tot { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--soft); padding: 10px 2px 0; border-top: 1px solid var(--lineSoft); margin-top: 6px; }
 .oxt-tot b { color: var(--amber); }
+/* Hide / show the panel (UAT 12-28). Hidden, the job takes the whole width
+   and Dan's email moves inline into stage 1, as it does on a narrow screen. */
+.oxt-side-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.oxt-side-hd h2 { margin: 0; }
+.oxt-sidebtn { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--line); background: rgba(13, 15, 22, 0.6); color: var(--soft); font-family: var(--mono); font-size: 11px; cursor: pointer; white-space: nowrap; }
+.oxt-sidebtn i { font-style: normal; color: var(--indigo2); font-size: 13px; line-height: 1; }
+.oxt-sidebtn:hover { border-color: var(--indigo); color: var(--ink); }
+.oxt-sidebtn[data-kind="show"] { margin-left: auto; }
+.oxt[data-side="closed"] .oxt-wrap { grid-template-columns: minmax(0, 1fr); }
+.oxt[data-side="closed"] .oxt-side { display: none; }
+.oxt[data-side="closed"] .oxt-email[data-where="inline"] { display: block; }
+.oxt-sideback { display: none; }
 
 /* locked: the module is not cleared yet */
 .oxt-locked { max-width: 520px; margin: 12vh auto 0; text-align: center; padding: 0 20px; }
@@ -287,6 +316,9 @@
   .oxt .oxt-wrap { grid-template-columns: minmax(0, 1fr); max-width: 768px; }
   .oxt-side { display: none; }
   .oxt-email[data-where="inline"] { display: block; }
+  /* Narrow: the panel opens as a sheet over the page, on request. */
+  .oxt[data-side="open"] .oxt-side { display: block; position: fixed; top: 0; right: 0; bottom: 0; z-index: 61; width: min(400px, 100%); overflow-y: auto; padding: 20px 18px 28px; background: #12131b; border-left: 1px solid var(--line); box-shadow: -24px 0 60px rgba(0, 0, 0, 0.6); }
+  .oxt[data-side="open"] .oxt-sideback { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(5, 6, 10, 0.62); }
 }
 @media (max-width: 600px) {
   .oxt { padding-top: 18px; }

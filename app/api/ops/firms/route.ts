@@ -4,6 +4,7 @@ import { auth } from "@/app/lib/auth";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { createFirm, setFirmSeats } from "@/app/lib/aiClearedOps";
 import { firstNameOf } from "@/app/lib/aiCleared";
+import { planForSeats } from "@/app/lib/stripe";
 
 /* POST /api/ops/firms: AlgorithmX staff create a firm by hand, with its
  * Cyber Secured seat count, and get its admin invite link. */
@@ -13,7 +14,9 @@ const Body = z.object({
   sector: z.string().max(80).optional().nullable(),
   contactName: z.string().max(120).optional().nullable(),
   contactRole: z.string().max(120).optional().nullable(),
-  plan: z.enum(["TEAM", "FIRM", "ENTERPRISE"]),
+  /* No plans (owner, 2026-12-28): only the seat count matters. The stored
+     plan is worked out from it; a stale tab that still sends one is fine. */
+  plan: z.enum(["TEAM", "FIRM", "ENTERPRISE"]).optional(),
   seatsPurchased: z.number().int().min(1).max(100000),
 
   adminEmail: z.string().email().max(200),
@@ -24,11 +27,12 @@ export async function POST(req: NextRequest) {
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
   if (!(await isStaffUser(session.user.id))) return Response.json({ error: "Staff only." }, { status: 403 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: "Check the fields: a name, a plan, a seat count and the admin's email are required." }, { status: 400 });
+  if (!parsed.success) return Response.json({ error: "Check the fields: a name, a seat count and the admin's email are required." }, { status: 400 });
   const proto = req.headers.get("x-forwarded-proto") ?? "https";
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "www.algorithmx.co.uk";
   const result = await createFirm({
     ...parsed.data,
+    plan: planForSeats(parsed.data.seatsPurchased),
     origin: `${proto}://${host}`,
     staffName: session.user.name?.trim() || firstNameOf(session.user.name, session.user.email),
     staffEmail: session.user.email ?? null,

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export type EnquiryKind = "school" | "company";
 
@@ -20,6 +21,8 @@ export interface EnquiryItem {
   size: string;
   message: string;
   emailed: boolean;
+  /** "new" until staff reply from /admin, then "talking". */
+  stage: string;
   /** Pre-formatted on the server so both ends agree about the day. */
   came: string;
 }
@@ -92,7 +95,7 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
           <p className="ad-note">
             {waiting.length === 0
               ? "Nothing waiting. Every enquiry from the schools and companies pages has been answered."
-              : "From the forms on the schools and companies pages. Reply from your own inbox, then tick it off here."}
+              : "From the forms on the schools and companies pages. Open one to reply to them from here; tick it off when it is finished."}
           </p>
         </div>
       </div>
@@ -138,7 +141,7 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
               <tr key={e.id}>
                 <td className="ad-cell-main ad-top">
                   <span className="ad-enq-kind" data-kind={e.kind}>{KIND_CHIP[e.kind]}</span>
-                  <b>{e.school}</b>
+                  <Link className="ad-enq-open" href={`/admin/enquiries/${e.id}`}><b>{e.school}</b></Link>
                   <small>
                     {[e.phase, e.size === "Not given" ? "" : e.size].filter(Boolean).join(" · ") || "Size not given"}
                   </small>
@@ -164,8 +167,12 @@ export default function EnquiriesPanel({ enquiries }: { enquiries: EnquiryItem[]
                     </small>
                   )}
                 </td>
-                <td className="ad-top" data-label="Came"><span className="ad-date">{e.came}</span></td>
-                <td className="ad-top ad-num">
+                <td className="ad-top" data-label="Came">
+                  <span className="ad-date">{e.came}</span>
+                  <small><span className={`ad-chip ${e.stage === "talking" ? "paid" : "trial"}`}>{e.stage === "talking" ? "In conversation" : "New"}</span></small>
+                </td>
+                <td className="ad-top ad-num ad-enq-actions">
+                  <Link className="ad-btn ad-btn-pri" href={`/admin/enquiries/${e.id}`}>{e.stage === "talking" ? "Open" : "Reply"}</Link>
                   <button
                     type="button"
                     className="ad-btn"

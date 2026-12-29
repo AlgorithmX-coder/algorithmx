@@ -14,7 +14,6 @@ import { Fresh, NumMeter, initialOf } from "../bits";
 type StatusFilter = "all" | "paid" | "trial" | "expired" | "revoked";
 type SortKey = "activity-desc" | "activity-asc" | "name-asc" | "seats-desc" | "cleared-desc" | "created-desc";
 
-const PLAN: Record<string, string> = { TEAM: "Team", FIRM: "Firm", ENTERPRISE: "Enterprise" };
 const STATUS_LABEL: Record<StatusFilter, string> = { all: "All", paid: "Paid", trial: "Trial", expired: "Expired", revoked: "Revoked" };
 const STATUSES = ["all", "paid", "trial", "expired", "revoked"] as const;
 /* The filters worth flagging when something is in them. */
@@ -122,7 +121,7 @@ export default function FirmsTable({ rows }: { rows: FirmRow[] }) {
       <table className="ad-table ad-list ad-dense">
         <thead>
           <tr>
-            <th>Firm</th><th>Plan</th><th>Seats</th>
+            <th>Firm</th><th>Seats</th>
             <th className="ad-num">Claimed</th><th className="ad-num">Cleared</th><th className="ad-num">Fluent</th><th className="ad-num">Certs</th>
             <th>Status</th><th>Last activity</th><th>Team link</th>
           </tr>
@@ -139,7 +138,6 @@ export default function FirmsTable({ rows }: { rows: FirmRow[] }) {
                   </span>
                 </div>
               </td>
-              <td data-label="Plan">{PLAN[r.plan]}</td>
               <td data-label="Seats"><NumMeter used={r.invited} of={r.seatsPurchased} label={`${r.invited} of ${r.seatsPurchased} seats invited`} /></td>
               <td data-label="Claimed" className="ad-num"><span className="ad-numcell">{r.claimed}</span></td>
               <td data-label="Cleared" className="ad-num"><span className="ad-numcell">{r.cleared}</span></td>

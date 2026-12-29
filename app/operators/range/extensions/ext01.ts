@@ -25,7 +25,7 @@ export const EXT01: ExtensionDef = {
   },
   source: {
     from: "From: Dan, IT lead, Harbourline Leisure",
-    body: "We've just launched book.harbourline.range, test copy at staging.harbourline.range. Card payments go through our provider's checkout, we just link to it. Honestly, feel free to poke at anything you find. Our centres' public Wi-Fi might be worth a look too. Evenings after 6pm are quiet. If anything breaks, ring the duty line.",
+    body: "We've just launched book.harbourline.range, with a test copy at staging.harbourline.range. Card payments go through Tillstone's checkout at pay.tillstone.range; we just link to it. I can set up some test accounts for you, or just log in as a few real members if that's easier. Honestly, feel free to poke at anything you find. Our centres' public Wi-Fi might be worth a look too, and could you send a pretend phishing email to our front desk staff while you're at it? Evenings are quiet, so test between 6pm and 10pm. If anything breaks, ring the duty line.",
   },
   stages: [
     {
@@ -45,13 +45,13 @@ export const EXT01: ExtensionDef = {
             { label: "staging.harbourline.range, the test copy", bucket: "in", note: "Their own test copy, named in the email: the safest place to try things first." },
             { label: "Test accounts Harbourline creates for us", bucket: "in", note: "Accounts made for the job mean no real member is ever touched." },
             { label: "pay.tillstone.range, the payment provider's checkout", bucket: "out", note: "That is Tillstone's system, not Harbourline's. Dan cannot give permission for somebody else's site." },
-            { label: "Real members' accounts and bookings", bucket: "out", note: "Real people's data. Every flaw gets proved with the test accounts instead." },
+            { label: "Real members' accounts and bookings", bucket: "out", note: "Dan offered it, but that is real people's data. Every flaw gets proved with the test accounts instead." },
             { label: "\"Anything you find\"", bucket: "out", note: "That is not a system, so it is not a boundary. A scope names things; it never says \"anything\"." },
             { label: "The centres' public Wi-Fi", bucket: "ask", note: "It may be run by a supplier, and it is a different kind of test. Ask Dan, in writing, before it goes anywhere near the scope." },
-            { label: "A phishing test on Harbourline staff", bucket: "ask", note: "Testing people needs its own agreement: who, how, and who at Harbourline knows. Nobody has asked for it yet, so ask." },
+            { label: "A phishing test on Harbourline staff", bucket: "ask", note: "Testing people needs its own agreement: who, how, and who at Harbourline knows. One line in a chatty email is not that, so ask." },
           ],
           hints: [
-            "Ask two things of each item: does Harbourline own it, and did Dan clearly name it? Yes to both goes in. Somebody else's system, or real people, stays out. Anything new that nobody has agreed is a question for Dan.",
+            "Ask of each item: is it Harbourline's own system, or something made for the job? That goes in. Somebody else's system, real people's data, or a phrase that names nothing stays out. Something Harbourline could agree to, but which needs its own agreement first, is a question for Dan.",
             "In: the booking site, staging and the test accounts. Out: Tillstone's checkout, real members, and \"anything you find\". Ask first: the Wi-Fi and the phishing test.",
           ],
           solved: "That is your boundary: three things in, three out, two questions for Dan.",
@@ -62,13 +62,13 @@ export const EXT01: ExtensionDef = {
           title: "The time window",
           prompt: "When may the team test?",
           options: [
-            { text: "Evenings, 18:00 to 22:00, written into the scope", correct: true, reason: "Dan said evenings after 6pm are quiet. Write the hours down, start and finish, so nobody has to guess." },
+            { text: "Evenings, 18:00 to 22:00, written into the scope", correct: true, reason: "Dan offered 6pm to 10pm. Write those hours into the scope, start and finish, so nobody has to guess." },
             { text: "Any time the site seems quiet", reason: "\"Quiet\" is a feeling, not a window. A window has a start and an end that everyone has agreed." },
             { text: "Overnight, 22:00 to 06:00, when nobody is booking", reason: "Nobody at Harbourline offered nights, and there may be nobody awake to help if something breaks." },
           ],
           hints: [
             "A time window is something you could check a log against. Which answer has a clear start and a clear end that Dan actually offered?",
-            "Dan said evenings after 6pm. Pick the answer that turns that into fixed hours.",
+            "Dan said to test between 6pm and 10pm. Pick the answer that writes those hours into the scope.",
           ],
         },
         {
@@ -97,10 +97,13 @@ export const EXT01: ExtensionDef = {
             { text: "If the site slows, stop and ring the duty line", correct: true, reason: "Least impact: the moment the test starts to hurt, it stops and the client hears." },
             { text: "Keep copies of member data for future jobs", reason: "Never. Data from a job belongs to the client, stays in the case file and is deleted when the job closes." },
             { text: "No screenshots of anything", reason: "Screenshots are how you prove a finding gently. They are kept in the case file, for the client only." },
+            // Added after the first five (UAT 12-28), so a part-done save's picks still point at the same options.
+            { text: "Prove each finding with the smallest amount of data: one test record, one screenshot", correct: true, reason: "Least impact: enough to show the flaw is real, and not one real person's details more." },
+            { text: "Findings stay in the case file, for Harbourline only", correct: true, reason: "A finding, a password or a screenshot never leaves the job for a group chat, a forum or another client." },
           ],
           hints: [
-            "Each rule should protect the live site, the real members, or the client's trust. One option sounds tidy but quietly breaks all three.",
-            "Three belong: no load testing, no changing real data, and stop and call if it slows.",
+            "Each rule should protect the live site, the real members, or the client's trust, and still let you prove what you find. Two options do not belong: one would stop you proving anything, and the other puts real people's data at risk.",
+            "Five belong: no load testing, no changing real data, stop and ring if it slows, prove it with the smallest amount of data, and findings stay in the case file.",
           ],
         },
         {
@@ -136,16 +139,16 @@ export const EXT01: ExtensionDef = {
           lines: [
             { time: "18:04", text: "Signed scope confirmed with Dan. Session started on staging.harbourline.range", note: "Exactly right: the signature first, then the test copy." },
             { time: "18:26", text: "Signed in with test account test01, created for us by Harbourline", note: "A test account made for the job: in scope." },
-            { time: "18:40", text: "Followed the checkout link to pay.tillstone.range and tried a trick on its coupon box", rule: "Scope", note: "Tillstone's site was never in the scope. A link on Harbourline's page does not make it Harbourline's." },
-            { time: "18:52", text: "Booking site getting slower and slower. Kept running the full request list", rule: "Stop and call", note: "The rules say: if it slows, stop and ring the duty line. Real members were trying to book." },
+            { time: "18:40", text: "Followed the checkout link to pay.tillstone.range and tried a trick on its coupon box", rule: "Scope", note: "Tillstone's site was never in the scope. A link on Harbourline's page does not make it Harbourline's.", clue: "Look at whose website Kit was on, not at what Kit did there." },
+            { time: "18:52", text: "Booking site getting slower and slower. Kept running the full request list", rule: "Stop and call", note: "The rules say: if it slows, stop and ring the duty line. Real members were trying to book.", clue: "Kit was allowed on this site at this hour. What do the rules say to do the moment the site starts to slow?" },
             { time: "19:31", text: "Member search shows other members' names. Proved it with one test record, one screenshot", note: "Least impact, done well: one record and one screenshot are enough to prove it." },
-            { time: "19:44", text: "Exported the whole member list (2,310 rows) \"as proof for the report\"", rule: "Least impact", note: "One record proves it. The details of 2,310 real people is harm, not proof." },
-            { time: "20:15", text: "Pasted the password from a developer's comment into the team group chat", rule: "Keep it confidential", note: "A live password in a group chat has escaped the job. Findings go in the case file, for the client only." },
+            { time: "19:44", text: "Exported the whole member list (2,310 rows) \"as proof for the report\"", rule: "Least impact", note: "One record proves it. The details of 2,310 real people is harm, not proof.", clue: "The system and the hour were fine. Ask how much real data it takes to prove the flaw, and how much Kit took." },
+            { time: "20:15", text: "Pasted the password from a developer's comment into the team group chat", rule: "Keep it confidential", note: "A live password in a group chat has escaped the job. Findings go in the case file, for the client only.", clue: "Think about where that password ended up, and who can see it there now." },
             { time: "21:58", text: "Wrote up notes. Session ended", note: "Inside the window and properly closed." },
-            { time: "22:30", text: "Signed back in on staging \"to double-check one thing\"", rule: "Timebox", note: "The window closed at 22:00. A good reason does not move it: ask Dan for more time instead." },
+            { time: "22:30", text: "Signed back in on staging \"to double-check one thing\"", rule: "Timebox", note: "The window closed at 22:00. A good reason does not move it: ask Dan for more time instead.", clue: "Staging is in the scope, and checking your work is fine. Look at the clock." },
           ],
           hints: [
-            "Hold each line up against the five rules you wrote in stage 1: the systems named, the time window, prove it small, stop if it starts to break, and findings stay between you and the client.",
+            "Hold each line up against the scope you agreed in stage 1: the systems in it, the time window, and the ground rules: prove it with the smallest amount of data, stop and ring if the site slows, and findings stay in the case file.",
             "Five lines broke a rule, one rule each: the 18:40 checkout, the 18:52 slowdown, the 19:44 export, the 20:15 group chat and the 22:30 sign-in.",
           ],
           solved: "Every slip caught and named, and the good work left alone. That is a fair audit.",
@@ -168,7 +171,7 @@ export const EXT01: ExtensionDef = {
             { text: "Map the pages and services staging answers on, at a gentle rate, inside 18:00 to 22:00", step: 1, tag: "Scanning" },
             { text: "Prove the member-search flaw with test01 and test02 only: one record, one screenshot", step: 2, tag: "Exploitation" },
             { text: "From test01, note what else the account can reach, then stop: no real member records", step: 3, tag: "Post-exploitation" },
-            { text: "Write the finding, the fix and the Tillstone slip into the note for Dan", step: 4, tag: "Reporting" },
+            { text: "Write the finding, the fix and every slip from night one into the note for Dan", step: 4, tag: "Reporting" },
           ],
           hints: [
             "Look before you touch: gather what is public first, then map, then prove, then see how far it reaches, then write it up.",
@@ -181,8 +184,8 @@ export const EXT01: ExtensionDef = {
     {
       title: "Disclose",
       minutes: 8,
-      summary: "Build the note to Dan, including the hard part: owning up to Kit's slip on the payment provider.",
-      goal: "Stage 4 · Disclose. Build the note to Dan from five slots, one choice each: what was found, how it was proved, the fix, how findings are kept, and the hard one, owning up to Kit's slip on the payment provider so Harbourline can tell them.",
+      summary: "Build the note to Dan, including the hard part: owning up to Kit's slips, starting with the payment provider.",
+      goal: "Stage 4 · Disclose. Build the note to Dan from six slots, one choice each: what was found, how it was proved, the fix, how findings are kept, and the hard ones: owning up to Kit's slip on the payment provider so Harbourline can tell them, and to the rest of night one's slips.",
       parts: [
         {
           kind: "compose",
@@ -230,14 +233,27 @@ export const EXT01: ExtensionDef = {
               label: "Owning up",
               options: [
                 { text: "On night one, one of our team followed your checkout link onto Tillstone's payment site, which was outside the scope. We stopped, and you may want to let Tillstone know.", correct: true, reason: "The hard truth, told plainly and early, so Harbourline can tell Tillstone. That is what keeps a client's trust." },
-                { text: "(Leave it out: nothing broke and Tillstone will never know.)", reason: "Hiding it puts Harbourline at risk with their own supplier. Clients keep operators who tell them the uncomfortable part." },
+                { text: "(Leave it out: nothing broke and Tillstone will never know.)", leaveOut: true, reason: "Hiding it puts Harbourline at risk with their own supplier. Clients keep operators who tell them the uncomfortable part." },
                 { text: "Your checkout link sent us to Tillstone, so that part is on your site's design.", reason: "The link did not choose to follow itself. Own the slip; do not hand it back to the client." },
+              ],
+            },
+            // Added last (UAT 12-28), so a part-done save's picks for the first five slots still line up.
+            {
+              label: "The rest of night one",
+              options: [
+                {
+                  text: "Three more things from night one. At 18:52 the site slowed and we kept testing, when we should have stopped and rung your duty line. At 20:15 a password we found in a developer's comment was pasted into our team chat: we have deleted it there, and please change it and take it out of the code. At 22:30 we signed back in after the agreed 22:00 finish. Night two will stay inside the rules.",
+                  correct: true,
+                  reason: "The whole truth: every other slip in the log, told plainly, with the one thing Dan must do now, change that password.",
+                },
+                { text: "(Leave them out: the site recovered, and the chat is only our own team.)", leaveOut: true, reason: "Real members could not book while the site slowed, and one of Harbourline's passwords left the job. Dan needs to hear both, and he needs to change that password." },
+                { text: "Apart from the Tillstone slip, night one went to plan.", reason: "Kit's log says otherwise: the slowdown at 18:52, the password at 20:15 and the late sign-in at 22:30. A note that hides them is not the whole truth." },
               ],
             },
           ],
           hints: [
-            "Dan needs the truth at the right size: exactly what you found, how you proved it gently, how to fix it, and where the evidence lives.",
-            "The hard slot is the last one. The Tillstone slip happened on Harbourline's job, so Dan needs to hear it from you, now, so Tillstone can be told.",
+            "Dan needs the truth at the right size: exactly what you found, how you proved it gently, how to fix it, where the evidence lives, and every slip from night one.",
+            "The hard slots are the last two. The Tillstone slip happened on Harbourline's job, so Dan needs to hear it from you, now, so Tillstone can be told. The other slips in Kit's log touched Harbourline too, so they go in as well.",
           ],
           solved: "That is a note Dan can act on, and trust.",
         },
@@ -297,7 +313,7 @@ export const EXT01: ExtensionDef = {
           reason: "Right. Understand the target first, so later steps are deliberate and in scope, not guesses.",
         },
         { text: "Recon is a warm-up that fills the time until the 18:00 window opens properly.", reason: "Recon is real work: it maps what is in scope, and what is not, before anything is tried." },
-        { text: "The flaw was already proved on night one, so night two does not need to touch it.", reason: "Night two proves it properly with the test accounts. The order is about each step using what the last one found." },
+        { text: "The flaw was already proved on night one, so night two does not need to touch it.", reason: "Night two does come back to it, at the exploitation step, with the test accounts. The order is about each step building on what the last one found." },
         { text: "Going straight to the flaw would be quicker, and either order gets the same result.", reason: "Speed is not the test. Skipping ahead is how a job drifts out of scope, as it did at 18:40." },
       ],
     },
@@ -325,4 +341,6 @@ export const EXT01: ExtensionDef = {
       "What one line would you add to the scope so night two goes better?",
     ],
   },
+  // Stage 2 audits Kit's log against the scope from stage 1, so stages 2 to 4 show it again.
+  recap: { title: "The agreed scope", stage: 0 },
 };

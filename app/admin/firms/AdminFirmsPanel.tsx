@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
  * /api/admin/trial. */
 export default function AdminFirmsPanel() {
   const router = useRouter();
-  const [f, setF] = useState({ name: "", sector: "", contactName: "", contactRole: "", plan: "TEAM", seatsPurchased: "10", adminEmail: "" });
+  const [f, setF] = useState({ name: "", sector: "", contactName: "", contactRole: "", seatsPurchased: "10", adminEmail: "" });
   const [trial, setTrial] = useState(false);
   const [trialDays, setTrialDays] = useState<"1" | "2">("2");
   const [busy, setBusy] = useState(false);
@@ -39,7 +39,7 @@ export default function AdminFirmsPanel() {
         if (tRes.ok) grantedDays = Number(trialDays);
       }
       setMade({ name: j.name as string, slug: j.slug as string, link: j.link as string, teamLink: (j.teamLink as string | null) ?? null, emailed: !!j.emailed, trialDays: grantedDays });
-      setF({ name: "", sector: "", contactName: "", contactRole: "", plan: "TEAM", seatsPurchased: "10", adminEmail: "" });
+      setF({ name: "", sector: "", contactName: "", contactRole: "", seatsPurchased: "10", adminEmail: "" });
       router.refresh();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Something went wrong.");
@@ -79,10 +79,9 @@ export default function AdminFirmsPanel() {
         {trial ? (
           <label>Trial length <select value={trialDays} onChange={(e) => setTrialDays(e.target.value as "1" | "2")}><option value="1">1 day</option><option value="2">2 days</option></select></label>
         ) : (
-          <div className="ad-row">
-            <label>Plan <select value={f.plan} onChange={(e) => set("plan", e.target.value)}><option value="TEAM">Team (10 to 49)</option><option value="FIRM">Firm (50 to 249)</option><option value="ENTERPRISE">Enterprise</option></select></label>
-            <label>Seats (one per person, every course) <input type="number" min={1} value={f.seatsPurchased} onChange={(e) => set("seatsPurchased", e.target.value)} /></label>
-          </div>
+          /* No plans (owner, 2026-12-28): a company buys as many seats as it
+             wants at one price per seat, so the seat count is the whole deal. */
+          <label>Seats (one per person, every course) <input type="number" min={1} value={f.seatsPurchased} onChange={(e) => set("seatsPurchased", e.target.value)} /></label>
         )}
         <label>Admin / trial contact email <input type="email" value={f.adminEmail} onChange={(e) => set("adminEmail", e.target.value)} placeholder="admin@firm.co.uk" /></label>
         <button type="button" className="ad-btn ad-btn-pri" onClick={create} disabled={busy || !f.name.trim() || !f.adminEmail.trim()}>{busy ? "Creating…" : trial ? "Create trial firm and invite" : "Create firm and admin invite"}</button>

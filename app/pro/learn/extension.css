@@ -106,7 +106,14 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-seg[data-mark="off"] { border-color: var(--red); }
 
 /* rate */
-.pxt-rate { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+.pxt-rate { width: 100%; border-collapse: separate; border-spacing: 0; }
+/* Each asset and its feedback read as one group: the feedback sits tight
+   under its own row, and a rule and a clear gap come before the next asset. */
+.pxt-rate .pxt-rate-row > th, .pxt-rate .pxt-rate-row > td { padding-top: 12px; padding-bottom: 12px; }
+.pxt-rate .pxt-rate-row[data-fb] > th, .pxt-rate .pxt-rate-row[data-fb] > td { padding-bottom: 4px; }
+.pxt-rate tbody .pxt-rate-row:not(:first-child) > th, .pxt-rate tbody .pxt-rate-row:not(:first-child) > td { border-top: 1px solid var(--edge-soft); }
+.pxt-rate .pxt-rate-fbrow > td { padding-top: 0; padding-bottom: 14px; }
+.pxt-rate .pxt-rate-fbrow .pxt-fb { margin: 0; }
 .pxt-rate th { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); text-align: center; padding: 0 4px; }
 .pxt-rate th:first-child { text-align: left; }
 .pxt-rate td { padding: 0 4px; text-align: center; vertical-align: middle; }
@@ -164,6 +171,10 @@ button.pxt-task-h { cursor: pointer; }
 
 /* treat */
 .pxt-treat { display: flex; flex-direction: column; gap: 12px; }
+/* Task 3: the learner's own top risks, from their grid in task 2. */
+.pxt-topline { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); background: var(--primary-soft); border: 1px solid rgba(139, 109, 255, 0.35); border-radius: 10px; padding: 10px 14px; }
+.pxt-topline b { color: var(--ink); }
+.pxt-toptag { margin-left: auto; flex: none; align-self: center; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #cbbcff; background: var(--primary-soft); border: 1px solid rgba(139, 109, 255, 0.5); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 .pxt-controls { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .pxt-control { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--edge-soft); border-radius: 9px; padding: 8px 10px; background: var(--bg); }
 .pxt-control[data-on] { border-color: rgba(139, 109, 255, 0.55); }
@@ -227,6 +238,26 @@ button.pxt-task-h { cursor: pointer; }
 .pxt .pro-head-btn:hover { color: var(--ink); border-color: var(--cyan); }
 .pxt .pro-ask .pro-head-btn { color: var(--muted); border-color: var(--edge); font-family: var(--mono); font-size: 11px; }
 @media (max-width: 559px) { .pxt .pro-ask-btn .pro-ask-word { display: inline; } }
+/* "Ask the tutor" docked: on a wide screen the page moves over to make room
+   for the panel, so the site notes beside the tasks stay in view and
+   readable. Narrower, the notes column is not beside the tasks, so a copy of
+   the notes sits at the top of the panel instead. */
+.pxt .pxt-ask-notes { display: none; }
+@media (min-width: 1001px) {
+  .pxt[data-ask] { padding-right: min(420px, 100vw); }
+  .pxt[data-ask] .pxt-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+}
+@media (max-width: 1000px) {
+  .pxt .pxt-ask-notes { display: block; flex: none; background: var(--term); border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; }
+  .pxt .pxt-ask-notes summary { cursor: pointer; padding: 8px 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; list-style: none; }
+  .pxt .pxt-ask-notes summary::-webkit-details-marker { display: none; }
+  .pxt .pxt-ask-notes summary::after { content: "show"; color: var(--faint); }
+  .pxt .pxt-ask-notes[open] summary::after { content: "hide"; }
+  .pxt .pxt-ask-notes ul { list-style: none; margin: 0; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; max-height: 30vh; overflow-y: auto; scrollbar-width: none; border-top: 1px solid var(--edge); }
+  .pxt .pxt-ask-notes ul::-webkit-scrollbar { display: none; }
+  .pxt .pxt-ask-notes li { font-size: 12.5px; line-height: 1.45; color: var(--body); }
+  .pxt .pxt-ask-notes li b { color: var(--ink); }
+}
 
 /* the locked and loading states */
 .pxt-lock { max-width: 640px; margin: 60px auto 0; background: var(--panel); border: 1.5px dashed rgba(255, 180, 84, 0.6); border-radius: 18px; padding: 30px 28px; }
@@ -266,10 +297,18 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-rsum-dots li { width: 26px; height: 6px; border-radius: 3px; background: var(--amber); }
 .pxt-rsum-dots li[data-first] { background: var(--green); }
 .pxt-rsum p { margin: 0; font-size: 13.5px; color: var(--body); line-height: 1.5; }
+.pxt-rsum-topics { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pxt-rsum-topics li { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
+.pxt-rsum-topics li > span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); min-width: 88px; }
+.pxt-rsum-topics a { display: inline-flex; align-items: center; gap: 6px; color: var(--cyan); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pxt-rsum-topics a:hover { color: var(--ink); }
 .pxt-done { margin-top: 26px; background: var(--green-soft); border: 1px solid rgba(72, 209, 138, 0.4); border-radius: 16px; padding: 20px 22px; scroll-margin-top: 16px; }
 .pxt-done-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--green); font-weight: 700; text-transform: uppercase; }
 .pxt-done h2 { font-family: var(--display); font-size: 20px; color: var(--ink); margin: 4px 0 6px; }
 .pxt-done > p { font-size: 14.5px; color: var(--muted); line-height: 1.55; max-width: 80ch; margin: 0; }
+/* Feedback on the learner's opening: beside the one-pager, never on it (and never printed). */
+.pxt-sheet-fb { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--body); background: rgba(0, 0, 0, 0.18); border: 1px dashed rgba(72, 209, 138, 0.4); border-radius: 10px; padding: 10px 14px; max-width: 80ch; }
+.pxt-sheet-fb b { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 3px; }
 .pxt-sheet { margin-top: 14px; background: #f7f5ff; color: #1d1a33; border-radius: 12px; padding: 18px 22px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.7); font-family: var(--sans); }
 .pxt-sheet h3 { font-family: var(--display); font-size: 17px; color: #1d1a33; margin: 0; }
 .pxt-sheet-s { font-family: var(--mono); font-size: 10.5px; color: #6b6790; margin: 2px 0 10px; }
@@ -317,6 +356,11 @@ button.pxt-task-h { cursor: pointer; }
   .pxt-rate, .pxt-rate tbody { display: block; }
   .pxt-rate thead { display: none; }
   .pxt-rate tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .pxt-rate .pxt-rate-row > th, .pxt-rate .pxt-rate-row > td, .pxt-rate .pxt-rate-fbrow > td { padding: 0; }
+  .pxt-rate tbody .pxt-rate-row:not(:first-child) > th, .pxt-rate tbody .pxt-rate-row:not(:first-child) > td { border-top: 0; }
+  .pxt-rate tbody .pxt-rate-row:not(:first-child) { border-top: 1px solid var(--edge-soft); padding-top: 12px; }
+  .pxt-rate tr.pxt-rate-row[data-fb] { margin-bottom: 6px; }
+  .pxt-rate tr.pxt-rate-fbrow { margin-bottom: 16px; }
   .pxt-rate tr > th[scope="row"], .pxt-rate tr > td[colspan] { grid-column: 1 / -1; padding: 0; }
   .pxt-rate tr > td { padding: 0; }
   .pxt-rate-cl { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--faint); margin-bottom: 4px; text-align: center; }

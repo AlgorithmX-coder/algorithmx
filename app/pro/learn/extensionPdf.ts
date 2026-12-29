@@ -94,7 +94,7 @@ export async function downloadOnePagerPdf(sheet: OnePager, opts: { kicker: strin
     y += 3;
   }
 
-  /* the learner's opening */
+  /* the learner's opening, as the page's summary (nothing addressed to the learner goes on the page) */
   y += 4;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10.5);
@@ -105,7 +105,7 @@ export async function downloadOnePagerPdf(sheet: OnePager, opts: { kicker: strin
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
   doc.setTextColor(...VIOLET);
-  doc.text("YOUR OPENING", M + 6, y + 7, { charSpace: 0.4 });
+  doc.text("SUMMARY", M + 6, y + 7, { charSpace: 0.4 });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10.5);
   doc.setTextColor(...INK);
