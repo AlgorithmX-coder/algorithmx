@@ -14,6 +14,7 @@ import { CASE05_EXTENSION } from "./case05";
 import { CASE06_EXTENSION } from "./case06";
 import { CASE07_EXTENSION } from "./case07";
 import { CASE08_EXTENSION } from "./case08";
+import { CASE09_EXTENSION } from "./case09";
 
 export const EXPLORERS_EXTENSIONS: Record<number, ExplorersExtension> = {
   1: CASE01_EXTENSION,
@@ -24,6 +25,7 @@ export const EXPLORERS_EXTENSIONS: Record<number, ExplorersExtension> = {
   6: CASE06_EXTENSION,
   7: CASE07_EXTENSION,
   8: CASE08_EXTENSION,
+  9: CASE09_EXTENSION,
 };
 
 export function extensionForCase(caseNo: number): ExplorersExtension | null {
