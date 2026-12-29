@@ -15,7 +15,7 @@
  * `onFinish`, which records it under the extension's own key: it never files
  * a finding, adds reputation or counts towards the certificate. */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import "./extension.css";
 import { useSidePanel } from "./sidePanel";
@@ -72,6 +72,21 @@ function GlossTerm({ term, definition }: { term: string; definition: string }) {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  // The meaning opens from the start of the term. A term near the right of
+  // the card would push it past the card and the screen, so slide it left
+  // until it fits (and never past the left edge).
+  const tipRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (!open || !tip) return;
+    tip.style.transform = "";
+    const card = tip.closest(".oxt-dossier, .oxt-card")?.getBoundingClientRect();
+    const right = Math.min(card?.right ?? window.innerWidth, window.innerWidth) - 8;
+    const left = Math.max(card?.left ?? 0, 0) + 8;
+    const r = tip.getBoundingClientRect();
+    const shift = Math.max(Math.min(0, right - r.right), left - r.left);
+    if (shift !== 0) tip.style.transform = `translateX(${Math.round(shift)}px)`;
+  }, [open]);
   return (
     <span ref={ref} className="oxt-gl" onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
       <button
@@ -96,7 +111,7 @@ function GlossTerm({ term, definition }: { term: string; definition: string }) {
         {term}
       </button>
       {open && (
-        <span role="tooltip">
+        <span role="tooltip" ref={tipRef}>
           <b>{term.toUpperCase()}</b>
           {definition}
         </span>
