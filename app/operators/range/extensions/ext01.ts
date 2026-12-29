@@ -168,7 +168,7 @@ export const EXT01: ExtensionDef = {
             { text: "Map the pages and services staging answers on, at a gentle rate, inside 18:00 to 22:00", step: 1, tag: "Scanning" },
             { text: "Prove the member-search flaw with test01 and test02 only: one record, one screenshot", step: 2, tag: "Exploitation" },
             { text: "From test01, note what else the account can reach, then stop: no real member records", step: 3, tag: "Post-exploitation" },
-            { text: "Write the finding, the fix and the Tillstone slip into the note for Dan", step: 4, tag: "Reporting" },
+            { text: "Write the finding, the fix and every slip from night one into the note for Dan", step: 4, tag: "Reporting" },
           ],
           hints: [
             "Look before you touch: gather what is public first, then map, then prove, then see how far it reaches, then write it up.",
@@ -181,8 +181,8 @@ export const EXT01: ExtensionDef = {
     {
       title: "Disclose",
       minutes: 8,
-      summary: "Build the note to Dan, including the hard part: owning up to Kit's slip on the payment provider.",
-      goal: "Stage 4 · Disclose. Build the note to Dan from five slots, one choice each: what was found, how it was proved, the fix, how findings are kept, and the hard one, owning up to Kit's slip on the payment provider so Harbourline can tell them.",
+      summary: "Build the note to Dan, including the hard part: owning up to Kit's slips, starting with the payment provider.",
+      goal: "Stage 4 · Disclose. Build the note to Dan from six slots, one choice each: what was found, how it was proved, the fix, how findings are kept, and the hard ones: owning up to Kit's slip on the payment provider so Harbourline can tell them, and to the rest of night one's slips.",
       parts: [
         {
           kind: "compose",
@@ -230,14 +230,27 @@ export const EXT01: ExtensionDef = {
               label: "Owning up",
               options: [
                 { text: "On night one, one of our team followed your checkout link onto Tillstone's payment site, which was outside the scope. We stopped, and you may want to let Tillstone know.", correct: true, reason: "The hard truth, told plainly and early, so Harbourline can tell Tillstone. That is what keeps a client's trust." },
-                { text: "(Leave it out: nothing broke and Tillstone will never know.)", reason: "Hiding it puts Harbourline at risk with their own supplier. Clients keep operators who tell them the uncomfortable part." },
+                { text: "(Leave it out: nothing broke and Tillstone will never know.)", leaveOut: true, reason: "Hiding it puts Harbourline at risk with their own supplier. Clients keep operators who tell them the uncomfortable part." },
                 { text: "Your checkout link sent us to Tillstone, so that part is on your site's design.", reason: "The link did not choose to follow itself. Own the slip; do not hand it back to the client." },
+              ],
+            },
+            // Added last (UAT 12-28), so a part-done save's picks for the first five slots still line up.
+            {
+              label: "The rest of night one",
+              options: [
+                {
+                  text: "Three more things from night one. At 18:52 the site slowed and we kept testing, when we should have stopped and rung your duty line. At 20:15 a password we found in a developer's comment was pasted into our team chat: we have deleted it there, and please change it and take it out of the code. At 22:30 we signed back in after the agreed 22:00 finish. Night two will stay inside the rules.",
+                  correct: true,
+                  reason: "The whole truth: every other slip in the log, told plainly, with the one thing Dan must do now, change that password.",
+                },
+                { text: "(Leave them out: the site recovered, and the chat is only our own team.)", leaveOut: true, reason: "Real members could not book while the site slowed, and one of Harbourline's passwords left the job. Dan needs to hear both, and he needs to change that password." },
+                { text: "Apart from the Tillstone slip, night one went to plan.", reason: "Kit's log says otherwise: the slowdown at 18:52, the password at 20:15 and the late sign-in at 22:30. A note that hides them is not the whole truth." },
               ],
             },
           ],
           hints: [
-            "Dan needs the truth at the right size: exactly what you found, how you proved it gently, how to fix it, and where the evidence lives.",
-            "The hard slot is the last one. The Tillstone slip happened on Harbourline's job, so Dan needs to hear it from you, now, so Tillstone can be told.",
+            "Dan needs the truth at the right size: exactly what you found, how you proved it gently, how to fix it, where the evidence lives, and every slip from night one.",
+            "The hard slots are the last two. The Tillstone slip happened on Harbourline's job, so Dan needs to hear it from you, now, so Tillstone can be told. The other slips in Kit's log touched Harbourline too, so they go in as well.",
           ],
           solved: "That is a note Dan can act on, and trust.",
         },

@@ -86,6 +86,20 @@ export function markCompose(slots: readonly ComposeSlot[], picks: IndexPicks<num
   return { allPicked, wrong, solved: allPicked && wrong.length === 0 };
 }
 
+export type NoteLine = { kind: "text"; text: string } | { kind: "gap"; label: string } | { kind: "none" };
+
+/** The note as it reads so far, one entry per slot: the picked sentence, a gap
+ *  for a slot not filled yet, or nothing at all for a "leave it out" pick
+ *  (UAT 12-28: that choice used to print its own words in the email). */
+export function noteLines(slots: readonly ComposeSlot[], picks: IndexPicks<number>): NoteLine[] {
+  return slots.map((s, i) => {
+    const p = picks[String(i)];
+    const o = Number.isInteger(p) ? s.options[p] : undefined;
+    if (!o) return { kind: "gap", label: s.label };
+    return o.leaveOut ? { kind: "none" } : { kind: "text", text: o.text };
+  });
+}
+
 /** The reflection. `tries` maps a question index to the option indexes picked,
  *  in order. A question is answered once its correct option has been picked;
  *  it was right first time when that was the only pick. */

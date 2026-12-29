@@ -26,6 +26,9 @@ export interface PickOption {
   text: string;
   correct?: boolean;
   reason: string;
+  /** A compose slot only: picking this leaves the slot's line out of the note
+   *  ("(Leave it out: ...)"), so nothing of it is printed in the email. */
+  leaveOut?: boolean;
 }
 
 /** One line of an activity log to audit. `rule` names the broken rule; a fine line has none. */
