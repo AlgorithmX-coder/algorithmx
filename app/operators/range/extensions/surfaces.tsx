@@ -286,6 +286,8 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
 }
 
 /* ---------- the log audit ---------- */
+import { logFeedback } from "./marking";
+
 function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; onSolved: () => void }) {
   const [flags, setFlags] = useKeep<IndexPicks<string>>("flags", {});
   const [checked, setChecked] = useKeep("checked", false);
@@ -319,8 +321,10 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
     : m.unnamed > 0
       ? "Name the rule for every line you flag."
       : m.wrongFlags.length + m.wrongRules.length > 0
-        ? `${m.wrongFlags.length + m.wrongRules.length} of your flags ${m.wrongFlags.length + m.wrongRules.length === 1 ? "is" : "are"} not right (marked amber).${m.missed > 0 ? " And the log has more slips than that." : ""}`
+        ? `${m.wrongFlags.length + m.wrongRules.length} of your flags ${m.wrongFlags.length + m.wrongRules.length === 1 ? "is" : "are"} not right (marked amber, with a note on each).${m.missed > 0 ? " And the log has more slips than that." : ""}`
         : "Good so far, but the log has more slips than that.";
+  // Under each wrong flag: "not a slip" and why, or "right to flag, wrong rule" and a clue.
+  const feedback = bad ? logFeedback(part.lines, flags) : {};
   return (
     <section className="oxt-card" data-solved={solved ? "" : undefined} aria-label={part.title}>
       <div className="tb">
@@ -336,6 +340,7 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
           const on = f !== undefined;
           const state = solved ? (ln.rule ? "caught" : "ok") : on ? "on" : undefined;
           const wrong = bad && (m.wrongFlags.includes(i) || m.wrongRules.includes(i));
+          const fb = feedback[String(i)];
           return (
             <div key={i} className="oxt-ln" data-flag={state} data-mark={wrong ? "wrong" : undefined}>
               <span className="ts">{ln.time}</span>
@@ -351,6 +356,12 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
                       {r}
                     </button>
                   ))}
+                </div>
+              )}
+              {!solved && fb && (
+                <div className="why" data-tone="warn">
+                  <b>{fb.kind === "fine" ? "NOT A SLIP" : "RIGHT TO FLAG, WRONG RULE"}</b>
+                  {fb.text}
                 </div>
               )}
               {solved && (
