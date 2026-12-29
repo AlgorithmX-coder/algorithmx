@@ -291,7 +291,7 @@ export const CASE04_EXTENSION: ExplorersExtension = {
           prompt: "His bike photo carries a location tag his phone added by itself. What stops that happening again?",
           options: [
             {
-              text: "Crop the photo a little tighter",
+              text: "Crop the photo a little tighter first",
               outcome: "The picture is smaller, and the hidden tag still pins his home.",
               why: "Cropping doesn't touch the location tag, or the door number.",
             },
@@ -301,7 +301,7 @@ export const CASE04_EXTENSION: ExplorersExtension = {
               why: "A caption changes nothing PACKRAT reads. The tag and the background still give the place away.",
             },
             {
-              text: "Turn location tags off in his phone's settings",
+              text: "Switch off location tags on his phone",
               correct: true,
               outcome: "His phone stops stapling a spot onto every photo. He takes the bike photo down too, because of the door and the label.",
               why: "Right. One setting closes the silent leak. The background still needs checking before each post.",
@@ -324,7 +324,7 @@ export const CASE04_EXTENSION: ExplorersExtension = {
               why: "Likes aren't worth a file. Personal accounts go private.",
             },
             {
-              text: "Set it to private, and only accept people he knows",
+              text: "Go private, and only accept people he knows",
               correct: true,
               outcome: "Now only people Theo has said yes to can see his posts.",
               why: "Right. Private works when you're picky about who gets in.",
@@ -357,13 +357,13 @@ export const CASE04_EXTENSION: ExplorersExtension = {
               why: "That's the exact thread PACKRAT pulls. One name links every crumb.",
             },
             {
-              text: "Use a different handle on each app, where he can",
+              text: "Use a new handle on each app, where he can",
               correct: true,
               outcome: "His game name no longer leads to his photos, or to the swim forum.",
               why: "Right. Different handles break the thread, so one name can't link everything.",
             },
             {
-              text: "Make his handle much longer",
+              text: "Make his handle much longer, with numbers",
               outcome: "A longer handle is still one handle, on every app.",
               why: "Length doesn't matter here. Using the same name everywhere does.",
             },
