@@ -8,7 +8,8 @@
  * right (or revealed), so the right answers ARE the learner's finished
  * result: a sort gives one group per bucket, a pick its right option, a
  * pick-all its right options, a typed answer the answer (or its own recap
- * lines), a probe its own recap lines, a log its flagged lines. Other kinds
+ * lines), a probe its own recap lines, a log its flagged lines (with their
+ * time when the log keeps clock times). Other kinds
  * of part are left out.
  * Pure, so it is tested on its own (recap.test.ts). */
 
@@ -49,8 +50,9 @@ export function stageRecap(ext: ExtensionDef, before: number = Infinity): RecapG
         const items = p.recap ?? (p.accept[0] ? [p.accept[0]] : []);
         if (items.length) out.push({ title: p.title, items, stage: si });
       } else if (p.kind === "log") {
-        // The flagged lines, each with what it broke or leaks.
-        const items = p.lines.filter((ln) => ln.rule).map((ln) => `${ln.text.trim()} (${ln.rule})`);
+        // The flagged lines, each with what it broke or leaks. A clock time goes
+        // in front, because a later finding cites it; a bare line number does not.
+        const items = p.lines.filter((ln) => ln.rule).map((ln) => `${/^\d+$/.test(ln.time) ? "" : `${ln.time} `}${ln.text.trim()} (${ln.rule})`);
         if (items.length) out.push({ title: p.title, items, stage: si });
       } else if (p.kind === "probe" && p.recap?.length) {
         out.push({ title: p.title, items: p.recap, stage: si });
