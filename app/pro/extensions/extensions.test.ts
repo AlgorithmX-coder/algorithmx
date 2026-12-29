@@ -33,9 +33,10 @@ const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "sev
 const LENGTH_CHECK_FROM_MODULE = 2;
 
 describe("the extension registry", () => {
-  it("has Module 1's extension", () => {
+  it("has the extensions built so far, and none for a module without one", () => {
     expect(extensionFor(1)?.title).toBe("Your first risk assessment");
-    expect(extensionFor(2)).toBeNull();
+    expect(extensionFor(2)?.title).toBe("What the internet can see");
+    expect(extensionFor(22)).toBeNull();
     expect(extensionHref(1)).toBe("/pro/extension/1");
   });
   it("keys each extension by its own module, one per module, inside the course", () => {
