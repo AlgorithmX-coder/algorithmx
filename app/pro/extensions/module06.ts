@@ -57,7 +57,7 @@ const module06Extension: ExtensionManifest = {
       { lead: "Remote access", text: ": staff work from home through a remote-access login page, with a password only and no second factor. An internet-scanning search engine lists the page." },
       { lead: "In public", text: ": nine staff profiles on a professional networking site say they make parts for Talon. A press release on Brindley's site names Talon and Arden's project manager. A job advert names the exact design software version and \"Windows 10 PCs\". Two staff work emails are in a public list of breached accounts from an old shopping site." },
       { lead: "The NCSC advisory", text: "this week describes a campaign against defence suppliers: a \"revised drawing\" email, and an address that infected PCs contact." },
-      { lead: "Nadia's PC", text: ", checked by the IT contractor: she opened the attachment; a new program now starts with her PC; it contacts the advisory's address every hour; drawing files have gone to that address each night for twelve days." },
+      { lead: "Nadia's PC", text: "was checked by the IT contractor: she opened the attachment; a new program now starts with her PC; it contacts the advisory's address every hour; drawing files have gone to that address each night for twelve days." },
     ],
   },
   tasks: [
