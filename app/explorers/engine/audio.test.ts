@@ -7,14 +7,23 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 type Pending = { resolve: () => void; reject: (e: Error) => void };
 const plays: Pending[] = [];
+let lastAudio: FakeAudio | null = null;
 class FakeAudio {
+  constructor() {
+    lastAudio = this; // eslint-disable-line @typescript-eslint/no-this-alias
+  }
   src = "";
   volume = 1;
   playbackRate = 1;
   duration = NaN;
+  currentTime = 0;
+  paused = false;
   onended: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onloadedmetadata: (() => void) | null = null;
+  onplaying: (() => void) | null = null;
+  onwaiting: (() => void) | null = null;
+  ontimeupdate: (() => void) | null = null;
   play() {
     return new Promise<void>((resolve, reject) => plays.push({ resolve, reject }));
   }
@@ -59,5 +68,51 @@ describe("WREN's lock while she talks", () => {
     audio.playWren("/audio/wren/e.mp3", true);
     await flush();
     expect(audio.isWrenSpeaking()).toBe(true);
+  });
+});
+
+describe("a clip that is slow to start (UAT 2026-12-28)", () => {
+  it("stays locked for its whole length from when it really plays, not from when it loaded", async () => {
+    vi.useFakeTimers();
+    try {
+      audio.playWren("/audio/wren/slow.mp3", true);
+      // the element is module-private; reach it through the handlers it was given
+      const a = lastAudio!;
+      a.duration = 9.58;
+      a.onloadedmetadata?.(); // metadata at 0s
+      vi.advanceTimersByTime(12000); // no sound for 12s (no waiting event either)
+      expect(audio.isWrenSpeaking()).toBe(true);
+      a.onplaying?.(); // sound starts at 12s
+      for (let t = 1; t <= 8; t++) {
+        vi.advanceTimersByTime(1000);
+        a.currentTime = t;
+        a.ontimeupdate?.();
+      }
+      expect(audio.isWrenSpeaking()).toBe(true); // 8s of a 9.58s clip heard
+      vi.advanceTimersByTime(1580);
+      a.currentTime = 9.58;
+      a.onended?.(); // she finishes
+      expect(audio.isWrenSpeaking()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a clip that stops moving part way waits for it, then unlocks", async () => {
+    vi.useFakeTimers();
+    try {
+      audio.playWren("/audio/wren/stall.mp3", true);
+      const a = lastAudio!;
+      a.duration = 3.6;
+      a.currentTime = 0;
+      a.onloadedmetadata?.();
+      a.onplaying?.(); // says it is playing, then never moves
+      vi.advanceTimersByTime(6000); // longer than the clip: still waiting for her
+      expect(audio.isWrenSpeaking()).toBe(true);
+      vi.advanceTimersByTime(2500); // the stall allowance has run out
+      expect(audio.isWrenSpeaking()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
