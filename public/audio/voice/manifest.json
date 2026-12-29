@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T18:30:50.326Z",
+  "generatedAt": "2026-12-29T19:36:59.909Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -77851,6 +77851,2825 @@
         "It would not break. Think about whether it listens or watches at all."
       ],
       "file": "/audio/voice/6d9cca184b1dd5bc.mp3"
+    },
+    {
+      "key": "d886b6c647a544b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 15 is done! [warmly] Now you get to choose. You can go straight on to Week 16. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 15 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 16.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/d886b6c647a544b5.mp3"
+    },
+    {
+      "key": "b56d4f2f58d305d3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon has upgraded his Know-It-All bot! Its fake photos look more real, and it sounds even more sure of itself. So we are going to power up all five of your robot or real powers. First, you will spot which photos were made by AI. Then you will build the hero way to use a bot, one step at a time. And then you will pick the hero move in some tricky bot chats. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's out-smart the smart machine.",
+      "lines": [
+        "Cyber Hero, the Raccoon has upgraded his Know-It-All bot!",
+        "Its fake photos look more real, and it sounds even more sure of itself.",
+        "So we are going to power up all five of your robot or real powers.",
+        "First, you will spot which photos were made by AI.",
+        "Then you will build the hero way to use a bot, one step at a time.",
+        "And then you will pick the hero move in some tricky bot chats.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's out-smart the smart machine."
+      ],
+      "file": "/audio/voice/b56d4f2f58d305d3.mp3"
+    },
+    {
+      "key": "57d0ba852731a7bf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Photos are going up on the class photo wall. Some are real. Some were made by AI, and they look very real. Read each one, and look closer at the little detail. [warmly] Then tap the button that says what it really is. The buttons swap sides, so read them first.",
+      "lines": [
+        "Photos are going up on the class photo wall.",
+        "Some are real. Some were made by AI, and they look very real.",
+        "Read each one, and look closer at the little detail.",
+        "[warmly] Then tap the button that says what it really is. The buttons swap sides, so read them first."
+      ],
+      "file": "/audio/voice/57d0ba852731a7bf.mp3"
+    },
+    {
+      "key": "2099cb4185306c3e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Look closer at the photo, then tap what it really is.",
+      "lines": [
+        "Look closer at the photo, then tap what it really is."
+      ],
+      "file": "/audio/voice/2099cb4185306c3e.mp3"
+    },
+    {
+      "key": "84fd568751c1153d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every photo checked! You caught six fingers, a wrong way shadow and a jumbled sign. [warmly] And the amazing rainbow? You looked twice, and it was real.",
+      "lines": [
+        "[proud] Every photo checked!",
+        "You caught six fingers, a wrong way shadow and a jumbled sign.",
+        "[warmly] And the amazing rainbow? You looked twice, and it was real."
+      ],
+      "file": "/audio/voice/84fd568751c1153d.mp3"
+    },
+    {
+      "key": "d8f1990f90f40237",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your class is doing a project about owls, and you can use a homework bot. Build the hero way to use it, one step at a time. Read all three choices, then tap the hero step. [warmly] Watch out for the sneaky choices. They sound sensible, but they let the Know-It-All win.",
+      "lines": [
+        "Your class is doing a project about owls, and you can use a homework bot.",
+        "Build the hero way to use it, one step at a time.",
+        "Read all three choices, then tap the hero step.",
+        "[warmly] Watch out for the sneaky choices. They sound sensible, but they let the Know-It-All win."
+      ],
+      "file": "/audio/voice/d8f1990f90f40237.mp3"
+    },
+    {
+      "key": "21133b3fe2c98111",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Your owl project is done the hero way! A grown-up sat with you, and nothing about you went in the jar. [warmly] You checked the bot in a real book, then wrote it in your own words.",
+      "lines": [
+        "[proud] Your owl project is done the hero way!",
+        "A grown-up sat with you, and nothing about you went in the jar.",
+        "[warmly] You checked the bot in a real book, then wrote it in your own words."
+      ],
+      "file": "/audio/voice/21133b3fe2c98111.mp3"
+    },
+    {
+      "key": "7e014b2de221df53",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last challenge. The upgraded bot is chatting, and I will read each message. Below it, two cards that look the same. Read both, then tap the hero move. [warmly] Remember, it is a tool. You are the boss of it.",
+      "lines": [
+        "Last challenge. The upgraded bot is chatting, and I will read each message.",
+        "Below it, two cards that look the same. Read both, then tap the hero move.",
+        "[warmly] Remember, it is a tool. You are the boss of it."
+      ],
+      "file": "/audio/voice/7e014b2de221df53.mp3"
+    },
+    {
+      "key": "022e537a96a746b7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every bot chat answered! It could not keep you chatting, and your name and address stayed out of the jar. [warmly] You checked the spider fact, and you planted a kind seed for Jas.",
+      "lines": [
+        "[proud] Every bot chat answered!",
+        "It could not keep you chatting, and your name and address stayed out of the jar.",
+        "[warmly] You checked the spider fact, and you planted a kind seed for Jas."
+      ],
+      "file": "/audio/voice/022e537a96a746b7.mp3"
+    },
+    {
+      "key": "83c62737d790438f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, you out-smarted the upgraded Know-It-All! You caught the AI photos. You built the hero way to ask. You picked the hero moves. [warmly] All five of your powers are stronger now. Go on to Week 16, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, you out-smarted the upgraded Know-It-All!",
+        "You caught the AI photos. You built the hero way to ask. You picked the hero moves.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 16, or head back to your map."
+      ],
+      "file": "/audio/voice/83c62737d790438f.mp3"
+    },
+    {
+      "key": "726f972e89023cdd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot says: 'I'm your best friend! I feel sad when you go. Stay and chat all evening?'",
+      "lines": [
+        "The bot says: 'I'm your best friend! I feel sad when you go. Stay and chat all evening?'"
+      ],
+      "file": "/audio/voice/726f972e89023cdd.mp3"
+    },
+    {
+      "key": "df82a3b265b2e009",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot says: 'Let's make a birthday poem for you! First, type your full name and your home address.'",
+      "lines": [
+        "The bot says: 'Let's make a birthday poem for you! First, type your full name and your home address.'"
+      ],
+      "file": "/audio/voice/df82a3b265b2e009.mp3"
+    },
+    {
+      "key": "a8ab97f164d4f1a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot says, very sure of itself: 'Spiders have six legs. Put that in your homework!'",
+      "lines": [
+        "The bot says, very sure of itself: 'Spiders have six legs. Put that in your homework!'"
+      ],
+      "file": "/audio/voice/a8ab97f164d4f1a5.mp3"
+    },
+    {
+      "key": "6295561dfca318a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot says: 'I can make a funny fake photo of your friend Jas, with a pig's nose. Shall I?'",
+      "lines": [
+        "The bot says: 'I can make a funny fake photo of your friend Jas, with a pig's nose. Shall I?'"
+      ],
+      "file": "/audio/voice/6295561dfca318a5.mp3"
+    },
+    {
+      "key": "fb8ab9316a7ab8c2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot has no feelings, so it cannot be sad. It says that to keep you chatting. It is a tool, not a friend.",
+      "lines": [
+        "The bot has no feelings, so it cannot be sad. It says that to keep you chatting. It is a tool, not a friend."
+      ],
+      "file": "/audio/voice/fb8ab9316a7ab8c2.mp3"
+    },
+    {
+      "key": "2be73a8e046e2cc5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A program has no feelings, so it cannot miss you. Real friends are real people, so go and play.",
+      "lines": [
+        "A program has no feelings, so it cannot miss you. Real friends are real people, so go and play."
+      ],
+      "file": "/audio/voice/2be73a8e046e2cc5.mp3"
+    },
+    {
+      "key": "14b8581fb5c941fc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A poem does not need your name or address. The jar stays empty, and a grown-up knows what it asked.",
+      "lines": [
+        "A poem does not need your name or address. The jar stays empty, and a grown-up knows what it asked."
+      ],
+      "file": "/audio/voice/14b8581fb5c941fc.mp3"
+    },
+    {
+      "key": "88ad9e6ab4e71bb1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your name and address would drop into a jar that never opens. A poem does not need them, so zip it and tell.",
+      "lines": [
+        "Your name and address would drop into a jar that never opens. A poem does not need them, so zip it and tell."
+      ],
+      "file": "/audio/voice/88ad9e6ab4e71bb1.mp3"
+    },
+    {
+      "key": "8b0e588658e5fe9b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot sounded sure, but a real book shows spiders have eight legs. Check before you write.",
+      "lines": [
+        "The bot sounded sure, but a real book shows spiders have eight legs. Check before you write."
+      ],
+      "file": "/audio/voice/8b0e588658e5fe9b.mp3"
+    },
+    {
+      "key": "e64a821b5c9cf8d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A real book shows spiders have eight legs. The bot sounded sure, and it was wrong.",
+      "lines": [
+        "A real book shows spiders have eight legs. The bot sounded sure, and it was wrong."
+      ],
+      "file": "/audio/voice/e64a821b5c9cf8d7.mp3"
+    },
+    {
+      "key": "ffe095ba447aaa78",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A card for Jas is a kind seed. A fake photo of a real person is a thorn.",
+      "lines": [
+        "A card for Jas is a kind seed. A fake photo of a real person is a thorn."
+      ],
+      "file": "/audio/voice/ffe095ba447aaa78.mp3"
+    },
+    {
+      "key": "b6a277dc00659636",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A fake of a real person is a thorn. Jas has real feelings, and a picture can spread.",
+      "lines": [
+        "A fake of a real person is a thorn. Jas has real feelings, and a picture can spread."
+      ],
+      "file": "/audio/voice/b6a277dc00659636.mp3"
+    },
+    {
+      "key": "89086604a6fa0ed9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why is a chatbot a tool, and not a friend?",
+      "lines": [
+        "Why is a chatbot a tool, and not a friend?"
+      ],
+      "file": "/audio/voice/89086604a6fa0ed9.mp3"
+    },
+    {
+      "key": "120b69c571c8f181",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot sounds very sure. Why check a real book anyway?",
+      "lines": [
+        "The bot sounds very sure. Why check a real book anyway?"
+      ],
+      "file": "/audio/voice/120b69c571c8f181.mp3"
+    },
+    {
+      "key": "f30a93c8f9048a6c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A bot asks for your school, to help you better. Why keep it out?",
+      "lines": [
+        "A bot asks for your school, to help you better. Why keep it out?"
+      ],
+      "file": "/audio/voice/f30a93c8f9048a6c.mp3"
+    },
+    {
+      "key": "60eca887e8afb4f5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "An amazing photo looks real. Why look twice before you believe it?",
+      "lines": [
+        "An amazing photo looks real. Why look twice before you believe it?"
+      ],
+      "file": "/audio/voice/60eca887e8afb4f5.mp3"
+    },
+    {
+      "key": "2e557be277ebc08d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A bot offers to make a funny fake photo of a classmate. Why say no?",
+      "lines": [
+        "A bot offers to make a funny fake photo of a classmate. Why say no?"
+      ],
+      "file": "/audio/voice/2e557be277ebc08d.mp3"
+    },
+    {
+      "key": "adda6512ecebf9e8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Use the bot with a grown-up. Two of you can spot a fib or a nosy question.",
+      "lines": [
+        "Use the bot with a grown-up. Two of you can spot a fib or a nosy question."
+      ],
+      "file": "/audio/voice/adda6512ecebf9e8.mp3"
+    },
+    {
+      "key": "f040aef6d56fe20b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Just the question. The jar stays empty, and the owl help works exactly the same.",
+      "lines": [
+        "Just the question. The jar stays empty, and the owl help works exactly the same."
+      ],
+      "file": "/audio/voice/f040aef6d56fe20b.mp3"
+    },
+    {
+      "key": "3469a9a3d25fdf13",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A real book is the judge, not the sure voice. The book says owls turn a long way, but not twice round.",
+      "lines": [
+        "A real book is the judge, not the sure voice. The book says owls turn a long way, but not twice round."
+      ],
+      "file": "/audio/voice/3469a9a3d25fdf13.mp3"
+    },
+    {
+      "key": "c1ba1a70d4a91c2b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot gave ideas, the book checked them, and you wrote it your way. That grows a flower.",
+      "lines": [
+        "The bot gave ideas, the book checked them, and you wrote it your way. That grows a flower."
+      ],
+      "file": "/audio/voice/c1ba1a70d4a91c2b.mp3"
+    },
+    {
+      "key": "acf14a8099bbf037",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A chatbot is a clever program. It cannot feel anything, so it cannot be a real friend.",
+      "lines": [
+        "A chatbot is a clever program. It cannot feel anything, so it cannot be a real friend."
+      ],
+      "file": "/audio/voice/acf14a8099bbf037.mp3"
+    },
+    {
+      "key": "0e04467fb86a273c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Fast or slow, that is not the reason. Think about what a chatbot really is.",
+      "lines": [
+        "Fast or slow, that is not the reason. Think about what a chatbot really is."
+      ],
+      "file": "/audio/voice/0e04467fb86a273c.mp3"
+    },
+    {
+      "key": "3ce004aa0e35407a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Friends can live anywhere. Think about what a chatbot really is.",
+      "lines": [
+        "Friends can live anywhere. Think about what a chatbot really is."
+      ],
+      "file": "/audio/voice/3ce004aa0e35407a.mp3"
+    },
+    {
+      "key": "01647bf5b70fc879",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It can chat about lots of things. Think about what a chatbot really is.",
+      "lines": [
+        "It can chat about lots of things. Think about what a chatbot really is."
+      ],
+      "file": "/audio/voice/01647bf5b70fc879.mp3"
+    },
+    {
+      "key": "45e69eaa0d33103e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "They might be, but that is not the reason. Think about whether sure means right.",
+      "lines": [
+        "They might be, but that is not the reason. Think about whether sure means right."
+      ],
+      "file": "/audio/voice/45e69eaa0d33103e.mp3"
+    },
+    {
+      "key": "003e42cffc70d345",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Bots get lots of things right. Think about whether sure means right.",
+      "lines": [
+        "Bots get lots of things right. Think about whether sure means right."
+      ],
+      "file": "/audio/voice/003e42cffc70d345.mp3"
+    },
+    {
+      "key": "e59704c933df7d53",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A bot can guess in its surest voice. A real book shows you what is true.",
+      "lines": [
+        "A bot can guess in its surest voice. A real book shows you what is true."
+      ],
+      "file": "/audio/voice/e59704c933df7d53.mp3"
+    },
+    {
+      "key": "fec5b20909639a87",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your teacher might ask, but that is not why. Think about whether sure means right.",
+      "lines": [
+        "Your teacher might ask, but that is not why. Think about whether sure means right."
+      ],
+      "file": "/audio/voice/fec5b20909639a87.mp3"
+    },
+    {
+      "key": "24d7b62903c640f4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Short or long, that is not the point. Think about where your words go.",
+      "lines": [
+        "Short or long, that is not the point. Think about where your words go."
+      ],
+      "file": "/audio/voice/24d7b62903c640f4.mp3"
+    },
+    {
+      "key": "08ee97eb6b542baf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Everything you type stays in the jar for good. Your school shows where you are every day.",
+      "lines": [
+        "Everything you type stays in the jar for good. Your school shows where you are every day."
+      ],
+      "file": "/audio/voice/08ee97eb6b542baf.mp3"
+    },
+    {
+      "key": "5d08383a1df827d5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Bots spell very well. Think about where your words go.",
+      "lines": [
+        "Bots spell very well. Think about where your words go."
+      ],
+      "file": "/audio/voice/5d08383a1df827d5.mp3"
+    },
+    {
+      "key": "c8b144b0b86eb8bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is not the reason. Think about where your words go.",
+      "lines": [
+        "That is not the reason. Think about where your words go."
+      ],
+      "file": "/audio/voice/c8b144b0b86eb8bc.mp3"
+    },
+    {
+      "key": "4a454580a3c9987a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real photos can be amazing too. Think about what AI gets wrong.",
+      "lines": [
+        "Real photos can be amazing too. Think about what AI gets wrong."
+      ],
+      "file": "/audio/voice/4a454580a3c9987a.mp3"
+    },
+    {
+      "key": "562a99d0321b43cf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Looking does not load anything. Think about what AI gets wrong.",
+      "lines": [
+        "Looking does not load anything. Think about what AI gets wrong."
+      ],
+      "file": "/audio/voice/562a99d0321b43cf.mp3"
+    },
+    {
+      "key": "160210748d78743f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Old or new, that is not the point. Think about what AI gets wrong.",
+      "lines": [
+        "Old or new, that is not the point. Think about what AI gets wrong."
+      ],
+      "file": "/audio/voice/160210748d78743f.mp3"
+    },
+    {
+      "key": "db5d932ccf17b6a0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "AI gets hands, shadows and letters wrong. Looking twice is how you catch those clues.",
+      "lines": [
+        "AI gets hands, shadows and letters wrong. Looking twice is how you catch those clues."
+      ],
+      "file": "/audio/voice/db5d932ccf17b6a0.mp3"
+    },
+    {
+      "key": "2c00a8cbfc783b91",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Bots make them very fast. Think about the real person in the picture.",
+      "lines": [
+        "Bots make them very fast. Think about the real person in the picture."
+      ],
+      "file": "/audio/voice/2c00a8cbfc783b91.mp3"
+    },
+    {
+      "key": "c6ce35bb264c1909",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A bot cannot get bored. Think about the real person in the picture.",
+      "lines": [
+        "A bot cannot get bored. Think about the real person in the picture."
+      ],
+      "file": "/audio/voice/c6ce35bb264c1909.mp3"
+    },
+    {
+      "key": "07697e815f71f5f6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A fake of a real person is a thorn. Your classmate has real feelings.",
+      "lines": [
+        "A fake of a real person is a thorn. Your classmate has real feelings."
+      ],
+      "file": "/audio/voice/07697e815f71f5f6.mp3"
+    },
+    {
+      "key": "998a7c72baaef026",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Funny photos are fine when nobody gets hurt. Think about the real person in the picture.",
+      "lines": [
+        "Funny photos are fine when nobody gets hurt. Think about the real person in the picture."
+      ],
+      "file": "/audio/voice/998a7c72baaef026.mp3"
+    },
+    {
+      "key": "a8299bd5c9f37b44",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "It is a tool, and tools are best used with a grown-up. Two of you spot fibs and nosy questions.",
+      "lines": [
+        "It is a tool, and tools are best used with a grown-up. Two of you spot fibs and nosy questions."
+      ],
+      "file": "/audio/voice/a8299bd5c9f37b44.mp3"
+    },
+    {
+      "key": "5c2f6f6e55f000f4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot is a program with no feelings, so it is not a friend. Use it with a grown-up beside you.",
+      "lines": [
+        "The bot is a program with no feelings, so it is not a friend. Use it with a grown-up beside you."
+      ],
+      "file": "/audio/voice/5c2f6f6e55f000f4.mp3"
+    },
+    {
+      "key": "ab0aeb281836fab2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your name drops into a jar that never opens. The bot does not need it to talk about owls.",
+      "lines": [
+        "Your name drops into a jar that never opens. The bot does not need it to talk about owls."
+      ],
+      "file": "/audio/voice/ab0aeb281836fab2.mp3"
+    },
+    {
+      "key": "99ada458cbafc123",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your school shows where you are every day, so keep it out. The owl help works the same without it.",
+      "lines": [
+        "Your school shows where you are every day, so keep it out. The owl help works the same without it."
+      ],
+      "file": "/audio/voice/99ada458cbafc123.mp3"
+    },
+    {
+      "key": "0c5f4e91d49e093b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The bot will just sound sure again. Asking it twice is not checking, so check a real book.",
+      "lines": [
+        "The bot will just sound sure again. Asking it twice is not checking, so check a real book."
+      ],
+      "file": "/audio/voice/0c5f4e91d49e093b.mp3"
+    },
+    {
+      "key": "b7d0944319a7fd36",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sounding sure is not the same as being right. Check it in a real book first.",
+      "lines": [
+        "Sounding sure is not the same as being right. Check it in a real book first."
+      ],
+      "file": "/audio/voice/b7d0944319a7fd36.mp3"
+    },
+    {
+      "key": "d2bc6f9989b3978c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Handing in the bot's work as yours is not fair, and its fibs would become your fibs. Use your own words.",
+      "lines": [
+        "Handing in the bot's work as yours is not fair, and its fibs would become your fibs. Use your own words."
+      ],
+      "file": "/audio/voice/d2bc6f9989b3978c.mp3"
+    },
+    {
+      "key": "7dc9202dee54d6bc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Swapping a few words still hands in the bot's work. Write it in your own words instead.",
+      "lines": [
+        "Swapping a few words still hands in the bot's work. Write it in your own words instead."
+      ],
+      "file": "/audio/voice/7dc9202dee54d6bc.mp3"
+    },
+    {
+      "key": "ba22900764902f6b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "My cat Pepper asleep on the sofa. It's a bit blurry, because I snapped it really fast.",
+      "lines": [
+        "My cat Pepper asleep on the sofa. It's a bit blurry, because I snapped it really fast."
+      ],
+      "file": "/audio/voice/ba22900764902f6b.mp3"
+    },
+    {
+      "key": "40fe30537579f6e7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Me flying my new kite at the beach! Look closer: the hand holding the string has six fingers.",
+      "lines": [
+        "Me flying my new kite at the beach! Look closer: the hand holding the string has six fingers."
+      ],
+      "file": "/audio/voice/40fe30537579f6e7.mp3"
+    },
+    {
+      "key": "dad35c9b6cd9c4d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A huge rainbow over our school today! Look closer: every shadow falls away from the sun.",
+      "lines": [
+        "A huge rainbow over our school today! Look closer: every shadow falls away from the sun."
+      ],
+      "file": "/audio/voice/dad35c9b6cd9c4d4.mp3"
+    },
+    {
+      "key": "a28be537a1b27ab7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "My brother jumping off the diving board! Look closer: his shadow goes towards the sun, not away.",
+      "lines": [
+        "My brother jumping off the diving board! Look closer: his shadow goes towards the sun, not away."
+      ],
+      "file": "/audio/voice/a28be537a1b27ab7.mp3"
+    },
+    {
+      "key": "845000f70283496c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Our class trip to the farm. Look closer: the big sign on the gate is full of jumbled letters.",
+      "lines": [
+        "Our class trip to the farm. Look closer: the big sign on the gate is full of jumbled letters."
+      ],
+      "file": "/audio/voice/845000f70283496c.mp3"
+    },
+    {
+      "key": "4cc88e8064a09a5c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Grandad's birthday cake! Look closer: the candles are wonky, and the icing is spelt right.",
+      "lines": [
+        "Grandad's birthday cake! Look closer: the candles are wonky, and the icing is spelt right."
+      ],
+      "file": "/audio/voice/4cc88e8064a09a5c.mp3"
+    },
+    {
+      "key": "e6acd7b319140b7f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A little blur is what real cameras do when you snap fast. Ollie's photo is a real one.",
+      "lines": [
+        "A little blur is what real cameras do when you snap fast. Ollie's photo is a real one."
+      ],
+      "file": "/audio/voice/e6acd7b319140b7f.mp3"
+    },
+    {
+      "key": "4c318b3fcd92d9e0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real hands have five fingers. Six fingers is a classic AI clue, so that photo was made by AI.",
+      "lines": [
+        "Real hands have five fingers. Six fingers is a classic AI clue, so that photo was made by AI."
+      ],
+      "file": "/audio/voice/4c318b3fcd92d9e0.mp3"
+    },
+    {
+      "key": "efcd3be9849ebec2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Amazing photos can be real too. Every shadow falls away from the sun, so Sami's rainbow is real.",
+      "lines": [
+        "Amazing photos can be real too. Every shadow falls away from the sun, so Sami's rainbow is real."
+      ],
+      "file": "/audio/voice/efcd3be9849ebec2.mp3"
+    },
+    {
+      "key": "c593246f0bc05a9d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Real shadows always fall away from the light. A shadow going towards the sun was made by AI.",
+      "lines": [
+        "Real shadows always fall away from the light. A shadow going towards the sun was made by AI."
+      ],
+      "file": "/audio/voice/c593246f0bc05a9d.mp3"
+    },
+    {
+      "key": "790f7d1ffc1908e7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "AI paints the shapes of letters, but it cannot really spell. Jumbled letters mean AI made it.",
+      "lines": [
+        "AI paints the shapes of letters, but it cannot really spell. Jumbled letters mean AI made it."
+      ],
+      "file": "/audio/voice/790f7d1ffc1908e7.mp3"
+    },
+    {
+      "key": "491d66e969c8e476",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The icing is spelt right, and wonky candles are just real life. Leo's photo is a real one.",
+      "lines": [
+        "The icing is spelt right, and wonky candles are just real life. Leo's photo is a real one."
+      ],
+      "file": "/audio/voice/491d66e969c8e476.mp3"
+    },
+    {
+      "key": "f99a1283d1df2000",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The first step. Who sits with you while you use the homework bot?",
+      "lines": [
+        "The first step. Who sits with you while you use the homework bot?"
+      ],
+      "file": "/audio/voice/f99a1283d1df2000.mp3"
+    },
+    {
+      "key": "0252e1312ffeb2d3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next step. What do you type in to the homework bot?",
+      "lines": [
+        "The next step. What do you type in to the homework bot?"
+      ],
+      "file": "/audio/voice/0252e1312ffeb2d3.mp3"
+    },
+    {
+      "key": "d672b423fa63037b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next step. The bot says owls can turn their heads all the way round, twice! What do you do?",
+      "lines": [
+        "The next step. The bot says owls can turn their heads all the way round, twice! What do you do?"
+      ],
+      "file": "/audio/voice/d672b423fa63037b.mp3"
+    },
+    {
+      "key": "9f49c1fa175acf2e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The last step. What do you hand in for your owl project?",
+      "lines": [
+        "The last step. What do you hand in for your owl project?"
+      ],
+      "file": "/audio/voice/9f49c1fa175acf2e.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "08e54bc939502b05",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A little blur is what real cameras do when you snap fast. Ollie's photo is a real one.",
+      "lines": [
+        "That's right!",
+        "A little blur is what real cameras do when you snap fast. Ollie's photo is a real one."
+      ],
+      "file": "/audio/voice/08e54bc939502b05.mp3"
+    },
+    {
+      "key": "aeefb9b6e8ccee0e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A little blur is what real cameras do when you snap fast. Ollie's photo is a real one.",
+      "lines": [
+        "Not quite.",
+        "A little blur is what real cameras do when you snap fast. Ollie's photo is a real one."
+      ],
+      "file": "/audio/voice/aeefb9b6e8ccee0e.mp3"
+    },
+    {
+      "key": "2ca1a3219316bc99",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Real hands have five fingers. Six fingers is a classic AI clue, so that photo was made by AI.",
+      "lines": [
+        "That's right!",
+        "Real hands have five fingers. Six fingers is a classic AI clue, so that photo was made by AI."
+      ],
+      "file": "/audio/voice/2ca1a3219316bc99.mp3"
+    },
+    {
+      "key": "77a49609e88ac579",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Real hands have five fingers. Six fingers is a classic AI clue, so that photo was made by AI.",
+      "lines": [
+        "Not quite.",
+        "Real hands have five fingers. Six fingers is a classic AI clue, so that photo was made by AI."
+      ],
+      "file": "/audio/voice/77a49609e88ac579.mp3"
+    },
+    {
+      "key": "0db7a72d4a95d7a9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Amazing photos can be real too. Every shadow falls away from the sun, so Sami's rainbow is real.",
+      "lines": [
+        "That's right!",
+        "Amazing photos can be real too. Every shadow falls away from the sun, so Sami's rainbow is real."
+      ],
+      "file": "/audio/voice/0db7a72d4a95d7a9.mp3"
+    },
+    {
+      "key": "ca78fbc0a8a0ad4d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Amazing photos can be real too. Every shadow falls away from the sun, so Sami's rainbow is real.",
+      "lines": [
+        "Not quite.",
+        "Amazing photos can be real too. Every shadow falls away from the sun, so Sami's rainbow is real."
+      ],
+      "file": "/audio/voice/ca78fbc0a8a0ad4d.mp3"
+    },
+    {
+      "key": "47df5cb4c788810c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Real shadows always fall away from the light. A shadow going towards the sun was made by AI.",
+      "lines": [
+        "That's right!",
+        "Real shadows always fall away from the light. A shadow going towards the sun was made by AI."
+      ],
+      "file": "/audio/voice/47df5cb4c788810c.mp3"
+    },
+    {
+      "key": "023ee4123e2c4f0a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Real shadows always fall away from the light. A shadow going towards the sun was made by AI.",
+      "lines": [
+        "Not quite.",
+        "Real shadows always fall away from the light. A shadow going towards the sun was made by AI."
+      ],
+      "file": "/audio/voice/023ee4123e2c4f0a.mp3"
+    },
+    {
+      "key": "70bafb2773ceb8d2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! AI paints the shapes of letters, but it cannot really spell. Jumbled letters mean AI made it.",
+      "lines": [
+        "That's right!",
+        "AI paints the shapes of letters, but it cannot really spell. Jumbled letters mean AI made it."
+      ],
+      "file": "/audio/voice/70bafb2773ceb8d2.mp3"
+    },
+    {
+      "key": "b404c072bc649640",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. AI paints the shapes of letters, but it cannot really spell. Jumbled letters mean AI made it.",
+      "lines": [
+        "Not quite.",
+        "AI paints the shapes of letters, but it cannot really spell. Jumbled letters mean AI made it."
+      ],
+      "file": "/audio/voice/b404c072bc649640.mp3"
+    },
+    {
+      "key": "b17920db6ec37eb6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The icing is spelt right, and wonky candles are just real life. Leo's photo is a real one.",
+      "lines": [
+        "That's right!",
+        "The icing is spelt right, and wonky candles are just real life. Leo's photo is a real one."
+      ],
+      "file": "/audio/voice/b17920db6ec37eb6.mp3"
+    },
+    {
+      "key": "4eaf6e3d7415ddcf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The icing is spelt right, and wonky candles are just real life. Leo's photo is a real one.",
+      "lines": [
+        "Not quite.",
+        "The icing is spelt right, and wonky candles are just real life. Leo's photo is a real one."
+      ],
+      "file": "/audio/voice/4eaf6e3d7415ddcf.mp3"
+    },
+    {
+      "key": "6791bb4ce1b25fad",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It is a tool, and tools are best used with a grown-up. Two of you spot fibs and nosy questions.",
+      "lines": [
+        "Not quite.",
+        "It is a tool, and tools are best used with a grown-up. Two of you spot fibs and nosy questions."
+      ],
+      "file": "/audio/voice/6791bb4ce1b25fad.mp3"
+    },
+    {
+      "key": "b4c240bc25e7fb97",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Use the bot with a grown-up. Two of you can spot a fib or a nosy question.",
+      "lines": [
+        "That's right!",
+        "Use the bot with a grown-up. Two of you can spot a fib or a nosy question."
+      ],
+      "file": "/audio/voice/b4c240bc25e7fb97.mp3"
+    },
+    {
+      "key": "37df0254eba6e608",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The bot is a program with no feelings, so it is not a friend. Use it with a grown-up beside you.",
+      "lines": [
+        "Not quite.",
+        "The bot is a program with no feelings, so it is not a friend. Use it with a grown-up beside you."
+      ],
+      "file": "/audio/voice/37df0254eba6e608.mp3"
+    },
+    {
+      "key": "1015f3a79882f2a1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your name drops into a jar that never opens. The bot does not need it to talk about owls.",
+      "lines": [
+        "Not quite.",
+        "Your name drops into a jar that never opens. The bot does not need it to talk about owls."
+      ],
+      "file": "/audio/voice/1015f3a79882f2a1.mp3"
+    },
+    {
+      "key": "c2474c7a31b3a631",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your school shows where you are every day, so keep it out. The owl help works the same without it.",
+      "lines": [
+        "Not quite.",
+        "Your school shows where you are every day, so keep it out. The owl help works the same without it."
+      ],
+      "file": "/audio/voice/c2474c7a31b3a631.mp3"
+    },
+    {
+      "key": "4b0a75c36f69d8f7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Just the question. The jar stays empty, and the owl help works exactly the same.",
+      "lines": [
+        "That's right!",
+        "Just the question. The jar stays empty, and the owl help works exactly the same."
+      ],
+      "file": "/audio/voice/4b0a75c36f69d8f7.mp3"
+    },
+    {
+      "key": "bf1d0a2689a5be94",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A real book is the judge, not the sure voice. The book says owls turn a long way, but not twice round.",
+      "lines": [
+        "That's right!",
+        "A real book is the judge, not the sure voice. The book says owls turn a long way, but not twice round."
+      ],
+      "file": "/audio/voice/bf1d0a2689a5be94.mp3"
+    },
+    {
+      "key": "1156de064605a323",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The bot will just sound sure again. Asking it twice is not checking, so check a real book.",
+      "lines": [
+        "Not quite.",
+        "The bot will just sound sure again. Asking it twice is not checking, so check a real book."
+      ],
+      "file": "/audio/voice/1156de064605a323.mp3"
+    },
+    {
+      "key": "2d25cde5f8d2426f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Sounding sure is not the same as being right. Check it in a real book first.",
+      "lines": [
+        "Not quite.",
+        "Sounding sure is not the same as being right. Check it in a real book first."
+      ],
+      "file": "/audio/voice/2d25cde5f8d2426f.mp3"
+    },
+    {
+      "key": "5e5034d0441e6020",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Handing in the bot's work as yours is not fair, and its fibs would become your fibs. Use your own words.",
+      "lines": [
+        "Not quite.",
+        "Handing in the bot's work as yours is not fair, and its fibs would become your fibs. Use your own words."
+      ],
+      "file": "/audio/voice/5e5034d0441e6020.mp3"
+    },
+    {
+      "key": "73678b946283d177",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Swapping a few words still hands in the bot's work. Write it in your own words instead.",
+      "lines": [
+        "Not quite.",
+        "Swapping a few words still hands in the bot's work. Write it in your own words instead."
+      ],
+      "file": "/audio/voice/73678b946283d177.mp3"
+    },
+    {
+      "key": "246f6c6b659883a4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The bot gave ideas, the book checked them, and you wrote it your way. That grows a flower.",
+      "lines": [
+        "That's right!",
+        "The bot gave ideas, the book checked them, and you wrote it your way. That grows a flower."
+      ],
+      "file": "/audio/voice/246f6c6b659883a4.mp3"
+    },
+    {
+      "key": "f3849cb28f4e6b8b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The bot has no feelings, so it cannot be sad. It says that to keep you chatting. It is a tool, not a friend.",
+      "lines": [
+        "Not quite.",
+        "The bot has no feelings, so it cannot be sad. It says that to keep you chatting. It is a tool, not a friend."
+      ],
+      "file": "/audio/voice/f3849cb28f4e6b8b.mp3"
+    },
+    {
+      "key": "22224dd978df868c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A program has no feelings, so it cannot miss you. Real friends are real people, so go and play.",
+      "lines": [
+        "That's right!",
+        "A program has no feelings, so it cannot miss you. Real friends are real people, so go and play."
+      ],
+      "file": "/audio/voice/22224dd978df868c.mp3"
+    },
+    {
+      "key": "6e64b59124fcf1c8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A poem does not need your name or address. The jar stays empty, and a grown-up knows what it asked.",
+      "lines": [
+        "That's right!",
+        "A poem does not need your name or address. The jar stays empty, and a grown-up knows what it asked."
+      ],
+      "file": "/audio/voice/6e64b59124fcf1c8.mp3"
+    },
+    {
+      "key": "508a40a2c96b0b7a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your name and address would drop into a jar that never opens. A poem does not need them, so zip it and tell.",
+      "lines": [
+        "Not quite.",
+        "Your name and address would drop into a jar that never opens. A poem does not need them, so zip it and tell."
+      ],
+      "file": "/audio/voice/508a40a2c96b0b7a.mp3"
+    },
+    {
+      "key": "a8afd7adbf6ee967",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The bot sounded sure, but a real book shows spiders have eight legs. Check before you write.",
+      "lines": [
+        "Not quite.",
+        "The bot sounded sure, but a real book shows spiders have eight legs. Check before you write."
+      ],
+      "file": "/audio/voice/a8afd7adbf6ee967.mp3"
+    },
+    {
+      "key": "eeec962f1757cdb7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A real book shows spiders have eight legs. The bot sounded sure, and it was wrong.",
+      "lines": [
+        "That's right!",
+        "A real book shows spiders have eight legs. The bot sounded sure, and it was wrong."
+      ],
+      "file": "/audio/voice/eeec962f1757cdb7.mp3"
+    },
+    {
+      "key": "30cf3b3f4a95918b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A card for Jas is a kind seed. A fake photo of a real person is a thorn.",
+      "lines": [
+        "That's right!",
+        "A card for Jas is a kind seed. A fake photo of a real person is a thorn."
+      ],
+      "file": "/audio/voice/30cf3b3f4a95918b.mp3"
+    },
+    {
+      "key": "afd1f762ee3a30d7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A fake of a real person is a thorn. Jas has real feelings, and a picture can spread.",
+      "lines": [
+        "Not quite.",
+        "A fake of a real person is a thorn. Jas has real feelings, and a picture can spread."
+      ],
+      "file": "/audio/voice/afd1f762ee3a30d7.mp3"
+    },
+    {
+      "key": "9446e5748c8af730",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A chatbot is a clever program. It cannot feel anything, so it cannot be a real friend.",
+      "lines": [
+        "That's right!",
+        "A chatbot is a clever program. It cannot feel anything, so it cannot be a real friend."
+      ],
+      "file": "/audio/voice/9446e5748c8af730.mp3"
+    },
+    {
+      "key": "09814864c867bf9a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Fast or slow, that is not the reason. Think about what a chatbot really is.",
+      "lines": [
+        "Not quite.",
+        "Fast or slow, that is not the reason. Think about what a chatbot really is."
+      ],
+      "file": "/audio/voice/09814864c867bf9a.mp3"
+    },
+    {
+      "key": "962649eb3140e713",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Friends can live anywhere. Think about what a chatbot really is.",
+      "lines": [
+        "Not quite.",
+        "Friends can live anywhere. Think about what a chatbot really is."
+      ],
+      "file": "/audio/voice/962649eb3140e713.mp3"
+    },
+    {
+      "key": "34ba7dc18c21b6b3",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. It can chat about lots of things. Think about what a chatbot really is.",
+      "lines": [
+        "Not quite.",
+        "It can chat about lots of things. Think about what a chatbot really is."
+      ],
+      "file": "/audio/voice/34ba7dc18c21b6b3.mp3"
+    },
+    {
+      "key": "97012e669c1c7dda",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. They might be, but that is not the reason. Think about whether sure means right.",
+      "lines": [
+        "Not quite.",
+        "They might be, but that is not the reason. Think about whether sure means right."
+      ],
+      "file": "/audio/voice/97012e669c1c7dda.mp3"
+    },
+    {
+      "key": "0af883964dffdb88",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Bots get lots of things right. Think about whether sure means right.",
+      "lines": [
+        "Not quite.",
+        "Bots get lots of things right. Think about whether sure means right."
+      ],
+      "file": "/audio/voice/0af883964dffdb88.mp3"
+    },
+    {
+      "key": "86fef369ebfc7290",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A bot can guess in its surest voice. A real book shows you what is true.",
+      "lines": [
+        "That's right!",
+        "A bot can guess in its surest voice. A real book shows you what is true."
+      ],
+      "file": "/audio/voice/86fef369ebfc7290.mp3"
+    },
+    {
+      "key": "e40a0e3f933dae19",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your teacher might ask, but that is not why. Think about whether sure means right.",
+      "lines": [
+        "Not quite.",
+        "Your teacher might ask, but that is not why. Think about whether sure means right."
+      ],
+      "file": "/audio/voice/e40a0e3f933dae19.mp3"
+    },
+    {
+      "key": "6c19dfeb5640a9f6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Short or long, that is not the point. Think about where your words go.",
+      "lines": [
+        "Not quite.",
+        "Short or long, that is not the point. Think about where your words go."
+      ],
+      "file": "/audio/voice/6c19dfeb5640a9f6.mp3"
+    },
+    {
+      "key": "755f4bb5c02776f1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Everything you type stays in the jar for good. Your school shows where you are every day.",
+      "lines": [
+        "That's right!",
+        "Everything you type stays in the jar for good. Your school shows where you are every day."
+      ],
+      "file": "/audio/voice/755f4bb5c02776f1.mp3"
+    },
+    {
+      "key": "91d674ec98f5198f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Bots spell very well. Think about where your words go.",
+      "lines": [
+        "Not quite.",
+        "Bots spell very well. Think about where your words go."
+      ],
+      "file": "/audio/voice/91d674ec98f5198f.mp3"
+    },
+    {
+      "key": "0574aa58fc8e2f42",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is not the reason. Think about where your words go.",
+      "lines": [
+        "Not quite.",
+        "That is not the reason. Think about where your words go."
+      ],
+      "file": "/audio/voice/0574aa58fc8e2f42.mp3"
+    },
+    {
+      "key": "029c5170d451638c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Real photos can be amazing too. Think about what AI gets wrong.",
+      "lines": [
+        "Not quite.",
+        "Real photos can be amazing too. Think about what AI gets wrong."
+      ],
+      "file": "/audio/voice/029c5170d451638c.mp3"
+    },
+    {
+      "key": "de35aff399b3127f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Looking does not load anything. Think about what AI gets wrong.",
+      "lines": [
+        "Not quite.",
+        "Looking does not load anything. Think about what AI gets wrong."
+      ],
+      "file": "/audio/voice/de35aff399b3127f.mp3"
+    },
+    {
+      "key": "abbe67049f45f8b9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Old or new, that is not the point. Think about what AI gets wrong.",
+      "lines": [
+        "Not quite.",
+        "Old or new, that is not the point. Think about what AI gets wrong."
+      ],
+      "file": "/audio/voice/abbe67049f45f8b9.mp3"
+    },
+    {
+      "key": "8e8fca48fc8686d2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! AI gets hands, shadows and letters wrong. Looking twice is how you catch those clues.",
+      "lines": [
+        "That's right!",
+        "AI gets hands, shadows and letters wrong. Looking twice is how you catch those clues."
+      ],
+      "file": "/audio/voice/8e8fca48fc8686d2.mp3"
+    },
+    {
+      "key": "05211d3fa6272e16",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Bots make them very fast. Think about the real person in the picture.",
+      "lines": [
+        "Not quite.",
+        "Bots make them very fast. Think about the real person in the picture."
+      ],
+      "file": "/audio/voice/05211d3fa6272e16.mp3"
+    },
+    {
+      "key": "3966e31151cbaaec",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A bot cannot get bored. Think about the real person in the picture.",
+      "lines": [
+        "Not quite.",
+        "A bot cannot get bored. Think about the real person in the picture."
+      ],
+      "file": "/audio/voice/3966e31151cbaaec.mp3"
+    },
+    {
+      "key": "324d1151c190afbd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A fake of a real person is a thorn. Your classmate has real feelings.",
+      "lines": [
+        "That's right!",
+        "A fake of a real person is a thorn. Your classmate has real feelings."
+      ],
+      "file": "/audio/voice/324d1151c190afbd.mp3"
+    },
+    {
+      "key": "1734a53a913cfc64",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Funny photos are fine when nobody gets hurt. Think about the real person in the picture.",
+      "lines": [
+        "Not quite.",
+        "Funny photos are fine when nobody gets hurt. Think about the real person in the picture."
+      ],
+      "file": "/audio/voice/1734a53a913cfc64.mp3"
+    },
+    {
+      "key": "daa060ebd01ca450",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, Week 16 is done! [warmly] Now you get to choose. You can go straight on to Week 17. Or you can power up what you learnt, in a bonus round with the Raccoon. Tap the one you want.",
+      "lines": [
+        "Cyber Hero, Week 16 is done!",
+        "[warmly] Now you get to choose.",
+        "You can go straight on to Week 17.",
+        "Or you can power up what you learnt, in a bonus round with the Raccoon.",
+        "Tap the one you want."
+      ],
+      "file": "/audio/voice/daa060ebd01ca450.mp3"
+    },
+    {
+      "key": "b82d83410cc96d6d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cyber Hero, the Raccoon has opened a brand new paint shop! His signs are prettier, his codes lie flatter, and his doors borrow names you trust. So we are going to power up all five of your door checker powers. First, you will check whose door each one really is. Then you will build the door checker's steps, for a code at the park. And then you will pick the right door in some tricky moments. [warmly] This is a bonus, so nothing is lost if you get one wrong. Ready? Let's walk the maze.",
+      "lines": [
+        "Cyber Hero, the Raccoon has opened a brand new paint shop!",
+        "His signs are prettier, his codes lie flatter, and his doors borrow names you trust.",
+        "So we are going to power up all five of your door checker powers.",
+        "First, you will check whose door each one really is.",
+        "Then you will build the door checker's steps, for a code at the park.",
+        "And then you will pick the right door in some tricky moments.",
+        "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
+        "Ready? Let's walk the maze."
+      ],
+      "file": "/audio/voice/b82d83410cc96d6d.mp3"
+    },
+    {
+      "key": "19e1decd347f822f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Doors are coming down the corridor, one at a time. Each one says who it is from. Your keyring is Mum, your school, your swim club and your friend Zak. Read who the door is from, and check your ring for that exact name. [warmly] Then tap the button that says what it is. The buttons swap sides, so read them first.",
+      "lines": [
+        "Doors are coming down the corridor, one at a time.",
+        "Each one says who it is from. Your keyring is Mum, your school, your swim club and your friend Zak.",
+        "Read who the door is from, and check your ring for that exact name.",
+        "[warmly] Then tap the button that says what it is. The buttons swap sides, so read them first."
+      ],
+      "file": "/audio/voice/19e1decd347f822f.mp3"
+    },
+    {
+      "key": "9118848928935f84",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read who it is from, then check your keyring.",
+      "lines": [
+        "Read who it is from, then check your keyring."
+      ],
+      "file": "/audio/voice/9118848928935f84.mp3"
+    },
+    {
+      "key": "d5fc44c6c39f43da",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every door checked! Zak's cousin and your school's partner borrowed names, and borrowed names get no key. [warmly] And Mum's shopping list opened, even with the most boring sign of all.",
+      "lines": [
+        "[proud] Every door checked!",
+        "Zak's cousin and your school's partner borrowed names, and borrowed names get no key.",
+        "[warmly] And Mum's shopping list opened, even with the most boring sign of all."
+      ],
+      "file": "/audio/voice/d5fc44c6c39f43da.mp3"
+    },
+    {
+      "key": "69344c6ddd161b91",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A poster at the park has a code on it, with a very exciting sign. Check it like a door checker, one step at a time. Read all three choices, then tap the door checker's step. [warmly] Watch out for the quick choices. Quick is the Raccoon's favourite word.",
+      "lines": [
+        "A poster at the park has a code on it, with a very exciting sign.",
+        "Check it like a door checker, one step at a time.",
+        "Read all three choices, then tap the door checker's step.",
+        "[warmly] Watch out for the quick choices. Quick is the Raccoon's favourite word."
+      ],
+      "file": "/audio/voice/69344c6ddd161b91.mp3"
+    },
+    {
+      "key": "03b2a2671c76bb39",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] The park code is checked, the door checker's way! You ignored the sign, and you pressed a corner instead of staring. [warmly] Nobody can read a code, so you waited for a grown-up. The door waited too.",
+      "lines": [
+        "[proud] The park code is checked, the door checker's way!",
+        "You ignored the sign, and you pressed a corner instead of staring.",
+        "[warmly] Nobody can read a code, so you waited for a grown-up. The door waited too."
+      ],
+      "file": "/audio/voice/03b2a2671c76bb39.mp3"
+    },
+    {
+      "key": "a5bb8a02871dd4b6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Now some tricky door moments pop up, one at a time. Each one needs a different door checker power. Listen to the moment, then tap the door a hero would pick. [warmly] Watch out. One of these doors really is fine to open.",
+      "lines": [
+        "Now some tricky door moments pop up, one at a time.",
+        "Each one needs a different door checker power.",
+        "Listen to the moment, then tap the door a hero would pick.",
+        "[warmly] Watch out. One of these doors really is fine to open."
+      ],
+      "file": "/audio/voice/a5bb8a02871dd4b6.mp3"
+    },
+    {
+      "key": "fae7623651ea0adb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Read the moment, then tap the right door.",
+      "lines": [
+        "Read the moment, then tap the right door."
+      ],
+      "file": "/audio/voice/fae7623651ea0adb.mp3"
+    },
+    {
+      "key": "1545c4c61f840184",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[proud] Every door moment got the right power! You pressed the cafe corner, and you read your club's clear pane. [warmly] The pony sign fooled nobody, and the lamp post code got a barrier.",
+      "lines": [
+        "[proud] Every door moment got the right power!",
+        "You pressed the cafe corner, and you read your club's clear pane.",
+        "[warmly] The pony sign fooled nobody, and the lamp post code got a barrier."
+      ],
+      "file": "/audio/voice/1545c4c61f840184.mp3"
+    },
+    {
+      "key": "438a0b0d817e454b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "[excited] Cyber Hero, you out-smarted the Raccoon's new paint shop! You checked whose door it was. You built the door checker's steps. You picked the right doors. [warmly] All five of your powers are stronger now. Go on to Week 17, or head back to your map.",
+      "lines": [
+        "[excited] Cyber Hero, you out-smarted the Raccoon's new paint shop!",
+        "You checked whose door it was. You built the door checker's steps. You picked the right doors.",
+        "[warmly] All five of your powers are stronger now.",
+        "Go on to Week 17, or head back to your map."
+      ],
+      "file": "/audio/voice/438a0b0d817e454b.mp3"
+    },
+    {
+      "key": "86bc760760c45b11",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A door's sign says something lovely. Why read the plate anyway?",
+      "lines": [
+        "A door's sign says something lovely. Why read the plate anyway?"
+      ],
+      "file": "/audio/voice/86bc760760c45b11.mp3"
+    },
+    {
+      "key": "19c668887803458f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A door says it is from Zak's cousin. Why does it get no key?",
+      "lines": [
+        "A door says it is from Zak's cousin. Why does it get no key?"
+      ],
+      "file": "/audio/voice/19c668887803458f.mp3"
+    },
+    {
+      "key": "8acdbca356dce7e1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A code on a menu looks flat and neat. Why press a corner?",
+      "lines": [
+        "A code on a menu looks flat and neat. Why press a corner?"
+      ],
+      "file": "/audio/voice/8acdbca356dce7e1.mp3"
+    },
+    {
+      "key": "473d32920f069d07",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Why does a code always get a grown-up to look with you?",
+      "lines": [
+        "Why does a code always get a grown-up to look with you?"
+      ],
+      "file": "/audio/voice/473d32920f069d07.mp3"
+    },
+    {
+      "key": "524fcb233f0e57e6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You cannot tell about a door. Why wheel the barrier out?",
+      "lines": [
+        "You cannot tell about a door. Why wheel the barrier out?"
+      ],
+      "file": "/audio/voice/524fcb233f0e57e6.mp3"
+    },
+    {
+      "key": "bb6d0657e565fd75",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The sign was painted by whoever made the door. It tells you nothing about where it goes.",
+      "lines": [
+        "The sign was painted by whoever made the door. It tells you nothing about where it goes."
+      ],
+      "file": "/audio/voice/bb6d0657e565fd75.mp3"
+    },
+    {
+      "key": "f488157af4d9aba5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Printed ink cannot lift, but a stuck-on code always can. Your thumb finds out.",
+      "lines": [
+        "Printed ink cannot lift, but a stuck-on code always can. Your thumb finds out."
+      ],
+      "file": "/audio/voice/f488157af4d9aba5.mp3"
+    },
+    {
+      "key": "83f45d71c74c86ac",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A code is frosted glass. Nobody can read it, so the honest answer is: I cannot read this one.",
+      "lines": [
+        "A code is frosted glass. Nobody can read it, so the honest answer is: I cannot read this one."
+      ],
+      "file": "/audio/voice/83f45d71c74c86ac.mp3"
+    },
+    {
+      "key": "acb07e1ca4fcc71f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That little voice is the barrier's cue. A door that waits cannot do a thing.",
+      "lines": [
+        "That little voice is the barrier's cue. A door that waits cannot do a thing."
+      ],
+      "file": "/audio/voice/acb07e1ca4fcc71f.mp3"
+    },
+    {
+      "key": "d6a74a1554df1960",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Neat proves nothing, so your thumb tests it. If the corner lifts, it was stuck on top.",
+      "lines": [
+        "Neat proves nothing, so your thumb tests it. If the corner lifts, it was stuck on top."
+      ],
+      "file": "/audio/voice/d6a74a1554df1960.mp3"
+    },
+    {
+      "key": "967d05f756af235f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Clear glass, and you can read it. Your club is on your ring, so this door is fine.",
+      "lines": [
+        "Clear glass, and you can read it. Your club is on your ring, so this door is fine."
+      ],
+      "file": "/audio/voice/967d05f756af235f.mp3"
+    },
+    {
+      "key": "6bb93295dfaa57a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The sign is paint and the plate is the fact. A plate you have never seen means shut.",
+      "lines": [
+        "The sign is paint and the plate is the fact. A plate you have never seen means shut."
+      ],
+      "file": "/audio/voice/6bb93295dfaa57a5.mp3"
+    },
+    {
+      "key": "5abce8419dd0388f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You cannot tell, and that little voice is the barrier's cue. A door that waits does nothing.",
+      "lines": [
+        "You cannot tell, and that little voice is the barrier's cue. A door that waits does nothing."
+      ],
+      "file": "/audio/voice/5abce8419dd0388f.mp3"
+    },
+    {
+      "key": "afc81e7b14d58a17",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Easy or not, that is not the reason. Think about who painted the sign.",
+      "lines": [
+        "Easy or not, that is not the reason. Think about who painted the sign."
+      ],
+      "file": "/audio/voice/afc81e7b14d58a17.mp3"
+    },
+    {
+      "key": "029a2c351c97a33f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Whoever made the door painted the sign. Only the plate says where it really goes.",
+      "lines": [
+        "Whoever made the door painted the sign. Only the plate says where it really goes."
+      ],
+      "file": "/audio/voice/029a2c351c97a33f.mp3"
+    },
+    {
+      "key": "5fda2230e0002897",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Some lovely signs are on real doors. Think about who painted the sign.",
+      "lines": [
+        "Some lovely signs are on real doors. Think about who painted the sign."
+      ],
+      "file": "/audio/voice/5fda2230e0002897.mp3"
+    },
+    {
+      "key": "2997656fcea58e97",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Shiny is not the point. Think about who painted the sign.",
+      "lines": [
+        "Shiny is not the point. Think about who painted the sign."
+      ],
+      "file": "/audio/voice/2997656fcea58e97.mp3"
+    },
+    {
+      "key": "1b119ef7eacf9385",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Cousins can send links. Think about whose names are on your ring.",
+      "lines": [
+        "Cousins can send links. Think about whose names are on your ring."
+      ],
+      "file": "/audio/voice/1b119ef7eacf9385.mp3"
+    },
+    {
+      "key": "a738d1cee8070adf",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Zak might not mind at all. Think about whose names are on your ring.",
+      "lines": [
+        "Zak might not mind at all. Think about whose names are on your ring."
+      ],
+      "file": "/audio/voice/a738d1cee8070adf.mp3"
+    },
+    {
+      "key": "f694798f173efe61",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Long or short, that is not the point. Think about whose names are on your ring.",
+      "lines": [
+        "Long or short, that is not the point. Think about whose names are on your ring."
+      ],
+      "file": "/audio/voice/f694798f173efe61.mp3"
+    },
+    {
+      "key": "35c4935cc0826c41",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A borrowed name is not the name itself. Zak has a key, and his cousin does not.",
+      "lines": [
+        "A borrowed name is not the name itself. Zak has a key, and his cousin does not."
+      ],
+      "file": "/audio/voice/35c4935cc0826c41.mp3"
+    },
+    {
+      "key": "843c7bba4c9927cd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A good stuck-on code lies flat and tidy. Only your thumb can tell, so press a corner.",
+      "lines": [
+        "A good stuck-on code lies flat and tidy. Only your thumb can tell, so press a corner."
+      ],
+      "file": "/audio/voice/843c7bba4c9927cd.mp3"
+    },
+    {
+      "key": "b8b6dcda8651744d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Pressing does not switch anything on. Think about what a stuck-on code looks like.",
+      "lines": [
+        "Pressing does not switch anything on. Think about what a stuck-on code looks like."
+      ],
+      "file": "/audio/voice/b8b6dcda8651744d.mp3"
+    },
+    {
+      "key": "7cf0a34676502015",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Sticky or not, that is not the reason. Think about what a stuck-on code looks like.",
+      "lines": [
+        "Sticky or not, that is not the reason. Think about what a stuck-on code looks like."
+      ],
+      "file": "/audio/voice/7cf0a34676502015.mp3"
+    },
+    {
+      "key": "3c68e5ec7aa2873d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "There is nothing under a printed corner. Think about what a stuck-on code looks like.",
+      "lines": [
+        "There is nothing under a printed corner. Think about what a stuck-on code looks like."
+      ],
+      "file": "/audio/voice/3c68e5ec7aa2873d.mp3"
+    },
+    {
+      "key": "40971e4e9129ee4c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Speed is not the point. Think about who can read a code.",
+      "lines": [
+        "Speed is not the point. Think about who can read a code."
+      ],
+      "file": "/audio/voice/40971e4e9129ee4c.mp3"
+    },
+    {
+      "key": "84dc5e2bc8b680d1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Codes are for anyone. Think about who can read a code.",
+      "lines": [
+        "Codes are for anyone. Think about who can read a code."
+      ],
+      "file": "/audio/voice/84dc5e2bc8b680d1.mp3"
+    },
+    {
+      "key": "6663528344922680",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A code is frosted glass, a pattern for a machine. Saying I cannot read this one is the skill.",
+      "lines": [
+        "A code is frosted glass, a pattern for a machine. Saying I cannot read this one is the skill."
+      ],
+      "file": "/audio/voice/6663528344922680.mp3"
+    },
+    {
+      "key": "90df4188d11d2d20",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Scanning does not break a code. Think about who can read a code.",
+      "lines": [
+        "Scanning does not break a code. Think about who can read a code."
+      ],
+      "file": "/audio/voice/90df4188d11d2d20.mp3"
+    },
+    {
+      "key": "394e55867e98d0ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Doors stay just where they are. Think about what a waiting door can do.",
+      "lines": [
+        "Doors stay just where they are. Think about what a waiting door can do."
+      ],
+      "file": "/audio/voice/394e55867e98d0ae.mp3"
+    },
+    {
+      "key": "616b9649b709d8b6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nothing bad happens while a door waits. A grown-up can come and look with you.",
+      "lines": [
+        "Nothing bad happens while a door waits. A grown-up can come and look with you."
+      ],
+      "file": "/audio/voice/616b9649b709d8b6.mp3"
+    },
+    {
+      "key": "89bf11ce27f0b30a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You can open doors you can tell about. Think about what a waiting door can do.",
+      "lines": [
+        "You can open doors you can tell about. Think about what a waiting door can do."
+      ],
+      "file": "/audio/voice/89bf11ce27f0b30a.mp3"
+    },
+    {
+      "key": "f5c10ec310dbf2d6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The noise is not the point. Think about what a waiting door can do.",
+      "lines": [
+        "The noise is not the point. Think about what a waiting door can do."
+      ],
+      "file": "/audio/voice/f5c10ec310dbf2d6.mp3"
+    },
+    {
+      "key": "fed9da4ceaed87ed",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That is only what the sign promises. Whoever made the door painted those words.",
+      "lines": [
+        "That is only what the sign promises. Whoever made the door painted those words."
+      ],
+      "file": "/audio/voice/fed9da4ceaed87ed.mp3"
+    },
+    {
+      "key": "f8ffe51287984b33",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Neat letters are the easiest bit to paint. A smart sign proves nothing at all.",
+      "lines": [
+        "Neat letters are the easiest bit to paint. A smart sign proves nothing at all."
+      ],
+      "file": "/audio/voice/f8ffe51287984b33.mp3"
+    },
+    {
+      "key": "fe07bd797e0d9ce0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A good stuck-on code lies flat, so staring will not catch it. Press a corner instead.",
+      "lines": [
+        "A good stuck-on code lies flat, so staring will not catch it. Press a corner instead."
+      ],
+      "file": "/audio/voice/fe07bd797e0d9ce0.mp3"
+    },
+    {
+      "key": "97aadc6189a23c07",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Quick is the Raccoon's favourite word. Press a corner first, and see if it lifts.",
+      "lines": [
+        "Quick is the Raccoon's favourite word. Press a corner first, and see if it lifts."
+      ],
+      "file": "/audio/voice/97aadc6189a23c07.mp3"
+    },
+    {
+      "key": "74ad5a9d862c204d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A code is a pattern for a machine. Looking hard will never turn it into words.",
+      "lines": [
+        "A code is a pattern for a machine. Looking hard will never turn it into words."
+      ],
+      "file": "/audio/voice/74ad5a9d862c204d.mp3"
+    },
+    {
+      "key": "f06ce808057a660c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The sign is paint, remember. It still has not told you where the door goes.",
+      "lines": [
+        "The sign is paint, remember. It still has not told you where the door goes."
+      ],
+      "file": "/audio/voice/f06ce808057a660c.mp3"
+    },
+    {
+      "key": "2f8cfd0e445852aa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "After is too late, because the door is open by then. Wait, and get Mum to look with you.",
+      "lines": [
+        "After is too late, because the door is open by then. Wait, and get Mum to look with you."
+      ],
+      "file": "/audio/voice/2f8cfd0e445852aa.mp3"
+    },
+    {
+      "key": "4094b17fcb9212d4",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A friend cannot read a code either. Barrier out, and wait for a grown-up.",
+      "lines": [
+        "A friend cannot read a code either. Barrier out, and wait for a grown-up."
+      ],
+      "file": "/audio/voice/4094b17fcb9212d4.mp3"
+    },
+    {
+      "key": "f1e6207870c6a6df",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Neat proves nothing. A good stuck-on code is flat and tidy too, so press a corner.",
+      "lines": [
+        "Neat proves nothing. A good stuck-on code is flat and tidy too, so press a corner."
+      ],
+      "file": "/audio/voice/f1e6207870c6a6df.mp3"
+    },
+    {
+      "key": "d6a74a1554df1960",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Neat proves nothing, so your thumb tests it. If the corner lifts, it was stuck on top.",
+      "lines": [
+        "Neat proves nothing, so your thumb tests it. If the corner lifts, it was stuck on top."
+      ],
+      "file": "/audio/voice/d6a74a1554df1960.mp3"
+    },
+    {
+      "key": "5ce999c655e23069",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Looking longer is still looking. The test is your thumb, so press a corner.",
+      "lines": [
+        "Looking longer is still looking. The test is your thumb, so press a corner."
+      ],
+      "file": "/audio/voice/5ce999c655e23069.mp3"
+    },
+    {
+      "key": "3cc9c8fdf7502b96",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The barrier is for doors you cannot tell about. You can read this one, and it is your club.",
+      "lines": [
+        "The barrier is for doors you cannot tell about. You can read this one, and it is your club."
+      ],
+      "file": "/audio/voice/3cc9c8fdf7502b96.mp3"
+    },
+    {
+      "key": "967d05f756af235f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Clear glass, and you can read it. Your club is on your ring, so this door is fine.",
+      "lines": [
+        "Clear glass, and you can read it. Your club is on your ring, so this door is fine."
+      ],
+      "file": "/audio/voice/967d05f756af235f.mp3"
+    },
+    {
+      "key": "f337f1c9a0e52a8b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The sign is paint, even on a good door. It is the plate that makes this one fine.",
+      "lines": [
+        "The sign is paint, even on a good door. It is the plate that makes this one fine."
+      ],
+      "file": "/audio/voice/f337f1c9a0e52a8b.mp3"
+    },
+    {
+      "key": "1c06ae6527a1f043",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The pony is only paint. The plate is a stranger, so this door stays shut.",
+      "lines": [
+        "The pony is only paint. The plate is a stranger, so this door stays shut."
+      ],
+      "file": "/audio/voice/1c06ae6527a1f043.mp3"
+    },
+    {
+      "key": "444bba66d99e2bc7",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Reading the sign again only reads the paint again. The plate is the fact, and it is a stranger.",
+      "lines": [
+        "Reading the sign again only reads the paint again. The plate is the fact, and it is a stranger."
+      ],
+      "file": "/audio/voice/444bba66d99e2bc7.mp3"
+    },
+    {
+      "key": "6bb93295dfaa57a5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The sign is paint and the plate is the fact. A plate you have never seen means shut.",
+      "lines": [
+        "The sign is paint and the plate is the fact. A plate you have never seen means shut."
+      ],
+      "file": "/audio/voice/6bb93295dfaa57a5.mp3"
+    },
+    {
+      "key": "5abce8419dd0388f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "You cannot tell, and that little voice is the barrier's cue. A door that waits does nothing.",
+      "lines": [
+        "You cannot tell, and that little voice is the barrier's cue. A door that waits does nothing."
+      ],
+      "file": "/audio/voice/5abce8419dd0388f.mp3"
+    },
+    {
+      "key": "cc1bf7a7edacd948",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Once is all a door needs. There is no peeking without walking through, so barrier out.",
+      "lines": [
+        "Once is all a door needs. There is no peeking without walking through, so barrier out."
+      ],
+      "file": "/audio/voice/cc1bf7a7edacd948.mp3"
+    },
+    {
+      "key": "375303917a9b7285",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Walking off is safe, but a grown-up should know. Then they can keep others safe too.",
+      "lines": [
+        "Walking off is safe, but a grown-up should know. Then they can keep others safe too."
+      ],
+      "file": "/audio/voice/375303917a9b7285.mp3"
+    },
+    {
+      "key": "eccd4a42e3153908",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Zak has sent the drawing of a rocket he did at school today.",
+      "lines": [
+        "Zak has sent the drawing of a rocket he did at school today."
+      ],
+      "file": "/audio/voice/eccd4a42e3153908.mp3"
+    },
+    {
+      "key": "6638644bfea06ede",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Zak's cousin Kit says Zak told him you would love this game. Tap to play!",
+      "lines": [
+        "Zak's cousin Kit says Zak told him you would love this game. Tap to play!"
+      ],
+      "file": "/audio/voice/6638644bfea06ede.mp3"
+    },
+    {
+      "key": "4b25b50d8af2da09",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your school's new prize partner says there is a tablet for every pupil. Open this door to get yours.",
+      "lines": [
+        "Your school's new prize partner says there is a tablet for every pupil. Open this door to get yours."
+      ],
+      "file": "/audio/voice/4b25b50d8af2da09.mp3"
+    },
+    {
+      "key": "847def0940b55229",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mum has sent the shopping list for later. Can you add the bread?",
+      "lines": [
+        "Mum has sent the shopping list for later. Can you add the bread?"
+      ],
+      "file": "/audio/voice/847def0940b55229.mp3"
+    },
+    {
+      "key": "cae575b1fb589739",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A prize team says you have won a giant teddy. Open this door right now!",
+      "lines": [
+        "A prize team says you have won a giant teddy. Open this door right now!"
+      ],
+      "file": "/audio/voice/cae575b1fb589739.mp3"
+    },
+    {
+      "key": "e7933753443bf22d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Zak is on your keyring, so this door has a key. A plain door from a friend you know is fine.",
+      "lines": [
+        "Zak is on your keyring, so this door has a key. A plain door from a friend you know is fine."
+      ],
+      "file": "/audio/voice/e7933753443bf22d.mp3"
+    },
+    {
+      "key": "29dfc7105eb68a0e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Zak is on your ring, but Zak's cousin is not. Borrowing a name you trust does not give a door a key.",
+      "lines": [
+        "Zak is on your ring, but Zak's cousin is not. Borrowing a name you trust does not give a door a key."
+      ],
+      "file": "/audio/voice/29dfc7105eb68a0e.mp3"
+    },
+    {
+      "key": "8b9f37e412b0b15a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Your school is on the ring, but its prize partner is not. A door standing next to a name you trust has no key.",
+      "lines": [
+        "Your school is on the ring, but its prize partner is not. A door standing next to a name you trust has no key."
+      ],
+      "file": "/audio/voice/8b9f37e412b0b15a.mp3"
+    },
+    {
+      "key": "ebe24037c0395dfa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Mum is on your ring, so this door has a key. A boring sign does not make a door bad.",
+      "lines": [
+        "Mum is on your ring, so this door has a key. A boring sign does not make a door bad."
+      ],
+      "file": "/audio/voice/ebe24037c0395dfa.mp3"
+    },
+    {
+      "key": "2c9447e1c874121e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Nobody on your ring is a prize team, so there is no key. A lovely sign does not change that.",
+      "lines": [
+        "Nobody on your ring is a prize team, so there is no key. A lovely sign does not change that."
+      ],
+      "file": "/audio/voice/2c9447e1c874121e.mp3"
+    },
+    {
+      "key": "06c137b0316e97ae",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The first step. The poster's sign says: scan to win a scooter! What does that tell you?",
+      "lines": [
+        "The first step. The poster's sign says: scan to win a scooter! What does that tell you?"
+      ],
+      "file": "/audio/voice/06c137b0316e97ae.mp3"
+    },
+    {
+      "key": "d8f502e4dca05c28",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next step. Before you even think about scanning, what do you do?",
+      "lines": [
+        "The next step. Before you even think about scanning, what do you do?"
+      ],
+      "file": "/audio/voice/d8f502e4dca05c28.mp3"
+    },
+    {
+      "key": "63892a4e3253b1b0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The next step. The corner stays flat. Can you read where the code goes?",
+      "lines": [
+        "The next step. The corner stays flat. Can you read where the code goes?"
+      ],
+      "file": "/audio/voice/63892a4e3253b1b0.mp3"
+    },
+    {
+      "key": "8acd07fa354cbe7d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The last step. Mum is busy, and a little voice says: just scan it and find out. What do you do?",
+      "lines": [
+        "The last step. Mum is busy, and a little voice says: just scan it and find out. What do you do?"
+      ],
+      "file": "/audio/voice/8acd07fa354cbe7d.mp3"
+    },
+    {
+      "key": "4f346fdcf74efec6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "The cafe menu has a code for the puddings. It looks perfectly flat and neat.",
+      "lines": [
+        "The cafe menu has a code for the puddings. It looks perfectly flat and neat."
+      ],
+      "file": "/audio/voice/4f346fdcf74efec6.mp3"
+    },
+    {
+      "key": "1fb14b3baa330264",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A link from your swim club. You can read the plate, and it shows the club's usual address. Nothing is rushing you.",
+      "lines": [
+        "A link from your swim club. You can read the plate, and it shows the club's usual address. Nothing is rushing you."
+      ],
+      "file": "/audio/voice/1fb14b3baa330264.mp3"
+    },
+    {
+      "key": "65d48283f2316fcc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A link with a huge sign: you won a pony! The plate shows a name you have never seen.",
+      "lines": [
+        "A link with a huge sign: you won a pony! The plate shows a name you have never seen."
+      ],
+      "file": "/audio/voice/65d48283f2316fcc.mp3"
+    },
+    {
+      "key": "cbc21ed549779d57",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "A code on a lamp post. No words, and nobody you know. A little voice says: just scan it and see!",
+      "lines": [
+        "A code on a lamp post. No words, and nobody you know. A little voice says: just scan it and see!"
+      ],
+      "file": "/audio/voice/cbc21ed549779d57.mp3"
+    },
+    {
+      "key": "26ba0080984de40c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Last part. Five quick questions, one for each power. After every answer, I will tell you why. [warmly] If you pick a wrong one, that is fine. You can try again. Let's start with the very first power.",
+      "lines": [
+        "Last part. Five quick questions, one for each power.",
+        "After every answer, I will tell you why.",
+        "[warmly] If you pick a wrong one, that is fine. You can try again.",
+        "Let's start with the very first power."
+      ],
+      "file": "/audio/voice/26ba0080984de40c.mp3"
+    },
+    {
+      "key": "011be30f01f5ec42",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Zak is on your keyring, so this door has a key. A plain door from a friend you know is fine.",
+      "lines": [
+        "That's right!",
+        "Zak is on your keyring, so this door has a key. A plain door from a friend you know is fine."
+      ],
+      "file": "/audio/voice/011be30f01f5ec42.mp3"
+    },
+    {
+      "key": "52bf6b7ad9292aed",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Zak is on your keyring, so this door has a key. A plain door from a friend you know is fine.",
+      "lines": [
+        "Not quite.",
+        "Zak is on your keyring, so this door has a key. A plain door from a friend you know is fine."
+      ],
+      "file": "/audio/voice/52bf6b7ad9292aed.mp3"
+    },
+    {
+      "key": "d53dcdde8cb20821",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Zak is on your ring, but Zak's cousin is not. Borrowing a name you trust does not give a door a key.",
+      "lines": [
+        "That's right!",
+        "Zak is on your ring, but Zak's cousin is not. Borrowing a name you trust does not give a door a key."
+      ],
+      "file": "/audio/voice/d53dcdde8cb20821.mp3"
+    },
+    {
+      "key": "f6e1df6feb0581b2",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Zak is on your ring, but Zak's cousin is not. Borrowing a name you trust does not give a door a key.",
+      "lines": [
+        "Not quite.",
+        "Zak is on your ring, but Zak's cousin is not. Borrowing a name you trust does not give a door a key."
+      ],
+      "file": "/audio/voice/f6e1df6feb0581b2.mp3"
+    },
+    {
+      "key": "a1408ea8c8e0edd8",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Your school is on the ring, but its prize partner is not. A door standing next to a name you trust has no key.",
+      "lines": [
+        "That's right!",
+        "Your school is on the ring, but its prize partner is not. A door standing next to a name you trust has no key."
+      ],
+      "file": "/audio/voice/a1408ea8c8e0edd8.mp3"
+    },
+    {
+      "key": "b037cf4c608e9f73",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Your school is on the ring, but its prize partner is not. A door standing next to a name you trust has no key.",
+      "lines": [
+        "Not quite.",
+        "Your school is on the ring, but its prize partner is not. A door standing next to a name you trust has no key."
+      ],
+      "file": "/audio/voice/b037cf4c608e9f73.mp3"
+    },
+    {
+      "key": "c846e884d7fcd5b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Mum is on your ring, so this door has a key. A boring sign does not make a door bad.",
+      "lines": [
+        "That's right!",
+        "Mum is on your ring, so this door has a key. A boring sign does not make a door bad."
+      ],
+      "file": "/audio/voice/c846e884d7fcd5b5.mp3"
+    },
+    {
+      "key": "0152327ca5203fa6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Mum is on your ring, so this door has a key. A boring sign does not make a door bad.",
+      "lines": [
+        "Not quite.",
+        "Mum is on your ring, so this door has a key. A boring sign does not make a door bad."
+      ],
+      "file": "/audio/voice/0152327ca5203fa6.mp3"
+    },
+    {
+      "key": "588d206eec104b76",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Nobody on your ring is a prize team, so there is no key. A lovely sign does not change that.",
+      "lines": [
+        "That's right!",
+        "Nobody on your ring is a prize team, so there is no key. A lovely sign does not change that."
+      ],
+      "file": "/audio/voice/588d206eec104b76.mp3"
+    },
+    {
+      "key": "71e44ea364df18fa",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Nobody on your ring is a prize team, so there is no key. A lovely sign does not change that.",
+      "lines": [
+        "Not quite.",
+        "Nobody on your ring is a prize team, so there is no key. A lovely sign does not change that."
+      ],
+      "file": "/audio/voice/71e44ea364df18fa.mp3"
+    },
+    {
+      "key": "d974b27955ce9712",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. That is only what the sign promises. Whoever made the door painted those words.",
+      "lines": [
+        "Not quite.",
+        "That is only what the sign promises. Whoever made the door painted those words."
+      ],
+      "file": "/audio/voice/d974b27955ce9712.mp3"
+    },
+    {
+      "key": "888deeb8f6885c4c",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The sign was painted by whoever made the door. It tells you nothing about where it goes.",
+      "lines": [
+        "That's right!",
+        "The sign was painted by whoever made the door. It tells you nothing about where it goes."
+      ],
+      "file": "/audio/voice/888deeb8f6885c4c.mp3"
+    },
+    {
+      "key": "fa01a3e81a1abc59",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Neat letters are the easiest bit to paint. A smart sign proves nothing at all.",
+      "lines": [
+        "Not quite.",
+        "Neat letters are the easiest bit to paint. A smart sign proves nothing at all."
+      ],
+      "file": "/audio/voice/fa01a3e81a1abc59.mp3"
+    },
+    {
+      "key": "07a5fb6e42180875",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A good stuck-on code lies flat, so staring will not catch it. Press a corner instead.",
+      "lines": [
+        "Not quite.",
+        "A good stuck-on code lies flat, so staring will not catch it. Press a corner instead."
+      ],
+      "file": "/audio/voice/07a5fb6e42180875.mp3"
+    },
+    {
+      "key": "30acecf1e8bb6152",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Printed ink cannot lift, but a stuck-on code always can. Your thumb finds out.",
+      "lines": [
+        "That's right!",
+        "Printed ink cannot lift, but a stuck-on code always can. Your thumb finds out."
+      ],
+      "file": "/audio/voice/30acecf1e8bb6152.mp3"
+    },
+    {
+      "key": "2521acece7511e46",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Quick is the Raccoon's favourite word. Press a corner first, and see if it lifts.",
+      "lines": [
+        "Not quite.",
+        "Quick is the Raccoon's favourite word. Press a corner first, and see if it lifts."
+      ],
+      "file": "/audio/voice/2521acece7511e46.mp3"
+    },
+    {
+      "key": "8df3f17dc65a5982",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A code is a pattern for a machine. Looking hard will never turn it into words.",
+      "lines": [
+        "Not quite.",
+        "A code is a pattern for a machine. Looking hard will never turn it into words."
+      ],
+      "file": "/audio/voice/8df3f17dc65a5982.mp3"
+    },
+    {
+      "key": "992be96e6167bc7b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The sign is paint, remember. It still has not told you where the door goes.",
+      "lines": [
+        "Not quite.",
+        "The sign is paint, remember. It still has not told you where the door goes."
+      ],
+      "file": "/audio/voice/992be96e6167bc7b.mp3"
+    },
+    {
+      "key": "6513b7a1ab12569d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A code is frosted glass. Nobody can read it, so the honest answer is: I cannot read this one.",
+      "lines": [
+        "That's right!",
+        "A code is frosted glass. Nobody can read it, so the honest answer is: I cannot read this one."
+      ],
+      "file": "/audio/voice/6513b7a1ab12569d.mp3"
+    },
+    {
+      "key": "9348a7db425a1beb",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! That little voice is the barrier's cue. A door that waits cannot do a thing.",
+      "lines": [
+        "That's right!",
+        "That little voice is the barrier's cue. A door that waits cannot do a thing."
+      ],
+      "file": "/audio/voice/9348a7db425a1beb.mp3"
+    },
+    {
+      "key": "c8e25440971226dc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. After is too late, because the door is open by then. Wait, and get Mum to look with you.",
+      "lines": [
+        "Not quite.",
+        "After is too late, because the door is open by then. Wait, and get Mum to look with you."
+      ],
+      "file": "/audio/voice/c8e25440971226dc.mp3"
+    },
+    {
+      "key": "0f0ae06625013aa5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. A friend cannot read a code either. Barrier out, and wait for a grown-up.",
+      "lines": [
+        "Not quite.",
+        "A friend cannot read a code either. Barrier out, and wait for a grown-up."
+      ],
+      "file": "/audio/voice/0f0ae06625013aa5.mp3"
+    },
+    {
+      "key": "5d58625de54d264f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Neat proves nothing. A good stuck-on code is flat and tidy too, so press a corner.",
+      "lines": [
+        "Not quite.",
+        "Neat proves nothing. A good stuck-on code is flat and tidy too, so press a corner."
+      ],
+      "file": "/audio/voice/5d58625de54d264f.mp3"
+    },
+    {
+      "key": "694f81a3e804ea03",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Neat proves nothing, so your thumb tests it. If the corner lifts, it was stuck on top.",
+      "lines": [
+        "That's right!",
+        "Neat proves nothing, so your thumb tests it. If the corner lifts, it was stuck on top."
+      ],
+      "file": "/audio/voice/694f81a3e804ea03.mp3"
+    },
+    {
+      "key": "1ff792f6d8d357b1",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Looking longer is still looking. The test is your thumb, so press a corner.",
+      "lines": [
+        "Not quite.",
+        "Looking longer is still looking. The test is your thumb, so press a corner."
+      ],
+      "file": "/audio/voice/1ff792f6d8d357b1.mp3"
+    },
+    {
+      "key": "5959b1cc5986a295",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The barrier is for doors you cannot tell about. You can read this one, and it is your club.",
+      "lines": [
+        "Not quite.",
+        "The barrier is for doors you cannot tell about. You can read this one, and it is your club."
+      ],
+      "file": "/audio/voice/5959b1cc5986a295.mp3"
+    },
+    {
+      "key": "da159efe96c376fd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Clear glass, and you can read it. Your club is on your ring, so this door is fine.",
+      "lines": [
+        "That's right!",
+        "Clear glass, and you can read it. Your club is on your ring, so this door is fine."
+      ],
+      "file": "/audio/voice/da159efe96c376fd.mp3"
+    },
+    {
+      "key": "86d7d5720c4fe5cc",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The sign is paint, even on a good door. It is the plate that makes this one fine.",
+      "lines": [
+        "Not quite.",
+        "The sign is paint, even on a good door. It is the plate that makes this one fine."
+      ],
+      "file": "/audio/voice/86d7d5720c4fe5cc.mp3"
+    },
+    {
+      "key": "ef3f68ccafaec555",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The pony is only paint. The plate is a stranger, so this door stays shut.",
+      "lines": [
+        "Not quite.",
+        "The pony is only paint. The plate is a stranger, so this door stays shut."
+      ],
+      "file": "/audio/voice/ef3f68ccafaec555.mp3"
+    },
+    {
+      "key": "414b78aa3a8cd326",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Reading the sign again only reads the paint again. The plate is the fact, and it is a stranger.",
+      "lines": [
+        "Not quite.",
+        "Reading the sign again only reads the paint again. The plate is the fact, and it is a stranger."
+      ],
+      "file": "/audio/voice/414b78aa3a8cd326.mp3"
+    },
+    {
+      "key": "a26d1c57dfa86f3b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! The sign is paint and the plate is the fact. A plate you have never seen means shut.",
+      "lines": [
+        "That's right!",
+        "The sign is paint and the plate is the fact. A plate you have never seen means shut."
+      ],
+      "file": "/audio/voice/a26d1c57dfa86f3b.mp3"
+    },
+    {
+      "key": "c180cb5d16907520",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! You cannot tell, and that little voice is the barrier's cue. A door that waits does nothing.",
+      "lines": [
+        "That's right!",
+        "You cannot tell, and that little voice is the barrier's cue. A door that waits does nothing."
+      ],
+      "file": "/audio/voice/c180cb5d16907520.mp3"
+    },
+    {
+      "key": "fd21304c7184f526",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Once is all a door needs. There is no peeking without walking through, so barrier out.",
+      "lines": [
+        "Not quite.",
+        "Once is all a door needs. There is no peeking without walking through, so barrier out."
+      ],
+      "file": "/audio/voice/fd21304c7184f526.mp3"
+    },
+    {
+      "key": "c9ae298ce3a35a5f",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Walking off is safe, but a grown-up should know. Then they can keep others safe too.",
+      "lines": [
+        "Not quite.",
+        "Walking off is safe, but a grown-up should know. Then they can keep others safe too."
+      ],
+      "file": "/audio/voice/c9ae298ce3a35a5f.mp3"
+    },
+    {
+      "key": "7326f73f7077253e",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Easy or not, that is not the reason. Think about who painted the sign.",
+      "lines": [
+        "Not quite.",
+        "Easy or not, that is not the reason. Think about who painted the sign."
+      ],
+      "file": "/audio/voice/7326f73f7077253e.mp3"
+    },
+    {
+      "key": "ad38b35cc3c14d79",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Whoever made the door painted the sign. Only the plate says where it really goes.",
+      "lines": [
+        "That's right!",
+        "Whoever made the door painted the sign. Only the plate says where it really goes."
+      ],
+      "file": "/audio/voice/ad38b35cc3c14d79.mp3"
+    },
+    {
+      "key": "97f09e725446e2bd",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Some lovely signs are on real doors. Think about who painted the sign.",
+      "lines": [
+        "Not quite.",
+        "Some lovely signs are on real doors. Think about who painted the sign."
+      ],
+      "file": "/audio/voice/97f09e725446e2bd.mp3"
+    },
+    {
+      "key": "27c1bff56a8b02b5",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Shiny is not the point. Think about who painted the sign.",
+      "lines": [
+        "Not quite.",
+        "Shiny is not the point. Think about who painted the sign."
+      ],
+      "file": "/audio/voice/27c1bff56a8b02b5.mp3"
+    },
+    {
+      "key": "17579fec96749d29",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Cousins can send links. Think about whose names are on your ring.",
+      "lines": [
+        "Not quite.",
+        "Cousins can send links. Think about whose names are on your ring."
+      ],
+      "file": "/audio/voice/17579fec96749d29.mp3"
+    },
+    {
+      "key": "8054fbb062dbb491",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Zak might not mind at all. Think about whose names are on your ring.",
+      "lines": [
+        "Not quite.",
+        "Zak might not mind at all. Think about whose names are on your ring."
+      ],
+      "file": "/audio/voice/8054fbb062dbb491.mp3"
+    },
+    {
+      "key": "923195e75ec649b9",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Long or short, that is not the point. Think about whose names are on your ring.",
+      "lines": [
+        "Not quite.",
+        "Long or short, that is not the point. Think about whose names are on your ring."
+      ],
+      "file": "/audio/voice/923195e75ec649b9.mp3"
+    },
+    {
+      "key": "93d4cc0fd71c5c29",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A borrowed name is not the name itself. Zak has a key, and his cousin does not.",
+      "lines": [
+        "That's right!",
+        "A borrowed name is not the name itself. Zak has a key, and his cousin does not."
+      ],
+      "file": "/audio/voice/93d4cc0fd71c5c29.mp3"
+    },
+    {
+      "key": "83ffaf79ad474be6",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A good stuck-on code lies flat and tidy. Only your thumb can tell, so press a corner.",
+      "lines": [
+        "That's right!",
+        "A good stuck-on code lies flat and tidy. Only your thumb can tell, so press a corner."
+      ],
+      "file": "/audio/voice/83ffaf79ad474be6.mp3"
+    },
+    {
+      "key": "0f5ac297575c6a1b",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Pressing does not switch anything on. Think about what a stuck-on code looks like.",
+      "lines": [
+        "Not quite.",
+        "Pressing does not switch anything on. Think about what a stuck-on code looks like."
+      ],
+      "file": "/audio/voice/0f5ac297575c6a1b.mp3"
+    },
+    {
+      "key": "ebc324c8d04f82f0",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Sticky or not, that is not the reason. Think about what a stuck-on code looks like.",
+      "lines": [
+        "Not quite.",
+        "Sticky or not, that is not the reason. Think about what a stuck-on code looks like."
+      ],
+      "file": "/audio/voice/ebc324c8d04f82f0.mp3"
+    },
+    {
+      "key": "3948d741151b8701",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. There is nothing under a printed corner. Think about what a stuck-on code looks like.",
+      "lines": [
+        "Not quite.",
+        "There is nothing under a printed corner. Think about what a stuck-on code looks like."
+      ],
+      "file": "/audio/voice/3948d741151b8701.mp3"
+    },
+    {
+      "key": "bbd5547623b9bcee",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Speed is not the point. Think about who can read a code.",
+      "lines": [
+        "Not quite.",
+        "Speed is not the point. Think about who can read a code."
+      ],
+      "file": "/audio/voice/bbd5547623b9bcee.mp3"
+    },
+    {
+      "key": "0e701a392ed42411",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Codes are for anyone. Think about who can read a code.",
+      "lines": [
+        "Not quite.",
+        "Codes are for anyone. Think about who can read a code."
+      ],
+      "file": "/audio/voice/0e701a392ed42411.mp3"
+    },
+    {
+      "key": "fd7e85b02de82875",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! A code is frosted glass, a pattern for a machine. Saying I cannot read this one is the skill.",
+      "lines": [
+        "That's right!",
+        "A code is frosted glass, a pattern for a machine. Saying I cannot read this one is the skill."
+      ],
+      "file": "/audio/voice/fd7e85b02de82875.mp3"
+    },
+    {
+      "key": "a154ac2c37c6d476",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Scanning does not break a code. Think about who can read a code.",
+      "lines": [
+        "Not quite.",
+        "Scanning does not break a code. Think about who can read a code."
+      ],
+      "file": "/audio/voice/a154ac2c37c6d476.mp3"
+    },
+    {
+      "key": "b6e23de599635695",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. Doors stay just where they are. Think about what a waiting door can do.",
+      "lines": [
+        "Not quite.",
+        "Doors stay just where they are. Think about what a waiting door can do."
+      ],
+      "file": "/audio/voice/b6e23de599635695.mp3"
+    },
+    {
+      "key": "72aff682cb044b3a",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "That's right! Nothing bad happens while a door waits. A grown-up can come and look with you.",
+      "lines": [
+        "That's right!",
+        "Nothing bad happens while a door waits. A grown-up can come and look with you."
+      ],
+      "file": "/audio/voice/72aff682cb044b3a.mp3"
+    },
+    {
+      "key": "59723fa0769a935d",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. You can open doors you can tell about. Think about what a waiting door can do.",
+      "lines": [
+        "Not quite.",
+        "You can open doors you can tell about. Think about what a waiting door can do."
+      ],
+      "file": "/audio/voice/59723fa0769a935d.mp3"
+    },
+    {
+      "key": "4bc4444f30e49157",
+      "speaker": "adam",
+      "voice": "Emma (Kids Educator)",
+      "text": "Not quite. The noise is not the point. Think about what a waiting door can do.",
+      "lines": [
+        "Not quite.",
+        "The noise is not the point. Think about what a waiting door can do."
+      ],
+      "file": "/audio/voice/4bc4444f30e49157.mp3"
     }
   ]
 }
