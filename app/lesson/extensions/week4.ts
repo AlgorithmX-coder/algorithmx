@@ -39,7 +39,7 @@ import type { HeroesExtension } from "./types";
  *     timer ends.
  *   Offers (6): sad game pet, type your password (password); mystery box,
  *     pay for delivery (money); 3 minutes left, tap to save your castle
- *     (tap); "check your account is safe", type your password (password);
+ *     (tap); "please type your password to check your account" (password);
  *     Grandad, see you at lunch on Sunday (nothing); swim club, the pool is
  *     shut on Monday (nothing).
  *
@@ -293,8 +293,8 @@ export const WEEK_4_EXTENSION: HeroesExtension = {
           },
           {
             id: "w4x-account",
-            text: "Please check your account is safe. Type your password here",
-            readAloud: "Please check your account is safe. Type your password here.",
+            text: "Please type your password to check your account",
+            readAloud: "Please type your password to check your account.",
             wants: "password",
             why: "A real game never asks for your password in a message, even a polite one. The string ties to your password.",
             nudge: "Polite words, but look at what it wants you to type.",
