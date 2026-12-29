@@ -9,7 +9,7 @@ import type { HeroesExtension } from "./types";
  * than the week: lenses in places you would not expect (a telly, a toy),
  * switches you flip with a grown-up past two that are already fine, and
  * moments where half an answer, a whisper or a hiding place still counts, and
- * one where nothing needs moving at all.
+ * one that mixes an everyday answer with a private one.
  *
  * The story: the family is staying in a holiday cottage full of gadgets. The
  * Raccoon got there first, and every switch is wide open.
@@ -45,7 +45,7 @@ import type { HeroesExtension } from "./types";
  *     form); Ellie, a friend on a video call, asks which park you go to after school
  *     every day (tell her at school); Mum asks if the spare key is back in its
  *     hiding place (nod, show her later); Grandad asks fish or pasta for tea
- *     (just say it, nothing to move).
+ *     and the gate code (say pasta out loud, write the code down).
  *
  * Every spoken string lives in this file: the recorder
  * (scripts/elevenlabs-generate-narration.mjs) reads it, so a line left to a
@@ -406,16 +406,16 @@ export const WEEK_14_EXTENSION: HeroesExtension = {
             id: "w14x-tea",
             from: "Grandad, in the kitchen",
             fromIcon: "👪",
-            message: "Grandad calls: 'Fish or pasta for tea tonight?'",
-            readAloud: "Grandad calls from the kitchen: fish or pasta for tea tonight?",
-            keptLabel: "Fish or pasta",
+            message: "Grandad calls: 'Fish or pasta for tea? And what's the gate code again?'",
+            readAloud: "Grandad calls from the kitchen: fish or pasta for tea? And what is the gate code again?",
+            keptLabel: "Gate code",
             replies: [
-              { text: "Go to another room first", isSafe: false, explanation: "You do not need to move rooms for tea. The rule is for the private sort, not for everything." },
-              { text: "Write it down for him", isSafe: false, explanation: "Writing is for the private sort. Fish or pasta can be said out loud, right here." },
+              { text: "Move to another room for both answers", isSafe: false, explanation: "The gate code needs a quieter way, but tea does not. Not every answer needs moving, so say pasta right here." },
+              { text: "Shout back both answers from here", isSafe: false, explanation: "Pasta is fine out loud, but the gate code is the private sort. Shouting it puts it on the record." },
               {
-                text: "Just tell him out loud",
+                text: "Say pasta, write down the code",
                 isSafe: true,
-                why: "Tea is not a secret. Not every answer needs moving, so this one just gets said.",
+                why: "Tea is not a secret, so pasta gets said out loud. The gate code goes on paper, off the record.",
                 explanation: "",
               },
             ],
