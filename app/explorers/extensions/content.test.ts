@@ -2,22 +2,22 @@ import { describe, expect, it } from "vitest";
 import { EXPLORERS_EXTENSIONS, EXTENSION_CASES, caseLabel, extensionForCase, extensionFullTitle, extensionUnit } from "./index";
 import { fileMessage, freshSnap, hasTwoPartEnding, isExtSnapFor, isUrgent, ownerOf, spotTap } from "./logic";
 import type { ExplorersExtension } from "./types";
-import { mission01 } from "../missions/mission01";
-import { mission02 } from "../missions/mission02";
-import { mission03 } from "../missions/mission03";
-import { mission04 } from "../missions/mission04";
-import { mission05 } from "../missions/mission05";
+import type { MissionManifest } from "../engine/types";
 import { callRight, callWrong, feedbackLines, verdictRight, verdictWrong } from "./voice";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { mission01extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission01ext.mjs";
-import { mission02extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission02ext.mjs";
-import { mission03extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission03ext.mjs";
-import { mission04extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission04ext.mjs";
-import { mission05extVoiceScripts } from "../../../scripts/wren-voice-scripts/mission05ext.mjs";
 
-/** WREN's script for each case's extension (scripts/wren-voice-scripts/missionNNext.mjs). */
-const VOICE_SCRIPTS: Record<number, Record<string, string>> = { 1: mission01extVoiceScripts, 2: mission02extVoiceScripts, 3: mission03extVoiceScripts, 4: mission04extVoiceScripts, 5: mission05extVoiceScripts };
+/** WREN's script for each case's extension (scripts/wren-voice-scripts/missionNNext.mjs),
+ *  found by name, so a new case's script is checked without editing this file. */
+const SCRIPT_FILES = import.meta.glob("../../../scripts/wren-voice-scripts/mission*ext.mjs", { eager: true }) as Record<string, Record<string, Record<string, string>>>;
+const VOICE_SCRIPTS: Record<number, Record<string, string>> = Object.fromEntries(
+  Object.entries(SCRIPT_FILES).map(([file, mod]) => {
+    const nn = file.match(/mission(\d\d)ext\.mjs$/)![1];
+    return [Number(nn), mod[`mission${nn}extVoiceScripts`]];
+  }),
+);
+/** Every case on the board, so each extension is checked against its own case. */
+const MISSION_FILES = import.meta.glob("../missions/mission*.ts", { eager: true }) as Record<string, Record<string, MissionManifest>>;
 
 /* Every registered extension has the agreed shape and can be played to the
  * end: three stages of three different kinds, every item solvable, and an
@@ -26,7 +26,7 @@ const VOICE_SCRIPTS: Record<number, Record<string, string>> = { 1: mission01extV
  * Nothing below names one case: a new extension is checked the moment it is
  * registered (extensions design standard, 2026-12-29). */
 
-const CASE_IDS = new Map([mission01, mission02, mission03, mission04, mission05].map((m) => [m.id, m] as const));
+const CASE_IDS = new Map(Object.values(MISSION_FILES).flatMap((mod) => Object.values(mod)).filter((m) => typeof m?.id === "string").map((m) => [m.id, m] as const));
 
 function allText(ext: ExplorersExtension): string {
   return JSON.stringify(ext);
@@ -56,7 +56,7 @@ describe.each(EXTENSION_CASES.map((n) => [n, extensionForCase(n) as ExplorersExt
   it("belongs to a real case and is registered under its number", () => {
     expect(ext.caseNo).toBe(n);
     expect(ext.caseId).toBe(`explorers-m${String(n).padStart(2, "0")}`);
-    if (n <= 5) expect(CASE_IDS.get(ext.caseId)?.caseNumber).toBe(caseLabel(n).toUpperCase());
+    expect(CASE_IDS.get(ext.caseId)?.caseNumber).toBe(caseLabel(n).toUpperCase());
   });
 
   it("has exactly three stages, each a different kind", () => {
