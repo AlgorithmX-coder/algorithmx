@@ -13,6 +13,7 @@ import { unitForModuleN } from "./proSave";
 import { savedTopicHref } from "./savedTopics";
 import { downloadOnePagerPdf } from "./extensionPdf";
 import { useResumePoint } from "@/app/lib/useResumePoint";
+import { resumeAt, returnTarget } from "../extensions/marking";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { extensionFor, moduleHref } from "../extensions";
 import { layersNeeded, topRisks } from "../extensions/marking";
@@ -465,7 +466,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   useEffect(() => {
     if (rp.status !== "ready" || loaded) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once, when the account save has arrived
-    setSave(rp.point ? parseExtensionSave(ext, rp.point.state) : emptyExtensionSave());
+    setSave(rp.point ? resumeAt(ext, parseExtensionSave(ext, rp.point.state)) : emptyExtensionSave());
     setLoaded(true);
   }, [rp.status, rp.point, loaded, ext]);
 
@@ -483,6 +484,23 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
   const allTasks = tasksDone(ext, save.passed);
   const refl = useMemo(() => reflectionResult(ext, save.reflection), [ext, save.reflection]);
   const finished = allTasks && refl.done;
+
+  /* Coming back: bring the next thing to do into view (the next unfinished
+     task, the reflection, or the finished one-pager), once, when the page
+     first opens. A link to a place on the page (#...) is left alone. This
+     runs after the save has loaded, so it follows the site's OpenAtTop. */
+  const placed = useRef(false);
+  useEffect(() => {
+    if (gate !== "open" || placed.current) return;
+    placed.current = true;
+    if (window.location.hash) return;
+    const target = returnTarget(ext, saveRef.current);
+    if (!target) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = target.kind === "done" ? doneRef.current : target.kind === "reflection" ? reflectRef.current : taskRefs.current[target.id] ?? null;
+      el?.scrollIntoView({ behavior: "auto", block: "start" });
+    }));
+  }, [gate, ext]);
 
   // Record the finish on the account, once, retrying a failed write.
   const posting = useRef(false);
