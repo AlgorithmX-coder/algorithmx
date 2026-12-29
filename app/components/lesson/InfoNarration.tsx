@@ -588,6 +588,22 @@ export default function InfoNarration({
     };
   }, [autoPlay, mode, preRollMs]);
 
+  // Also arm while the manifest is still loading, when this block is going to
+  // autoplay: on the first screen of a page that fetch is the gap before the
+  // pre-roll, and a tap landing in it skipped the voice before it started.
+  // Lowered the moment the mode resolves (the autoplay effect above re-arms
+  // for the pre-roll; captions never play), with the same 2s backstop.
+  useEffect(() => {
+    if (mode !== "loading") return;
+    if (!NARRATION_AUTOPLAY || !autoPlay || isAudioMuted()) return;
+    setArmed(true);
+    const id = window.setTimeout(() => setArmed(false), 2000);
+    return () => {
+      window.clearTimeout(id);
+      setArmed(false);
+    };
+  }, [mode, autoPlay]);
+
   // Disarm the pre-roll guard once the audio is actually sounding — from here
   // `speaking` keeps the guard up until playback ends/errors/stops.
   useEffect(() => {
