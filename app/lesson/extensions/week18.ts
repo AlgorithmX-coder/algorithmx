@@ -221,7 +221,7 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
           lines: [
             "[proud] Every screen looked back at!",
             "You found Mo's homework, Zac's open console, and the password on Gran's phone.",
-            "[warmly] And you spotted the one clean leave, on the school computer.",
+            "[warmly] And you spotted the one screen left all shut, on the school computer.",
           ],
         },
       },
@@ -494,8 +494,8 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
     narration: {
       speaker: "adam",
       lines: [
-        "[excited] Cyber Hero, the Raccoon's screen hop is stopped!",
-        "You looked back at four screens, walked the leaving path, and picked every hero move.",
+        "[excited] Cyber Hero, you stopped the Raccoon's screen hop. Hooray!",
+        "You looked back at four screens, left the tablet like a visitor, and picked every hero move.",
         "[warmly] All five of your powers are stronger now.",
         "Go on to Week 19, or head back to your map.",
       ],
