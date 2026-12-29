@@ -45,7 +45,7 @@ import type { HeroesExtension } from "./types";
  *   Use it: Jaz says Moss Monsters is quicker from a site, tap the link;
  *     Puzzle Pond wants to play sounds and see your photos; Quiz Quest says
  *     costs nothing, type your full name and school first; the official
- *     store shows Puddle Dosh by Kettle Studlo, 11 downloads; Comet Cats is
+ *     store shows Puddle Dosh by Kettle Studlo, 11 downloads; Moon Pups is
  *     brand new in the official store and its GET button glows.
  *
  * Copy notes: the house test bans the word for "costs nothing" and the word
@@ -287,7 +287,7 @@ export const WEEK_9_EXTENSION: HeroesExtension = {
           lines: [
             "[proud] Sky Painter is home safely!",
             "The official store, job keys only, and you checked how it gets paid.",
-            "[warmly] And a grown-up checked it with you, so four eyes saw it.",
+            "[warmly] And you checked it together with a grown-up. Four eyes saw it.",
           ],
         },
       },
@@ -329,7 +329,7 @@ export const WEEK_9_EXTENSION: HeroesExtension = {
             message: "Puzzle Pond wants to: play sounds, and see your photos.",
             readAloud: "Puzzle Pond is installing. It wants to play sounds, and see your photos.",
             replies: [
-              { text: "Yes to sounds, no to photos.", isSafe: true, why: "Sounds fit a puzzle game's job. Your photos never do, so that key stays locked.", explanation: "Sounds fit a puzzle game's job. Your photos never do, so that key stays locked." },
+              { text: "Yes to sounds, no to photos.", isSafe: true, why: "Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut.", explanation: "Sounds are part of a puzzle game's job. Your photos are not, so that key stays shut." },
               { text: "Allow both, it's a real app.", isSafe: false, explanation: "Real or not, a puzzle never needs your photos. Only say yes to job keys." },
               { text: "Allow photos, for the pictures.", isSafe: false, explanation: "Puzzle pictures come with the game. Your photos are a greedy key, so say no." },
             ],
@@ -355,15 +355,15 @@ export const WEEK_9_EXTENSION: HeroesExtension = {
             replies: [
               { text: "Get it. It's in the official store.", isSafe: false, explanation: "Copycats sneak into the real shop too. Check the name, the maker and the downloads." },
               { text: "It's a copycat. Find the real one.", isSafe: true, why: "Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash.", explanation: "Dosh for Dash, Studlo for Studio, and only eleven downloads. Leave it and find the real Puddle Dash." },
-              { text: "Get it. The icon looks right.", isSafe: false, explanation: "Copycats copy the icon first. Puddle Dosh and Studlo are both swaps." },
+              { text: "Get it. The icon looks right.", isSafe: false, explanation: "Copycats copy the icon first. Its name and its maker are both swapped." },
             ],
           },
           {
             id: "w9x-get",
-            from: "Comet Cats",
-            fromIcon: "🐱",
+            from: "Moon Pups",
+            fromIcon: "🐶",
             message: "Brand new in the official store. The GET button is glowing!",
-            readAloud: "Comet Cats is brand new in the official store, and the get button is glowing.",
+            readAloud: "Moon Pups is brand new in the official store, and the get button is glowing.",
             replies: [
               { text: "Tap GET now, before it goes.", isSafe: false, explanation: "The button will still be there. Check it together with a grown-up first." },
               { text: "Get it, and tell Mum later.", isSafe: false, explanation: "Later is too late for a greedy key or a coin shop. Check together before you install." },
@@ -440,7 +440,7 @@ export const WEEK_9_EXTENSION: HeroesExtension = {
         { text: "A swap can hide in the maker", isCorrect: true, why: "Copycats change one tiny piece. The name can match while the maker is spelled wrong." },
         { text: "Makers' names are more fun to read", isCorrect: false, why: "Fun is not the point. Think about where a copycat can hide its swap." },
         { text: "The maker chooses the app's icon", isCorrect: false, why: "Icons get copied anyway. Think about where a copycat can hide its swap." },
-        { text: "Longer names are always safer ones", isCorrect: false, why: "Long or short, think about where a copycat can hide its swap." },
+        { text: "Longer names are always safer ones", isCorrect: false, why: "Long or short, think about where the swap might hide." },
       ],
     },
     {
@@ -487,8 +487,8 @@ export const WEEK_9_EXTENSION: HeroesExtension = {
     narration: {
       speaker: "adam",
       lines: [
-        "[excited] Cyber Hero, the Raccoon's copycat crates are all checked!",
-        "You caught the copycats, brought an app home safely, and picked the hero moves.",
+        "[excited] Cyber Hero, you checked every one of the Raccoon's crates!",
+        "You caught the copycats. You brought an app home safely. You picked the hero moves.",
         "[warmly] All five of your powers are stronger now.",
         "Go on to Week 10, or head back to your map.",
       ],
