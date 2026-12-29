@@ -453,7 +453,9 @@ function ClassifyBody({ task, ans, set, locked, checked }: { task: ClassifyTask;
                   </label>
                 ))}
               </div>
-              {line && <p className="pxt-fb" data-mark={line.mark}>{line.text}{line.why && <span>{line.why}</span>}</p>}
+              {line && (line.mark === "right"
+                ? <p className="pxt-fb" data-mark="right">{line.text}<span>{line.why}</span></p>
+                : <p className="pxt-fb" data-mark={line.mark}>{line.parts.map((x, i) => <span key={i} data-part>{x.label && <b>{x.label}: </b>}{x.text}</span>)}</p>)}
             </div>
           );
         })}

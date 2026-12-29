@@ -63,7 +63,7 @@ describe("classify: the line under each item", () => {
   it("says not answered yet, naming the item, when nothing is chosen", () => {
     const empty = emptyAnswer(task) as ClassifyAnswer;
     const r = markClassify(task, empty);
-    expect(classifyLine(task, r, empty, "a")).toEqual({ mark: "blank", text: "Not answered yet: choose what it is and what to do for port 443.", why: "" });
+    expect(classifyLine(task, r, empty, "a")).toEqual({ mark: "blank", text: "Not answered yet: choose what it is and what to do for port 443.", why: "", parts: [{ text: "Not answered yet: choose what it is and what to do for port 443." }] });
     // No short name: the label is used.
     expect(classifyLine(task, r, empty, "c").text).toBe("Not answered yet: choose what it is and what to do for Port 3389.");
   });
@@ -72,7 +72,7 @@ describe("classify: the line under each item", () => {
     a.a.what = null;
     a.a.act = "close";
     const r = markClassify(task, a);
-    expect(classifyLine(task, r, a, "a")).toEqual({ mark: "off", text: "Not finished: choose what it is for port 443. What to do: Close it and nobody can book.", why: "" });
+    expect(classifyLine(task, r, a, "a")).toEqual({ mark: "off", text: "Not finished: choose what it is for port 443. What to do: Close it and nobody can book.", why: "", parts: [{ text: "Not finished: choose what it is for port 443." }, { label: "What to do", text: "Close it and nobody can book." }] });
   });
   it("uses the item's note for that pick, then the item's line for the field, then the field's", () => {
     expect(classifyNote(task, "a", "act", "close")).toBe("Close it and nobody can book.");
@@ -89,7 +89,7 @@ describe("classify: the line under each item", () => {
   it("gives the reason once the item is right", () => {
     const a = right();
     const r = markClassify(task, a);
-    expect(classifyLine(task, r, a, "b")).toEqual({ mark: "right", text: "Right. ", why: "Nothing uses it." });
+    expect(classifyLine(task, r, a, "b")).toEqual({ mark: "right", text: "Right. ", why: "Nothing uses it.", parts: [{ text: "Right. " }] });
   });
 });
 
