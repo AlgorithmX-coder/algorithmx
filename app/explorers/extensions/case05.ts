@@ -189,7 +189,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
           owner: "gamehub.com",
           reasons: [
             { text: "It claims to be GameHub, so it must be GameHub", why: "Anyone can claim any name. The address is what settles it." },
-            { text: "The two chunks before the first slash are gamehub.com", correct: true, why: "Right. Whatever sits in front, the owner is gamehub.com. It really is GameHub." },
+            { text: "Before the first slash, it's gamehub.com", correct: true, why: "Right. Whatever sits in front, the owner is gamehub.com. It really is GameHub." },
             { text: "It starts with help, so it must be their help desk", why: "Anyone can put help at the front. The front is only decoration." },
             { text: "It's short, and fake addresses are always long", why: "Some fakes are short too. Read the owner, not the length." },
           ],
@@ -204,7 +204,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
           reasons: [
             { text: "gamehub is spelt wrong in it", why: "Every letter of gamehub is right. Look at what comes after it, before the slash." },
             { text: "The word verify after the slash gives it away", why: "Words after the slash never decide the owner. Look before it." },
-            { text: "gamehub is only pasted in front of the real owner", correct: true, why: "Right. The two chunks before the first slash are login-fixdesk.net. GameHub's name is just a costume on the front." },
+            { text: "gamehub is pasted in front of the real owner", correct: true, why: "Right. The two chunks before the first slash are login-fixdesk.net. GameHub's name is just a costume on the front." },
             { text: "It has gamehub in it, so it can't be a fake", why: "Plenty of fakes have the brand's name in them. Where it sits is what counts." },
           ],
         },
@@ -216,10 +216,10 @@ export const CASE05_EXTENSION: ExplorersExtension = {
           real: true,
           owner: "myschool.com",
           reasons: [
-            { text: "A QR code at school is always safe", why: "A sticker can go over any code, even at school. Only the preview tells you where it goes." },
+            { text: "A QR code at school is always safe to scan", why: "A sticker can go over any code, even at school. Only the preview tells you where it goes." },
             { text: "It has the word canteen after the slash", why: "Words after the slash prove nothing. The owner before it does." },
             { text: "It's short, so nobody could fake it", why: "Short addresses can be fakes too. Read the owner." },
-            { text: "The two chunks before the first slash are myschool.com", correct: true, why: "Right. The preview shows the school's own website. This square really goes to the canteen." },
+            { text: "Before the first slash, it's myschool.com", correct: true, why: "Right. The preview shows the school's own website. This square really goes to the canteen." },
           ],
         },
         {
@@ -230,7 +230,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
           real: false,
           owner: "myschool-canteen-topup.net",
           reasons: [
-            { text: "Hyphens join myschool to new words, making a new name", correct: true, why: "Right. myschool-canteen-topup.net is a brand new name, owned by a stranger. It could be a sticker stuck over the real square." },
+            { text: "Hyphens glue myschool into a brand new name", correct: true, why: "Right. myschool-canteen-topup.net is a brand new name, owned by a stranger. It could be a sticker stuck over the real square." },
             { text: "The word pay after the slash is the trick", why: "After the slash is just a page name. The trick is the hyphens before it." },
             { text: "myschool is spelt wrong in it", why: "myschool is spelt right. Look at what's joined on to it." },
             { text: "Real school sites never let you pay for anything", why: "The real school site does take payments. This just isn't the real school site." },
@@ -244,7 +244,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
           real: false,
           owner: "renew-billing.net",
           reasons: [
-            { text: "streambox.com is in it, so StreamBox owns it", why: "Anyone can put a brand's name after the slash. It's only a page name there." },
+            { text: "streambox.com is in it, so StreamBox must own it", why: "Anyone can put a brand's name after the slash. It's only a page name there." },
             { text: "streambox is spelt wrong in it", why: "Every letter is right. The trick is where streambox.com sits." },
             { text: "The word account at the end gives it away", why: "Words at the end never decide the owner. Look before the first slash." },
             { text: "streambox.com only comes after the first slash", correct: true, why: "Right. After the slash, anyone can write anything. The owner is renew-billing.net, a stranger." },
@@ -367,7 +367,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
               why: "She's never in trouble for asking. A trusted adult would much rather she checks.",
             },
             {
-              text: "Tell an adult she trusts, at home or at school",
+              text: "Tell a trusted adult, at home or school",
               correct: true,
               outcome: "Nadia shows her mum, who helps her report the message and let the school know.",
               why: "Right. A second pair of eyes catches what panic misses.",
@@ -390,7 +390,7 @@ export const CASE05_EXTENSION: ExplorersExtension = {
           prompt: "How did the message know her name, her year and her teacher?",
           options: [
             {
-              text: "Someone bought a file built from her public crumbs",
+              text: "Someone bought a file of her public crumbs",
               correct: true,
               outcome: "Nadia checks her own posts the way PACKRAT would, and scrubs every where and when. Any new file on her will be stale.",
               why: "Right. A file built from her crumbs turns spray into a spear. Starve the nest, and the spear goes blunt.",
