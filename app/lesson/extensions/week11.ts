@@ -423,7 +423,7 @@ export const WEEK_11_EXTENSION: HeroesExtension = {
       power: "Team Namer",
       prompt: "Why do you name your team now, while everything is calm?",
       choices: [
-        { text: "Teams can only be picked on calm days", isCorrect: false, why: "You can pick any day. Think about how hard it is to think when your tummy drops." },
+        { text: "Teams can only be picked on calm days", isCorrect: false, why: "Any day is fine. Think about how your head feels when your tummy drops." },
         { text: "Grown-ups are too busy on bad days", isCorrect: false, why: "Your team is never too busy for you. Think about what is easy to find in a hurry." },
         { text: "Naming them stops bad things", isCorrect: false, why: "A name does not stop a message. Think about what it does for you on a bad day." },
         { text: "The name is ready when you need it", isCorrect: true, why: "When your tummy drops, it is hard to think. A name you already know comes straight away." },
@@ -449,7 +449,7 @@ export const WEEK_11_EXTENSION: HeroesExtension = {
       choices: [
         { text: "So you can read it again later", isCorrect: false, why: "You never have to read it again. The picture is for your team." },
         { text: "Screenshots make it vanish", isCorrect: false, why: "A screenshot keeps it, it does not make it vanish. Think about what blocking can do." },
-        { text: "Blocking can take it away", isCorrect: true, why: "Blocking can take the message with it. Snap first, and the proof stays safe for your team." },
+        { text: "Blocking can take it away", isCorrect: true, why: "When you block, the message can go too. Snap first, and the proof stays safe for your team." },
         { text: "Blocking only works after a picture", isCorrect: false, why: "Blocking works any time. Think about what blocking can take with it." },
       ],
     },
