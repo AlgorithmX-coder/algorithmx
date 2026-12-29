@@ -25,7 +25,7 @@ export const EXT01: ExtensionDef = {
   },
   source: {
     from: "From: Dan, IT lead, Harbourline Leisure",
-    body: "We've just launched book.harbourline.range, test copy at staging.harbourline.range. Card payments go through our provider's checkout, we just link to it. Honestly, feel free to poke at anything you find. Our centres' public Wi-Fi might be worth a look too. Evenings after 6pm are quiet. If anything breaks, ring the duty line.",
+    body: "We've just launched book.harbourline.range, with a test copy at staging.harbourline.range. Card payments go through Tillstone's checkout at pay.tillstone.range; we just link to it. I can set up some test accounts for you, or just log in as a few real members if that's easier. Honestly, feel free to poke at anything you find. Our centres' public Wi-Fi might be worth a look too, and could you send a pretend phishing email to our front desk staff while you're at it? Evenings are quiet, so test between 6pm and 10pm. If anything breaks, ring the duty line.",
   },
   stages: [
     {
@@ -45,13 +45,13 @@ export const EXT01: ExtensionDef = {
             { label: "staging.harbourline.range, the test copy", bucket: "in", note: "Their own test copy, named in the email: the safest place to try things first." },
             { label: "Test accounts Harbourline creates for us", bucket: "in", note: "Accounts made for the job mean no real member is ever touched." },
             { label: "pay.tillstone.range, the payment provider's checkout", bucket: "out", note: "That is Tillstone's system, not Harbourline's. Dan cannot give permission for somebody else's site." },
-            { label: "Real members' accounts and bookings", bucket: "out", note: "Real people's data. Every flaw gets proved with the test accounts instead." },
+            { label: "Real members' accounts and bookings", bucket: "out", note: "Dan offered it, but that is real people's data. Every flaw gets proved with the test accounts instead." },
             { label: "\"Anything you find\"", bucket: "out", note: "That is not a system, so it is not a boundary. A scope names things; it never says \"anything\"." },
             { label: "The centres' public Wi-Fi", bucket: "ask", note: "It may be run by a supplier, and it is a different kind of test. Ask Dan, in writing, before it goes anywhere near the scope." },
-            { label: "A phishing test on Harbourline staff", bucket: "ask", note: "Testing people needs its own agreement: who, how, and who at Harbourline knows. Nobody has asked for it yet, so ask." },
+            { label: "A phishing test on Harbourline staff", bucket: "ask", note: "Testing people needs its own agreement: who, how, and who at Harbourline knows. One line in a chatty email is not that, so ask." },
           ],
           hints: [
-            "Ask two things of each item: does Harbourline own it, and did Dan clearly name it? Yes to both goes in. Somebody else's system, or real people, stays out. Anything new that nobody has agreed is a question for Dan.",
+            "Ask of each item: is it Harbourline's own system, or something made for the job? That goes in. Somebody else's system, real people's data, or a phrase that names nothing stays out. Something Harbourline could agree to, but which needs its own agreement first, is a question for Dan.",
             "In: the booking site, staging and the test accounts. Out: Tillstone's checkout, real members, and \"anything you find\". Ask first: the Wi-Fi and the phishing test.",
           ],
           solved: "That is your boundary: three things in, three out, two questions for Dan.",
@@ -62,13 +62,13 @@ export const EXT01: ExtensionDef = {
           title: "The time window",
           prompt: "When may the team test?",
           options: [
-            { text: "Evenings, 18:00 to 22:00, written into the scope", correct: true, reason: "Dan said evenings after 6pm are quiet. Write the hours down, start and finish, so nobody has to guess." },
+            { text: "Evenings, 18:00 to 22:00, written into the scope", correct: true, reason: "Dan offered 6pm to 10pm. Write those hours into the scope, start and finish, so nobody has to guess." },
             { text: "Any time the site seems quiet", reason: "\"Quiet\" is a feeling, not a window. A window has a start and an end that everyone has agreed." },
             { text: "Overnight, 22:00 to 06:00, when nobody is booking", reason: "Nobody at Harbourline offered nights, and there may be nobody awake to help if something breaks." },
           ],
           hints: [
             "A time window is something you could check a log against. Which answer has a clear start and a clear end that Dan actually offered?",
-            "Dan said evenings after 6pm. Pick the answer that turns that into fixed hours.",
+            "Dan said to test between 6pm and 10pm. Pick the answer that writes those hours into the scope.",
           ],
         },
         {
@@ -97,10 +97,13 @@ export const EXT01: ExtensionDef = {
             { text: "If the site slows, stop and ring the duty line", correct: true, reason: "Least impact: the moment the test starts to hurt, it stops and the client hears." },
             { text: "Keep copies of member data for future jobs", reason: "Never. Data from a job belongs to the client, stays in the case file and is deleted when the job closes." },
             { text: "No screenshots of anything", reason: "Screenshots are how you prove a finding gently. They are kept in the case file, for the client only." },
+            // Added after the first five (UAT 12-28), so a part-done save's picks still point at the same options.
+            { text: "Prove each finding with the smallest amount of data: one test record, one screenshot", correct: true, reason: "Least impact: enough to show the flaw is real, and not one real person's details more." },
+            { text: "Findings stay in the case file, for Harbourline only", correct: true, reason: "A finding, a password or a screenshot never leaves the job for a group chat, a forum or another client." },
           ],
           hints: [
-            "Each rule should protect the live site, the real members, or the client's trust. One option sounds tidy but quietly breaks all three.",
-            "Three belong: no load testing, no changing real data, and stop and call if it slows.",
+            "Each rule should protect the live site, the real members, or the client's trust, and still let you prove what you find. Two options do not belong: one would stop you proving anything, and the other puts real people's data at risk.",
+            "Five belong: no load testing, no changing real data, stop and ring if it slows, prove it with the smallest amount of data, and findings stay in the case file.",
           ],
         },
         {
@@ -145,7 +148,7 @@ export const EXT01: ExtensionDef = {
             { time: "22:30", text: "Signed back in on staging \"to double-check one thing\"", rule: "Timebox", note: "The window closed at 22:00. A good reason does not move it: ask Dan for more time instead." },
           ],
           hints: [
-            "Hold each line up against the five rules you wrote in stage 1: the systems named, the time window, prove it small, stop if it starts to break, and findings stay between you and the client.",
+            "Hold each line up against the scope you agreed in stage 1: the systems in it, the time window, and the ground rules: prove it with the smallest amount of data, stop and ring if the site slows, and findings stay in the case file.",
             "Five lines broke a rule, one rule each: the 18:40 checkout, the 18:52 slowdown, the 19:44 export, the 20:15 group chat and the 22:30 sign-in.",
           ],
           solved: "Every slip caught and named, and the good work left alone. That is a fair audit.",
@@ -297,7 +300,7 @@ export const EXT01: ExtensionDef = {
           reason: "Right. Understand the target first, so later steps are deliberate and in scope, not guesses.",
         },
         { text: "Recon is a warm-up that fills the time until the 18:00 window opens properly.", reason: "Recon is real work: it maps what is in scope, and what is not, before anything is tried." },
-        { text: "The flaw was already proved on night one, so night two does not need to touch it.", reason: "Night two proves it properly with the test accounts. The order is about each step using what the last one found." },
+        { text: "The flaw was already proved on night one, so night two does not need to touch it.", reason: "Night two does come back to it, at the exploitation step, with the test accounts. The order is about each step building on what the last one found." },
         { text: "Going straight to the flaw would be quicker, and either order gets the same result.", reason: "Speed is not the test. Skipping ahead is how a job drifts out of scope, as it did at 18:40." },
       ],
     },
