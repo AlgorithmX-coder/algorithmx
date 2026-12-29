@@ -306,7 +306,7 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
             stamp: "TRICK!",
             rightMove: "walk",
             readAloud: "Last deal: a Shadow Cape, four coins, and your team has one, says the sign. Pull the lever and read every line.",
-            why: "The shop cannot know what your team has, and nobody said yes to this buy. Walk away, then ask first.",
+            why: "The shop cannot see your team. And nobody said yes to this buy. Walk away, then ask first.",
             teach: {
               title: "The left-out trick",
               body: "Your team has one is there to make you feel left out. The shop cannot know what your team has, and no grown-up said yes.",
@@ -357,7 +357,7 @@ export const WEEK_7_EXTENSION: HeroesExtension = {
         },
         scenarios: [
           {
-            setup: "A pop-up says: 'A gift for you! 5,000 Gem Bucks. Just type your password to collect.'",
+            setup: "A pop-up says: 'A gift for you! 5,000 Gem Bucks. Just type your password in this box.'",
             frame: { appName: "Gem Market", icon: "🎁" },
             safeKind: "pause",
             wrongTitle: "Hmm, a gift that wants a password",
