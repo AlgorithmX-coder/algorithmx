@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { EXTENSIONS, EXTENSION_WEEKS, extensionFor, extensionHref, extensionStaffName } from "./index";
 import { CHALLENGE_ENGINES, type HeroesExtension } from "./types";
+import { getWeekContent } from "../weekContent";
 
 /* Every Cyber Heroes week extension has the same shape, so Week 2..20 is one
  * content file plus one registry line, and this test holds each new file to
@@ -41,21 +42,31 @@ function spokenLines(ext: HeroesExtension): string[] {
    API key and writes nothing). A checker that finds nothing must fail, never
    pass, so an empty list for a registered extension is an error below. */
 let keysCache: Map<string, string[]> | null = null;
+let keysWhy = "";
 function clipsBySource(): Map<string, string[]> {
   if (keysCache) return keysCache;
-  const r = spawnSync(process.execPath, ["scripts/elevenlabs-generate-narration.mjs", "--keys"], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
   const map = new Map<string, string[]>();
-  for (const line of (r.stdout ?? "").split("\n")) {
-    const m = line.trim().match(/^([0-9a-f]{16}\.mp3)\s+(\S+)$/);
-    if (!m) continue;
-    const list = map.get(m[2]) ?? [];
-    list.push(m[1]);
-    map.set(m[2], list);
+  // On a busy build machine the recorder sometimes cannot be started at all.
+  // Ask again, with a pause, and never remember an empty answer. keysWhy
+  // says what went wrong if every try fails.
+  for (let attempt = 0; attempt < 8 && map.size === 0; attempt++) {
+    if (attempt > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 4000);
+    const r = spawnSync(process.execPath, ["scripts/elevenlabs-generate-narration.mjs", "--keys"], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    for (const line of (r.stdout ?? "").split("\n")) {
+      const m = line.trim().match(/^([0-9a-f]{16}\.mp3)\s+(\S+)$/);
+      if (!m) continue;
+      const list = map.get(m[2]) ?? [];
+      list.push(m[1]);
+      map.set(m[2], list);
+    }
+    if (map.size === 0) {
+      keysWhy = `status ${r.status}, signal ${r.signal}, error ${r.error?.message ?? "none"}, stderr: ${(r.stderr ?? "").slice(-400)}`;
+    }
   }
-  keysCache = map;
+  if (map.size > 0) keysCache = map;
   return map;
 }
 
@@ -79,7 +90,11 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
   (week, ext) => {
     it("has a spoken offer, opener and finish", () => {
       expect(ext.offer.narration.lines.length).toBeGreaterThan(1);
-      expect(ext.offer.narration.lines.join(" ")).toContain(`Week ${week + 1}`);
+      // The offer names the next week, unless there is no next week (the last
+      // week of the course): then it must never mention one.
+      const offer = ext.offer.narration.lines.join(" ");
+      if (getWeekContent(week + 1)) expect(offer).toContain(`Week ${week + 1}`);
+      else expect(offer).not.toMatch(new RegExp(`Week\\s*${week + 1}\\b`, "i"));
       expect(ext.opener.type).toBe("threat");
       expect(ext.opener.raccoonLine.trim()).not.toBe("");
       // The opener's title is also its name on the resume card ("Last time you were on ...").
@@ -198,6 +213,47 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
             }
           }
         }
+        if (screen.type === "nameTagCheck") {
+          const real = screen.cases.filter((c) => c.chunks.every((k) => !k.isWrong));
+          expect(real.length).toBeGreaterThan(0);
+          expect(real.length).toBeLessThan(screen.cases.length);
+          for (const c of screen.cases) {
+            expect(c.chunks).toHaveLength(c.realChunks.length);
+            expect(c.readAloud.trim()).not.toBe("");
+            expect(c.rightWhy.trim()).not.toBe("");
+            c.chunks.forEach((k, i) => {
+              expect(k.teach.trim()).not.toBe("");
+              // A piece is marked wrong exactly when it differs from the real one above it.
+              expect(k.isWrong).toBe(k.text !== c.realChunks[i]);
+            });
+            // The read never spells an address (a lookalike cannot be heard).
+            expect(c.readAloud).not.toMatch(/@/);
+          }
+        }
+        if (screen.type === "firewallBuilder") {
+          expect(screen.bricks.some((b) => b.good)).toBe(true);
+          expect(screen.bricks.some((b) => !b.good)).toBe(true);
+          expect(new Set(screen.bricks.map((b) => b.id)).size).toBe(screen.bricks.length);
+          for (const b of screen.bricks) {
+            expect(b.text.trim().split(/\s+/).length).toBeLessThanOrEqual(5);
+            expect(b.readAloud.trim()).not.toBe("");
+            expect(b.why.trim()).not.toBe("");
+            expect(b.whyWrong.trim()).not.toBe("");
+            expect(b.why).not.toBe(b.whyWrong);
+          }
+        }
+        if (screen.type === "stringsAttached") {
+          const fair = screen.offers.filter((o) => o.wants === "nothing");
+          // Boards of three, each dealt at least one fair offer.
+          expect(fair.length).toBeGreaterThanOrEqual(Math.ceil(screen.offers.length / 3));
+          expect(fair.length).toBeLessThan(screen.offers.length);
+          for (const o of screen.offers) {
+            expect(o.readAloud.trim()).not.toBe("");
+            expect(o.why.trim()).not.toBe("");
+            expect(o.nudge.trim()).not.toBe("");
+            expect(o.why).not.toBe(o.nudge);
+          }
+        }
         if (screen.type === "chatSimulator") {
           for (const g of screen.choices) {
             expect(g.triggerAfterMessage).toBeGreaterThanOrEqual(0);
@@ -206,6 +262,84 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
             expect(g.options.some((o) => o.isSafe)).toBe(true);
             expect(g.options.some((o) => !o.isSafe)).toBe(true);
             for (const o of g.options) expect(o.feedback.trim()).not.toBe("");
+          }
+        }
+        if (screen.type === "oddsJar") {
+          expect(new Set(screen.rounds.map((r) => r.id)).size).toBe(screen.rounds.length);
+          for (const r of screen.rounds) {
+            expect(r.readAloud.trim()).not.toBe("");
+            expect(r.why.trim()).not.toBe("");
+            expect(r.opens).toBeGreaterThan(0);
+            expect(r.cards).toHaveLength(3);
+            expect(r.cards.filter((c) => c.isTrue)).toHaveLength(1);
+            // Every fib teaches its own reason; the true card speaks the round's why.
+            for (const c of r.cards) if (!c.isTrue) expect(c.whyWrong.trim()).not.toBe("");
+          }
+        }
+        if (screen.type === "truePriceLever") {
+          expect(screen.deals.some((d) => d.rightMove === "buy")).toBe(true);
+          expect(screen.deals.some((d) => d.rightMove === "walk")).toBe(true);
+          for (const d of screen.deals) {
+            expect(d.readAloud.trim()).not.toBe("");
+            expect(d.why.trim()).not.toBe("");
+            expect(d.teach.body.trim()).not.toBe("");
+            expect(d.why).not.toBe(d.teach.body);
+            // The stamp agrees with the right move, and a fair deal costs what its tag says.
+            expect(d.stamp === "FAIR!").toBe(d.rightMove === "buy");
+            if (d.rightMove === "buy") expect(d.trueCost).toBe(d.advertised);
+            else expect(d.receipt.some((l) => l.bad)).toBe(true);
+          }
+        }
+        if (screen.type === "chooseYourPath") {
+          // Only the device presentation, with every moment read aloud.
+          expect(screen.presentation).toBe("device");
+          expect(screen.speakScenarios).toBe(true);
+          for (const sc of screen.scenarios) {
+            expect(sc.setup.trim()).not.toBe("");
+            expect(sc.choices).toHaveLength(2);
+            expect(sc.choices.filter((c) => c.isSafe)).toHaveLength(1);
+            for (const c of sc.choices) expect(c.consequence.trim()).not.toBe("");
+            expect(sc.wrongTitle?.trim()).toBeTruthy();
+            expect(sc.wrongTip?.trim()).toBeTruthy();
+          }
+        }
+        if (screen.type === "undoTest") {
+          expect(new Set(screen.rounds.map((r) => r.id)).size).toBe(screen.rounds.length);
+          for (const r of screen.rounds) {
+            expect(r.readAloud.trim()).not.toBe("");
+            expect(r.why.trim()).not.toBe("");
+            expect(r.friends.length).toBeGreaterThan(0);
+            expect(r.cards).toHaveLength(3);
+            expect(r.cards.filter((c) => c.isTrue)).toHaveLength(1);
+            for (const c of r.cards) if (!c.isTrue) expect(c.whyWrong.trim()).not.toBe("");
+          }
+        }
+        if (screen.type === "askRing") {
+          // At least one round ends in POST and one is kept off the internet.
+          expect(screen.rounds.some((r) => r.friends.every((f) => f.noMove !== "dontPost"))).toBe(true);
+          expect(screen.rounds.some((r) => r.friends.some((f) => f.noMove === "dontPost"))).toBe(true);
+          for (const r of screen.rounds) {
+            expect(r.readAloud.trim()).not.toBe("");
+            expect(r.why.trim()).not.toBe("");
+            for (const f of r.friends) {
+              expect(f.readAloud.trim()).not.toBe("");
+              // A no names its hero move and teaches both sides.
+              if (f.answer === "no") {
+                expect(f.noMove).toBeTruthy();
+                expect(f.why?.trim()).toBeTruthy();
+                expect(f.whyWrong?.trim()).toBeTruthy();
+              }
+            }
+          }
+        }
+        if (screen.type === "believeOMeter") {
+          // Every answer is a stop on its own skin's dial, taught on both sides.
+          const stops = screen.skin === "doors" ? ["justMe", "friends", "school", "everyone"] : ["real", "hmm", "noway"];
+          for (const o of screen.offers) {
+            expect(stops).toContain(o.answer);
+            expect(o.readAloud.trim()).not.toBe("");
+            expect(o.why.trim()).not.toBe("");
+            expect(o.whyWrong.trim()).not.toBe("");
           }
         }
       }
@@ -278,7 +412,7 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
 
     it("has every spoken block recorded: a clip on disk and in the manifest", () => {
       const files = clipsBySource().get(`extensions/week${week}.ts`) ?? [];
-      expect(files.length, "the recorder found no blocks for this extension").toBeGreaterThan(20);
+      expect(files.length, `the recorder found no blocks for this extension (${keysWhy})`).toBeGreaterThan(20);
       const manifest = JSON.parse(readFileSync(path.join(VOICE_DIR, "manifest.json"), "utf8")) as {
         entries: { file: string }[];
       };

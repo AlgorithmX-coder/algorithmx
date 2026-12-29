@@ -91,6 +91,8 @@ export interface TruePriceLeverProps {
   introTitle?: string; introSubtitle?: string; introIcon?: string;
   shopLabel?: string; leverHint?: string; buyLabel?: string; walkLabel?: string; fakeStamp?: string;
   completeTitle?: string; completeLine?: string;
+  /** The first finish stat line. Default: "<n> true prices printed". */
+  printedLine?: string;
   hints?: { tier1: string; tier2: string };
   narration?: { speaker?: "adam" | "layla"; lines: string[] };
   coachLines?: { speaker?: "adam" | "layla"; lines: string[] };
@@ -286,6 +288,7 @@ export default function TruePriceLever({
   fakeStamp = "FAKE",
   completeTitle = "Every true price printed!",
   completeLine = DEFAULT_COMPLETE_LINE,
+  printedLine,
   hints,
   narration,
   coachLines,
@@ -717,7 +720,7 @@ export default function TruePriceLever({
           title={completeTitle}
           stars={stars}
           statLines={[
-            `${deals.length} true price${deals.length === 1 ? "" : "s"} printed`,
+            printedLine ?? `${deals.length} true price${deals.length === 1 ? "" : "s"} printed`,
             `${coins} coin${coins === 1 ? "" : "s"} still in your pouch`,
             completeLine,
           ]}

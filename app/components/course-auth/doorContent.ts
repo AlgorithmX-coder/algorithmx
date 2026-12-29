@@ -52,7 +52,7 @@ export const DOOR_SIDE: Record<DoorCourse, DoorSide> = {
 /** The price panel under the facts. The figure itself comes from individualCoursePrice.ts. */
 export const DOOR_PRICE = {
   lead: "One payment, the whole course.",
-  rest: "VAT included. Pay by card after you create your account.",
+  rest: "Pay by card after you create your account.",
 } as const;
 
 /** The two tabs above the form, and the trust line under it. */

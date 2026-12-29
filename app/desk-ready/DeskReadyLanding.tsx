@@ -585,7 +585,6 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                   </b>
                   <span className="dr-amount-chips">
                     <span className="dr-amount-chip">once</span>
-                    <span className="dr-amount-chip">VAT included</span>
                     <span className="dr-amount-chip">lifetime access</span>
                   </span>
                 </div>

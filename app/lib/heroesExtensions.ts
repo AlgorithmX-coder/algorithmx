@@ -1,6 +1,6 @@
 import { prisma } from "@/app/lib/prisma";
 import { learnerOn } from "@/app/lib/courseCompletion";
-import { extensionFor } from "@/app/lesson/extensions";
+import { extensionFor, extensionResumeUnit } from "@/app/lesson/extensions";
 
 /* Cyber Heroes week extensions ("Power-Ups") on the server: which ones a
  * child finished.
@@ -80,4 +80,24 @@ export async function heroesExtensionsDoneByPupil(
     out.set(r.learner, list);
   }
   return out;
+}
+
+/** When this learner first finished this week's extension (null if never),
+ *  and when the account's saved place in it was last written (null if none).
+ *  Read only; the page uses the pair to tell a place left over from the
+ *  finished play from a replay left part-way. */
+export async function heroesExtensionFinishAndSave(userId: string, week: number): Promise<{ finishedAt: Date | null; savedAt: Date | null }> {
+  if (!userId || !Number.isInteger(week)) return { finishedAt: null, savedAt: null };
+  const learner = await learnerOn(userId);
+  const [done, saved] = await Promise.all([
+    prisma.courseUnitCompletion.findUnique({
+      where: { userId_course_learner_unit: { userId, course: HEROES_EXT_COURSE, learner, unit: week } },
+      select: { completedAt: true },
+    }),
+    prisma.resumePoint.findUnique({
+      where: { userId_course_unit: { userId, course: HEROES_EXT_COURSE, unit: extensionResumeUnit(week) } },
+      select: { updatedAt: true },
+    }),
+  ]);
+  return { finishedAt: done?.completedAt ?? null, savedAt: saved?.updatedAt ?? null };
 }

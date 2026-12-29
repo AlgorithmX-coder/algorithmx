@@ -54,6 +54,20 @@ import RequestInspector from "@/app/components/exercises/RequestInspector";
 import PopupPanic from "@/app/components/exercises/PopupPanic";
 import ClueStamper from "@/app/components/exercises/ClueStamper";
 import ChatSimulator from "@/app/components/exercises/ChatSimulator";
+import NameTagCheck from "@/app/components/exercises/NameTagCheck";
+import FirewallBuilder from "@/app/components/exercises/FirewallBuilder";
+import StringsAttached from "@/app/components/exercises/StringsAttached";
+import OddsJar from "@/app/components/exercises/OddsJar";
+import TruePriceLever from "@/app/components/exercises/signatures/TruePriceLever";
+import PauseDecide from "@/app/components/exercises/PauseDecide";
+import UndoTest from "@/app/components/exercises/UndoTest";
+import AskRing from "@/app/components/exercises/AskRing";
+import BelieveOMeter from "@/app/components/exercises/BelieveOMeter";
+import NightFall from "@/app/components/exercises/NightFall";
+import SetTheDial from "@/app/components/exercises/SetTheDial";
+import PowerPanel from "@/app/components/exercises/PowerPanel";
+import LensCheck from "@/app/components/exercises/LensCheck";
+import SettingsSwitch from "@/app/components/exercises/SettingsSwitch";
 import QuickCheck from "@/app/components/exercises/QuickCheck";
 import { WorldBackdrop } from "@/app/components/game/missionWorldStyles";
 import { WEEK_THEMES } from "@/app/lesson/weekContent/weekThemes";
@@ -63,7 +77,7 @@ import { useResumePoint } from "@/app/lib/useResumePoint";
 import { finishHeroesExtension, type FinishHeroesExtensionResult } from "@/app/lib/heroesExtension.actions";
 import { extensionFor, extensionResumeUnit } from "@/app/lesson/extensions";
 import type { ChallengeScreen, HeroesExtension } from "@/app/lesson/extensions/types";
-import { OPENER, FIRST_CHALLENGE, REFLECTION_INTRO, FIRST_QUESTION, FINISH, contentFingerprint, resumeStepToOffer, type Stored } from "./resumeState";
+import { OPENER, FIRST_CHALLENGE, REFLECTION_INTRO, FIRST_QUESTION, FINISH, contentFingerprint, isFinishMark, resumeStepToOffer, type Stored } from "./resumeState";
 import "./extension.css";
 
 const LAST_WEEK = 20;
@@ -92,20 +106,20 @@ async function finishWithRetry(week: number): Promise<FinishHeroesExtensionResul
   return last;
 }
 
-export default function ExtensionPlayer({ week, finishedBefore = false }: { week: number; finishedBefore?: boolean }) {
+export default function ExtensionPlayer({ week, finishedBefore = false, staleSave = false }: { week: number; finishedBefore?: boolean; staleSave?: boolean }) {
   const ext = extensionFor(week);
   return (
     <ComfortModeProvider>
       <LessonThemeContext.Provider value={WEEK_THEMES[week] ?? null}>
         <LessonWeekContext.Provider value={week}>
-          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} finishedBefore={finishedBefore} /> : null}</BonusPlayProvider>
+          <BonusPlayProvider value={true}>{ext ? <Player week={week} ext={ext} finishedBefore={finishedBefore} staleSave={staleSave} /> : null}</BonusPlayProvider>
         </LessonWeekContext.Provider>
       </LessonThemeContext.Provider>
     </ComfortModeProvider>
   );
 }
 
-function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtension; finishedBefore: boolean }) {
+function Player({ week, ext, finishedBefore, staleSave }: { week: number; ext: HeroesExtension; finishedBefore: boolean; staleSave: boolean }) {
   const router = useRouter();
   const theme = WEEK_THEMES[week] ?? null;
   const accent = theme?.accent ?? "#7df0ff";
@@ -155,17 +169,36 @@ function Player({ week, ext, finishedBefore }: { week: number; ext: HeroesExtens
       if (next >= FIRST_CHALLENGE && next < FINISH) {
         saveRef.current({ hx: 1, v: fingerprint, step: next } satisfies Stored, stepLabel(ext, next));
       }
-      if (next === FINISH) void finish();
+      if (next === FINISH) {
+        /* Mark the place as finished at once (a save at FINISH is never
+           offered back), so a reload before the finish call returns opens on
+           the finish view, not the resume card. A closing tab still sends it. */
+        saveRef.current({ hx: 1, v: fingerprint, step: FINISH } satisfies Stored, stepLabel(ext, FINISH));
+        void finish();
+      }
       if (typeof window !== "undefined") window.scrollTo({ top: 0 });
     },
     [ext, fingerprint, finish],
   );
 
-  if (rp.status === "loading") {
+  /* A reload that beat the finish call to the server: the mark saved at the
+     moment of finishing opens the finish view, and the finish is sent again.
+     Only on arrival, before play starts. */
+  const arrivedOnMark = rp.status === "ready" && !started && choice === null && !!rp.point && isFinishMark(rp.point.state, fingerprint);
+  useEffect(() => {
+    if (!arrivedOnMark) return;
+    setStarted(true);
+    setStep(FINISH);
+    setReopened(true);
+    if (finishedBefore) void rp.clear();
+    else void finish();
+  }, [arrivedOnMark, finishedBefore, finish, rp]);
+
+  if (rp.status === "loading" || (arrivedOnMark && !finishedBefore)) {
     return <div className="hxt" data-busy="" aria-busy="true" style={{ background: theme?.deepBg ?? "#05061a" }} />;
   }
 
-  const savedStep = rp.point ? resumeStepToOffer({ choice, started, state: rp.point.state, fingerprint }) : null;
+  const savedStep = rp.point ? resumeStepToOffer({ choice, started, state: rp.point.state, fingerprint, staleAfterFinish: staleSave }) : null;
   if (savedStep !== null) {
     return (
       <div className="hxt" data-view="resume" style={{ background: theme?.deepBg ?? "#05061a", ["--hxt-acc" as string]: accent }}>
@@ -493,6 +526,249 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
       </LessonStage>
     );
   }
+  if (screen.type === "nameTagCheck") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1c0418 0%, #33082b 100%)">
+        <NameTagCheck
+          cases={screen.cases}
+          hints={screen.hints}
+          skin={screen.skin}
+          pieceLabels={screen.pieceLabels}
+          realLabel={screen.realLabel}
+          checkLabel={screen.checkLabel}
+          itemLabel={screen.itemLabel}
+          boardPrompt={screen.boardPrompt}
+          doneLabel={screen.doneLabel}
+          caughtLabel={screen.caughtLabel}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          stampLabel={screen.stampLabel}
+          closeLabel={screen.closeLabel}
+          realSeal={screen.realSeal}
+          fakeSeal={screen.fakeSeal}
+          realToast={screen.realToast}
+          fakeToast={screen.fakeToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "firewallBuilder") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #1a1033 100%)">
+        <FirewallBuilder
+          skin={screen.skin}
+          bricks={screen.bricks}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          wallLabel={screen.wallLabel}
+          binLabel={screen.binLabel}
+          layToast={screen.layToast}
+          binToast={screen.binToast}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "stringsAttached") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1c0418 0%, #33082b 100%)">
+        <StringsAttached
+          skin={screen.skin}
+          offers={screen.offers}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          tokenLabels={screen.tokenLabels}
+          scamToast={screen.scamToast}
+          fairToast={screen.fairToast}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "oddsJar") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0a2e 0%, #2d1245 100%)">
+        <OddsJar
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          openLabel={screen.openLabel}
+          spentLabel={screen.spentLabel}
+          costPerOpen={screen.costPerOpen}
+          coinWord={screen.coinWord}
+          marbleTotal={screen.marbleTotal}
+          jarNote={screen.jarNote}
+          trueToast={screen.trueToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "truePriceLever") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0a2e 0%, #2d1245 100%)">
+        <TruePriceLever
+          deals={screen.deals}
+          startCoins={screen.startCoins}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          shopLabel={screen.shopLabel}
+          leverHint={screen.leverHint}
+          buyLabel={screen.buyLabel}
+          walkLabel={screen.walkLabel}
+          fakeStamp={screen.fakeStamp}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          printedLine={screen.printedLine}
+          narration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "chooseYourPath") {
+    // Only the device presentation (PauseDecide) is used in an extension.
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0a0a2a 0%, #12163a 100%)">
+        <PauseDecide
+          scenarios={screen.scenarios}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          introNarration={screen.narration}
+          threat={screen.threat}
+          speakScenarios={screen.speakScenarios}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "undoTest") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0d05 0%, #2e1808 100%)">
+        <UndoTest
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          shareLabel={screen.shareLabel}
+          deleteLabel={screen.deleteLabel}
+          goneChip={screen.goneChip}
+          theirCopyChip={screen.theirCopyChip}
+          youLabel={screen.youLabel}
+          trueToast={screen.trueToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "askRing") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a0d05 0%, #2e1808 100%)">
+        <AskRing
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          postLabel={screen.postLabel}
+          keepOffLabel={screen.keepOffLabel}
+          leaveOutLabel={screen.leaveOutLabel}
+          dontPostLabel={screen.dontPostLabel}
+          yesChip={screen.yesChip}
+          noChip={screen.noChip}
+          leftOutChip={screen.leftOutChip}
+          postToast={screen.postToast}
+          keptToast={screen.keptToast}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "believeOMeter") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1c0418 0%, #33082b 100%)">
+        <BelieveOMeter
+          skin={screen.skin}
+          offers={screen.offers}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          stopLabels={screen.stopLabels}
+          lockLabel={screen.lockLabel}
+          itemLabel={screen.itemLabel}
+          fromLabel={screen.fromLabel}
+          doneLabel={screen.doneLabel}
+          dialNote={screen.dialNote}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
   if (screen.type === "weakSorter") {
     return (
       <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #1a1033 100%)">
@@ -531,6 +807,135 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
           wrongTitle={screen.wrongTitle}
           completeTitle={screen.completeTitle}
           completeLine={screen.completeLine}
+          hints={screen.hints}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "nightFall") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0a1020 0%, #16203a 100%)">
+        <NightFall
+          things={screen.things}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          roomLabel={screen.roomLabel}
+          outLabel={screen.outLabel}
+          stayLabel={screen.stayLabel}
+          askPrompt={screen.askPrompt}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "setTheDial") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0d1522 0%, #1b2f47 100%)">
+        <SetTheDial
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          deskLabel={screen.deskLabel}
+          howLongLabel={screen.howLongLabel}
+          whatAfterLabel={screen.whatAfterLabel}
+          whoKnowsLabel={screen.whoKnowsLabel}
+          agreeLabel={screen.agreeLabel}
+          chrome={screen.chrome}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "powerPanel") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #0a0618 0%, #1c0c34 100%)">
+        <PowerPanel
+          skin={screen.skin}
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          panelTitle={screen.panelTitle}
+          boardTitle={screen.boardTitle}
+          stepLabels={screen.stepLabels}
+          wrongTitle={screen.wrongTitle}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "lensCheck") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #1a1208 0%, #2e2013 100%)">
+        <LensCheck
+          rounds={screen.rounds}
+          hints={screen.hints}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
+          beforeLabel={screen.beforeLabel}
+          afterLabel={screen.afterLabel}
+          askPrompt={screen.askPrompt}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          introNarration={screen.narration}
+          coachLines={screen.coachLines}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          onComplete={onDone}
+        />
+      </LessonStage>
+    );
+  }
+  if (screen.type === "settingsSwitch") {
+    return (
+      <LessonStage bg="linear-gradient(180deg, #050a1a 0%, #0e1c3a 100%)">
+        <SettingsSwitch
+          panelTitle={screen.panelTitle}
+          skin={screen.skin}
+          panelIcon={screen.panelIcon}
+          securedLabel={screen.securedLabel}
+          flipToast={screen.flipToast}
+          wrongTitle={screen.wrongTitle}
+          askPrompt={screen.askPrompt}
+          guidedPrompt={screen.guidedPrompt}
+          awakeLabel={screen.awakeLabel}
+          settledLabel={screen.settledLabel}
+          fineLabel={screen.fineLabel}
+          completeTitle={screen.completeTitle}
+          completeLine={screen.completeLine}
+          threat={screen.threat}
+          completeNarration={screen.completeNarration}
+          rows={screen.rows}
+          introTitle={screen.introTitle}
+          introSubtitle={screen.introSubtitle}
+          introIcon={screen.introIcon}
           hints={screen.hints}
           introNarration={screen.narration}
           coachLines={screen.coachLines}
