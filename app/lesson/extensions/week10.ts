@@ -205,7 +205,7 @@ export const WEEK_10_EXTENSION: HeroesExtension = {
         layToast: "RUNG LAID!",
         binToast: "DROPPED!",
         completeTitle: "The ladder reaches daylight!",
-        completeLine: "Four hero moves in, three sensible-sounding tricks dropped.",
+        completeLine: "Every rung was your choice, not the belt's.",
         bricks: [
           { id: "w10x-autoplay", text: "Switch autoplay off first", good: true, readAloud: "Switch autoplay off first.", why: "With autoplay off, the belt stops at the end. Then you choose what comes next.", whyWrong: "Switching autoplay off takes the choosing back from the belt. That rung climbs." },
           { id: "w10x-one-more", text: "Watch just one more first", good: false, readAloud: "Watch just one more first.", why: "Watch one more, then another, then another. That is the belt's favourite trick, so drop it.", whyWrong: "The belt wants you to watch one more, and then another. That rung goes down the burrow." },
