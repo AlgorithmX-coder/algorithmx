@@ -233,7 +233,7 @@ export const WEEK_11_EXTENSION: HeroesExtension = {
         strikeToast: "CALM STEP!",
         wrongTitle: "That stone wobbles!",
         completeTitle: "You told your team!",
-        completeLine: "Auntie May. Today. Can I show you this?",
+        completeLine: "A grown-up on your team, told today, in a few simple words.",
         rounds: [
           {
             id: "w11x-who",
