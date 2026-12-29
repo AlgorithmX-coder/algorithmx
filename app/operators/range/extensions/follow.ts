@@ -22,8 +22,10 @@ export function useFollowNewest(container: RefObject<HTMLElement | null>, count:
     // Two frames: after the new item has laid out, and after the shell's own
     // scroll to the top when a stage opens.
     let inner = 0;
+    let done = false;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => {
+        done = true;
         const el = container.current?.children[count - 1] as HTMLElement | undefined;
         if (!el) return;
         const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,6 +35,9 @@ export function useFollowNewest(container: RefObject<HTMLElement | null>, count:
     return () => {
       cancelAnimationFrame(outer);
       cancelAnimationFrame(inner);
+      // Cancelled before it scrolled (React runs a new effect twice in
+      // development): the next run should still scroll.
+      if (!done) prev.current = before;
     };
   }, [container, count]);
 }
