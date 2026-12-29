@@ -26,6 +26,7 @@ import {
   parseExtensionSave,
   riskSentence,
   notYetLine,
+  chainWords,
   registerLine,
   writeIssueLine,
   NOT_YET_DEFAULT,
@@ -346,6 +347,25 @@ describe("blank answers get their own message, never 'wrong'", () => {
     expect(notYetLine(chain, { order: chain.start, pick: chain.pick.answer })).toMatch(/^The control is right/);
     expect(notYetLine(chain, { order: chain.start, pick: "training" })).toBe(NOT_YET_DEFAULT);
   });
+  it("chain: keeps Module 1's wording, word for word, when the task sets none", () => {
+    expect(chainWords(chain)).toEqual({
+      orderLabel: "The easiest attack path \u00b7 first step at the top",
+      noun: "control",
+      aNoun: "a control",
+      cue: "pick the one that breaks the chain",
+      wrongLine: "does not break the chain for certain",
+    });
+    expect(notYetLine(chain, { order: chain.start, pick: null })).toBe("The steps marked red are in the wrong place, and no control is picked yet. Fix the order, pick a control, then check again.");
+    expect(notYetLine(chain, { order: chain.steps.map((s) => s.id), pick: "training" })).toBe("The order is right. The control you picked does not break the chain for certain: read why above, then try another.");
+  });
+  it("chain: uses a task's own words for what is picked", () => {
+    const own = { ...chain, orderLabel: "A guest's first visit", pick: { ...chain.pick, noun: "answer", cue: "pick the most likely reason", wrongLine: "is not the most likely reason" } };
+    expect(chainWords(own).aNoun).toBe("an answer");
+    expect(notYetLine(own, { order: chain.steps.map((s) => s.id), pick: null })).toBe("The order is right. The only thing missing is the answer: pick the most likely reason, then check again.");
+    expect(notYetLine(own, { order: chain.start, pick: null })).toBe("The steps marked red are in the wrong place, and no answer is picked yet. Fix the order, pick an answer, then check again.");
+    expect(notYetLine(own, { order: chain.steps.map((s) => s.id), pick: "training" })).toBe("The order is right. The answer you picked is not the most likely reason: read why above, then try another.");
+    expect(notYetLine(own, { order: chain.start, pick: chain.pick.answer })).toMatch(/^The answer is right\./);
+  });
 });
 
 describe("rate: the note under the table tells the truth", () => {
@@ -385,12 +405,12 @@ describe("the whole extension", () => {
     expect(sheet.rows[0].action).toBe("Named accounts for every member of staff, with MFA");
     expect(sheet.rows[3].action).toBe("Cannot patch, so isolate it: no internet, its own network");
     expect(sheet.opening).toBe(opening);
-    expect(sheet.feedback).toEqual([module01.deliverable.topNote.met]);
+    expect(sheet.feedback).toEqual([module01.deliverable.topNote!.met]);
   });
   it("says so when the opening misses the top risk, to the learner and not on the page", () => {
     const sheet = buildOnePager(module01, { ...answers, write: { text: "The booking site and the waiting room matter most to the practice and its patients every single day.", compared: true } });
-    expect(sheet.feedback).toEqual([module01.deliverable.topNote.missed]);
-    expect(sheet.notes).not.toContain(module01.deliverable.topNote.missed);
+    expect(sheet.feedback).toEqual([module01.deliverable.topNote!.missed]);
+    expect(sheet.notes).not.toContain(module01.deliverable.topNote!.missed);
   });
   it("puts nothing addressed to the learner on the page itself (it is for the practice manager)", () => {
     for (const write of [answers.write, { text: "The booking site and the waiting room matter most to the practice and its patients every single day.", compared: true }]) {

@@ -48,7 +48,7 @@ describe("POST /api/pro/extension", () => {
     expect(prisma.proProgress.createMany).not.toHaveBeenCalled();
   });
   it("refuses a module with no extension, and a bad body", async () => {
-    expect((await post({ module: 2 })).status).toBe(400);
+    expect((await post({ module: 99 })).status).toBe(400);
     expect((await post({ module: "1" })).status).toBe(400);
     expect((await post(null)).status).toBe(400);
     expect(prisma.courseUnitCompletion.upsert).not.toHaveBeenCalled();

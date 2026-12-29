@@ -25,6 +25,7 @@ type RegisterTask = Of<"register">;
 type TreatTask = Of<"treat">;
 type ChainTask = Of<"chain">;
 type WriteTask = Of<"write">;
+type ClassifyTask = Of<"classify">;
 import {
   buildOnePager,
   emptyAnswer,
@@ -36,6 +37,7 @@ import {
   tasksDone,
   levelFor,
   markChain,
+  markClassify,
   markRate,
   markRegister,
   markTreat,
@@ -43,13 +45,14 @@ import {
   parseExtensionSave,
   riskSentence,
   type ChainAnswer,
+  type ClassifyAnswer,
   type ExtensionSave,
   type RateAnswer,
   type RegisterAnswer,
   type TreatAnswer,
   type WriteAnswer,
 } from "../extensions/marking";
-import { notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
+import { chainWords, classifyLine, notYetLine, registerLine, writeIssueLine } from "../extensions/marking";
 
 /* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
  * five tasks opened in order (each checked by extensions/marking.ts, each
@@ -358,7 +361,7 @@ function ChainBody({ task, ans, set, locked, checked }: { task: ChainTask; ans: 
   return (
     <>
       <div className="pxt-lab" data-locked={locked ? "" : undefined}>
-        <p className="pxt-lk">The easiest attack path &middot; first step at the top</p>
+        <p className="pxt-lk">{chainWords(task).orderLabel}</p>
         <ol className="pxt-order">
           {ans.order.map((id, i) => {
             const s = task.steps.find((x) => x.id === id);
@@ -391,7 +394,7 @@ function ChainBody({ task, ans, set, locked, checked }: { task: ChainTask; ans: 
           })}
         </div>
         {res && ans.pick && <p className="pxt-fb" data-mark={res.pickOk ? "right" : "off"}><span>{task.pick.options.find((o) => o.id === ans.pick)?.reason}</span></p>}
-        {res && !ans.pick && <p className="pxt-fb" data-mark="off">No control picked yet.</p>}
+        {res && !ans.pick && <p className="pxt-fb" data-mark="off">No {chainWords(task).noun} picked yet.</p>}
       </div>
     </>
   );
@@ -421,6 +424,53 @@ function WriteBody({ task, ans, set, passed }: { task: WriteTask; ans: WriteAnsw
           </ul>
         </>
       )}
+    </div>
+  );
+}
+
+/** The longest choice, in characters, that fits a box in half the card. */
+const CLASSIFY_HALF_WIDTH = 38;
+
+function ClassifyBody({ task, ans, set, locked, checked }: { task: ClassifyTask; ans: ClassifyAnswer; set: (a: ClassifyAnswer) => void; locked: boolean; checked: boolean }) {
+  const res = checked ? markClassify(task, ans) : null;
+  // A choice too long to show in half the card puts the boxes one under the
+  // other, so no closed box ever cuts its words off.
+  const wide = task.fields.some((f) => f.options.some((o) => o.label.length > CLASSIFY_HALF_WIDTH));
+  return (
+    <div className="pxt-lab" data-locked={locked ? "" : undefined}>
+      <p className="pxt-lk">{task.label}</p>
+      <div className="pxt-compose">
+        {task.items.map((it) => {
+          const r = res?.items[it.id];
+          const line = res ? classifyLine(task, res, ans, it.id) : null;
+          return (
+            <div key={it.id} className="pxt-risk pxt-cls" data-item={it.id} data-mark={line?.mark}>
+              <div className="pxt-risk-h">{it.label}</div>
+              {it.detail && <p className="pxt-cls-d">{it.detail}</p>}
+              <div className="pxt-selects" data-fields={task.fields.length} data-wide={wide ? "" : undefined}>
+                {task.fields.map((f) => (
+                  <label key={f.id}>
+                    {f.label}
+                    {/* On a phone the closed box is too narrow for a long choice, so a face
+                        under the (see-through) select shows the whole choice, wrapped. */}
+                    <span className="pxt-sel" data-mark={r?.fields[f.id]}>
+                      <span className="pxt-sel-face" aria-hidden="true">{f.options.find((o) => o.id === ans[it.id]?.[f.id])?.label ?? "Choose..."}</span>
+                      <select value={ans[it.id]?.[f.id] ?? ""} disabled={locked} data-field={f.id} data-mark={r?.fields[f.id]}
+                        onChange={(e) => set({ ...ans, [it.id]: { ...ans[it.id], [f.id]: e.target.value || null } })}>
+                        <option value="">Choose...</option>
+                        {f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                      </select>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {line && (line.mark === "right"
+                ? <p className="pxt-fb" data-mark="right">{line.text}<span>{line.why}</span></p>
+                : <p className="pxt-fb" data-mark={line.mark}>{line.parts.map((x, i) => <span key={i} data-part>{x.label && <b>{x.label}: </b>}{x.text}</span>)}</p>)}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -556,6 +606,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
     else if (task.kind === "register") ok = markRegister(task, a as RegisterAnswer).ok;
     else if (task.kind === "treat") ok = markTreat(task, a as TreatAnswer, treatTop(task)).ok;
     else if (task.kind === "chain") ok = markChain(task, a as ChainAnswer).ok;
+    else if (task.kind === "classify") ok = markClassify(task, a as ClassifyAnswer).ok;
     else {
       const w = { ...(a as WriteAnswer), compared: true };
       commit({ ...saveRef.current, answers: { ...saveRef.current.answers, [task.id]: w }, passed: [...new Set([...saveRef.current.passed, task.id])] });
@@ -697,6 +748,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                         {t.kind === "register" && <RegisterBody task={t} ans={answerFor<RegisterAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "treat" && <TreatBody task={t} reg={reg} regAns={reg ? answerFor<RegisterAnswer>(reg) : null} ans={answerFor<TreatAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "chain" && <ChainBody task={t} ans={answerFor<ChainAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
+                        {t.kind === "classify" && <ClassifyBody task={t} ans={answerFor<ClassifyAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "write" && <WriteBody task={t} ans={answerFor<WriteAnswer>(t)} set={(a) => setAnswer(t, a)} passed={passed} />}
 
                         {res === false && (
@@ -718,7 +770,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                               <button type="button" className="pxt-btn" data-check={t.id}
                                 disabled={t.kind === "write" ? !markWrite(t, answerFor<WriteAnswer>(t)).ready : false}
                                 onClick={() => check(t, i)}>
-                                {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : "Check my answer"} <ArrowR />
+                                {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : t.kind === "classify" ? "Check my answers" : "Check my answer"} <ArrowR />
                               </button>
                               <span className="pxt-row-n">{progressLine(t, save.answers[t.id], t.kind === "treat" ? codesOf(regOf(t), treatTop(t)) : [])}</span>
                             </>
@@ -824,7 +876,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
         {finished && (
           <section className="pxt-done" ref={doneRef} aria-labelledby="pxt-done-h" data-ext-done="">
             <div className="pxt-done-k">Extension complete</div>
-            <h2 id="pxt-done-h">A one-page risk summary, written by you</h2>
+            <h2 id="pxt-done-h">{ext.deliverable.heading ?? "A one-page risk summary, written by you"}</h2>
             <p>All {ext.tasks.length} tasks checked, your opening written and the reflection answered. The page below is built from your own answers, ready to download or print. {ext.doneLine}</p>
             {sheet.feedback.length > 0 && (
               <div className="pxt-sheet-fb" data-sheet-fb="">
@@ -863,18 +915,33 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                 )}
               </div>
             </div>
-            <div className="pxt-sheet" data-sheet="">
+            <div className="pxt-sheet" data-sheet="" data-layout={sheet.rows.length ? undefined : "stack"}>
               <div>
                 <h3>{sheet.title}</h3>
                 <div className="pxt-sheet-s">{sheet.subtitle}</div>
-                <table>
-                  <thead><tr><th scope="col">Risk</th><th scope="col">Level</th><th scope="col">First action</th></tr></thead>
-                  <tbody>
-                    {sheet.rows.map((r) => (
-                      <tr key={r.code}><td>{r.risk}</td><td><span className="pxt-lvl" data-lvl={r.level}>{r.level}</span></td><td>{r.action}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
+                {sheet.rows.length > 0 && (
+                  <table>
+                    <thead><tr><th scope="col">Risk</th><th scope="col">Level</th><th scope="col">First action</th></tr></thead>
+                    <tbody>
+                      {sheet.rows.map((r) => (
+                        <tr key={r.code}><td>{r.risk}</td><td><span className="pxt-lvl" data-lvl={r.level}>{r.level}</span></td><td>{r.action}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                {sheet.tables.map((t) => (
+                  <section key={t.heading} className="pxt-sheet-t" aria-label={t.heading}>
+                    <h4>{t.heading}</h4>
+                    <table>
+                      <thead><tr>{t.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+                      <tbody>
+                        {t.rows.map((r) => (
+                          <tr key={r[0]}>{r.map((c, ci) => <td key={ci} data-col={ci > 0 ? t.columns[ci] : undefined}>{c}</td>)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </section>
+                ))}
               </div>
               <div>
                 <div className="pxt-ex"><b>Summary</b>{sheet.opening}</div>
@@ -937,6 +1004,11 @@ function progressLine(task: ExtensionTask, raw: unknown, topCodes: string[] = []
     return `${placed} of ${task.items.length} placed. Close enough counts: one square out is marked "near".`;
   }
   if (task.kind === "treat") return topCodes.length ? `Your top two on your grid, ${listOf(topCodes)}, each need more than one layer.` : "Your top two risks each need more than one layer.";
-  if (task.kind === "chain") return "Order the steps, then pick the control.";
+  if (task.kind === "classify") {
+    const ans = a as ClassifyAnswer;
+    const chosen = task.items.reduce((n, i) => n + task.fields.filter((f) => ans[i.id]?.[f.id]).length, 0);
+    return `${chosen} of ${task.items.length * task.fields.length} chosen.`;
+  }
+  if (task.kind === "chain") return `Order the steps, then pick the ${chainWords(task).noun}.`;
   return "Then compare it with the model answer.";
 }

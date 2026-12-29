@@ -1,4 +1,4 @@
-import type { ChainTask, ControlKind, ExtensionManifest, ExtensionTask, RateTask, RegisterTask, TreatTask, WriteTask } from "./types";
+import type { ChainTask, ClassifyTask, ControlKind, ExtensionManifest, ExtensionTask, RateTask, RegisterTask, TreatTask, WriteTask } from "./types";
 
 /* The marking rules for every Extension task kind, and the one-pager built
  * from a learner's answers. Pure functions (no React, no fetch), so each rule
@@ -15,8 +15,10 @@ export type RegisterAnswer = {
 export type TreatAnswer = Record<string, { treatment: string | null; ticked: string[]; tags: Record<string, ControlKind | null> }>;
 export type ChainAnswer = { order: string[]; pick: string | null };
 export type WriteAnswer = { text: string; compared: boolean };
+/** Per item, per field: the option picked, or null. */
+export type ClassifyAnswer = Record<string, Record<string, string | null>>;
 
-export type AnyAnswer = RateAnswer | RegisterAnswer | TreatAnswer | ChainAnswer | WriteAnswer;
+export type AnyAnswer = RateAnswer | RegisterAnswer | TreatAnswer | ChainAnswer | WriteAnswer | ClassifyAnswer;
 
 /** The part-way save for one extension (ResumePoint course "pro", unit "module-NN-ext"). */
 export interface ExtensionSave {
@@ -162,6 +164,8 @@ export function emptyAnswer(task: ExtensionTask): AnyAnswer {
       return { order: [...task.start], pick: null };
     case "write":
       return { text: "", compared: false };
+    case "classify":
+      return Object.fromEntries(task.items.map((i) => [i.id, Object.fromEntries(task.fields.map((f) => [f.id, null]))])) as ClassifyAnswer;
   }
 }
 
@@ -282,15 +286,103 @@ export function notYetLine(task: ExtensionTask, ans: unknown): string {
   if (task.kind === "chain") {
     const res = markChain(task, a as ChainAnswer);
     const pick = (a as ChainAnswer).pick;
+    const w = chainWords(task);
     if (!pick) {
       return res.orderOk
-        ? "The order is right. The only thing missing is the control: pick the one that breaks the chain, then check again."
-        : "The steps marked red are in the wrong place, and no control is picked yet. Fix the order, pick a control, then check again.";
+        ? `The order is right. The only thing missing is the ${w.noun}: ${w.cue}, then check again.`
+        : `The steps marked red are in the wrong place, and no ${w.noun} is picked yet. Fix the order, pick ${w.aNoun}, then check again.`;
     }
-    if (res.orderOk && !res.pickOk) return "The order is right. The control you picked does not break the chain for certain: read why above, then try another.";
-    if (!res.orderOk && res.pickOk) return "The control is right. The steps marked red are in the wrong place: move them, then check again.";
+    if (res.orderOk && !res.pickOk) return `The order is right. The ${w.noun} you picked ${w.wrongLine}: read why above, then try another.`;
+    if (!res.orderOk && res.pickOk) return `The ${w.noun} is right. The steps marked red are in the wrong place: move them, then check again.`;
+  }
+  if (task.kind === "classify") {
+    const res = markClassify(task, a as ClassifyAnswer);
+    const open = task.items.filter((it) => res.items[it.id].blank.length > 0).map((it) => itemName(it));
+    if (open.length) {
+      const many = open.length > 1;
+      const list = listCodes(open);
+      return `${list.charAt(0).toUpperCase()}${list.slice(1)} still ${many ? "have" : "has"} a choice left blank. Make every choice, then check again.`;
+    }
+    const wrong = task.items.reduce((n, it) => n + res.items[it.id].wrong.length, 0);
+    if (wrong > 0) {
+      return wrong === 1
+        ? "One choice does not fit yet: read the line under it, change it, then check again. \u201cStuck?\u201d below helps one step at a time."
+        : `${countWord(wrong)} choices do not fit yet: read the line under each, change them, then check again. \u201cStuck?\u201d below helps one step at a time.`;
+    }
   }
   return NOT_YET_DEFAULT;
+}
+
+/** "Two", "Three" ... for a count in a sentence; figures past ten. */
+function countWord(n: number): string {
+  const w = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n];
+  return w ?? String(n);
+}
+
+/* ---- classify ---- */
+
+/** A classify item's name in a sentence: "port 23", "passwords.xlsx". */
+function itemName(it: ClassifyTask["items"][number]): string {
+  return it.short ?? it.label;
+}
+
+export type FieldMark = "right" | "off" | "blank";
+
+export interface ClassifyResult {
+  complete: boolean;
+  ok: boolean;
+  /** Per item: each field's mark, the fields still blank, and the fields picked wrongly. */
+  items: Record<string, { fields: Record<string, FieldMark>; blank: string[]; wrong: string[]; ok: boolean }>;
+}
+
+export function markClassify(task: ClassifyTask, ans: ClassifyAnswer): ClassifyResult {
+  let complete = true;
+  const items: ClassifyResult["items"] = {};
+  for (const it of task.items) {
+    const fields: Record<string, FieldMark> = {};
+    const blank: string[] = [];
+    const wrong: string[] = [];
+    for (const f of task.fields) {
+      const got = ans[it.id]?.[f.id] ?? null;
+      if (!got) { complete = false; blank.push(f.id); fields[f.id] = "blank"; continue; }
+      const right = (it.accept[f.id] ?? []).includes(got);
+      fields[f.id] = right ? "right" : "off";
+      if (!right) wrong.push(f.id);
+    }
+    items[it.id] = { fields, blank, wrong, ok: blank.length === 0 && wrong.length === 0 };
+  }
+  return { complete, ok: complete && Object.values(items).every((i) => i.ok), items };
+}
+
+/** Why one pick does not fit: the item's note for that option, else the item's line for that field, else the field's. */
+export function classifyNote(task: ClassifyTask, itemId: string, fieldId: string, optionId: string): string {
+  const it = task.items.find((i) => i.id === itemId);
+  const f = task.fields.find((x) => x.id === fieldId);
+  return it?.notes?.[fieldId]?.[optionId] ?? it?.miss?.[fieldId] ?? f?.miss ?? "";
+}
+
+/** The checked line under one item: what is still blank (never called wrong),
+ *  why each wrong pick does not fit, or the reason once it is all right. */
+/** One line under an item card. `parts` holds the same text split per field (label, note), so the player can show each on its own line; `text` joins them. */
+export type ClassifyLine = { mark: "right" | "off" | "blank"; text: string; why: string; parts: { label?: string; text: string }[] };
+
+export function classifyLine(task: ClassifyTask, res: ClassifyResult, ans: ClassifyAnswer, itemId: string): ClassifyLine {
+  const it = task.items.find((i) => i.id === itemId);
+  const r = res.items[itemId];
+  if (!it || !r) return { mark: "off", text: "", why: "", parts: [] };
+  if (r.ok) return { mark: "right", text: "Right. ", why: it.why, parts: [{ text: "Right. " }] };
+  const parts: { label?: string; text: string }[] = [];
+  if (r.blank.length) {
+    const names = listCodes(r.blank.map((id) => task.fields.find((f) => f.id === id)?.name ?? id));
+    parts.push({ text: r.blank.length === task.fields.length ? `Not answered yet: choose ${names} for ${itemName(it)}.` : `Not finished: choose ${names} for ${itemName(it)}.` });
+  }
+  const labelled = task.fields.length > 1;
+  for (const fid of r.wrong) {
+    const f = task.fields.find((x) => x.id === fid);
+    const note = classifyNote(task, itemId, fid, ans[itemId]?.[fid] ?? "");
+    parts.push(labelled && f ? { label: f.label, text: note } : { text: note });
+  }
+  return { mark: r.wrong.length ? "off" : "blank", text: parts.map((x) => (x.label ? `${x.label}: ${x.text}` : x.text)).join(" "), why: "", parts };
 }
 
 /** "A phishing email exploits ... to reach ...", from the learner's own picks. */
@@ -373,6 +465,20 @@ export function markTreat(task: TreatTask, ans: TreatAnswer, top: readonly strin
 
 export interface ChainResult { complete: boolean; ok: boolean; positions: boolean[]; orderOk: boolean; pickOk: boolean }
 
+export const CHAIN_ORDER_LABEL = "The easiest attack path \u00b7 first step at the top";
+
+/** How a chain task's lines name what is picked: Module 1's wording unless the task sets its own. */
+export function chainWords(task: ChainTask): { orderLabel: string; noun: string; aNoun: string; cue: string; wrongLine: string } {
+  const noun = task.pick.noun ?? "control";
+  return {
+    orderLabel: task.orderLabel ?? CHAIN_ORDER_LABEL,
+    noun,
+    aNoun: `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`,
+    cue: task.pick.cue ?? "pick the one that breaks the chain",
+    wrongLine: task.pick.wrongLine ?? "does not break the chain for certain",
+  };
+}
+
 export function markChain(task: ChainTask, ans: ChainAnswer): ChainResult {
   const positions = task.steps.map((s, i) => ans.order[i] === s.id);
   const orderOk = positions.every(Boolean) && ans.order.length === task.steps.length;
@@ -451,6 +557,7 @@ export function markTask(task: ExtensionTask, ans: unknown, top: readonly string
     case "treat": return markTreat(task, a as TreatAnswer, top);
     case "chain": return markChain(task, a as ChainAnswer);
     case "write": { const r = markWrite(task, a as WriteAnswer); return { complete: r.ready, ok: r.ok }; }
+    case "classify": return markClassify(task, a as ClassifyAnswer);
   }
 }
 
@@ -459,7 +566,10 @@ export function markTask(task: ExtensionTask, ans: unknown, top: readonly string
 export interface OnePager {
   title: string;
   subtitle: string;
+  /** The risk table (Module 1); empty when the extension has none. */
   rows: { code: string; risk: string; level: Level; score: number; action: string }[];
+  /** Tables from classify tasks: the item, then the learner's own choice for each field. */
+  tables: SheetTable[];
   opening: string;
   /** Points for the practice manager: these go on the page. */
   notes: string[];
@@ -467,6 +577,8 @@ export interface OnePager {
    *  never on it or in its PDF (the page is for the practice manager). */
   feedback: string[];
 }
+
+export interface SheetTable { heading: string; columns: string[]; rows: string[][] }
 
 function taskById<K extends ExtensionTask["kind"]>(ext: ExtensionManifest, id: string, kind: K): Extract<ExtensionTask, { kind: K }> | null {
   const t = ext.tasks.find((x) => x.id === id);
@@ -478,11 +590,11 @@ function taskById<K extends ExtensionTask["kind"]>(ext: ExtensionManifest, id: s
  *  control they chose for it, and their opening. Highest level first. */
 export function buildOnePager(ext: ExtensionManifest, answers: Record<string, unknown>): OnePager {
   const d = ext.deliverable;
-  const reg = taskById(ext, d.register, "register");
-  const treat = taskById(ext, d.treat, "treat");
+  const reg = d.register ? taskById(ext, d.register, "register") : null;
+  const treat = d.treat ? taskById(ext, d.treat, "treat") : null;
   const write = taskById(ext, d.opening, "write");
-  const regAns = (answers[d.register] as RegisterAnswer | undefined) ?? (reg ? (emptyAnswer(reg) as RegisterAnswer) : { picks: {}, place: {} });
-  const treatAns = (answers[d.treat] as TreatAnswer | undefined) ?? {};
+  const regAns = (reg ? (answers[reg.id] as RegisterAnswer | undefined) : undefined) ?? (reg ? (emptyAnswer(reg) as RegisterAnswer) : { picks: {}, place: {} });
+  const treatAns = (treat ? (answers[treat.id] as TreatAnswer | undefined) : undefined) ?? {};
   const writeAns = (answers[d.opening] as WriteAnswer | undefined) ?? { text: "", compared: false };
 
   const rows: OnePager["rows"] = (reg?.items ?? []).map((it) => {
@@ -497,10 +609,25 @@ export function buildOnePager(ext: ExtensionManifest, answers: Record<string, un
   const order = reg ? rankRisks(reg, regAns).map((id) => reg.items.find((i) => i.id === id)?.code) : [];
   rows.sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
 
+  /* Each classify table carries only what the learner chose: a choice left blank stays blank. */
+  const tables: SheetTable[] = (d.tables ?? []).flatMap((spec) => {
+    const t = taskById(ext, spec.from, "classify");
+    if (!t) return [];
+    const ans = (answers[t.id] as ClassifyAnswer | undefined) ?? {};
+    return [{
+      heading: spec.heading,
+      columns: [t.itemHead, ...t.fields.map((f) => f.label)],
+      rows: t.items.map((it) => [it.sheet ?? it.label, ...t.fields.map((f) => {
+        const o = f.options.find((x) => x.id === ans[it.id]?.[f.id]);
+        return o ? o.short ?? o.label : "";
+      })]),
+    }];
+  });
+
   const feedback: string[] = [];
-  if (write) {
+  if (write && d.topCheck && d.topNote) {
     const met = markWrite(write, writeAns).checks[d.topCheck];
     feedback.push(met ? d.topNote.met : d.topNote.missed);
   }
-  return { title: d.title, subtitle: d.subtitle, rows, opening: writeAns.text.trim(), notes: [...d.notes], feedback };
+  return { title: d.title, subtitle: d.subtitle, rows, tables, opening: writeAns.text.trim(), notes: [...d.notes], feedback };
 }

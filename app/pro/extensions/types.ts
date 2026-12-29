@@ -91,13 +91,26 @@ export interface TreatTask {
   }[];
 }
 
-/** Put steps in order, then switch sides and pick the one control that breaks the chain. */
+/** Put steps in order, then pick one answer that uses that order (in Module
+ *  1: switch sides and pick the one control that breaks the chain). */
 export interface ChainTask {
   kind: "chain";
+  /** The small caps line over the steps. Default: Module 1's attack path. */
+  orderLabel?: string;
   /** The correct order. The player starts them in `start` order. */
   steps: { id: string; label: string }[];
   start: string[];
-  pick: { question: string; options: { id: string; label: string; reason: string }[]; answer: string };
+  pick: {
+    question: string;
+    options: { id: string; label: string; reason: string }[];
+    answer: string;
+    /** What is being picked, in the feedback lines: "control" (the default), "reason", "change". */
+    noun?: string;
+    /** How the not-yet line asks for it. Default: "pick the one that breaks the chain". */
+    cue?: string;
+    /** What a wrong pick fails to do. Default: "does not break the chain for certain". */
+    wrongLine?: string;
+  };
 }
 
 /** Write a short piece in your own words, then compare it with a model answer. */
@@ -118,7 +131,47 @@ export interface WriteTask {
   checks: { id: string; label: string; anyOf: string[] }[];
 }
 
-export type TaskBody = RateTask | RegisterTask | TreatTask | ChainTask | WriteTask;
+/** Sort each item by one or more short choices (for example the service
+ *  behind each open port, and what to do about it). Each item lists the
+ *  choice or choices accepted for every field; nothing is "close enough". A
+ *  wrong pick shows the item's own note for that pick, else the item's line
+ *  for that field, else the field's general line. */
+export interface ClassifyTask {
+  kind: "classify";
+  /** The small caps line over the items: "The scan \u00b7 five open ports". */
+  label: string;
+  /** What the items are: the first column of the one-pager table ("Open port"). */
+  itemHead: string;
+  fields: {
+    id: string;
+    /** The heading over the choice: "Service behind it". */
+    label: string;
+    /** The same in a sentence, for "Not answered yet: choose the service ...": "the service". */
+    name: string;
+    options: { id: string; label: string; /** Shorter wording for the one-pager. */ short?: string }[];
+    /** For a pick that does not fit, when the item has nothing of its own for it. */
+    miss: string;
+  }[];
+  items: {
+    id: string;
+    label: string;
+    /** Its name in a sentence ("port 23"); the label when left out. */
+    short?: string;
+    detail?: string;
+    /** Accepted option ids, per field. */
+    accept: Record<string, string[]>;
+    /** How the item reads in the one-pager table ("Port 23, the CCTV recorder"); the label when left out. */
+    sheet?: string;
+    /** Shown once every field of the item is right. */
+    why: string;
+    /** For a pick that does not fit: notes[fieldId][optionId]. */
+    notes?: Record<string, Record<string, string>>;
+    /** For any other pick that does not fit this field: miss[fieldId]. */
+    miss?: Record<string, string>;
+  }[];
+}
+
+export type TaskBody = RateTask | RegisterTask | TreatTask | ChainTask | WriteTask | ClassifyTask;
 
 export type ExtensionTask = TaskBody & {
   id: string;
@@ -174,15 +227,21 @@ export interface ExtensionManifest {
     subtitle: string;
     /** File name for the PDF, without ".pdf". */
     fileName: string;
-    /** The register task the table is built from, and the treat task its first actions come from. */
-    register: string;
-    treat: string;
+    /** The heading over the finished one-pager. Default: "A one-page risk summary, written by you". */
+    heading?: string;
+    /** A risk table (Module 1): the register task its rows come from, and the
+     *  treat task its first actions come from. Give both or neither. */
+    register?: string;
+    treat?: string;
+    /** Tables built from classify tasks, in this order, each under its own
+     *  heading: the item, then the learner's own choice for each field. */
+    tables?: { from: string; heading: string }[];
     /** The write task whose text is the opening. */
     opening: string;
     /** The write-task check that means "names the same top risk as the model". */
-    topCheck: string;
+    topCheck?: string;
     /** The line about that check, met or not: shown to the learner beside the one-pager, never on it. */
-    topNote: { met: string; missed: string };
+    topNote?: { met: string; missed: string };
     notes: string[];
   };
   /** What finishing unlocks, in a line (the portfolio link). */
