@@ -57,3 +57,15 @@ export function saveIsFromBeforeFinish(savedAt: Date | null, finishedAt: Date | 
   if (!savedAt || !finishedAt) return false;
   return savedAt.getTime() <= finishedAt.getTime();
 }
+
+/**
+ * True when the save is the mark left at the moment of finishing (this
+ * content, step FINISH). A reload can land before the finish call reaches the
+ * server; the mark still opens the finish view, and the finish is sent again
+ * (recording it twice is harmless).
+ */
+export function isFinishMark(state: unknown, fingerprint: string): boolean {
+  if (!state || typeof state !== "object") return false;
+  const st = state as Partial<Stored>;
+  return st.hx === 1 && st.v === fingerprint && st.step === FINISH;
+}

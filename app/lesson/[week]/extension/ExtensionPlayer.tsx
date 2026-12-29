@@ -72,7 +72,7 @@ import { useResumePoint } from "@/app/lib/useResumePoint";
 import { finishHeroesExtension, type FinishHeroesExtensionResult } from "@/app/lib/heroesExtension.actions";
 import { extensionFor, extensionResumeUnit } from "@/app/lesson/extensions";
 import type { ChallengeScreen, HeroesExtension } from "@/app/lesson/extensions/types";
-import { OPENER, FIRST_CHALLENGE, REFLECTION_INTRO, FIRST_QUESTION, FINISH, contentFingerprint, resumeStepToOffer, type Stored } from "./resumeState";
+import { OPENER, FIRST_CHALLENGE, REFLECTION_INTRO, FIRST_QUESTION, FINISH, contentFingerprint, isFinishMark, resumeStepToOffer, type Stored } from "./resumeState";
 import "./extension.css";
 
 const LAST_WEEK = 20;
@@ -176,7 +176,20 @@ function Player({ week, ext, finishedBefore, staleSave }: { week: number; ext: H
     [ext, fingerprint, finish],
   );
 
-  if (rp.status === "loading") {
+  /* A reload that beat the finish call to the server: the mark saved at the
+     moment of finishing opens the finish view, and the finish is sent again.
+     Only on arrival, before play starts. */
+  const arrivedOnMark = rp.status === "ready" && !started && choice === null && !!rp.point && isFinishMark(rp.point.state, fingerprint);
+  useEffect(() => {
+    if (!arrivedOnMark) return;
+    setStarted(true);
+    setStep(FINISH);
+    setReopened(true);
+    if (finishedBefore) void rp.clear();
+    else void finish();
+  }, [arrivedOnMark, finishedBefore, finish, rp]);
+
+  if (rp.status === "loading" || (arrivedOnMark && !finishedBefore)) {
     return <div className="hxt" data-busy="" aria-busy="true" style={{ background: theme?.deepBg ?? "#05061a" }} />;
   }
 

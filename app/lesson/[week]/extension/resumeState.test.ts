@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WEEK_1_EXTENSION } from "@/app/lesson/extensions/week1";
-import { FINISH, FIRST_CHALLENGE, contentFingerprint, readStoredStep, resumeStepToOffer, saveIsFromBeforeFinish } from "./resumeState";
+import { FINISH, FIRST_CHALLENGE, contentFingerprint, readStoredStep, isFinishMark, resumeStepToOffer, saveIsFromBeforeFinish } from "./resumeState";
 
 const fp = contentFingerprint(WEEK_1_EXTENSION);
 
@@ -59,5 +59,12 @@ describe("extension save and resume", () => {
 
   it("treats the place marked at the moment of finishing as no place to resume", () => {
     expect(resumeStepToOffer({ choice: null, started: false, state: { hx: 1, v: fp, step: FINISH }, fingerprint: fp })).toBeNull();
+  });
+
+  it("knows the mark left at the moment of finishing, and only for this content", () => {
+    expect(isFinishMark({ hx: 1, v: fp, step: FINISH }, fp)).toBe(true);
+    expect(isFinishMark({ hx: 1, v: "old", step: FINISH }, fp)).toBe(false);
+    expect(isFinishMark({ hx: 1, v: fp, step: 9 }, fp)).toBe(false);
+    expect(isFinishMark(null, fp)).toBe(false);
   });
 });
