@@ -1,6 +1,7 @@
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { enquiryKind, phaseLabel, roleLabel, sizeLabel, type EnquiryKind } from "@/app/lib/schoolEnquiries";
+import { toInvoiceRow, type InvoiceRow } from "@/app/lib/enquiryInvoices";
 
 /**
  * The conversation with one enquirer (owner, 2026-12-28: "respond to them on
@@ -15,11 +16,12 @@ import { enquiryKind, phaseLabel, roleLabel, sizeLabel, type EnquiryKind } from 
  * Server only.
  */
 
-export type EnquiryStage = "new" | "talking";
+export type EnquiryStage = "new" | "talking" | "invoiced";
 
 export const STAGE_LABEL: Record<string, string> = {
   new: "New",
   talking: "In conversation",
+  invoiced: "Invoiced",
 };
 export function stageLabel(stage: string | null | undefined): string {
   return (stage && STAGE_LABEL[stage]) || STAGE_LABEL.new;
@@ -41,7 +43,8 @@ export function defaultSubject(org: string): string {
 
 export interface ThreadMessage {
   id: string;
-  direction: "out" | "in";
+  /** "note" is something that happened (an invoice cancelled), not an email. */
+  direction: "out" | "in" | "note";
   subject: string;
   body: string;
   createdAt: Date;
@@ -63,12 +66,13 @@ export interface EnquiryDetail {
   handledAt: Date | null;
   createdAt: Date;
   messages: ThreadMessage[];
+  invoices: InvoiceRow[];
 }
 
 export async function getEnquiry(id: string): Promise<EnquiryDetail | null> {
   const r = await prisma.schoolEnquiry.findUnique({
     where: { id },
-    include: { messages: { orderBy: { createdAt: "asc" } } },
+    include: { messages: { orderBy: { createdAt: "asc" } }, invoices: { orderBy: { createdAt: "desc" } } },
   });
   if (!r) return null;
   const kind = enquiryKind(r.kind);
@@ -89,11 +93,12 @@ export async function getEnquiry(id: string): Promise<EnquiryDetail | null> {
     createdAt: r.createdAt,
     messages: r.messages.map((m) => ({
       id: m.id,
-      direction: m.direction === "in" ? "in" : "out",
+      direction: m.direction === "in" ? "in" : m.direction === "note" ? "note" : "out",
       subject: m.subject ?? "",
       body: m.body,
       createdAt: m.createdAt,
     })),
+    invoices: r.invoices.map(toInvoiceRow),
   };
 }
 

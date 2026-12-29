@@ -4,11 +4,13 @@ import { staffPage } from "@/app/lib/staffPage";
 import { defaultSubject, getEnquiry, stageLabel } from "@/app/lib/enquiryThread";
 import { EnquiriesIcon } from "../../icons";
 import EnquiryThread from "../EnquiryThread";
+import InvoicePanel from "../InvoicePanel";
+import { invoicesReady } from "@/app/lib/enquiryInvoices";
 
 /* /admin/enquiries/[id]: one enquiry. Who they are, what they asked, and
  * the conversation with them: staff reply from here, and paste the
  * enquirer's emailed answers in so it all reads in one place (owner,
- * 2026-12-28). The invoice and onboarding steps will sit on this page too.
+ * 2026-12-28). Invoices are sent from here too; onboarding will follow.
  * Styling in ../../admin.css. */
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,7 @@ export default async function AdminEnquiryPage({ params }: { params: Promise<{ i
 
   const when = (d: Date) =>
     new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+  const day = (d: Date) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
   const lastOut = [...e.messages].reverse().find((m) => m.direction === "out");
 
   return (
@@ -50,6 +53,26 @@ export default async function AdminEnquiryPage({ params }: { params: Promise<{ i
         firstWhen={when(e.createdAt)}
         defaultSubject={lastOut?.subject || defaultSubject(e.org)}
         items={e.messages.map((m) => ({ id: m.id, direction: m.direction, subject: m.subject, body: m.body, when: when(m.createdAt) }))}
+      />
+
+      <InvoicePanel
+        enquiryId={e.id}
+        kind={e.kind}
+        org={e.org}
+        email={e.email}
+        ready={invoicesReady()}
+        invoices={e.invoices.map((i) => ({
+          id: i.id,
+          number: i.number,
+          status: i.status,
+          totalPence: i.totalPence,
+          units: i.units,
+          sentTo: i.sentTo,
+          hostedUrl: i.hostedUrl,
+          pdfUrl: i.pdfUrl,
+          sent: day(i.createdAt),
+          due: i.dueAt ? day(i.dueAt) : "",
+        }))}
       />
     </div>
   );

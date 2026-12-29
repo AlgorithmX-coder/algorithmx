@@ -798,6 +798,35 @@
 .admin-ui .ad-enq-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .admin-ui .ad-table td a.ad-btn-pri, .admin-ui a.ad-btn-pri { color: #ffffff; text-decoration: none; }
 .admin-ui td small .ad-chip { margin-top: 6px; }
+/* Invoices on one enquiry (InvoicePanel.tsx): the list, then the form.
+   Lines are a grid: description, quantity, price, amount, remove. */
+.admin-ui .ad-invoices { padding: 0; margin-top: var(--sp-md); }
+.admin-ui .ad-inv-form { border-top: 1px solid var(--line); }
+.admin-ui .ad-inv-form > .ad-h2 { font-size: 15.5px; }
+.admin-ui .ad-inv-lines { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.admin-ui .ad-inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 72px 120px 96px 34px; gap: 8px; align-items: center; }
+.admin-ui .ad-inv-line input { width: 100%; min-height: 40px; font: inherit; font-family: var(--sans); font-size: 14px; color: var(--ink); background: #ffffff; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 8px 10px; }
+.admin-ui .ad-inv-line input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18); }
+.admin-ui .ad-inv-line-head span { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.admin-ui .ad-inv-line .num, .admin-ui .ad-invoices .ad-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-ui .ad-inv-amount { font-weight: 700; color: var(--ink); }
+.admin-ui .ad-inv-remove { width: 34px; height: 34px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: #ffffff; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.admin-ui .ad-inv-remove:hover:not(:disabled) { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.admin-ui .ad-inv-remove:disabled { opacity: 0.35; cursor: default; }
+.admin-ui .ad-inv-add { justify-content: flex-start; margin-top: 2px; }
+.admin-ui .ad-inv-memo { width: 100%; resize: vertical; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: #ffffff; font: inherit; font-family: var(--sans); font-size: 14px; font-weight: 400; letter-spacing: normal; text-transform: none; color: var(--ink); line-height: 1.5; }
+.admin-ui .ad-inv-memo:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18); }
+.admin-ui .ad-inv-total { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-md); background: color-mix(in srgb, var(--enquiries-glow) 10%, #ffffff); border: 1px solid color-mix(in srgb, var(--enquiries) 22%, transparent); }
+.admin-ui .ad-inv-total span { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.admin-ui .ad-inv-total b { font-family: var(--display); font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.admin-ui .ad-inv-total small { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.admin-ui .ad-inv-confirm { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; font-size: 13px; font-weight: 600; color: var(--danger); text-align: right; }
+@media (max-width: 720px) {
+  .admin-ui .ad-inv-line { grid-template-columns: minmax(0, 1fr) 64px 92px 34px; }
+  .admin-ui .ad-inv-line > :first-child { grid-column: 1 / -1; }
+  .admin-ui .ad-inv-line .ad-inv-amount { display: none; }
+  .admin-ui .ad-inv-line-head { display: none; }
+}
 .admin-ui .ad-enq-open:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .admin-ui .ad-message { white-space: pre-wrap; min-width: 260px; line-height: 1.55; }
 .admin-ui .ad-table td small.ad-flag { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 7px 10px; border-radius: var(--r-xs); font-weight: 700; color: var(--warn); background: var(--warn-soft); white-space: normal; }
