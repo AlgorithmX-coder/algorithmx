@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import "./extension.css";
+import { useSidePanel } from "./sidePanel";
 import { KeepScope, useFrameLabel, useKeep } from "../keep";
 import { worldOf } from "../Engagement";
 import { CURRICULUM } from "../curriculum";
@@ -162,12 +163,40 @@ function StageBar({ names, current }: { names: string[]; current: number }) {
   );
 }
 
+/** The button that shows the panel again (in the shell's flag row); the
+ *  panel's own Hide button hands focus to it, and it hands focus back. */
+const SIDE_SHOW_ID = "oxt-side-show";
+const SIDE_HIDE_ID = "oxt-side-hide";
+
 function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
   const n = ext.stages.length;
   const total = ext.stages.reduce((s, st) => s + st.minutes, 0) + REFLECT_MINUTES + DEBRIEF_MINUTES;
+  const side = useSidePanel();
+  const hide = () => {
+    side.setOpen(false);
+    requestAnimationFrame(() => document.getElementById(SIDE_SHOW_ID)?.focus());
+  };
+  // Esc closes the narrow-screen sheet, as it would any panel laid over the page.
+  useEffect(() => {
+    if (!side.narrow || !side.open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      side.setOpen(false);
+      requestAnimationFrame(() => document.getElementById(SIDE_SHOW_ID)?.focus());
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [side]);
   return (
-    <aside className="oxt-side" aria-label="The job, step by step">
-      <h2>The job, step by step</h2>
+    <>
+    {side.narrow && side.open && <div className="oxt-sideback" aria-hidden="true" onClick={hide} />}
+    <aside id="oxt-side" className="oxt-side" aria-label="The job, step by step">
+      <div className="oxt-side-hd">
+        <h2>The job, step by step</h2>
+        <button id={SIDE_HIDE_ID} type="button" className="oxt-sidebtn" aria-expanded={side.open} aria-controls="oxt-side" aria-label="Hide the job, step by step" onClick={hide}>
+          Hide<i aria-hidden="true">×</i>
+        </button>
+      </div>
       <div className="sub">
         Same topic as Module {ext.moduleNo}: {ext.topics}. Nothing new is taught; it is all applied harder.
       </div>
@@ -205,6 +234,7 @@ function Side({ ext, step }: { ext: ExtensionDef; step: number }) {
         <b>about {total} minutes</b>
       </div>
     </aside>
+    </>
   );
 }
 
@@ -360,6 +390,7 @@ export default function ExtensionShell({
     }
   }, [step]);
   useFrameLabel(step < 0 ? "the brief" : null);
+  const side = useSidePanel();
 
   const names = ["Brief", ...ext.stages.map((s) => s.title), "Reflect", "Debrief"];
   /* Where a problem report says the learner was (read when they press Send). */
@@ -374,7 +405,7 @@ export default function ExtensionShell({
   ) : null;
 
   return (
-    <div className="oxt" style={{ ["--world" as string]: world.accent }}>
+    <div className="oxt" data-side={side.open ? "open" : "closed"} style={{ ["--world" as string]: world.accent }}>
       <div className="oxt-wrap">
         <main id="main">
           <div className="oxt-head">
@@ -400,6 +431,22 @@ export default function ExtensionShell({
           <div className="oxt-flagrow">
             <span className="oxt-xflag">Extension</span>
             <span className="oxt-xopt">Optional · about {ext.minutes} minutes · practice range only</span>
+            {!side.open && (
+              <button
+                id={SIDE_SHOW_ID}
+                type="button"
+                className="oxt-sidebtn"
+                data-kind="show"
+                aria-expanded="false"
+                aria-controls="oxt-side"
+                onClick={() => {
+                  side.setOpen(true);
+                  requestAnimationFrame(() => document.getElementById(SIDE_HIDE_ID)?.focus());
+                }}
+              >
+                <i aria-hidden="true">☰</i>Show the job, step by step
+              </button>
+            )}
           </div>
           <StageBar names={names} current={step + 1} />
 
