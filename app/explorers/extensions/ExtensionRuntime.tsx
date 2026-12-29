@@ -375,6 +375,21 @@ function StageHead({ n, title, minutes, count }: { n: number; title: string; min
   );
 }
 
+/** Earlier evidence a stage depends on, shown again (standard rule 3: what
+ *  a question relies on is on screen when it is asked). */
+function Recap({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <aside className="xext-ctx" aria-label={title}>
+      <div className="k">{title}</div>
+      <ul>
+        {lines.map((l, i) => (
+          <li key={i}>{l}</li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 /** The button out of stage n: the next stage, or the debrief after stage 3. */
 const nextStageLabel = (n: number) => (n < 3 ? `STAGE ${n + 1} →` : "THE AGENT DEBRIEF →");
 
@@ -1044,16 +1059,7 @@ function SortView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
         {stage.instruction}
       </Bubble>
 
-      {stage.context && (
-        <aside className="xext-ctx" aria-label={stage.context.title}>
-          <div className="k">{stage.context.title}</div>
-          <ul>
-            {stage.context.lines.map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ul>
-        </aside>
-      )}
+      {stage.context && <Recap {...stage.context} />}
 
       {item && (
         <div className="xext-q" ref={cardRef} data-step-q="">
@@ -1183,8 +1189,6 @@ function VerdictView({ n, ext, snap, commit, say, speaking, onDone }: StageProps
     setSolved(false);
     commit({ ...snap, verdict: { idx: vd.idx + 1, call: false } });
   };
-  const noun = stage.noun.charAt(0).toUpperCase() + stage.noun.slice(1);
-
   return (
     <section className="xext-stage">
       <StageHead n={n} title={stage.title} minutes={stage.minutes} count={`${stage.noun} ${vd.idx + 1} of ${stage.items.length}`} />
@@ -1192,9 +1196,11 @@ function VerdictView({ n, ext, snap, commit, say, speaking, onDone }: StageProps
         {stage.instruction}
       </Bubble>
 
+      {stage.context && <Recap {...stage.context} />}
+
       <div className="xext-q" ref={cardRef} data-step-q="">
         <div className="xext-q-k">
-          {noun} {vd.idx + 1} · 1 · {stage.ask}
+          1 · {stage.ask}
         </div>
         <div className={item.choices.length === 2 ? "xext-two xext-calls" : "xext-opts xext-calls"}>
           {item.choices.map((c, i) => (
