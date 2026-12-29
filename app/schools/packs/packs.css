@@ -6,6 +6,15 @@
 .spk-head { min-height: 0; }
 .spk-head .spk-sum { margin: 0; font-size: 16px; line-height: 1.5; color: var(--body); max-width: 46ch; }
 
+/* The two documents of a pack with a resource pack: one tab each. */
+.spk-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.spk-tab { display: block; padding: 12px 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.spk-tab b { display: block; font: 700 16px/1.25 var(--disp); color: var(--ink); }
+.spk-tab small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.spk-tab:hover { border-color: var(--amber-c); }
+.spk-tab:focus-visible { outline: 2px solid var(--amber-c); outline-offset: 2px; }
+.spk-tab[aria-current="page"] { border: 2px solid var(--amber-c); padding: 11px 15px; background: #fffaf2; box-shadow: 0 2px 10px rgba(166, 83, 27, 0.12); }
+
 .spk-view { position: relative; width: 100%; padding: 22px 0 6px; border-radius: var(--r); background: #e9e4da; border: 1px solid var(--line2); overflow: hidden; }
 .spk-fit { position: relative; margin: 0 auto; overflow: hidden; }
 .spk-fit iframe { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; background: transparent; }
@@ -13,11 +22,12 @@
 @media (max-width: 720px) {
   .spk-view { padding: 10px 0 2px; border-radius: 18px; }
   .spk-head .sp-acts { width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .spk-tabs { grid-template-columns: 1fr; gap: 8px; }
 }
 
 /* The portal page itself never prints: Print the pack prints the frame. */
 @media print {
-  .spk-head { display: none !important; }
+  .spk-head, .spk-tabs { display: none !important; }
   .spk-view { border: 0; padding: 0; background: none; }
 }
 
@@ -28,6 +38,7 @@
 .sp-pk-row .t { min-width: 0; flex: 1 1 320px; }
 .sp-pk-row .t b { display: block; font: 700 17px/1.25 var(--disp); color: var(--ink); }
 .sp-pk-row .t small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
+.sp-pk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ── Class page: the extensions note (Cyber Ops, Cyber Pro) ── */
 .sp-xn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 10px 0 4px; padding: 10px 14px; border: 1px dashed rgba(166, 83, 27, 0.45); border-radius: 14px; background: #fffaf2; font-size: 13.5px; line-height: 1.5; color: var(--body); }
@@ -37,5 +48,6 @@
 
 @media (max-width: 720px) {
   .sp-pk-row { padding: 12px 14px; }
+  .sp-pk-acts { width: 100%; display: grid; grid-template-columns: 1fr; }
   .sp-pk-row .sp-btn { width: 100%; }
 }

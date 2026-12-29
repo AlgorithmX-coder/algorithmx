@@ -33,10 +33,10 @@ export function printPack(src: string) {
   }
 }
 
-export function PrintPackButton({ src }: { src: string }) {
+export function PrintPackButton({ src, label = "Print the pack" }: { src: string; label?: string }) {
   return (
     <button type="button" className="sp-btn" onClick={() => printPack(src)}>
-      Print the pack
+      {label}
     </button>
   );
 }

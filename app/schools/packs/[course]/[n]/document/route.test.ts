@@ -28,8 +28,8 @@ const school = (stages: string[], extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const get = (course: string, n: string) =>
-  GET(new Request(`http://localhost/schools/packs/${course}/${n}/document`), { params: Promise.resolve({ course, n }) });
+const get = (course: string, n: string, query = "") =>
+  GET(new Request(`http://localhost/schools/packs/${course}/${n}/document${query}`), { params: Promise.resolve({ course, n }) });
 
 beforeEach(() => {
   h.session = { user: { id: "u1", email: "teacher@lindon-test.sch.uk" } };
@@ -85,5 +85,27 @@ describe("GET /schools/packs/[course]/[n]/document", () => {
     const ex = await get("explorers", "1");
     expect(ex.status).toBe(200);
     expect(await ex.text()).toContain("Cyber Explorers Case 001 teacher pack");
+  });
+
+  it("serves the resource pack on ?doc=resources, behind the same check", async () => {
+    const res = await get("heroes", "1", "?doc=resources");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+    const html = await res.text();
+    expect(html).toContain("Cyber Heroes Week 1 resource pack");
+    expect(html).not.toContain("Cyber Heroes Week 1 teacher pack");
+
+    h.session = null;
+    expect((await get("heroes", "1", "?doc=resources")).status).toBe(307);
+    h.session = { user: { id: "u1", email: "teacher@lindon-test.sch.uk" } };
+    h.school = school(["COLLEGE"]);
+    expect((await get("heroes", "1", "?doc=resources")).status).toBe(404);
+  });
+
+  it("refuses a resource pack that does not exist, and serves the teacher pack for any other ?doc=", async () => {
+    h.school = school(["SECONDARY"]);
+    expect((await get("explorers", "1", "?doc=resources")).status).toBe(404);
+    h.school = school(["PRIMARY"]);
+    expect(await (await get("heroes", "1", "?doc=nonsense")).text()).toContain("Cyber Heroes Week 1 teacher pack");
   });
 });

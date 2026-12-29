@@ -32,9 +32,16 @@ export function TeacherPackPanel({ courseSlug }: { courseSlug: string }) {
             <b>{p.title}</b>
             <small>{p.summary}</small>
           </div>
-          <Link href={packHref(p)} className="sp-btn" data-kind="ghost">
-            Open the pack{SP_GO}
-          </Link>
+          <div className="sp-pk-acts">
+            <Link href={packHref(p)} className="sp-btn" data-kind="ghost">
+              Open the pack{SP_GO}
+            </Link>
+            {p.resources && (
+              <Link href={`${packHref(p)}?doc=resources`} className="sp-btn" data-kind="ghost">
+                Resource pack{SP_GO}
+              </Link>
+            )}
+          </div>
         </div>
       ))}
     </section>
