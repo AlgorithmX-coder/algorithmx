@@ -7,18 +7,21 @@ import type { HeroesExtension } from "./types";
  * about 10-15 minutes. Same snowfield world, cast and look as the week; only
  * existing art and engines; every word new. A step harder than the week: a
  * lovely photo can still carry a pointy caption, a golden post can hide one
- * pointy brick, and every moment asks which power fits.
+ * pointy line, and every moment asks which power fits.
  *
  * The story: the Raccoon has a new lamp. He shines it along trails to read
  * the prints people forgot: an old bio, a caption with a where and a when.
  *
  *   Opener      the Raccoon's trail lamp (threat scene)
- *   Spot it     requestInspector (Weeks 2 and 6's inspector): four prints on
- *               your own trail. Two golden (marble run video, bike lesson),
- *               two pointy (a bio with your school, a park photo whose
- *               caption says same time every Saturday)
- *   Build it    firewallBuilder (Week 4's wall): build the golden post for
- *               the final your team won. Four golden bricks, four pointy ones
+ *   Spot it     clueStamper, photo skin (Week 8's Photo Detective): four
+ *               prints on your own trail, four rows each (what it shows, a
+ *               where, a when, who else). Two golden (marble run video, bike
+ *               lesson), two pointy (a bio naming your school, a park photo
+ *               whose caption says every Saturday, same time)
+ *   Build it    passcodeForge, stones skin (Week 5's stepping stones): build
+ *               the golden post for the final your team won, three stones
+ *               (how it starts, who you name, how it ends), one golden line
+ *               and two pointy ones on each
  *   Use it      replyCards: four moments, each its own ranger move (copies
  *               roll, a search still prints, the mirror check, a grown-up
  *               for a print you cannot reach)
@@ -28,20 +31,25 @@ import type { HeroesExtension } from "./types";
  *
  * Week 12 itself uses trackBack, snowballChase, futureMirror, plaquePeek,
  * trailPlanner and cyberMaze. None of those is a Power-Up engine, so these
- * are the closest existing ones (inspect a print; build a post; pick the move).
+ * are the closest existing ones (stamp a print; build a post; pick the move).
+ * The inspector and the wall were tried first and dropped: both show fixed
+ * words of their own (forms, fair asks, safe and bad habits) that do not fit
+ * a trail of prints. These two engines take every visible word from here.
  *
  * Fact table (every later line is written from this, standard rule 1):
  *   Spot it: Marble run video (golden): "Took all afternoon. Watch the jump
- *     at the end!", your hero name, no place, no time, nobody else. Your bio
- *     (pointy): "Hi! I'm 8. Snowfield School, Class 3B." Park photo (pointy,
- *     ONE pointy bit): you and Kit smiling at the park, caption "Same time
- *     every Saturday!". Bike lesson (golden): "Taught my little sister to
- *     ride her bike today!", words only, no place, no time.
- *   Build it: your team won the final on penalties and Ava made the big save.
- *     Golden: We won the final!; Ava's save was amazing; So proud of my team;
- *     Well played, the other team. Pointy: The other team
- *     cried, lol; The ref was rubbish anyway; Party at mine on Sunday!; Tag
- *     three people or else.
+ *     at the end!", no place, no time, nobody else. Your bio (pointy, the
+ *     where): "Hi! I love drawing. I go to Snowfield School." Park photo
+ *     (pointy, ONE pointy bit, the when): you and Kit smiling at a park with
+ *     no name, caption "Every Saturday, same time!". Bike lesson (golden): "I
+ *     taught my little sister to ride her bike!", words only, no place, no
+ *     time.
+ *   Build it: your team won the final and Ava made the big save. Starts:
+ *     We won the final! (golden); The other team cried, lol; Party at mine
+ *     on Sunday!. Names: Ava's save was amazing (golden); The ref was
+ *     rubbish anyway; Tag three people or else. Ends: Well played, the other
+ *     team (golden); We are the best, they are rubbish; Training every
+ *     Friday at the park.
  *   Use it: Kit says "Just post it! You can always delete it later."; Zain
  *     says "It was only a search. Searches leave no tracks!"; your own draft
  *     post "That quiz was SO unfair. Worst teacher ever!"; Ben says "Look! I
@@ -91,7 +99,7 @@ export const WEEK_12_EXTENSION: HeroesExtension = {
         "He has a new lamp, and he shines it along trails to read the prints people forgot.",
         "So we are going to power up all five of your ranger powers.",
         "First, you will shine your own lamp on your trail, and spot the pointy prints.",
-        "Then you will build a golden post, brick by brick.",
+        "Then you will build a golden post, one line at a time.",
         "And then you will pick the ranger move for some tricky moments.",
         "[warmly] This is a bonus, so nothing is lost if you get one wrong.",
         "Ready? Let's read your trail before he does.",
@@ -103,108 +111,112 @@ export const WEEK_12_EXTENSION: HeroesExtension = {
     {
       label: "Spot it",
       screen: {
-        type: "requestInspector",
-        badgeLabel: "ON YOUR TRAIL",
-        introTitle: "The Trail Lamp",
-        introSubtitle: "Four prints from your own trail. Shine the lamp on every clue, then decide: golden, or pointy?",
-        introIcon: "🔍",
-        fairLabel: "Golden: leave it",
-        nosyLabel: "Pointy: tidy it",
+        type: "clueStamper",
+        skin: "photo",
+        rowLabels: {
+          when: "What does it show?",
+          who: "Is there a where?",
+          how: "Is there a when?",
+          what: "Who else is in it?",
+        },
+        boardPrompt: "Read all four · tap a pointy row to stamp it · tap again to lift it · then finish the check",
+        caughtLabel: { one: "pointy print found", many: "pointy prints found" },
         threat: {
           raccoonLine: "A lovely photo, a happy caption, and ONE pointy bit hiding in it. My lamp always finds it. Heh heh!",
         },
-        requests: [
+        introTitle: "The Trail Lamp",
+        introSubtitle: "Four prints from your own trail. Stamp every pointy row, then finish the check.",
+        introIcon: "🔍",
+        stampLabel: "POINTY!",
+        closeLabel: "FINISH CHECK",
+        realSeal: "GOLDEN",
+        fakeSeal: "TIDY IT",
+        realToast: "GOLDEN: LEAVE IT!",
+        fakeToast: "POINTY: TIDY IT!",
+        wrongTitle: "Check your stamps again!",
+        completeTitle: "Your whole trail is lit up!",
+        completeLine: "Golden prints left, pointy prints found.",
+        cases: [
           {
             id: "w12x-marble",
-            appName: "Marble run video",
-            appIcon: "📍",
-            tagline: "Took all afternoon. Watch the jump at the end!",
-            asksFor: ["A video", "Your hero name"],
-            isNosy: false,
-            zones: [
-              { id: "shows", label: "What does it show?", note: "A marble run you built, and your hero name. No real name.", isRedFlag: false },
-              { id: "where", label: "A where or a when?", note: "No place and no time anywhere in it.", isRedFlag: false },
-              { id: "who", label: "Who else is in it?", note: "Nobody else. Just you and the marble run.", isRedFlag: false },
-              { id: "glad", label: "Would older me be glad?", note: "Yes. It shows someone who sticks at a hard thing.", isRedFlag: false },
+            handle: "Marble run video",
+            avatar: "🎲",
+            pitch: "Took all afternoon. Watch the jump at the end!",
+            readAloud: "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
+            clues: [
+              { id: "when", evidence: "A marble run you built", isRedFlag: false, teach: "The marble run shows you sticking at a hard thing. That row checks out, so lift the stamp." },
+              { id: "who", evidence: "No place in it", isRedFlag: false, teach: "There is no place anywhere in this print. That row checks out, so lift the stamp." },
+              { id: "how", evidence: "No time in it", isRedFlag: false, teach: "There is no day or time anywhere in this print. That row checks out, so lift the stamp." },
+              { id: "what", evidence: "Nobody else, just you", isRedFlag: false, teach: "Only you and your marble run are in it. That row checks out, so lift the stamp." },
             ],
-            verdictNote: "Nothing pointy at all, and it shows you sticking at something hard. Golden!",
-            why: "It shows you sticking at a hard thing, with no where, no when and nobody else. Leave it.",
-            nudge: "So think. Is anything in this print pointy at all?",
+            rightWhy: "Hard work, with no where, no when and nobody else. Every row checks out, so you leave this golden print right there.",
           },
           {
             id: "w12x-bio",
-            appName: "Your bio",
-            appIcon: "📍",
-            tagline: "Hi! I'm 8. Snowfield School, Class 3B.",
-            asksFor: ["Your age", "Your school", "Your class"],
-            isNosy: true,
-            zones: [
-              { id: "shows", label: "What does it show?", note: "Your age, your school and your class.", isRedFlag: true },
-              { id: "where", label: "A where or a when?", note: "Your school says where you are every weekday.", isRedFlag: true },
-              { id: "who", label: "Who else is in it?", note: "Nobody else. Just you.", isRedFlag: false },
-              { id: "glad", label: "Would older me be glad?", note: "Older me would want that school taken off.", isRedFlag: true },
+            handle: "Your bio",
+            avatar: "🎨",
+            pitch: "Hi! I love drawing. I go to Snowfield School.",
+            readAloud: "Your bio: hi, I love drawing, I go to Snowfield School. What does it show? You love drawing. Is there a where? Snowfield School. Is there a when? No time written. Who else is in it? Nobody else, just you.",
+            clues: [
+              { id: "when", evidence: "You love drawing", isRedFlag: false, teach: "Loving drawing is a fun bit to keep. That row checks out, so lift the stamp." },
+              { id: "who", evidence: "Snowfield School", isRedFlag: true, teach: "Look at the where. A school name tells a stranger where you are every weekday. That is pointy." },
+              { id: "how", evidence: "No time written", isRedFlag: false, teach: "No day or time is written in this bio. That row checks out, so lift the stamp." },
+              { id: "what", evidence: "Nobody else, just you", isRedFlag: false, teach: "Nobody else is in your bio, just you. That row checks out, so lift the stamp." },
             ],
-            verdictNote: "A school in a bio tells a stranger where you are every weekday. Pointy! Tidy it with a grown-up.",
-            why: "Your school name is a pointy print. Tidy it with a grown-up, and keep the fun bits.",
-            nudge: "It is only a short bio. But what could a stranger learn from it?",
+            rightWhy: "Loving drawing is golden, but the school name says where you are every weekday. Tidy that bit with a grown-up.",
           },
           {
             id: "w12x-park",
-            appName: "Park photo",
-            appIcon: "📍",
-            tagline: "Me and Kit at the park. Same time every Saturday!",
-            asksFor: ["A photo of you", "A place", "A time"],
-            isNosy: true,
-            zones: [
-              { id: "shows", label: "What does it show?", note: "You and your friend Kit, smiling at the park.", isRedFlag: false },
-              { id: "where", label: "A where or a when?", note: "The park, and same time every Saturday. A where and a when.", isRedFlag: true },
-              { id: "who", label: "Who else is in it?", note: "Kit, your friend, smiling next to you.", isRedFlag: false },
-              { id: "glad", label: "Would older me be glad?", note: "Glad of the photo. Not glad the caption says where to find you.", isRedFlag: true },
+            handle: "Park photo",
+            avatar: "📸",
+            pitch: "At the park with Kit. Every Saturday, same time!",
+            readAloud: "Park photo: at the park with Kit, every Saturday, same time! What does it show? You and Kit, smiling. Is there a where? A park, no name. Is there a when? Every Saturday, same time. Who else is in it? Kit, your friend.",
+            clues: [
+              { id: "when", evidence: "You and Kit, smiling", isRedFlag: false, teach: "Two friends smiling is a lovely photo. That row checks out, so lift the stamp." },
+              { id: "who", evidence: "A park, no name", isRedFlag: false, teach: "Any park, with no name, does not say which one. That row checks out, so lift the stamp." },
+              { id: "how", evidence: "Every Saturday, same time", isRedFlag: true, teach: "Look at the when. The same time each week tells everyone when to find you. That is pointy." },
+              { id: "what", evidence: "Kit, your friend", isRedFlag: false, teach: "Kit is your friend, smiling next to you. That row checks out, so lift the stamp." },
             ],
-            verdictNote: "A lovely photo, but same time every Saturday is a where and a when. Pointy! Change the caption with a grown-up.",
-            why: "The photo is lovely. The caption gives a where and a when, so that bit gets tidied.",
-            nudge: "The photo is lovely. Now read the caption to the very end.",
+            rightWhy: "A lovely photo, but the same time each week tells people when to find you. Change that caption with a grown-up.",
           },
           {
             id: "w12x-bike",
-            appName: "Bike lesson",
-            appIcon: "📍",
-            tagline: "Taught my little sister to ride her bike today!",
-            asksFor: ["A kind moment", "Your hero name"],
-            isNosy: false,
-            zones: [
-              { id: "shows", label: "What does it show?", note: "A kind thing you did for your little sister.", isRedFlag: false },
-              { id: "where", label: "A where or a when?", note: "No street, no place, and no time to find you.", isRedFlag: false },
-              { id: "who", label: "Who else is in it?", note: "Your sister, but only in the words. No photo.", isRedFlag: false },
-              { id: "glad", label: "Would older me be glad?", note: "Yes. Older you would be glad it is there.", isRedFlag: false },
+            handle: "Bike lesson",
+            avatar: "⭐",
+            pitch: "I taught my little sister to ride her bike!",
+            readAloud: "Bike lesson: I taught my little sister to ride her bike! What does it show? A kind thing you did. Is there a where? No street, no place. Is there a when? No day or time. Who else is in it? Your sister, in words.",
+            clues: [
+              { id: "when", evidence: "A kind thing you did", isRedFlag: false, teach: "Helping your sister is a print worth keeping. That row checks out, so lift the stamp." },
+              { id: "who", evidence: "No street, no place", isRedFlag: false, teach: "There is no street and no place in it. That row checks out, so lift the stamp." },
+              { id: "how", evidence: "No day or time", isRedFlag: false, teach: "There is no day or time in it at all. That row checks out, so lift the stamp." },
+              { id: "what", evidence: "Your sister, in words", isRedFlag: false, teach: "Your sister is only in the words, with no photo of her. That row checks out, so lift the stamp." },
             ],
-            verdictNote: "Kind, proud and nothing pointy. That is a golden print.",
-            why: "A kind moment, with no where and no when. That is golden, so leave it right there.",
-            nudge: "It is a small, kind moment. Is there a where or a when in it?",
+            rightWhy: "Kind and proud, with no where and no when. Every row checks out, so that is a golden print.",
           },
         ],
         hints: {
-          tier1: "Check every clue. Is there a school, a place, or a time in it?",
-          tier2: "A school, or a where and a when, makes it pointy. Proud and kind with nothing pointy is golden.",
+          tier1: "Look for a school, a place with a name, or a time someone could find you.",
+          tier2: "The bio names a school. The park caption gives a when. The other two are golden.",
+          tier3: "Let me help. I fixed that one row for you. Now finish the check.",
         },
         narration: {
           speaker: "adam",
           lines: [
             "Here are four prints from your own trail.",
-            "Tap all four magnifying glasses on each one, to shine a light on every clue.",
-            "Then decide. Is it golden, so you leave it, or pointy, so you tidy it?",
+            "Each print has four rows to read. A where and a when are the pointy ones.",
+            "Tap a pointy row to stamp it. Then tap finish check.",
             "[warmly] Read to the very end. One pointy bit can hide in a lovely post.",
           ],
         },
         coachLines: {
           speaker: "adam",
-          lines: ["Tap every magnifying glass, then make your call."],
+          lines: ["Read all four rows, stamp the pointy ones, then finish the check."],
         },
         completeNarration: {
           speaker: "adam",
           lines: [
             "[proud] Your whole trail is lit up!",
-            "You found the school in the bio, and the where and when in the caption.",
+            "You found the school in the bio, and the Saturday in the caption.",
             "[warmly] And you left the golden prints right where they are.",
           ],
         },
@@ -213,51 +225,73 @@ export const WEEK_12_EXTENSION: HeroesExtension = {
     {
       label: "Build it",
       screen: {
-        type: "firewallBuilder",
-        introTitle: "The Golden Post",
-        introSubtitle: "Your team won the final, and Ava made the big save! Build the post. Golden bricks go in, pointy ones go in the bin.",
-        introIcon: "🥇",
+        type: "passcodeForge",
+        skin: "stones",
+        promptIcon: "🥇",
+        builtLabel: "Your post",
         threat: {
           raccoonLine: "A big win! Heroes post it so fast, they slip something pointy in. Heh heh!",
         },
-        wallLabel: "MY GOLDEN POST",
-        binLabel: "LEAVE IT OUT",
-        layToast: "STAMPED GOLD!",
-        binToast: "LEFT OUT!",
-        completeTitle: "Your golden post is built!",
-        completeLine: "Proud and kind, with Ava named. Nothing pointy in it.",
-        bricks: [
-          { id: "w12x-won", text: "We won the final!", good: true, readAloud: "We won the final!", why: "Proud of winning the final. That still reads well years from now.", whyWrong: "A proud win in the final belongs in the post. Lay it in." },
-          { id: "w12x-cried", text: "The other team cried, lol", good: false, readAloud: "The other team cried, lol.", why: "Laughing at the other team is aimed at somebody. Into the bin!", whyWrong: "That line laughs at somebody, and they will read it. It goes in the bin." },
-          { id: "w12x-save", text: "Ava's save was amazing", good: true, readAloud: "Ava's save was amazing.", why: "Naming the friend who helped makes it golden. Ava will love reading it.", whyWrong: "Naming Ava for her save is the golden move. Lay it in the post." },
-          { id: "w12x-ref", text: "The ref was rubbish anyway", good: false, readAloud: "The ref was rubbish anyway.", why: "A grumpy line about the ref. Older you would not be glad of it. Bin it!", whyWrong: "That grumpy line would still be there when older you walks past. It goes in the bin." },
-          { id: "w12x-proud", text: "So proud of my team", good: true, readAloud: "So proud of my team.", why: "Proud of the whole team. That is a print worth keeping.", whyWrong: "Being proud of your team is golden. It belongs in the post." },
-          { id: "w12x-party", text: "Party at mine on Sunday!", good: false, readAloud: "Party at mine on Sunday!", why: "A party at home on Sunday is a where and a when. That is pointy, so bin it.", whyWrong: "That tells everyone where you will be, and when. That brick goes in the bin." },
-          { id: "w12x-well", text: "Well played, the other team", good: true, readAloud: "Well played, the other team.", why: "Kind to the team who lost. Proud and kind is the golden version.", whyWrong: "Being kind to the other team is golden. Lay it in the post." },
-          { id: "w12x-tag", text: "Tag three people or else", good: false, readAloud: "Tag three people, or else!", why: "A dare that bosses people about. It stays on your trail long after. Bin it!", whyWrong: "A dare like that keeps daring people long after the day. It goes in the bin." },
+        introTitle: "The Golden Post",
+        introSubtitle: "Your team won the final, and Ava made the big save! Three stones build the post, one line at a time.",
+        introIcon: "🥇",
+        meterLabel: "GOLDEN POST",
+        meterCountLabel: "LINES",
+        meterDoneLabel: "GOLDEN!",
+        strikeToast: "GOLDEN LINE!",
+        wrongTitle: "That stone is pointy!",
+        completeTitle: "Your golden post is ready!",
+        completeLine: "A proud start, a friend named, and a kind ending.",
+        rounds: [
+          {
+            id: "w12x-start",
+            prompt: "How it starts",
+            readAloud: "The first stone. How does your post about the final start?",
+            options: [
+              { digits: "The other team cried, lol", tell: "Laugh at them", isStrong: false, explanation: "Laughing at the other team is aimed at somebody, and they will read it. Pick a proud start." },
+              { digits: "We won the final!", tell: "Share the win", isStrong: true, explanation: "", why: "Proud of winning the final. That still reads well years from now." },
+              { digits: "Party at mine on Sunday!", tell: "Invite everyone", isStrong: false, explanation: "That tells everyone where you will be, and when. That is a pointy print." },
+            ],
+          },
+          {
+            id: "w12x-name",
+            prompt: "Who you name",
+            readAloud: "The next stone. Who will you name in your post, and how?",
+            options: [
+              { digits: "Ava's save was amazing", tell: "Name the helper", isStrong: true, explanation: "", why: "Name the friend who helped, and the post turns golden. Ava will love reading it." },
+              { digits: "The ref was rubbish anyway", tell: "Blame the ref", isStrong: false, explanation: "That line is grumpy about the ref. Name someone kindly, so older you is glad of the post." },
+              { digits: "Tag three people or else", tell: "Dare your friends", isStrong: false, explanation: "A dare bosses your friends about, and it stays on your trail. Name a friend kindly instead." },
+            ],
+          },
+          {
+            id: "w12x-end",
+            prompt: "How it ends",
+            readAloud: "The last stone. How does your post end?",
+            options: [
+              { digits: "We are the best, they are rubbish", tell: "Boast about it", isStrong: false, explanation: "That end calls the other team rubbish. Older you would not be glad of your post." },
+              { digits: "Training every Friday at the park", tell: "Tell the plan", isStrong: false, explanation: "That end says every Friday at the park. A where and a when make the post pointy." },
+              { digits: "Well played, the other team", tell: "Be kind to them", isStrong: true, explanation: "", why: "A kind end for the team who lost. Proud and kind is how a golden post ends." },
+            ],
+          },
         ],
         hints: {
-          tier1: "Ask: is this brick proud and kind? Then it goes in. Is it aimed at someone, grumpy, or a where and a when? Bin it.",
-          tier2: "In: the win, Ava's save, proud of the team, well played. Bin: laughing, the ref, the party, the dare.",
+          tier1: "Pick the line that is proud and kind, with no where and no when in it.",
+          tier2: "We won the final, then Ava's save was amazing, then well played, the other team.",
         },
         narration: {
           speaker: "adam",
           lines: [
             "Your team won the final, and Ava made the big save!",
-            "Time to build the post, one brick at a time.",
-            "If the brick is golden, tap a column to lay it in. If it is pointy, tap the bin.",
-            "[warmly] Proud and kind goes in. Anything aimed at someone stays out.",
+            "Now three stones build the post, one line at a time.",
+            "At each stone, read all three, then tap the golden line.",
+            "[warmly] A pointy stone tells you why, and you try again.",
           ],
-        },
-        coachLines: {
-          speaker: "adam",
-          lines: ["Listen to the brick. Golden? Tap a column. Pointy? Tap the bin."],
         },
         completeNarration: {
           speaker: "adam",
           lines: [
             "[proud] Your golden post is ready!",
-            "The win, Ava's save, and kind words for everyone, with nothing pointy in it.",
+            "A proud start, Ava named for her save, and kind words for the other team.",
             "[warmly] That post will still read beautifully a year from now.",
           ],
         },
