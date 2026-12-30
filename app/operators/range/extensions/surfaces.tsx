@@ -11,7 +11,7 @@
 
 import { useMemo, useRef, type ReactNode } from "react";
 import { useFollowNewest } from "./follow";
-import { checkLineLabel } from "./wording";
+import { checkLineLabel, notAnsweredLine } from "./wording";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
 import type { BucketKey, EvidenceDoc, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
@@ -681,8 +681,6 @@ function DocViewer({ docs }: { docs: EvidenceDoc[] }) {
   );
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-
 function AnswerSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "answer" }>; n: string; onSolved: () => void }) {
   const [value, setValue] = useKeep("value", "");
   const [mark, setMark] = useKeep<AnswerMark | null>("mark", null);
@@ -729,7 +727,7 @@ function AnswerSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { k
         </div>
         {!solved && blank && (
           <p className="oxt-msg" data-tone="warn">
-            {part.label ? `Not answered yet: type ${lowerFirst(part.label)}, then check it.` : ANSWER_BLANK}
+            {part.label ? notAnsweredLine(part.label) : ANSWER_BLANK}
           </p>
         )}
         {!solved && mark && mark.state !== "right" && mark.state !== "blank" && (

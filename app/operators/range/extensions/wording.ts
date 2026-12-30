@@ -13,3 +13,11 @@ export function nextPartLine(title: string): string {
 export function checkLineLabel(source: string | undefined): string {
   return `CHECK ${(source ?? "the log").toUpperCase()} →`;
 }
+
+/** "Not answered yet: type the person Jory calls, then check it." The label
+ *  goes mid-sentence, so an ordinary first word loses its capital and a name
+ *  ("Tumblewick's security contact") keeps it. */
+export function notAnsweredLine(label: string): string {
+  const mid = /^(The|A|An|How|What|Which|Who|Where)\b/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
+  return `Not answered yet: type ${mid}, then check it.`;
+}

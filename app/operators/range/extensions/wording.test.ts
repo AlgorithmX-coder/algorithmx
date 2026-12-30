@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXTENSION_MODULES, extensionFor } from "./index";
 import type { ExtensionDef } from "./types";
-import { checkLineLabel, nextPartLine } from "./wording";
+import { checkLineLabel, nextPartLine, notAnsweredLine } from "./wording";
 
 /* The player's own lines, checked on every module (UAT sheet 14). */
 
@@ -28,5 +28,13 @@ describe("the check button on a line-by-line part", () => {
     const logs = Object.keys(said).filter((n) => said[n] === "CHECK THE LOG →").map(Number);
     expect(logs).toEqual([1, 4, 11, 15]);
     expect(said).toMatchObject({ 3: "CHECK THE RESPONSE →", 5: "CHECK THE CODE →", 6: "CHECK THE PAGE →", 8: "CHECK THE FILE →", 10: "CHECK THE SCAN →", 13: "CHECK THE EMAIL →" });
+  });
+});
+
+describe("the line under an empty answer box", () => {
+  it("keeps the capital on a name and drops it on an ordinary word", () => {
+    expect(notAnsweredLine("Tumblewick's security contact")).toBe("Not answered yet: type Tumblewick's security contact, then check it.");
+    expect(notAnsweredLine("The person Jory calls")).toBe("Not answered yet: type the person Jory calls, then check it.");
+    expect(notAnsweredLine("How many places each letter moved")).toMatch(/type how many places/);
   });
 });
