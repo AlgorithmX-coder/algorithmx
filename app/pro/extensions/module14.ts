@@ -160,7 +160,7 @@ const module14Extension: ExtensionManifest = {
           notes: {
             verdict: {
               scroll: "It does not read everything: it filters by account, by event type and by time.",
-              window: "Thursday 22:00 to Friday 02:00 holds the whole night, including the data leaving at 00:31.",
+              window: "Thursday 22:00 to Friday 02:00 holds the night, which is when the alert says the data left.",
               vague: "It names an account, an event type and a window. That is as sharp as a search gets.",
             },
           },
@@ -205,7 +205,7 @@ const module14Extension: ExtensionManifest = {
           notes: {
             verdict: {
               scroll: "It does not read everything: it pivots on one address, inside one window.",
-              window: "Thursday 22:00 to Friday 02:00 holds 00:31, when the alert says the data left.",
+              window: "Thursday 22:00 to Friday 02:00 holds the night, which is when the alert says the data left.",
               vague: "It names the exact address from the alert, and a window. That is a sharp question.",
             },
           },
@@ -405,7 +405,7 @@ const module14Extension: ExtensionManifest = {
         options: [
           { id: "block", label: "Block 203.0.113.45 at the firewall", reason: "Nobody knew that address before Thursday, and any other address could have tried the same password." },
           { id: "delete", label: "Delete the backup2 account", reason: "backup2 did not exist before Thursday: it was made after the way in, by the attacker." },
-          { id: "password", label: "Change the admin password it came with", reason: "Right. The 212 guesses found the password the server came with. Changed, the guessing fails at the way in." },
+          { id: "password", label: "Change the admin password it came with", reason: "Right. The 212 guesses found the password the server came with. Changed, the guessing fails at the way in. Now the server comes off the open internet as well, so nobody outside can keep trying." },
           { id: "fewer", label: "Keep fewer days of logs on the server", reason: "Fewer logs stop nothing, and leave less evidence. You cannot investigate what was never kept." },
         ],
       },
@@ -437,19 +437,20 @@ const module14Extension: ExtensionManifest = {
         anyOf: ["file server", "server", "admin", "password", "signed in", "sign-in", "data", "drawing", "backup2", "account", "198.51", "203.0", "attacker", "thornacre", "logs"],
         hint: "name what happened in Thornacre's own terms: such as the file server, the admin password or the data that left",
       },
-      model: "On Thursday night an attacker guessed the file server's admin password, which was still the one it came with, signed in, and just after midnight the server sent 2.1 GB to an outside address; we do not yet know which drawings were in it. Today we change that password, remove the backup2 account the attacker made, and find out which drawings were sent.",
+      model: "On Thursday night an attacker guessed the file server's admin password, which was still the one it came with, signed in, and just after midnight the server sent 2.1 GB to an outside address; we do not yet know which drawings were in it. Today we take the server off the open internet, change that password, remove the backup2 account the attacker made, and find out which drawings were sent.",
       checks: [
         { id: "top", label: "Names the way in: the admin password the server came with", anyOf: ["admin", "password", "came with", "default"] },
         { id: "out", label: "Says data left the server", anyOf: ["2.1", "sent", "data", "drawings", "copied", "left"] },
+        { id: "close", label: "Says the file server comes off the open internet", match: [/\b(off|away from|from) the (open |public )?(internet|web)\b|\boffline\b|\b(server|it)\b[^.]{0,25}\b(closed|shut|cut|locked|taken) (off|down)\b|\b(clos(e|es|ing)|shut(ting)?|cut(ting)?|lock(ing)?|tak(e|es|ing)) (off |down )?(the |our |that )?(file )?server\b|\b(only|no longer|cannot|can't|nobody|stop\w*|not)\b[^.]{0,40}\breach(es|ed|ing)?\b[^.]{0,15}\b(it|server)\b/] },
         { id: "now", label: "Says what to do now", anyOf: ["change", "remove", "delete", "today", "reset"] },
       ],
       stuck: {
         nudge: "Write it for someone who was not there and cannot read a log. What happened, how did they get in, and what is still unknown?",
-        hint: "Lead with the way in: the admin password the server came with. Then the data leaving, what is not yet known, and what happens today.",
+        hint: "Lead with the way in: the admin password the server came with. Then the data leaving, what is not yet known, and what happens today, starting with a server anyone on the internet can still reach.",
         why: "A finding says what happened, grounds it in the evidence, states the impact, and ends with what to do, honest about what is not yet known.",
         answer: [
           "On Thursday night an attacker guessed the file server's admin password, which was still the one it came with, signed in, and just after midnight the server sent 2.1 GB to an outside address; we do not yet know which drawings were in it.",
-          "Today we change that password, remove the backup2 account the attacker made, and find out which drawings were sent.",
+          "Today we take the server off the open internet, change that password, remove the backup2 account the attacker made, and find out which drawings were sent.",
         ],
       },
     },
@@ -523,6 +524,16 @@ const module14Extension: ExtensionManifest = {
     fileName: "thornacre-finding",
     heading: "A one-page finding, written by you",
     tables: [{ from: "evidence", heading: "The evidence, read" }],
+    sections: [
+      {
+        heading: "What we do now",
+        lines: [
+          "Take the file server off the open internet today, and agree another way for architects and builders to send drawings.",
+          { from: "story", pick: { password: "Change the admin password the server came with." } },
+          "Remove the backup2 account the attacker made, and check the server for anything else they left.",
+        ],
+      },
+    ],
     opening: "write",
     topCheck: "top",
     topNote: {
@@ -531,7 +542,7 @@ const module14Extension: ExtensionManifest = {
     },
     notes: [
       "Six entries across four logs tell one story, linked by the attacker's address, the admin account and the server soon after.",
-      "The way in was a password the server came with: changing it stops the same guessing.",
+      "The way in was a password the server came with, on a server anyone on the internet could reach. Both are put right today.",
       "Which drawings left is not yet known. The next step is to find out.",
     ],
   },
