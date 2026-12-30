@@ -62,7 +62,7 @@ const PRIZES = [
     label: "Three postcards from before the fix, and pure gibberish after",
     correct: true,
     outcome:
-      "Exactly. The unsealed minutes cost three postcards: real lesson, real cost. But every sealed message crossed his claws as noise. Math beat the nest.",
+      "Exactly. The unsealed minutes cost three postcards: real lesson, real cost. But every sealed message crossed his claws as noise. Maths beat the nest.",
   },
   {
     id: "nothing",
@@ -254,7 +254,7 @@ export default function Mission12Incident({ reduced, audio, onPhaseCleared, onCo
                     />
                   ) : (
                     <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: T.confirmedGreen, margin: 0 }}>
-                      NEST AUDITED · GIBBERISH FROM HERE ON. MATH BEATS PATIENCE.
+                      NEST AUDITED · GIBBERISH FROM HERE ON. MATHS BEATS PATIENCE.
                     </p>
                   )
                 ) : (

@@ -375,7 +375,7 @@ export const WEEK_9: WeekContent = {
             { text: "by Beacon App", isWrong: true, teach: "Look at the end of the maker's name. Beacon App is missing its s. That's a swap." },
             { text: "3 million downloads", isWrong: false, teach: "Three million downloads matches the real history. That piece checks out, so leave it clean." },
           ],
-          readAloud: "Torchy Light, the flashlight app. Check its name, its maker and its downloads against the real one. All the way to the last letter.",
+          readAloud: "Torchy Light, the torch app. Check its name, its maker and its downloads against the real one. All the way to the last letter.",
           rightWhy: "The name looked perfect, but the maker's name is missing a letter. Copycats hide in the small print too.",
         },
       ],
@@ -456,12 +456,12 @@ export const WEEK_9: WeekContent = {
       conceptTotal: 5,
       title: "Why Does It Need That?",
       content:
-        "When an app installs, it ASKS for permissions: little keys to parts of your device. Here's the detective question: does it need that key FOR ITS JOB? A flashlight app needs the light, because that's its job. But your contacts? Your microphone? Your photos? A flashlight needs NONE of that. Job keys, yes. Greedy keys, no.",
+        "When an app installs, it ASKS for permissions: little keys to parts of your device. Here's the detective question: does it need that key FOR ITS JOB? A torch app needs the light, because that's its job. But your contacts? Your microphone? Your photos? A torch needs NONE of that. Job keys, yes. Greedy keys, no.",
       bullets: [
         "Permissions are keys to your device",
         "Ask: does its JOB need that key?",
-        "A flashlight needs the light: fine",
-        "A flashlight does NOT need your contacts",
+        "A torch needs the light: fine",
+        "A torch does NOT need your contacts",
         "Job keys yes, greedy keys no",
       ],
       bulletIcons: ["🔑", "🧠", "💡", "🚫", "✋"],
@@ -477,8 +477,8 @@ export const WEEK_9: WeekContent = {
           // Every JOB the child SEES stays capitalised: only the spoken line
           // changed, so the emphasis on the page is untouched.
           "Does it need that key for its job?",
-          "A flashlight app needs the light. Of course!",
-          "[nervous] But your contacts? Your microphone? Your photos? A flashlight needs none of that.",
+          "A torch app needs the light. Of course!",
+          "[nervous] But your contacts? Your microphone? Your photos? A torch needs none of that.",
           "[excited] Come and flip the app boxes and check every key they ask for!",
         ],
       },
@@ -488,7 +488,7 @@ export const WEEK_9: WeekContent = {
       type: "flipTheBox",
       threat: {
         raccoonLine:
-          "The front of my boxes always looks perfect! Nobody turns them over to see the keys I'm asking for. A flashlight with your contacts? Nobody checks!",
+          "The front of my boxes always looks perfect! Nobody turns them over to see the keys I'm asking for. A torch with your contacts? Nobody checks!",
       },
       introTitle: "Flip the Box",
       introSubtitle: "An app box rolls in. Turn it to read every side: the front, the maker, the reviews and the keys it asks for. Then call it: safe app, or bin it.",
@@ -519,8 +519,8 @@ export const WEEK_9: WeekContent = {
             readAloud: "The keys side: use the light, see your contacts, and use your microphone.",
           },
           rightMove: "bin",
-          why: "The maker and reviews looked fine. But a flashlight asking for your contacts and your microphone wants keys its job never needs. In the bin it goes.",
-          whyWrong: "Look at the keys side again. A flashlight's job is light. Contacts and a microphone are greedy keys, so this box goes in the bin.",
+          why: "The maker and reviews looked fine. But a torch asking for your contacts and your microphone wants keys its job never needs. In the bin it goes.",
+          whyWrong: "Look at the keys side again. A torch's job is light. Contacts and a microphone are greedy keys, so this box goes in the bin.",
           wrongFace: "asks",
         },
         {
@@ -628,7 +628,7 @@ export const WEEK_9: WeekContent = {
         speaker: "layla",
         lines: [
           "[proud] Cyber Hero, three powers. Not one greedy key got through.",
-          "Light for the flashlight, saving for the drawing app, and nothing extra.",
+          "Light for the torch, saving for the drawing app, and nothing extra.",
           "[whispers] Now for the trickiest word in the whole warehouse. FREE.",
           "Next, we'll learn what FREE really costs. Come and see!",
         ],
@@ -1322,7 +1322,7 @@ export const WEEK_9: WeekContent = {
       { question: "Before installing a new app, you...", answers: ["Check it and install it together with a grown-up", "Tap install fast", "Ask a friend", "Install it secretly"], correctIndex: 0, explanation: "Four eyes catch what two miss." },
     ],
     medium: [
-      { question: "A flashlight app wants your contacts and location. What do you do?", answers: ["Block them, its job only needs the light", "Allow everything, it asked nicely", "Allow just the contacts", "Allow them, big apps always need extras"], correctIndex: 0, explanation: "Job keys yes, greedy keys no. A light never needs your friends." },
+      { question: "A torch app wants your contacts and location. What do you do?", answers: ["Block them, its job only needs the light", "Allow everything, it asked nicely", "Allow just the contacts", "Allow them, big apps always need extras"], correctIndex: 0, explanation: "Job keys yes, greedy keys no. A light never needs your friends." },
       { question: "A FREE game shows ads every minute. What's the real price?", answers: ["Your time and attention", "Nothing, it's free", "A tiny fee later on", "Your high score"], correctIndex: 0, explanation: "FREE apps get paid another way, and ads sell your time." },
       { question: "A pop-up says 'UPDATE your game HERE now!'. Real or fake?", answers: ["Fake, real updates live inside the real store", "Real, updates are always urgent", "Real if it's colourful", "Real, games do need updates"], correctIndex: 0, explanation: "Updates come from the App Store or Play Store, never from shouty pop-ups." },
     ],

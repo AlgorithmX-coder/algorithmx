@@ -144,7 +144,7 @@ export const WEEK_10: WeekContent = {
           prompt: "A thumbnail fills the screen: a giant face, a huge red arrow, and shouty yellow letters.",
           tokens: [
             { id: "own", label: "PICK MY OWN INSTEAD", icon: "👆", isGrip: true, why: "The loudest picture isn't the best video. Picking your own beats whatever shouts hardest.", explanation: "" },
-            { id: "believe", label: "YOU WON'T BELIEVE THIS!", icon: "👀", isGrip: false, why: "", explanation: "A computer chose that picture for your eyes, like candy stacked at the checkout. Shouting isn't the same as good." },
+            { id: "believe", label: "YOU WON'T BELIEVE THIS!", icon: "👀", isGrip: false, why: "", explanation: "A computer chose that picture for your eyes, like sweets stacked at the checkout. Shouting isn't the same as good." },
             { id: "everyone", label: "EVERYONE IS WATCHING IT", icon: "🎯", isGrip: false, why: "", explanation: "Everyone watching it says nothing about whether the video is for YOU. That giant face is bait, and so are the other kids." },
           ],
         },

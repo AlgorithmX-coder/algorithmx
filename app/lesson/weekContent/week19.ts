@@ -430,12 +430,12 @@ export const WEEK_19: WeekContent = {
         },
         {
           id: "case-mum-real",
-          handle: "Mom's phone",
+          handle: "Mum's phone",
           avatar: "👪",
           pitch: "Hi love, running 10 mins late for pickup, stuck behind the bin lorry on Chapel Street. See you outside the usual gate. Aunty Jo",
-          readAloud: "This one. Mom's phone, a message from Aunty Jo about running late for pickup.",
+          readAloud: "This one. Mum's phone, a message from Aunty Jo about running late for pickup.",
           clues: [
-            { id: "who", evidence: "Aunty Jo", isRedFlag: false, teach: "That is a real person Mom knows, saved in her phone under her own name." },
+            { id: "who", evidence: "Aunty Jo", isRedFlag: false, teach: "That is a real person Mum knows, saved in her phone under her own name." },
             { id: "what", evidence: "running 10 mins late for pickup", isRedFlag: false, teach: "Nothing is being asked for. It is somebody telling her a thing, which is what messages are mostly for." },
             { id: "how", evidence: "No link anywhere in it", isRedFlag: false, teach: "There is nothing to tap. A message with no door in it cannot take her anywhere." },
             { id: "when", evidence: "stuck behind the bin lorry on Chapel Street", isRedFlag: false, teach: "A detail nobody would invent, about a street they both know. That is what a real message sounds like." },
@@ -748,9 +748,9 @@ export const WEEK_19: WeekContent = {
       bricks: [
         {
           id: "b-tell",
-          text: "Tell Mom straight away, tonight",
+          text: "Tell Mum straight away, tonight",
           good: true,
-          readAloud: "Here is a brick. Tell Mom straight away, tonight, in the very first hour.",
+          readAloud: "Here is a brick. Tell Mum straight away, tonight, in the very first hour.",
           why: "The first hour is worth more than everything else put together. And Dad should not be carrying this on his own.",
           whyWrong: "Have another think about telling somebody tonight. Who else in the house could actually do something about it?",
         },
@@ -1253,7 +1253,7 @@ export const WEEK_19: WeekContent = {
         label: "Same Tricks, Bigger Font",
         ask: {
           slug: "quiz-w19-ask-c2-1",
-          text: "Grandad's email says he WON a big vacation, he just pays a small fee to release the prize. But he never entered any contest. What do you show him?",
+          text: "Grandad's email says he WON a big holiday, he just pays a small fee to release the prize. But he never entered any contest. What do you show him?",
         },
         options: [
           { text: "You can't win a contest you never entered, and real prizes never ask for a fee" },
@@ -1267,11 +1267,11 @@ export const WEEK_19: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w19-right-c2-1",
-          text: "He never even ENTERED! You showed him the one thing my vacation can't survive!",
+          text: "He never even ENTERED! You showed him the one thing my holiday can't survive!",
         },
         villainWrong: {
           slug: "quiz-w19-wrong-c2-1",
-          text: "Pay the little fee, Grandad! Then a littler fee! Then my favorite fee, the BIG one!",
+          text: "Pay the little fee, Grandad! Then a littler fee! Then my favourite fee, the BIG one!",
         },
       },
       {
@@ -1317,7 +1317,7 @@ export const WEEK_19: WeekContent = {
         correctIndex: 0,
         teachOnWrong: {
           title: "Friends-only shuts the window!",
-          explanation: "He shouldn't have to lose his favorite game to be safe. And open-to-everyone leaves a window any stranger can climb through. Friends-only keeps the fun and shuts the window. Flip it together!",
+          explanation: "He shouldn't have to lose his favourite game to be safe. And open-to-everyone leaves a window any stranger can climb through. Friends-only keeps the fun and shuts the window. Flip it together!",
         },
         villainRight: {
           slug: "quiz-w19-right-c4-1",
@@ -1334,12 +1334,12 @@ export const WEEK_19: WeekContent = {
         label: "Freeze the Moment",
         ask: {
           slug: "quiz-w19-ask-c5-1",
-          text: "Your little brother is about to type Mom's card number into a FREE ROBUX box. When does the expert speak up?",
+          text: "Your little brother is about to type Mum's card number into a FREE ROBUX box. When does the expert speak up?",
         },
         options: [
           { text: "Right now, kindly, before the tap lands" },
           { text: "Right after the tap, so he sees what happens first" },
-          { text: "At bedtime, when everyone is calm and cozy" },
+          { text: "At bedtime, when everyone is calm and cosy" },
         ],
         correctIndex: 0,
         teachOnWrong: {
@@ -1383,7 +1383,7 @@ export const WEEK_19: WeekContent = {
       { question: "The golden patch on the family quilt says...", answers: ["Tell, don't hide - and nobody gets shouted at for telling", "Keep problems secret", "No screens ever again", "Rules are only for kids"], correctIndex: 0, explanation: "The firewall only works if telling is always safe - no blame, just help." },
     ],
     hard: [
-      { question: "Little brother is about to type Mom's card into a FREE ROBUX box. The expert's three moves are...", answers: ["Notice → speak up kindly → fix it together", "Grab the tablet and yell", "Wait and tell Mom next week", "Type the card in faster"], correctIndex: 0, explanation: "Freeze the moment BEFORE the tap - then fix it together so he learns the trap too." },
+      { question: "Little brother is about to type Mum's card into a FREE ROBUX box. The expert's three moves are...", answers: ["Notice → speak up kindly → fix it together", "Grab the tablet and yell", "Wait and tell Mum next week", "Type the card in faster"], correctIndex: 0, explanation: "Freeze the moment BEFORE the tap - then fix it together so he learns the trap too." },
       { question: "Why does teasing break the firewall even when the teach is right?", answers: ["Next time they won't show you the text at all", "It doesn't - teasing is fine", "Because it's too loud", "Because experts never talk"], correctIndex: 0, explanation: "The firewall runs on people SHOWING you things - kindness is what keeps that door open." },
       { question: "The fake bank text says 'Your acount is BLOCKED - act in 10 minutes!' Which tells has it shown?", answers: ["Panic clock AND sloppy spelling - two tells at once", "Just the panic clock - the spelling is fine", "None - it's real", "That Grandma should stop banking"], correctIndex: 0, explanation: "Real banks never race you and always check their spelling - two loose threads on one costume." },
     ],

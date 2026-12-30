@@ -53,7 +53,7 @@ export const mission03: MissionManifest = {
 
   briefing: {
     summary:
-      "SKELETON KEY doesn't fool people, he guesses them. He runs a list, feeds in your own life, and waits. Tonight we learn his math and build a lock his rig can't open.",
+      "SKELETON KEY doesn't fool people, he guesses them. He runs a list, feeds in your own life, and waits. Tonight we learn his maths and build a lock his rig can't open.",
     objectives: [
       "See how the rig actually guesses, and why weak keys fall first",
       "Snap the reuse chain, and build a passphrase that holds",
@@ -151,7 +151,7 @@ export const mission03: MissionManifest = {
           device: { app: "NOTES", owner: "JAKE'S PHONE (audit: he said yes)" },
           header: [
             { label: "NOTE:", seg: { id: "title", text: "my logins (don't tell anyone lol)" } },
-            { label: "AUDIT:", seg: { id: "audit", text: "authorized by Jake · ARC volunteer check" } },
+            { label: "AUDIT:", seg: { id: "audit", text: "authorised by Jake · ARC volunteer check" } },
           ],
           body: [
             [{ id: "e1", text: "GameHub: Biscuit2013 (my dog + my bday)", tellId: "pet", mono: true }],
@@ -559,6 +559,6 @@ export const mission03: MissionManifest = {
 
   dossier: {
     mo: "Doesn't trick you, he guesses you. Names, pets, birthdays, then every stolen key on every door. Guesses millions a second and swears every lock talks eventually.",
-    defeatedBy: "Long, random passphrases, never reused, with the master door (email) locked first. The rig does the math, sulks, and gives up.",
+    defeatedBy: "Long, random passphrases, never reused, with the master door (email) locked first. The rig does the maths, sulks, and gives up.",
   },
 };

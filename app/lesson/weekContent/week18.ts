@@ -1051,7 +1051,7 @@ export const WEEK_18: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w18-wrong-c2-1",
-          text: "One tap of the X and off you skip! Meanwhile your account sits there warm and cozy, waiting for meeee!",
+          text: "One tap of the X and off you skip! Meanwhile your account sits there warm and cosy, waiting for meeee!",
         },
       },
       {
@@ -1060,17 +1060,17 @@ export const WEEK_18: WeekContent = {
         label: "The Front Door",
         ask: {
           slug: "quiz-w18-ask-c3-1",
-          text: "I read lock codes like bedtime stories! Adam's soccer number is 9 and his birthday is June 2. Which code tells me NOTHING?",
+          text: "I read lock codes like bedtime stories! Adam's football number is 9 and his birthday is 2 June. Which code tells me NOTHING?",
         },
         options: [
           { text: "83-51-27" },
           { text: "99-99-99" },
-          { text: "06-02-16" },
+          { text: "02-06-16" },
         ],
         correctIndex: 0,
         teachOnWrong: {
           title: "Codes with no story!",
-          explanation: "His soccer nines and his birthday digits are stories a guesser can read about him. Quiet digits that mean nothing to anybody are the ones no guesser can figure out.",
+          explanation: "His football nines and his birthday digits are stories a guesser can read about him. Quiet digits that mean nothing to anybody are the ones no guesser can figure out.",
         },
         villainRight: {
           slug: "quiz-w18-right-c3-1",
@@ -1078,7 +1078,7 @@ export const WEEK_18: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w18-wrong-c3-1",
-          text: "A story code! I read the soccer newsletter AND the birthday calendar, so I already know the ending!",
+          text: "A story code! I read the football newsletter AND the birthday calendar, so I already know the ending!",
         },
       },
       {
@@ -1105,7 +1105,7 @@ export const WEEK_18: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w18-wrong-c4-1",
-          text: "Yes, peek! Everybody peeks! And once you've peeked, you can never un-know my favorite hobby!",
+          text: "Yes, peek! Everybody peeks! And once you've peeked, you can never un-know my favourite hobby!",
         },
       },
       {

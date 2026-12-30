@@ -95,7 +95,7 @@ export const mission15: MissionManifest = {
           intro: "Tap the 3 clues. None are in the pixels.",
           device: { app: "BROWSER CAPTURE", owner: "MIRROR SITE · RANGE COPY" },
           header: [
-            { label: "PAGE:", seg: { id: "page", text: "GameHub login: logo, colors, fonts all flawless" } },
+            { label: "PAGE:", seg: { id: "page", text: "GameHub login: logo, colours, fonts all flawless" } },
           ],
           body: [
             [{ id: "t1", text: "The address reads: gamehub.account-check.net", tellId: "address", mono: true }],

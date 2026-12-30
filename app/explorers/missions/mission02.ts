@@ -267,7 +267,7 @@ export const mission02: MissionManifest = {
           cards: [
             { id: "t1", surface: "SCHOOL CHAT", from: "unknown number", text: "SKINSTORM 500 free skins event, today only: skinstorm-event.net", inCampaign: true, clue: "the web address and the clock", order: 1 },
             { id: "t2", surface: "DM", from: "@skins_mod_amy", text: "hiii! out of EVERYONE, you made the SKINSTORM winner list 💖 claim in 2 hrs → skinstorm-event.net/claim", inCampaign: true, clue: "same web address, same prize, new costume", order: 2 },
-            { id: "d1", surface: "SCHOOL CHAT", from: "Mr. Ortega", text: "Reminder: coding club moved to Thursday this week.", inCampaign: false },
+            { id: "d1", surface: "SCHOOL CHAT", from: "Mr Ortega", text: "Reminder: coding club moved to Thursday this week.", inCampaign: false },
             { id: "t3", surface: "WEB", from: "skinstorm-event.net", text: "CLAIM FORM: username, password, phone number. 'So we can deliver your skins!'", inCampaign: true, clue: "the net itself, where every trail ends", order: 3 },
             { id: "d2", surface: "DM", from: "your friend Leo", text: "did you finish the science thing lol", inCampaign: false },
             { id: "t4", surface: "GROUP TEXT", from: "unknown number", text: "last hours for SKINSTORM!! almost 500 claimed, don't miss out", inCampaign: true, clue: "the clock again, squeezing harder as the net fills", order: 4 },

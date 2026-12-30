@@ -1164,7 +1164,7 @@ export const WEEK_13: WeekContent = {
         label: "Plan It Together",
         ask: {
           slug: "quiz-w13-ask-c4-1",
-          text: "Mom hands you a screen-time rule she wrote all by herself. What actually makes a plan WORK?",
+          text: "Mum hands you a screen-time rule she wrote all by herself. What actually makes a plan WORK?",
         },
         options: [
           { text: "Building it together and both signing it, like teammates" },

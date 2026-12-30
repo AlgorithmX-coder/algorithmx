@@ -153,7 +153,7 @@ export const WEEK_4: WeekContent = {
         },
         {
           id: "parcel",
-          text: "Your parcel is stuck! Pay $1 to release it",
+          text: "Your parcel is stuck! Pay £1 to release it",
           readAloud: "Your parcel is stuck! Pay one dollar to release it.",
           wants: "money",
           why: "There is no parcel. That one dollar is a doorway to a grown-up's card number, and the money is what it wants.",
@@ -358,7 +358,7 @@ export const WEEK_4: WeekContent = {
         },
         {
           id: "survey",
-          text: "A $5 gift card for filling in a quick survey",
+          text: "A £5 gift card for filling in a quick survey",
           from: "Game Rewards Team",
           readAloud: "A five dollar gift card for filling in a quick survey. From: Game Rewards Team.",
           answer: "hmm",
@@ -521,13 +521,13 @@ export const WEEK_4: WeekContent = {
         },
         {
           id: "school-books",
-          sender: "Mrs. Patel (Maple Hill School)",
+          sender: "Mrs Patel (Maple Hill School)",
           subject: "Library books due back Friday",
-          body: "Just a reminder that class 4B's library books are due back this Friday. Thanks! Mrs. Patel",
+          body: "Just a reminder that class 4B's library books are due back this Friday. Thanks! Mrs Patel",
           isPhishing: false,
-          readAloud: "From Mrs. Patel at Maple Hill School. Library books due back Friday. Just a reminder that class four B's library books are due back this Friday. Thanks! Signed, Mrs. Patel.",
+          readAloud: "From Mrs Patel at Maple Hill School. Library books due back Friday. Just a reminder that class four B's library books are due back this Friday. Thanks! Signed, Mrs Patel.",
           why: "A teacher you know, a calm date, no button and no ask. Four calm clues means a real message you keep.",
-          whyWrong: "Look again at the clock clue. Friday is a normal date, not a countdown, and Mrs. Patel is someone you can check with tomorrow.",
+          whyWrong: "Look again at the clock clue. Friday is a normal date, not a countdown, and Mrs Patel is someone you can check with tomorrow.",
           inspections: {
             senderNote: "Your actual teacher, from the school's own address. That checks out.",
             senderIsRedFlag: false,
@@ -720,11 +720,11 @@ export const WEEK_4: WeekContent = {
         },
         {
           id: "school",
-          realChunks: ["Maple Hill School", "office@maplehill", ".edu"],
+          realChunks: ["Maple Hill School", "office@maplehill", ".sch.uk"],
           chunks: [
             { text: "Maple Hill School", isWrong: false, teach: "Look at the name again. Maple Hill School matches the tag above it exactly, so lift that mark." },
             { text: "office@maplehill", isWrong: false, teach: "The address matches the real one letter for letter. Lift that mark." },
-            { text: ".edu", isWrong: false, teach: "Dot edu is the school's real ending, the same as above. Lift that mark." },
+            { text: ".sch.uk", isWrong: false, teach: "Dot s c h dot u k is the school's real ending, the same as above. Lift that mark." },
           ],
           readAloud: "A message says it's from Maple Hill School. Compare its name, its address and its ending with the real tag above, piece by piece.",
           rightWhy: "Every piece matched the real tag, letter for letter. No swaps means the real school. Some senders are exactly who they say!",
@@ -792,7 +792,7 @@ export const WEEK_4: WeekContent = {
       choices: [
         { text: "Mega B1asters, prize@mega-blasterz.win", isCorrect: true },
         { text: "Grandma, saved in the family phone", isCorrect: false, why: "A saved family contact is as real as it gets; nothing is swapped." },
-        { text: "Maple Hill School, office@maplehill.edu", isCorrect: false, why: "The school's own address, spelled exactly right, checks out." },
+        { text: "Maple Hill School, office@maplehill.sch.uk", isCorrect: false, why: "The school's own address, spelled exactly right, checks out." },
         { text: "Mega Blasters, inside the game", isCorrect: false, why: "Inside the game is the real channel your game uses to talk to you." },
       ],
       praise: "That sneaky '1' didn't fool you! ✓",
@@ -1229,9 +1229,9 @@ export const WEEK_4: WeekContent = {
         },
         options: [
           { text: "Petpa1s Club, gift@petpa1s.fun" },
-          { text: "PetPals, message center inside the app" },
+          { text: "PetPals, message centre inside the app" },
           { text: "Grandpa, saved in the family phone" },
-          { text: "Maple Hill School, office@maplehill.edu" },
+          { text: "Maple Hill School, office@maplehill.sch.uk" },
         ],
         correctIndex: 0,
         teachOnWrong: {
@@ -1302,7 +1302,7 @@ export const WEEK_4: WeekContent = {
     ],
     hard: [
       { question: "Why do scams RUSH you on purpose?", answers: ["A racing heart can't think", "They're in a hurry", "Their offers really expire", "They're just excited"], correctIndex: 0, explanation: "The rush is built in on purpose. Slow down and the whole trick falls apart." },
-      { question: "'Your parcel is stuck, pay $1 to release it.' What's really going on?", answers: ["A trick for the card number", "A real delivery problem", "A genuine bargain", "A shipping discount"], correctIndex: 0, explanation: "The $1 isn't the prize, the card number is. Cards never go into surprise messages." },
+      { question: "'Your parcel is stuck, pay £1 to release it.' What's really going on?", answers: ["A trick for the card number", "A real delivery problem", "A genuine bargain", "A shipping discount"], correctIndex: 0, explanation: "The $1 isn't the prize, the card number is. Cards never go into surprise messages." },
       { question: "What beats EVERY scam ever made?", answers: ["Not biting", "Tapping really fast", "A strong password", "Turning the screen off"], correctIndex: 0, explanation: "Every trick needs a bite to work. No bite, no trick." },
     ],
   },

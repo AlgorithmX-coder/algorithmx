@@ -105,7 +105,7 @@ export const mission12: MissionManifest = {
               why: "Five clicks, still seconds to break. Simple ciphers ALWAYS fall. Real encryption needs a bigger idea.",
             },
           ],
-          doneLine: "TWO SEALS BROKEN IN A MINUTE. NOW YOU KNOW WHY MODERN SEALS USE MATH INSTEAD OF SLIDES.",
+          doneLine: "TWO SEALS BROKEN IN A MINUTE. NOW YOU KNOW WHY MODERN SEALS USE MATHS INSTEAD OF SLIDES.",
         },
       },
       playAudio: "/audio/wren/m12-c1-play.mp3",

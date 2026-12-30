@@ -237,7 +237,7 @@ export const mission18: MissionManifest = {
       intel: {
         beats: [
           "Here's why tonight matters. Kids do get pulled into cybercrime, quietly.",
-          "It never starts with “commit a crime”. It starts with a small favor.",
+          "It never starts with “commit a crime”. It starts with a small favour.",
           "Borrow an account. Move some money. It's CASE 006's levers, aimed at you.",
           "Spotting it is the most advanced skill in this whole course.",
         ],
@@ -251,12 +251,12 @@ export const mission18: MissionManifest = {
           question: "How does recruitment into cybercrime usually START?",
           options: [
             "“Help me commit a big crime”",
-            "A small favor: borrow an account, move a little money",
+            "A small favour: borrow an account, move a little money",
             "A job application form",
           ],
           answer: 1,
           right: "Right. Small, flattering, and made to feel like nothing. The ask grows AFTER you say yes.",
-          wrong: "Never a crime, just a favor. Small, flattering, easy to hide. The levers do the rest.",
+          wrong: "Never a crime, just a favour. Small, flattering, easy to hide. The levers do the rest.",
         },
       },
       fieldwork: {
@@ -282,15 +282,15 @@ export const mission18: MissionManifest = {
             {
               id: "money",
               label: "The money",
-              why: "This dangles real money first, so the favor feels owed.",
+              why: "This dangles real money first, so the favour feels owed.",
             },
             {
               id: "favor",
-              label: "The “tiny” favor",
+              label: "The “tiny” favour",
               why: "The account borrow. Small, easy to hide, and the whole hook. The crime hides in “nothing to it”.",
             },
           ],
-          doneLine: "Flattery, money, a tiny favor. Same levers as CASE 006, aimed at you this time. And you named them.",
+          doneLine: "Flattery, money, a tiny favour. Same levers as CASE 006, aimed at you this time. And you named them.",
         },
       },
       playAudio: "/audio/wren/m18-c3-play.mp3",
@@ -300,7 +300,7 @@ export const mission18: MissionManifest = {
             id: "c3q1",
             question: "“Just let me use your account for one transfer” is:",
             options: [
-              "A small harmless favor",
+              "A small harmless favour",
               "The recruitment hook: the crime, made to look tiny",
               "A normal friend request",
             ],
@@ -308,7 +308,7 @@ export const mission18: MissionManifest = {
           },
           {
             id: "c3q2",
-            question: "Someone offers money for favors with accounts or codes. You:",
+            question: "Someone offers money for favours with accounts or codes. You:",
             options: [
               "Try it once to see",
               "Walk away and tell an adult the same day",
@@ -335,7 +335,7 @@ export const mission18: MissionManifest = {
       "The recruitment pitch decoded to its levers, and refused. The thread is filed.",
     ],
     realWorldMove:
-      "Money or gifts for a favor with accounts, codes, or transfers? That is recruitment, not a job. Walk away. Tell a trusted adult the same day. You are never in trouble for saying no.",
+      "Money or gifts for a favour with accounts, codes, or transfers? That is recruitment, not a job. Walk away. Tell a trusted adult the same day. You are never in trouble for saying no.",
     wrenLine: "Offer refused, thread filed, Code re-signed. And this time it means something. Sign out.",
   },
 
@@ -346,7 +346,7 @@ export const mission18: MissionManifest = {
   },
 
   dossier: {
-    mo: "Doesn't attack, recruits. Flattery, money, and a 'tiny favor' that's the whole crime.",
+    mo: "Doesn't attack, recruits. Flattery, money, and a 'tiny favour' that's the whole crime.",
     defeatedBy: "Anyone who names the levers, walks away clean, and files the report instead.",
     breadcrumb:
       "SIGNATURE MATCH: the recruiter's fingerprint matches breadcrumbs ① to ④ AND the architect from CASE 015. This wasn't an actor. This was the COORDINATOR, ZERO. First contact. Filed as breadcrumb ⑤. The report becomes the thread that finds them.",

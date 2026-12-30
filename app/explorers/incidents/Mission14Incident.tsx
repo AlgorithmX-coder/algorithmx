@@ -20,7 +20,7 @@ const DELIVERIES = [
   { id: "d1", label: "PIXEL QUEST · official store, needs storage only", bad: false },
   { id: "d2", label: "GameHub_FREE_PREMIUM_installer.zip · from a forum link", bad: true },
   { id: "d3", label: "School app update · from the official store", bad: false },
-  { id: "d4", label: "TORCH+ FLASHLIGHT · store app, wants contacts, mic, location", bad: true },
+  { id: "d4", label: "TORCH+ TORCH APP · store app, wants contacts, mic, location", bad: true },
   { id: "d5", label: "Browser security patch · from the system updater", bad: false },
 ];
 
@@ -54,7 +54,7 @@ const ARMORS = [
     label: "Run the two real updates now, deny the torch's extra powers, install from the store only",
     correct: true,
     outcome:
-      "Armor up: holes plugged, powers trimmed, downloads clean. This tablet just became the toughest target around.",
+      "Armour up: holes plugged, powers trimmed, downloads clean. This tablet just became the toughest target around.",
   },
   {
     id: "wipe",
@@ -204,7 +204,7 @@ export default function Mission14Incident({ reduced, audio, onPhaseCleared, onCo
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>{handleChoice.outcome}</p>
               <div style={{ marginTop: 12 }}>
                 {handleChoice.correct ? (
-                  <AmberButton label="HORSE HANDLED: RAISE THE ARMOR" onClick={() => { audio.stamp(); onPhaseCleared(2); setPhase(3); }} />
+                  <AmberButton label="HORSE HANDLED: RAISE THE ARMOUR" onClick={() => { audio.stamp(); onPhaseCleared(2); setPhase(3); }} />
                 ) : (
                   <GhostButton label="RECONSIDER" onClick={() => setHandle(null)} />
                 )}
@@ -237,7 +237,7 @@ export default function Mission14Incident({ reduced, audio, onPhaseCleared, onCo
                 {armorChoice.correct ? (
                   !raised ? (
                     <AmberButton
-                      label="ARMOR UP"
+                      label="ARMOUR UP"
                       onClick={() => {
                         setRaised(true);
                         audio.stamp();

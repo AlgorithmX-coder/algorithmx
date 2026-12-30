@@ -30,7 +30,7 @@ const TRICKS = [
   { id: "clone", label: "The cloned call: a voice that sounds like family", defense: "code" },
   { id: "face", label: "The borrowed-face DM: a friend's photo, a stranger's ask", defense: "second" },
   { id: "installer", label: "The fake installer: a “free” game with something hidden inside", defense: "source" },
-  { id: "favor", label: "The “tiny favor”: “just send me that one little code”", defense: "sayno" },
+  { id: "favor", label: "The “tiny favour”: “just send me that one little code”", defense: "sayno" },
 ];
 
 /* Defenses live in a scrambled order so the match means something. */
@@ -50,7 +50,7 @@ const PAIR_NOTE: Record<string, string> = {
   clone: "The code word stops the clone. Only real family knows it.",
   face: "A second channel unmasks the borrowed face in seconds.",
   installer: "Official source only. The hidden payload never gets to run.",
-  favor: "You remember the Code and say no. One “tiny favor” is how it always starts.",
+  favor: "You remember the Code and say no. One “tiny favour” is how it always starts.",
 };
 
 const UNMASKS = [
@@ -211,7 +211,7 @@ export default function Mission20Incident({ reduced, audio, onPhaseCleared, onCo
       {phase === 1 && (
         <BossIntro
           codename="ZERO, THE COORDINATOR"
-          taunt="You're the best they ever trained, Operative. I know. I was, once. Come now. One last favor, and all of this stops."
+          taunt="You're the best they ever trained, Operative. I know. I was, once. Come now. One last favour, and all of this stops."
         />
       )}
 
@@ -222,7 +222,7 @@ export default function Mission20Incident({ reduced, audio, onPhaseCleared, onCo
         <div style={{ maxWidth: 680 }}>
           <Eyebrow text="Phase 1. Every trick you have faced, all at once, aimed at you alone." color={T.actionAmber} />
           <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.6, color: T.textSecondary }}>
-            You do not answer them one at a time. You build one wall. Tap a trick, then tap the defense that stops it.
+            You do not answer them one at a time. You build one wall. Tap a trick, then tap the defence that stops it.
           </p>
 
           {/* the wall, filling as you pair */}

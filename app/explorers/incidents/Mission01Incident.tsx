@@ -64,7 +64,7 @@ const WAVE: WaveMessage[] = [
   {
     id: "prize",
     from: "rewards@gamehub.gift-prize-center.com",
-    text: "Congratulations! You won a $50 GameHub card. Claim within 30 minutes: gamehub.gift-prize-center.com/claim",
+    text: "Congratulations! You won a £50 GameHub card. Claim within 30 minutes: gamehub.gift-prize-center.com/claim",
     truth: "THREAT",
     why: "A prize you never entered for, a countdown, and gamehub riding in front of a stranger's domain.",
   },

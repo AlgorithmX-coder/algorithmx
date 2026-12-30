@@ -1189,12 +1189,12 @@ export const WEEK_14: WeekContent = {
         label: "Why They Listen",
         ask: {
           slug: "quiz-w14-ask-c2-1",
-          text: "Mom says 'Nova, call Grandma' and the kitchen speaker wakes right up. What actually woke it?",
+          text: "Mum says 'Nova, call Grandma' and the kitchen speaker wakes right up. What actually woke it?",
         },
         options: [
           { text: "Hearing its own name at the start" },
           { text: "Hearing the word Grandma at the end" },
-          { text: "Knowing the sound of Mom's voice only" },
+          { text: "Knowing the sound of Mum's voice only" },
         ],
         correctIndex: 0,
         teachOnWrong: {
@@ -1230,7 +1230,7 @@ export const WEEK_14: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w14-right-c3-1",
-          text: "You showed a grown-up?! That little glass eye was my favorite window!",
+          text: "You showed a grown-up?! That little glass eye was my favourite window!",
         },
         villainWrong: {
           slug: "quiz-w14-wrong-c3-1",
@@ -1314,7 +1314,7 @@ export const WEEK_14: WeekContent = {
       { question: "Where do secrets go when smart ears are nearby?", answers: ["On paper, in a whisper away, or in another room", "Whispered right next to the speaker", "Straight to the speaker", "Nowhere - stop having secrets"], correctIndex: 0, explanation: "Out loud near smart ears is a megaphone - keep secrets off the air." },
     ],
     medium: [
-      { question: "What's in the speaker's 'diary'?", answers: ["Recordings and questions it kept - which grown-ups can check and delete", "Its favorite songs", "Nothing, ever", "Your homework answers"], correctIndex: 0, explanation: "Smart ears sometimes record - and the copies live in an app grown-ups can open." },
+      { question: "What's in the speaker's 'diary'?", answers: ["Recordings and questions it kept - which grown-ups can check and delete", "Its favourite songs", "Nothing, ever", "Your homework answers"], correctIndex: 0, explanation: "Smart ears sometimes record - and the copies live in an app grown-ups can open." },
       { question: "Which camera is doing its job RIGHT?", answers: ["The doorbell lens watching the front step", "A lens pointing at your bed", "A mystery camera nobody's asked about", "A toy filming the bathroom"], correctIndex: 0, explanation: "Front-step watching is the job; bedrooms are lens-free zones, and mystery lenses get asked about." },
       { question: "Why is push-to-talk better than always-on?", answers: ["The ear only opens while YOU hold the button", "It makes the TV louder", "It isn't better", "It records more"], correctIndex: 0, explanation: "Push-to-talk hands the ON switch to you - the ear hears only when you choose." },
     ],

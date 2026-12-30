@@ -55,7 +55,7 @@ export const mission06: MissionManifest = {
     {
       id: "board",
       title: "The six levers",
-      concept: "Pressure comes in six flavors",
+      concept: "Pressure comes in six flavours",
       promise: "You'll learn the six feelings every scam pulls.",
       instruction: "Tap the 3 levers hiding in this chat.",
       intel: {
@@ -191,13 +191,13 @@ export const mission06: MissionManifest = {
                 "Day 4: “omg my phone is being weird, I'm locked out of everything and my mum will KILL me 😭”",
               question: "what's the next pull?",
               options: [
-                "A sad story, then a small favor: the ask arrives",
+                "A sad story, then a small favour: the ask arrives",
                 "She fixes it herself and never messages again",
                 "She reports her phone to the police",
               ],
               answer: 0,
               reveal:
-                "“Can I just get my verification code sent to YOUR number? Pleeease, you're the only one I trust.” That favor is the whole point of the con.",
+                "“Can I just get my verification code sent to YOUR number? Pleeease, you're the only one I trust.” That favour is the whole point of the con.",
             },
             {
               scene:
@@ -234,7 +234,7 @@ export const mission06: MissionManifest = {
             question: "“Send the code to my phone, you're the only one I trust.” That code is:",
             options: [
               "A friendship test",
-              "A key to an account, and keys are never favors",
+              "A key to an account, and keys are never favours",
               "Junk mail",
             ],
             answer: 1,

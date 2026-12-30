@@ -427,7 +427,7 @@ export const WEEK_1: WeekContent = {
           primaryReason: "common-word",
           chartNote: "Patient #5 - a popular word, no extras",
           diagnosisExplanation:
-            "'dragon' is one of everyone's favorite words to use. No capitals, no numbers, no symbols.",
+            "'dragon' is one of everyone's favourite words to use. No capitals, no numbers, no symbols.",
           recommendedActions: ["mixCase", "addNumber", "addSymbol", "addLetters"],
         },
         {
@@ -530,7 +530,7 @@ export const WEEK_1: WeekContent = {
         speaker: "layla",
         lines: [
           "He ASKS for it.",
-          "That is his favorite trick, because a password you hand over needs no cracking at all.",
+          "That is his favourite trick, because a password you hand over needs no cracking at all.",
           "[warmly] So here is the rule. Your password stays secret.",
           "Not your best friend. Not somebody in your game. Not a message that says it is urgent.",
           "The only place you ever type it is your own real login screen.",
@@ -571,7 +571,7 @@ export const WEEK_1: WeekContent = {
           safeKind: "ask",
           choices: [
             { text: "Ask a friend to guess it", isSafe: false, consequence: "A friend cannot get it back for you, and now they might know it. There is a better person to ask." },
-            { text: "Ask my mom or dad", isSafe: true, consequence: "That is the one. A trusted grown-up is the only person who helps you with your password." },
+            { text: "Ask my mum or dad", isSafe: true, consequence: "That is the one. A trusted grown-up is the only person who helps you with your password." },
           ],
         },
         {
@@ -677,7 +677,7 @@ export const WEEK_1: WeekContent = {
         speaker: "adam",
         lines: [
           "Let's look at his list.",
-          "Your name. Your birthday. Your pet. Your favorite team.",
+          "Your name. Your birthday. Your pet. Your favourite team.",
           "And right at the top, one two three four five six.",
           "These are the first things he tries, because they are the things people pick MOST.",
           "[warmly] So we pick something that is on nobody's list.",
@@ -729,7 +729,7 @@ export const WEEK_1: WeekContent = {
         {
           id: "leo",
           situation: "Leo has a dog called Rex. He was born in 2017. He loves the Lions.",
-          readAloud: "Leo has a dog called Rex, a birthday in twenty seventeen, and a favorite team called the Lions.",
+          readAloud: "Leo has a dog called Rex, a birthday in twenty seventeen, and a favourite team called the Lions.",
           dials: {
             howLong: [
               { id: "rex", label: "Rex", icon: "🔠", isGood: false },
@@ -821,7 +821,7 @@ export const WEEK_1: WeekContent = {
       completeNarration: {
         speaker: "adam",
         lines: [
-          "[proud] Three passwords, and not one pet, birthday or favorite thing in any of them.",
+          "[proud] Three passwords, and not one pet, birthday or favourite thing in any of them.",
           "[warmly] He tries the obvious ones first, so you never gave him one.",
         ],
       },
@@ -1134,7 +1134,7 @@ export const WEEK_1: WeekContent = {
         label: "Don't Pick the Obvious",
         ask: {
           slug: "quiz-w1-ask-obvious-1",
-          text: "I always guess everyone's favorites first! Which one of these could I NEVER guess?",
+          text: "I always guess everyone's favourites first! Which one of these could I NEVER guess?",
         },
         options: [
           { text: "Igloo-Banjo-Comet7!" },
@@ -1153,7 +1153,7 @@ export const WEEK_1: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w1-wrong-obvious-1",
-          text: "Favorites first! Password, qwerty, superheroes, that's the very first page of my guessing book!",
+          text: "Favourites first! Password, qwerty, superheroes, that's the very first page of my guessing book!",
         },
       },
 
@@ -1218,7 +1218,7 @@ export const WEEK_1: WeekContent = {
       announceTone: "red",
       questions: [
         { question: "Which of these is a super common password a hacker tries almost first?", answers: ["iloveyou", "Kite$9Fern", "Wolf7!Rain", "Plum$3Cloud"], correctIndex: 0, explanation: "'iloveyou' is on every hacker's top-guess list. The others are random and mixed.", key: "boss-obvious-1" },
-        { question: "Why is your favorite football team's name a weak password?", answers: ["It's far too long", "Anyone who knows what you like could guess it", "It has too many symbols", "Teams change their names often"], correctIndex: 1, explanation: "If people can guess it from what you love, it isn't secret enough.", key: "boss-obvious-2" },
+        { question: "Why is your favourite football team's name a weak password?", answers: ["It's far too long", "Anyone who knows what you like could guess it", "It has too many symbols", "Teams change their names often"], correctIndex: 1, explanation: "If people can guess it from what you love, it isn't secret enough.", key: "boss-obvious-2" },
         { question: "Which of these is the EASIEST to guess?", answers: ["aaaaaa", "Moth$7Vine", "Reef9!Sky", "Bolt$Fox3"], correctIndex: 0, explanation: "The same letter six times is one of the first patterns a hacker tries.", key: "boss-obvious-3" },
         { question: "Your friend uses their house number as a password. Why is that risky?", answers: ["House numbers are too long", "Numbers aren't allowed in passwords", "People who know where they live could guess it", "It's actually far too strong"], correctIndex: 2, explanation: "Anything a person could learn about you makes a weak password.", key: "boss-obvious-4" },
         { question: "Which of these would someone who knows you guess FASTEST?", answers: ["Frost$9Hawk", "Vine7!Drum", "Quail3Moss", "Your best friend's name"], correctIndex: 3, explanation: "Names of people close to you are easy guesses. Random and mixed is the way.", key: "boss-obvious-5" },

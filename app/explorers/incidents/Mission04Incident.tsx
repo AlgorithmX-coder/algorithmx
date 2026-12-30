@@ -40,9 +40,9 @@ const CLAIMS = [
 /* Phase 2 — scrub order: the where-and-when, then the located photo,
    then the birthday math. The homework post is a distractor. */
 const SOURCES: { id: string; label: string; order?: number; harmless?: boolean }[] = [
-  { id: "sched", label: "THE SCHEDULE COMMENT: “practice every Tuesday til 6”", order: 1 },
+  { id: "sched", label: "THE SCHEDULE COMMENT: “practise every Tuesday til 6”", order: 1 },
   { id: "photo", label: "THE MATCH PHOTO: crest, street sign, location tag", order: 2 },
-  { id: "quiz", label: "THE LUCKY-NUMBER POST: birthday math", order: 3 },
+  { id: "quiz", label: "THE LUCKY-NUMBER POST: birthday maths", order: 3 },
   { id: "hw", label: "THE HOMEWORK QUESTION: “how do you solve q4”", harmless: true },
 ];
 

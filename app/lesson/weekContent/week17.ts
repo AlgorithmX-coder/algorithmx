@@ -726,9 +726,9 @@ export const WEEK_17: WeekContent = {
         },
         {
           id: "l6",
-          text: "Mom says I can get chips after. YES.",
+          text: "Mum says I can get chips after. YES.",
           safe: true,
-          readAloud: "Last line. Mom says I can get chips after. Yes.",
+          readAloud: "Last line. Mum says I can get chips after. Yes.",
           why: "Chips are not a map. That line is just a happy ending and it can go exactly as it is.",
           explanation: "Look for the where and the when in that one. There is not a single one of either. Only chips.",
         },
@@ -1186,7 +1186,7 @@ export const WEEK_17: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w17-right-c2-1",
-          text: "You know what public really means?! There goes my favorite window shopping!",
+          text: "You know what public really means?! There goes my favourite window shopping!",
         },
         villainWrong: {
           slug: "quiz-w17-wrong-c2-1",
@@ -1293,7 +1293,7 @@ export const WEEK_17: WeekContent = {
   bossQuestions: {
     easy: [
       { question: "What does the 13+ sign on social media really mean?", answers: ["The rooms are grown-up-sized - you grow toward it", "You're not clever enough", "It's a punishment", "Nothing - ignore it"], correctIndex: 0, explanation: "Not a punishment - it means NOT YET, and every ring you grow makes you readier." },
-      { question: "The one flip that frosts your whole profile mirror is...", answers: ["Account: PRIVATE - friends only", "Messages: friends only", "Sound: loud", "Name: bigger letters"], correctIndex: 0, explanation: "Private means strangers see armor and friends see you." },
+      { question: "The one flip that frosts your whole profile mirror is...", answers: ["Account: PRIVATE - friends only", "Messages: friends only", "Sound: loud", "Name: bigger letters"], correctIndex: 0, explanation: "Private means strangers see armour and friends see you." },
       { question: "A follower is...", answers: ["A viewer watching through the glass", "Automatically a friend", "Someone who loves you", "Family"], correctIndex: 0, explanation: "Friends know your dog's name - viewers just watch." },
     ],
     medium: [

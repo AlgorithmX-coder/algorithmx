@@ -47,7 +47,7 @@ const PHASE_ROUNDS: Round[][] = [
   [
     {
       id: "r3",
-      con: "“You're literally my favorite person on this server 💛 … can you lend me 500 coins? I always pay back!”",
+      con: "“You're literally my favourite person on this server 💛 … can you lend me 500 coins? I always pay back!”",
       options: ["LIKING is doing the real work", "HURRY is doing the real work", "FEAR is doing the real work"],
       answer: 0,
       why: "The compliments are the con. The coin ask only works because the LIKING was built first.",

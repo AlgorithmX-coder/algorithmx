@@ -94,7 +94,7 @@ export const mission07: MissionManifest = {
           ],
           body: [
             [{ id: "m1", text: "yooo EMERGENCY are you there?? answer quick", tellId: "urgency" }],
-            [{ id: "m2", text: "I need a favor and you CAN'T tell anyone, promise me", tellId: "secrecy" }],
+            [{ id: "m2", text: "I need a favour and you CAN'T tell anyone, promise me", tellId: "secrecy" }],
             [{ id: "m3", text: "a code is coming to your phone, just send it to me fast", tellId: "code" }],
             [{ id: "m4", text: "it's for a surprise, you'll see 😄" }],
           ],
@@ -189,7 +189,7 @@ export const mission07: MissionManifest = {
               id: "send",
               label: "Send the code, it's Leo and he's in trouble",
               outcome:
-                "That code is the key to YOUR account. Send it, and MIMIC strolls in wearing you next. Two accounts stolen with one little favor.",
+                "That code is the key to YOUR account. Send it, and MIMIC strolls in wearing you next. Two accounts stolen with one little favour.",
             },
             {
               id: "ask",
@@ -259,7 +259,7 @@ export const mission07: MissionManifest = {
           options: [
             "They're a bit shy",
             "Secrecy switches off the people who'd catch them",
-            "It makes the favor feel special",
+            "It makes the favour feel special",
           ],
           answer: 1,
           right: "Exactly. Your friends and trusted adults ARE the alarm system. Secrecy quietly unplugs it.",
@@ -292,7 +292,7 @@ export const mission07: MissionManifest = {
         questions: [
           {
             id: "c3q1",
-            question: "“Don't tell anyone” tucked inside a favor message is:",
+            question: "“Don't tell anyone” tucked inside a favour message is:",
             options: [
               "Totally normal between friends",
               "The copycat unplugging your safety net",

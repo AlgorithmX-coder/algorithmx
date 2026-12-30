@@ -47,7 +47,7 @@ export const mission19: MissionManifest = {
       "A real campaign runs in phases. Beat it with layers. Every layer catches what the last one missed.",
     objectives: [
       "Map the campaign phases",
-      "See defense in depth",
+      "See defence in depth",
       "Run incident command",
     ],
     wrenLine: "One layer fails sometimes, Agent. That's why we build many.",
@@ -160,8 +160,8 @@ export const mission19: MissionManifest = {
             id: "c1q2",
             question: "Why map a campaign into phases?",
             options: [
-              "It looks organized",
-              "Each phase has its own defense, so you can break any link",
+              "It looks organised",
+              "Each phase has its own defence, so you can break any link",
               "Attackers require it",
             ],
             answer: 1,
@@ -179,7 +179,7 @@ export const mission19: MissionManifest = {
       instruction: "Fill each slot with a layer that holds.",
       intel: {
         beats: [
-          "Here's the secret of real security. No single defense is perfect.",
+          "Here's the secret of real security. No single defence is perfect.",
           "So you don't build one wall. You build many.",
           "If the lure slips past, the vault catches it. If the password leaks, 2FA does.",
           "Every layer covers the gap in the one before it.",
@@ -193,7 +193,7 @@ export const mission19: MissionManifest = {
         prediction: {
           question: "Why build many defenses instead of one perfect one?",
           options: [
-            "One perfect defense is impossible, so layers cover each other's gaps",
+            "One perfect defence is impossible, so layers cover each other's gaps",
             "More is always better, no reason",
             "To confuse yourself",
           ],
@@ -206,7 +206,7 @@ export const mission19: MissionManifest = {
         verb: "BUILD",
         payload: {
           intro: "Workbench live. Stack the school's defenses, layer by layer.",
-          target: "THE LAYERED DEFENSE",
+          target: "THE LAYERED DEFENCE",
           slots: [
             {
               id: "layer1",
@@ -214,7 +214,7 @@ export const mission19: MissionManifest = {
               options: [
                 { id: "a1", label: "Hope nobody clicks", good: false, why: "Hope isn't a layer. In a whole school, SOMEONE clicks. Plan for it." },
                 { id: "a2", label: "Trained eyes: read the address, check the source", good: true, why: "The first check catches most lures before they land. Most, not all. That's why there's a layer 2." },
-                { id: "a3", label: "Ban the internet", good: false, why: "Not a defense, just a shutdown. Layers protect your life online, they don't end it." },
+                { id: "a3", label: "Ban the internet", good: false, why: "Not a defence, just a shutdown. Layers protect your life online, they don't end it." },
               ],
             },
             {
@@ -231,7 +231,7 @@ export const mission19: MissionManifest = {
               label: "LAYER 3: WHEN A PASSWORD LEAKS SOMEWHERE",
               options: [
                 { id: "c1", label: "Panic and reset everything by hand", good: false, why: "Panic is not a layer. Your setup should already hold, no scramble needed." },
-                { id: "c2", label: "2FA: the leaked password alone opens nothing", good: true, why: "Layers 1 and 2 both failed, and the account STILL holds. That's defense in depth working." },
+                { id: "c2", label: "2FA: the leaked password alone opens nothing", good: true, why: "Layers 1 and 2 both failed, and the account STILL holds. That's defence in depth working." },
                 { id: "c3", label: "Hope the leak was fake", good: false, why: "Assume every password leaks one day. 2FA is the layer that keeps you safe." },
               ],
             },
@@ -245,7 +245,7 @@ export const mission19: MissionManifest = {
         questions: [
           {
             id: "c2q1",
-            question: "“Defense in depth” means:",
+            question: "“Defence in depth” means:",
             options: [
               "One very strong wall",
               "Many layers, each covering the gaps in the others",
@@ -315,7 +315,7 @@ export const mission19: MissionManifest = {
               ],
               answer: 1,
               reveal:
-                "Right on schedule: the clicked links grab passwords. But you called it. 2FA is already on. The vaults refuse the fakes. Reading ahead bought the defense.",
+                "Right on schedule: the clicked links grab passwords. But you called it. 2FA is already on. The vaults refuse the fakes. Reading ahead bought the defence.",
             },
             {
               scene:
@@ -385,7 +385,7 @@ export const mission19: MissionManifest = {
   debrief: {
     report: [
       "The campaign mapped end to end: recon, lure, access, harvest. Each actor named.",
-      "Defense in depth held: lure caught, vault refused, 2FA saved the rest.",
+      "Defence in depth held: lure caught, vault refused, 2FA saved the rest.",
       "Incident command run clean. The wave's own rhythm revealed the coordinator's location.",
     ],
     realWorldMove:
@@ -401,6 +401,6 @@ export const mission19: MissionManifest = {
 
   dossier: {
     mo: "The whole network at once: recon, lure, access, harvest. Six actors, one coordinated wave.",
-    defeatedBy: "Defense in depth and a whole community that saw it coming. Layers beat waves.",
+    defeatedBy: "Defence in depth and a whole community that saw it coming. Layers beat waves.",
   },
 };

@@ -185,7 +185,7 @@ export const mission17: MissionManifest = {
       fieldwork: {
         verb: "TRACE",
         payload: {
-          intro: "Claim chain: pin how the rumor really traveled",
+          intro: "Claim chain: pin how the rumour really travelled",
           fingerprintHint: "each link points at where the claim CAME from",
           cards: [
             {
@@ -291,7 +291,7 @@ export const mission17: MissionManifest = {
           "/audio/wren/m17-c3-b4.mp3",
         ],
         prediction: {
-          question: "An AI chatbot says a rumor is “definitely true.” That confidence is:",
+          question: "An AI chatbot says a rumour is “definitely true.” That confidence is:",
           options: [
             "Proof it checked",
             "Style, not proof. It sounds the same when it's wrong",
@@ -309,10 +309,10 @@ export const mission17: MissionManifest = {
           steps: [
             {
               scene:
-                "The shutdown rumor got 3,000 shares before lunch. GHOSTWRITER's mill is warm. What rolls out next?",
+                "The shutdown rumour got 3,000 shares before lunch. GHOSTWRITER's mill is warm. What rolls out next?",
               question: "what's the next fake?",
               options: [
-                "A correction apologizing for the rumor",
+                "A correction apologising for the rumour",
                 "Something juicier: a fake screenshot of a TEACHER saying something awful",
                 "A maths worksheet",
               ],
@@ -379,7 +379,7 @@ export const mission17: MissionManifest = {
   ],
 
   incident: {
-    title: "The Rumor Mill",
+    title: "The Rumour Mill",
     phases: 3,
     phaseNames: ["Find the source", "Break the claim", "Still the mill"],
     component: Mission17Incident,
@@ -403,7 +403,7 @@ export const mission17: MissionManifest = {
   },
 
   dossier: {
-    mo: "Forges believable fakes from borrowed words: screenshots, reviews, rumors. “I can be anyone you want.” Your friends do the delivery.",
+    mo: "Forges believable fakes from borrowed words: screenshots, reviews, rumours. “I can be anyone you want.” Your friends do the delivery.",
     defeatedBy: "Lateral readers who ask who benefits, check the real source, and contain it kindly instead of forwarding.",
   },
 };

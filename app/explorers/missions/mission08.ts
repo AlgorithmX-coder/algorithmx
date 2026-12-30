@@ -95,9 +95,9 @@ export const mission08: MissionManifest = {
           ],
           body: [
             [{ id: "w1", text: "hiii! saw your comment on the Star Chasers forum. you're SO funny and talented!", tellId: "flattery" }],
-            [{ id: "w2", text: "I go to Hillcrest, right near your school! basically neighbors 😄", tellId: "specificity" }],
+            [{ id: "w2", text: "I go to Hillcrest, right near your school! basically neighbours 😄", tellId: "specificity" }],
             [{ id: "w3", text: "I feel like we're already best friends. you can tell me anything, honestly", tellId: "warmth" }],
-            [{ id: "w4", text: "my favorite episode is the moon one, obviously" }],
+            [{ id: "w4", text: "my favourite episode is the moon one, obviously" }],
           ],
           tells: [
             {
@@ -174,7 +174,7 @@ export const mission08: MissionManifest = {
             "Only in long messages",
           ],
           answer: 1,
-          right: "Right. Treat clues as whispers, not alarms. The real defense is next.",
+          right: "Right. Treat clues as whispers, not alarms. The real defence is next.",
           wrong: "Machines improve monthly. Today's clue is tomorrow's fixed bug. Whispers, not alarms.",
         },
       },
@@ -332,7 +332,7 @@ export const mission08: MissionManifest = {
             id: "c3q2",
             question: "“Let's move to a private app, just us” is usually:",
             options: [
-              "Cozy and flattering",
+              "Cosy and flattering",
               "Getting you alone, fewer people watching",
               "More convenient",
             ],

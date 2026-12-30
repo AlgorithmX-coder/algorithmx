@@ -507,7 +507,7 @@ export function EngineStyles() {
       .sr-xppop {
         position: absolute; right: 0; top: 100%;
         font-family: ${MONO}; font-size: 15px; font-weight: 600;
-        color: ${T.confirmedGreen}; text-shadow: 0 0 14px ${T.confirmedGreen}66;
+        colour: ${T.confirmedGreen}; text-shadow: 0 0 14px ${T.confirmedGreen}66;
         animation: srXpPop 1.1s cubic-bezier(0.16,1,0.3,1) both;
         pointer-events: none; white-space: nowrap;
       }
@@ -519,7 +519,7 @@ export function EngineStyles() {
         100% { opacity: 0; transform: translateY(-14px); }
       }
       .sr-xpnum { display: inline-block; animation: srXpNum 0.5s cubic-bezier(0.2,0,0,1); }
-      @keyframes srXpNum { 0% { transform: scale(1.35); color: ${T.confirmedGreen}; } 100% { transform: scale(1); } }
+      @keyframes srXpNum { 0% { transform: scale(1.35); colour: ${T.confirmedGreen}; } 100% { transform: scale(1); } }
 
       .sr-btn:focus-visible { outline: 2px solid ${T.arcCyan}; outline-offset: 2px; }
 
@@ -601,7 +601,7 @@ export function EngineStyles() {
          Edge-anchored, faint, never behind the text column. */
       .srof-code {
         position: absolute; font-family: ${MONO}; font-size: 11px;
-        letter-spacing: 0.06em; color: ${T.glowCyan}; white-space: nowrap;
+        letter-spacing: 0.06em; colour: ${T.glowCyan}; white-space: nowrap;
         text-shadow: 0 0 8px ${T.glowCyan}66;
         opacity: 0; animation: srofCode 14s ease-in-out infinite;
       }

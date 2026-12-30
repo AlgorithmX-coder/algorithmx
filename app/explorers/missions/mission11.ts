@@ -48,7 +48,7 @@ export const mission11: MissionManifest = {
       "Build the vault",
       "Add the second lock",
     ],
-    wrenLine: "Analysts don't memorize harder, Agent. They build better.",
+    wrenLine: "Analysts don't memorise harder, Agent. They build better.",
   },
 
   cycles: [
@@ -57,13 +57,13 @@ export const mission11: MissionManifest = {
       id: "limit",
       title: "The forty-lock problem",
       concept: "Strong and unique, times forty: a tool's job",
-      promise: "You'll learn why no one can memorize forty strong locks.",
+      promise: "You'll learn why no one can memorise forty strong locks.",
       instruction: "Pick the plan that actually works.",
       intel: {
         beats: [
-          "Quick math, Agent. Every account needs a strong password.",
+          "Quick maths, Agent. Every account needs a strong password.",
           "And every account needs a different one. That was Case 3.",
-          "You've got about forty accounts. Forty strong, unique passwords, all memorized? Nobody alive can.",
+          "You've got about forty accounts. Forty strong, unique passwords, all memorised? Nobody alive can.",
           "So people cave and reuse. And the rig adores a reuser.",
         ],
         beatAudio: [
@@ -94,7 +94,7 @@ export const mission11: MissionManifest = {
           options: [
             {
               id: "memorize",
-              label: "Train harder: memorize forty random passphrases",
+              label: "Train harder: memorise forty random passphrases",
               outcome:
                 "Nobody keeps that up. By week two he's reusing again. One leak, forty doors. Impossible plans just rot into bad habits.",
             },
@@ -109,7 +109,7 @@ export const mission11: MissionManifest = {
               label: "A password manager: it remembers forty, he remembers one",
               correct: true,
               outcome:
-                "That's the tool. The manager builds and stores forty random monsters. Jake memorizes ONE master passphrase. Brains do one thing well, so let them.",
+                "That's the tool. The manager builds and stores forty random monsters. Jake memorises ONE master passphrase. Brains do one thing well, so let them.",
             },
           ],
         },
@@ -129,7 +129,7 @@ export const mission11: MissionManifest = {
           },
           {
             id: "c1q2",
-            question: "Why does “memorize everything” always fail?",
+            question: "Why does “memorise everything” always fail?",
             options: [
               "People are careless",
               "The job is impossible, so people reuse instead",
@@ -162,7 +162,7 @@ export const mission11: MissionManifest = {
           "/audio/wren/m11-c2-b4.mp3",
         ],
         prediction: {
-          question: "The master passphrase is the one password you memorize. It should be:",
+          question: "The master passphrase is the one password you memorise. It should be:",
           options: [
             "Short, so it's quick to type",
             "Long random words, it guards everything else",
@@ -181,10 +181,10 @@ export const mission11: MissionManifest = {
           slots: [
             {
               id: "master",
-              label: "SLOT 1: THE MASTER KEY (the one he memorizes)",
+              label: "SLOT 1: THE MASTER KEY (the one he memorises)",
               options: [
                 { id: "m1", label: "Jake2015!", good: false, why: "The rig guesses these first. Case 3 showed this falls in a second." },
-                { id: "m2", label: "crater-violin-mustard-9-lantern", good: true, why: "Five random words. Centuries of rig-work. And it's the ONLY thing Jake memorizes." },
+                { id: "m2", label: "crater-violin-mustard-9-lantern", good: true, why: "Five random words. Centuries of rig-work. And it's the ONLY thing Jake memorises." },
                 { id: "m3", label: "biscuit1 (the dog, for luck)", good: false, why: "Biscuit is in forty posts. PACKRAT sells that list. Nothing about you, ever." },
               ],
             },
@@ -216,7 +216,7 @@ export const mission11: MissionManifest = {
         questions: [
           {
             id: "c2q1",
-            question: "How many passwords does Jake memorize now?",
+            question: "How many passwords does Jake memorise now?",
             options: ["Forty", "One: the master passphrase", "Zero"],
             answer: 1,
           },
@@ -270,7 +270,7 @@ export const mission11: MissionManifest = {
         verb: "INSPECT",
         payload: {
           intro: "Tap the 3 accounts missing their second lock.",
-          device: { app: "SECURITY CENTER", owner: "JAKE'S ACCOUNTS · CHECK VIEW" },
+          device: { app: "SECURITY CENTRE", owner: "JAKE'S ACCOUNTS · CHECK VIEW" },
           header: [
             { label: "SCAN:", seg: { id: "scan", text: "which doors still have ONE lock?" } },
           ],

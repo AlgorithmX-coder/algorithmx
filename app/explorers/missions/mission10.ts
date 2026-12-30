@@ -122,7 +122,7 @@ export const mission10: MissionManifest = {
             },
             {
               scene:
-                "You hesitate. The voice goes soft and hurt: “Darling… it's ME. Don't you recognize me?”",
+                "You hesitate. The voice goes soft and hurt: “Darling… it's ME. Don't you recognise me?”",
               question: "what's really happening?",
               options: [
                 "The recognition trap: ears can't verify a voice anymore",
@@ -152,9 +152,9 @@ export const mission10: MissionManifest = {
           },
           {
             id: "c1q2",
-            question: "“Don't you recognize me?” works because:",
+            question: "“Don't you recognise me?” works because:",
             options: [
-              "Not recognizing family feels rude",
+              "Not recognising family feels rude",
               "Ears used to be proof, and machines broke that",
               "It's just a trick question",
             ],
@@ -266,7 +266,7 @@ export const mission10: MissionManifest = {
       instruction: "Pick the code-word system that holds.",
       intel: {
         beats: [
-          "Now, the best defense this whole course will ever hand you: the family code word.",
+          "Now, the best defence this whole course will ever hand you: the family code word.",
           "A phrase only your family knows. Never typed, never posted, just rehearsed out loud.",
           "Any emergency call, any voice, no matter how perfect: ask for the word.",
           "Real family answers, or laughs at you. MIMIC's clone goes dead quiet.",

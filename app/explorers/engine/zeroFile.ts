@@ -41,7 +41,7 @@ export const ZERO_CLUES: ZeroClue[] = [
     caseId: "explorers-m18",
     caseNumber: "018",
     n: 3,
-    text: "COORD's recruitment pitch (the levers, the small ask, the trap) was too practiced to be a first attempt. This is a script that's been run before, refined each time it worked.",
+    text: "COORD's recruitment pitch (the levers, the small ask, the trap) was too practised to be a first attempt. This is a script that's been run before, refined each time it worked.",
   },
   {
     caseId: "explorers-m19",

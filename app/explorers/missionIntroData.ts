@@ -112,7 +112,7 @@ export const mission03Intro: MissionIntroData = {
     "SKELETON KEY doesn't need to trick you if your password is guessable. Length and randomness beat cleverness every time. Three random words will outlast anything you could 'cleverly' make up.",
   audio: "/audio/atlas/m03-brief.mp3",
   voiceScript:
-    "[serious] Agent, SKELETON KEY is back, and he's not guessing blind, he's guessing YOU. Pet names, birthdays, old passwords, he feeds it all into the rig and waits. [determined] Today you learn his math, and build a password his machine can't crack: long, random, and nothing it can scrape off you. [warm] WREN's got the Signal Room standing by. [excited] Let's lock every door he thinks he knows.",
+    "[serious] Agent, SKELETON KEY is back, and he's not guessing blind, he's guessing YOU. Pet names, birthdays, old passwords, he feeds it all into the rig and waits. [determined] Today you learn his maths, and build a password his machine can't crack: long, random, and nothing it can scrape off you. [warm] WREN's got the Signal Room standing by. [excited] Let's lock every door he thinks he knows.",
   skills: [
     "How the rig guesses",
     "The ingredients you hand it",

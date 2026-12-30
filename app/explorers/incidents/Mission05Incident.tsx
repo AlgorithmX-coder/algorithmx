@@ -42,7 +42,7 @@ const WALL = [
 const STORM = [
   { id: "s1", label: "LIBRARY ALERT: locked, 12 hrs, generic “dear student”", spear: false },
   { id: "s2", label: "GAME FLAG: verify quick, no name, blasted to hundreds", spear: false },
-  { id: "s3", label: "“Hi! Your 8G form room moved. Mr. Ortega asked me to send you the new login link”", spear: true },
+  { id: "s3", label: "“Hi! Your 8G form room moved. Mr Ortega asked me to send you the new login link”", spear: true },
   { id: "s4", label: "PARCEL FEE: 24 hrs, sent to every number in the area", spear: false },
 ];
 
