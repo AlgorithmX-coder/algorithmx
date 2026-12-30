@@ -13,6 +13,35 @@ const SITE = "https://algorithmx.io";
 const LOGO = `${SITE}/schools/email-lockup.png`;
 
 const FONT = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
+
+/** Where a school writes in. Never a person: staff change, an address does
+ *  not, and a teacher should not be replying to whoever happened to set
+ *  their school up. Lives with the letterhead so every school email, and
+ *  schoolOps.ts, reads it from one place. */
+export const SCHOOLS_EMAIL = "admissions@algorithmx.co.uk";
+
+/** Who school emails come FROM (owner, 2026-12-30: "sent from admissions").
+ *  Same verified domain as the site's support@ sender. Every other email
+ *  (sign-up codes, courses, password resets) stays on support@. */
+export const SCHOOLS_FROM = `AlgorithmX <${SCHOOLS_EMAIL}>`;
+
+/** A picture of a real screen, served from public/schools/email/. */
+export interface MailShot {
+  /** File name in public/schools/email/, without .png. */
+  file: string;
+  /** What the picture shows, for a client that blocks images. Plain text. */
+  alt: string;
+  /** The line under the picture, already escaped, as HTML. */
+  caption: string;
+}
+
+/* Full card width, its own width given so a client that blocks images keeps
+   the layout, a thin border so a white screen does not melt into the white
+   card, and the caption underneath. Loaded from the live site, like the
+   logo, whichever host sent the email. */
+function shot(s: MailShot): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px"><tr><td style="border:1px solid #d3dbe7;border-radius:12px;overflow:hidden;line-height:0;font-size:0"><img src="${SITE}/schools/email/${s.file}.png" width="522" alt="${s.alt.replace(/"/g, "&quot;")}" style="display:block;width:100%;max-width:522px;height:auto;border:0;border-radius:12px"></td></tr><tr><td style="padding:7px 2px 0;font:400 13px/1.5 ${FONT};color:#5b6578">${s.caption}</td></tr></table>`;
+}
 const MONO = "'JetBrains Mono',ui-monospace,Consolas,Menlo,monospace";
 
 export function schoolMail(m: {
@@ -26,8 +55,8 @@ export function schoolMail(m: {
   /** The quiet line under the button. */
   after: string;
   /** Optional numbered how-it-works sections after the button, each with
-      a title and rows of already-escaped HTML. */
-  guide?: { title: string; rows: string[]; note?: string }[];
+      a title, rows of already-escaped HTML, and pictures of the screens. */
+  guide?: { title: string; rows: string[]; shots?: MailShot[]; note?: string }[];
 }): string {
   const p = (html: string, size = 16, colour = "#2b3346") => `<p style="margin:0 0 14px;font:400 ${size}px/1.6 ${FONT};color:${colour}">${html}</p>`;
   return `<!doctype html>
@@ -46,7 +75,7 @@ export function schoolMail(m: {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px"><tr><td style="background:#effbfd;border:1px solid #bfe3ea;border-radius:14px;padding:14px 16px;font:400 13.5px/1.55 ${FONT};color:#4f5a6c">Or copy this link:<br><a href="${m.link}" style="color:#075464;font:600 13px/1.55 ${MONO};word-break:break-all">${m.link}</a></td></tr></table>
       ${(m.guide ?? [])
         .map(
-          (g) => `<h2 style="margin:28px 0 10px;font:700 18px/1.3 'Space Grotesk',${FONT};color:#0b1020">${g.title}</h2><ul style="margin:0 0 12px;padding-left:22px">${g.rows.map((r) => `<li style="margin:0 0 9px;font:400 15px/1.6 ${FONT};color:#2b3346">${r}</li>`).join("")}</ul>${g.note ? p(g.note, 14, "#4f5a6c") : ""}`,
+          (g) => `<h2 style="margin:28px 0 10px;font:700 18px/1.3 'Space Grotesk',${FONT};color:#0b1020">${g.title}</h2><ul style="margin:0 0 12px;padding-left:22px">${g.rows.map((r) => `<li style="margin:0 0 9px;font:400 15px/1.6 ${FONT};color:#2b3346">${r}</li>`).join("")}</ul>${(g.shots ?? []).map(shot).join("")}${g.note ? p(g.note, 14, "#4f5a6c") : ""}`,
         )
         .join("")}
       ${p(m.after, 14, "#4f5a6c")}

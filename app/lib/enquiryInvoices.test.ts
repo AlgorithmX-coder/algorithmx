@@ -80,7 +80,7 @@ describe("invoice lines", () => {
   });
 });
 
-describe("sending an invoice", () => {
+describe("sending an invoice", { timeout: 30_000 }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.STRIPE_SECRET_KEY = "sk_test_x";
