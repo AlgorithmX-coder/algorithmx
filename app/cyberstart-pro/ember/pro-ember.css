@@ -130,6 +130,32 @@
 .pr9a .pr9a-strip .tr span b{font-weight:700;opacity:.62;margin-right:9px}
 @keyframes pr9a-tick{to{transform:translateX(-50%)}}
 
+/* the film: a centred terminal window under the strip (ProFilm.tsx). The
+   bottom padding is dropped so the gap to the labs matches the other bands. */
+.pr9a .pr9a-sec.pr9a-film{padding-bottom:0}
+.pr9a .pr9a-filmhd{max-width:980px;margin:0 auto 12px;text-align:center;scroll-margin-top:88px}
+.pr9a .pr9a-filmhd .pr9a-cmd{margin-bottom:6px}
+.pr9a .pr9a-filmhd h2{font-size:clamp(24px,2.2vw,30px)}
+/* the whole band (heading, bar, 16:9 film) fits one screen under the sticky
+   nav: 210px is the nav, the heading, the window bar and a little room. Never
+   narrower than 560px on desktop; on a phone that floor is wider than the
+   screen, so the window keeps the full width. */
+.pr9a .pr9a-filmwin{max-width:min(980px,max(560px,calc((100svh - 210px) * 16 / 9)));margin:0 auto}
+.pr9a .pr9a-filmwin .vid{position:relative;line-height:0;background:#000}
+.pr9a .pr9a-filmwin video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
+.pr9a .pr9a-filmwin .snd{position:absolute;right:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(243,164,58,.6);border-radius:12px;background:rgba(23,16,11,.82);color:#fff;font:700 11px var(--mono);line-height:1;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.pr9a .pr9a-filmwin .snd svg{display:inline-block;flex:none;width:18px;height:18px;color:var(--ca)}
+.pr9a .pr9a-filmwin .snd:hover{background:rgba(23,16,11,.95);border-color:var(--ca)}
+.pr9a .pr9a-filmwin .snd:focus-visible,.pr9a .pr9a-filmwin .play:focus-visible{outline:3px solid var(--ca);outline-offset:2px}
+.pr9a .pr9a-filmwin .play{position:absolute;inset:0;z-index:1;display:grid;place-items:center;width:100%;border:0;padding:0;background:rgba(23,16,11,.35);cursor:pointer}
+.pr9a .pr9a-filmwin .play span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--grad);color:#fff;box-shadow:0 16px 30px -12px rgba(166,58,8,.9)}
+.pr9a .pr9a-filmwin .play svg{display:block;width:34px;height:34px;margin-left:4px}
+@media (max-width:480px){
+  .pr9a .pr9a-filmwin .snd{right:8px;top:8px;padding:0 12px;font-size:10px}
+  .pr9a .pr9a-filmwin .play span{width:60px;height:60px}
+  .pr9a .pr9a-filmwin .play svg{width:28px;height:28px}
+}
+
 /* labs: tabbed terminal */
 .pr9a .pr9a-labs{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4.4vw,60px);align-items:start}
 .pr9a .pr9a-labs h2{font-size:clamp(28px,2.65vw,36px)}
