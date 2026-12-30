@@ -422,7 +422,7 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
 function OrderSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "order" }>; n: string; onSolved: () => void }) {
   const live = useKeepActive();
   const count = part.cards.length;
-  const [order, setOrder] = useKeep<number[]>("order", () => (live ? scrambledOrder(count) : Array.from({ length: count }, (_, i) => count - 1 - i)));
+  const [order, setOrder] = useKeep<number[]>("order", () => (live ? scrambledOrder(count, Math.random, (o) => markOrder(part.cards, o).solved) : Array.from({ length: count }, (_, i) => count - 1 - i)));
   const [checked, setChecked] = useKeep("checked", false);
   const [solved, setSolved] = useKeep("solved", false);
   const safe = order.length === count && new Set(order).size === count ? order : Array.from({ length: count }, (_, i) => i);

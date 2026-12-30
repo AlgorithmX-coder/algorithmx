@@ -91,7 +91,7 @@ export function markOrder(cards: readonly OrderCard[], order: readonly number[])
 
 /** A starting order for the cards that is never already right (a shuffle that
  *  happens to land in order would be a free pass). `random` is injectable for tests. */
-export function scrambledOrder(n: number, random: () => number = Math.random): number[] {
+export function scrambledOrder(n: number, random: () => number = Math.random, alreadyRight?: (order: number[]) => boolean): number[] {
   const idx = Array.from({ length: n }, (_, i) => i);
   if (n < 2) return idx;
   for (let tries = 0; tries < 20; tries++) {
@@ -100,10 +100,14 @@ export function scrambledOrder(n: number, random: () => number = Math.random): n
       const j = Math.floor(random() * (i + 1));
       [r[i], r[j]] = [r[j], r[i]];
     }
-    if (r.some((v, i) => v !== i)) return r;
+    // The cards are not always stored in the right order, so a deal can land on
+    // the answer by chance: deal again when it does.
+    if (r.some((v, i) => v !== i) && !alreadyRight?.(r)) return r;
   }
   // A stubborn random source: reverse is never in order for n >= 2.
-  return idx.reverse();
+  const back = idx.reverse();
+  // Reversed can be the answer too: then move the first card to the end.
+  return alreadyRight?.(back) ? [...back.slice(1), back[0]] : back;
 }
 
 /** Which place (A, B, C...) the right line takes in each slot of a note, dealt

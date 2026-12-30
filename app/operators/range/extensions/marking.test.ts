@@ -134,6 +134,19 @@ describe("order cards", () => {
       expect(r.some((v, i) => v !== i)).toBe(true);
     }
   });
+  it("never deals the answer when the cards are stored out of order", () => {
+    // Stored order 2,0,1 means the right deal is [1, 2, 0].
+    const cards = [{ text: "c", step: 2 }, { text: "a", step: 0 }, { text: "b", step: 1 }] as unknown as Parameters<typeof markOrder>[0];
+    const right = (o: number[]) => markOrder(cards, o).solved;
+    expect(right([1, 2, 0])).toBe(true);
+    for (let t = 0; t < 300; t++) expect(right(scrambledOrder(3, Math.random, right))).toBe(false);
+    // A stuck random source falls back to reversed; when reversed is the answer it still is not dealt.
+    const rev = [{ text: "c", step: 2 }, { text: "b", step: 1 }, { text: "a", step: 0 }] as unknown as Parameters<typeof markOrder>[0];
+    const revRight = (o: number[]) => markOrder(rev, o).solved;
+    const o = scrambledOrder(3, () => 0.999999, revRight);
+    expect(revRight(o)).toBe(false);
+    expect([...o].sort()).toEqual([0, 1, 2]);
+  });
 });
 
 describe("markCompose", () => {
