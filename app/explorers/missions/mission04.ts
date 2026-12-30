@@ -469,7 +469,7 @@ export const mission04: MissionManifest = {
   incident: {
     title: "Paper Trail",
     phases: 3,
-    phaseNames: ["Read the file", "Scrub the sources", "Poison the auction"],
+    phaseNames: ["The listing", "The auction", "The nest"],
     component: Mission04Incident,
   },
 

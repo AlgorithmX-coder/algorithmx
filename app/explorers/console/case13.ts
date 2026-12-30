@@ -30,7 +30,7 @@ export const case13Console: ConsoleCase = {
       n: 1,
       title: "The back door",
       goal: "Every account has a second way in: recovery. A weak one undoes a strong password.",
-      journalNote: "Backdoors are like buildings with a broken back entrance: you don't use it any more and it might have been forgotten, but if a hacker finds it, it can still lead them straight in to your accounts and personal details. A strong front door isn't enough on its own. Check your recovery options too, not just your password.",
+      journalNote: "Backdoors are like buildings with a broken back entrance: you don't use it any more and it might have been forgotten, but if a hacker finds it, it can still lead them straight into your accounts and personal details. A strong front door isn't enough on its own. Check your recovery options too, not just your password.",
       panel: "RECOVERY PATH",
       learn: [
         { t: "wren", text: "Here's the thing almost everyone forgets. Every account has a second way in, called the recovery path. It's the button you press when you forget your password. It exists so you can get back in. But it's a door too. If it's weaker than your password, that's the door a thief walks through. A castle with a titanium gate and an open back window isn't safe. So let's go and find those windows.", voice: "/audio/wren/m13c-s1-learn.mp3" },

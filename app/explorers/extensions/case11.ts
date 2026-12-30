@@ -1,4 +1,4 @@
-/* Case 011 Extension: Double Locked (Cyber Explorers, ages 11-14).
+/* Case 011 Extension: Double Locked (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 011 (Two-Factor) is closed.
  * SKELETON KEY has a new list, and one of Lily's old passwords is on it.

@@ -56,7 +56,7 @@ const WAVE: WaveMessage[] = [
   },
   {
     id: "teacher",
-    from: "j.ortega@lincolnms.edu",
+    from: "j.ortega@lincolnpark.sch.uk",
     text: "Reminder: permission slips for the museum trip are due Friday. Paper copies in the bin by my desk.",
     truth: "SAFE",
     why: "Known sender, real domain, nothing requested but a paper form. Boring is usually safe.",
@@ -269,7 +269,7 @@ function TriagePhase({ reduced, audio, onDone }: { reduced: boolean; audio: Inci
           allAnswered ? (
             <AmberButton label="SUBMIT ALL CALLS" onClick={submit} />
           ) : (
-            <span style={{ fontFamily: MONO, fontSize: 12, color: T.textSecondary }}>Call all four, then submit ({answered}/{WAVE.length})</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: T.textSecondary }}>Call every message, then submit ({answered}/{WAVE.length})</span>
           )
         ) : allCorrect ? (
           <>

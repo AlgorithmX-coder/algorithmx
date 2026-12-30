@@ -411,7 +411,7 @@ export const case16War: WarCase = {
     {
       n: 6,
       title: "Know PACKRAT's play",
-      goal: "The data-broker con runs four moves, and you can starve it at the source.",
+      goal: "The data-broker con runs three moves, and you can starve it at the source.",
       journalNote: "PACKRAT's whole business is a leaking tap filling a bucket (collect, assemble, sell), and the fastest way to beat it isn't catching every drop, it's turning off the tap. Starve the source and the bucket never fills. Cut the sources before worrying about the finished file.",
       board: "THREAT MODEL",
       learn: [

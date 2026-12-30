@@ -1,4 +1,4 @@
-/* Case 009 Extension: Strings Attached (Cyber Explorers, ages 11-14).
+/* Case 009 Extension: Strings Attached (Cyber Explorers, ages 10-13).
  *
  * Optional, about 16 minutes, offered once Case 009 (The Long Con) is
  * closed. SIREN is farming again: a very generous account on Ruby's game

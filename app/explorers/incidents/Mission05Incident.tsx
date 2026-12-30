@@ -31,7 +31,7 @@ function shuffled<T>(arr: T[]): T[] {
    (countdown / verify-domain / login ask); two are genuinely fine. */
 const WALL = [
   { id: "w1", label: "[SMS] LIBRARY ALERT: locked! fix within 12 hrs → lib-renew-check.net", storm: true },
-  { id: "w2", label: "[SCHOOL APP] Reminder: mufti day Friday, bring £1 for charity", storm: false },
+  { id: "w2", label: "[SCHOOL APP] Reminder: mufti day Friday, bring £1 for the school trip", storm: false },
   { id: "w3", label: "[DM] game account flagged!! verify quick → account-fix-verify.net", storm: true },
   { id: "w4", label: "[EMAIL] “Canteen Office”: balance expiring in 6 hrs → pay-canteen-verify.net", storm: true },
   { id: "w5", label: "[DM] Leo: bro did you see the match last night", storm: false },

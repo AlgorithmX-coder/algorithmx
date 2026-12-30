@@ -731,7 +731,7 @@ function MissionStartScene({ manifest, reduced, onBegin }: { manifest: MissionMa
           <div aria-hidden style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, transparent 38%, ${T.inkBlack}C8 94%), linear-gradient(90deg, ${T.inkBlack}30, transparent 26%)` }} />
           <div style={{ position: "absolute", left: 22, right: 22, bottom: 14, display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
             <div>
-              <Eyebrow text={`Mission ${missionNo}`} color={T.arcCyan} />
+              <Eyebrow text={`Case ${String(missionNo).padStart(3, "0")}`} color={T.arcCyan} />
               <h1 style={{ fontFamily: BODY, fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 800, letterSpacing: "-0.01em", margin: "6px 0 0", textShadow: "0 2px 20px rgba(0,0,0,0.9)" }}>
                 <Resolve text={manifest.title} reduced={reduced} />
               </h1>

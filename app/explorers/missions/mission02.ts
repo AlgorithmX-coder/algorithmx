@@ -466,7 +466,7 @@ export const mission02: MissionManifest = {
   incident: {
     title: "The Prize Factory",
     phases: 3,
-    phaseNames: ["Find the hub", "Cut the funnel", "Warn everyone"],
+    phaseNames: ["The factory floor", "Cut the hub", "Warn everyone"],
     component: Mission02Incident,
   },
 

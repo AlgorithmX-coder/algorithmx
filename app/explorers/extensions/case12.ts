@@ -1,4 +1,4 @@
-/* Case 012 Extension: Unsealed (Cyber Explorers, ages 11-14).
+/* Case 012 Extension: Unsealed (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 012 (Man in the Middle) is
  * closed. PACKRAT has a new nest: the free Wi-Fi in a train station café.

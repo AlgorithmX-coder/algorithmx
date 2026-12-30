@@ -247,7 +247,7 @@ export const mission01: MissionManifest = {
       concept: "The friendly name is a costume; the real address tells the truth",
       checkpoint: {
         questions: [
-          { id: "m01-c3-chk1", question: "An email's name says 'Apple Support' but the address is help@apple-account.ru. Who really sent it?", options: ["Apple, the name says Apple Support", "Not Apple, look at the real address", "Apple, the address has apple in it too"], answer: 1, ok: "Exactly. The display name is a costume. The real address, apple-account.ru, gives it away.", okVoice: "/audio/wren/m01-c3-chk1-ok.mp3" },
+          { id: "m01-c3-chk1", question: "An email's name says 'Apple Support' but the address is help@apple-account.net. Who really sent it?", options: ["Apple, the name says Apple Support", "Not Apple, look at the real address", "Apple, the address has apple in it too"], answer: 1, ok: "Exactly. The display name is a costume. The real address, apple-account.net, gives it away.", okVoice: "/audio/wren/m01-c3-chk1-ok.mp3" },
           { id: "m01-c3-chk2", question: "Where do you look to know who REALLY sent a message?", options: ["The real email address behind the name", "The friendly name shown at the very top", "The logo, since logos are hard to copy"], answer: 0, ok: "That's the rule. Names and logos are easy to fake. The real address tells the truth.", okVoice: "/audio/wren/m01-c3-chk2-ok.mp3" },
         ],
       },

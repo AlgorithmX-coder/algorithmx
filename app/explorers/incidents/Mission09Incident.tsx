@@ -110,7 +110,7 @@ export default function Mission09Incident({ reduced, audio, onPhaseCleared, onCo
             INTERCEPTED: SIREN, ON THE WIRE
           </div>
           <Bubble who="villain">
-            <em>&ldquo;Special? Oh, sweetheart. You're Tuesday. There's a whole calendar of you.&rdquo;</em>
+            <em>&ldquo;Special? Oh, Agent. You're Tuesday. There's a whole calendar of you.&rdquo;</em>
           </Bubble>
         </div>
       )}

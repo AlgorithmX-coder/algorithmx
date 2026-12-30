@@ -1,4 +1,4 @@
-/* Case 010 Extension: Sounds Like Gran (Cyber Explorers, ages 11-14).
+/* Case 010 Extension: Sounds Like Gran (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 010 (Vishing) is closed.
  * MIMIC is wearing voices again, and one of them sounds exactly like Ben's

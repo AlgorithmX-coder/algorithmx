@@ -76,7 +76,7 @@ export default function Mission02Incident({ reduced, audio, onPhaseCleared, onCo
             INTERCEPTED: SIREN, ON THE WIRE
           </div>
           <Bubble who="villain">
-            <em>&ldquo;Everybody wants a prize, sweetheart. I just help them want mine. Three doors, one prize room. Try to keep up. The factory never sleeps.&rdquo;</em>
+            <em>&ldquo;Everybody wants a prize, Agent. I just help them want mine. Three doors, one prize room. Try to keep up. The factory never sleeps.&rdquo;</em>
           </Bubble>
         </div>
       )}

@@ -95,9 +95,9 @@ export const case07Phone: PhoneCase = {
           segments: [
             { text: "omg can you " },
             { text: "buy me a £20 google play card", tellId: "money" },
-            { text: " real quick?? " },
-            { text: "i'll pay you back tomorrow i promise 🙏", tellId: "rush" },
-            { text: " oh and " },
+            { text: " " },
+            { text: "real quick??", tellId: "rush" },
+            { text: " i'll pay you back tomorrow i promise 🙏 oh and " },
             { text: "don't mention it to my mum", tellId: "secrecy" },
             { text: " x" },
           ],
