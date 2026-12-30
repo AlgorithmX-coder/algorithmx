@@ -108,7 +108,7 @@ const module12Extension: ExtensionManifest = {
           sheet: "Remote desktop open to the internet",
           detail: "Remote desktop on the file server is open to the whole internet, through a port nothing at the practice needs.",
           accept: { control: ["fw", "config"], fix: ["closeport"] },
-          why: "Traffic nothing needs should never get in. Closing the port at the firewall shuts a door the whole internet could try, and switching off what nobody uses is secure configuration too.",
+          why: "Traffic nothing needs should never get in. Closing the port at the firewall shuts a door the whole internet could try, and switching off what nobody uses is secure configuration too. Then check the server's sign-in log, in case someone already came in that way.",
           notes: {
             control: {
               access: "Passwords on it may be fine, but the gap is that the whole internet can reach it at all. That is the firewall's job.",
@@ -129,7 +129,7 @@ const module12Extension: ExtensionManifest = {
           sheet: "A leaver's account still works",
           detail: "A colleague who left a year ago can still sign in to email and the file server.",
           accept: { control: ["access"], fix: ["leaver"] },
-          why: "Access that nobody needs any more is a way in waiting to be found. Accounts go the day their owner leaves.",
+          why: "Access that nobody needs any more is a way in waiting to be found. Accounts go the day their owner leaves. This one worked for a year, so check the log for anyone using it since.",
           notes: {
             control: {
               config: "It is not a setting left as it came. It is about who can still sign in.",
@@ -167,7 +167,7 @@ const module12Extension: ExtensionManifest = {
           sheet: "Updates put off for four months",
           detail: "Three laptops ask before installing updates. Their users have chosen \"later\" every time, for four months.",
           accept: { control: ["updates"], fix: ["auto"] },
-          why: "Four months of known flaws left open. Automatic updates handle the routine stream without anyone having to say yes.",
+          why: "Four months of known flaws left open. Automatic updates handle the routine stream without anyone having to say yes. Cyber Essentials allows 14 days for the critical and high risk ones.",
           notes: {
             control: {
               config: "It is a setting, but what it controls is updates. That is security update management.",
@@ -186,7 +186,7 @@ const module12Extension: ExtensionManifest = {
           sheet: "Malware protection off on the plotter PC",
           detail: "Malware protection on the plotter PC was switched off last year, because it slowed the plotter down.",
           accept: { control: ["malware"], fix: ["protect"] },
-          why: "A machine with protection switched off is the easy one. It goes back on, and the slowness is solved another way, not by leaving the PC bare.",
+          why: "A machine with protection switched off is the easy one. It goes back on, and the slowness is solved another way, not by leaving the PC bare. It has never been updated either, so it joins the IT company's list and gets its missing updates.",
           notes: {
             control: {
               config: "It is a setting, but the setting is malware protection, which is its own control.",
@@ -506,13 +506,13 @@ const module12Extension: ExtensionManifest = {
       kind: "chain",
       title: "Make patching a routine",
       minutes: 7,
-      summary: "Put the monthly patching routine in order, from knowing what you run to checking the updates went on. Then pick what the routine still leaves out.",
-      orderLabel: "The monthly routine \u00b7 first step at the top",
+      summary: "Put the patching routine in order, from knowing what you run to checking the updates went on. Then pick what the routine still leaves out.",
+      orderLabel: "The patching routine \u00b7 first step at the top",
       steps: [
         { id: "list", label: "Keep a list of every laptop, server and program, the plotter PC included" },
-        { id: "rank", label: "Rank the month's updates: critical and internet-facing first" },
+        { id: "rank", label: "Rank new updates each week: critical and high risk ones must be on within 14 days of release" },
         { id: "try", label: "Try updates for the drawing software on one laptop first" },
-        { id: "roll", label: "Roll them out, with routine updates going on automatically" },
+        { id: "roll", label: "Roll them out: critical and high risk ones inside the 14 days, routine ones automatically" },
         { id: "verify", label: "Check every machine on the list shows the updates installed" },
       ],
       start: ["roll", "list", "verify", "try", "rank"],
@@ -532,12 +532,12 @@ const module12Extension: ExtensionManifest = {
       stuck: {
         nudge: "Start before any update: how would you know which machines need it? The plotter PC is the warning.",
         hint: "List, rank, try, roll out, check. For the question, think about what can reach every machine at once.",
-        why: "Patching works as a routine, not a scramble: inventory first, then prioritise, test, apply and verify. And the tools with deep access are a risk to manage too.",
+        why: "Patching works as a routine, not a scramble: inventory first, then prioritise, test, apply and verify. Cyber Essentials sets the pace: critical and high risk updates within 14 days of release. And the tools with deep access are a risk to manage too.",
         answer: [
           "Keep a list of every machine and program, the plotter PC included",
-          "Rank the month's updates",
+          "Rank new updates each week: critical and high risk ones within 14 days of release",
           "Try the drawing-software updates on one laptop",
-          "Roll them out, routine updates automatically",
+          "Roll them out: critical and high risk ones inside the 14 days, routine ones automatically",
           "Check every machine shows them installed",
           "Left out: patching the remote-management tool itself, and keeping its access tight",
         ],
@@ -556,19 +556,20 @@ const module12Extension: ExtensionManifest = {
         anyOf: ["remote desktop", "port", "firewall", "server", "account", "left", "leaver", "admin", "password", "spreadsheet", "guest", "laptop", "update", "plotter", "malware", "checklist", "cyber essentials", "council", "ana", "jamal", "kit", "partner", "it company"],
         hint: "name the gap in Saltgrove's own terms: such as the open remote desktop, the old account or the shared admin password",
       },
-      model: "The most serious gap is that the file server's remote desktop is open to the whole internet, and an account belonging to someone who left a year ago still works. This week we close that port at the firewall, remove the old account and take admin rights off everyday accounts; every new laptop then follows the checklist.",
+      model: "The most serious gap is that the file server's remote desktop is open to the whole internet, and an account belonging to someone who left a year ago still works. This week we close that port, remove the old account and check the server's log in case someone already got in; then we take admin rights off everyday accounts, install critical updates within 14 days on every machine, the plotter PC included, and set up every new laptop from the checklist.",
       checks: [
         { id: "top", label: "Names the open remote desktop or the leaver's account as the most serious gap", anyOf: ["remote desktop", "port", "firewall", "left", "leaver", "old account", "former"] },
         { id: "first", label: "Says what to do first", anyOf: ["close", "remove", "block", "delete", "this week", "today"] },
+        { id: "logs", label: "Says to check whether someone already got in", match: [/\blogs?\b|\balready\b[^.]{0,20}\b(got|been|come|came|broke\w*) in\b|\b(whether|if|in case|see|find out)\b[^.]{0,40}\b(got in|been in|broke\w* in|came in|has used it|used it|signed in)\b|\bcheck\w*\b[^.]{0,40}\bsign ?ins\b/] },
         { id: "next", label: "Mentions another fix: admin rights, updates, the plotter PC or the checklist", anyOf: ["admin", "update", "plotter", "checklist", "malware", "spreadsheet"] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard of the five controls. What could get a stranger in today, and what changes this week?",
-        hint: "Lead with the door open to the whole internet and the account that should be gone. Then say what changes this week, and how every new laptop is set up.",
+        hint: "Lead with the door open to the whole internet and the account that should be gone. Then say what changes this week, how you find out whether anyone already got in, and how every machine is kept up to date.",
         why: "A senior partner reads the first two sentences and decides. The gaps a stranger could use today, and the first actions, belong in them, in plain words.",
         answer: [
           "The most serious gap is that the file server's remote desktop is open to the whole internet, and an account belonging to someone who left a year ago still works.",
-          "This week we close that port at the firewall, remove the old account and take admin rights off everyday accounts; every new laptop then follows the checklist.",
+          "This week we close that port, remove the old account and check the server's log in case someone already got in; then we take admin rights off everyday accounts, install critical updates within 14 days on every machine, the plotter PC included, and set up every new laptop from the checklist.",
         ],
       },
     },
@@ -644,6 +645,23 @@ const module12Extension: ExtensionManifest = {
     tables: [
       { from: "walk", heading: "What the walk-round found" },
       { from: "accounts", heading: "Who has what" },
+    ],
+    sections: [
+      {
+        heading: "Did someone already get in?",
+        lines: [
+          "Check the file server's sign-in log, as far back as it goes: anyone from outside through remote desktop, and anyone using the leaver's account.",
+          "If someone did, treat it as a break-in: change the passwords, and check whether the ICO must be told within 72 hours of finding out.",
+        ],
+      },
+      {
+        heading: "Updates, from now on",
+        lines: [
+          { from: "routine", lead: "The routine, in order", steps: { list: "list every machine and program", rank: "rank new updates each week, critical and high risk ones within 14 days of release", try: "try drawing-software updates on one laptop", roll: "roll them out", verify: "check every machine has them" } },
+          "The plotter PC has never been updated: it joins the list, and gets its missing updates this week.",
+          { from: "routine", pick: { tool: "The IT company's remote-management tool is patched too, and its access is kept tight." } },
+        ],
+      },
     ],
     opening: "write",
     topCheck: "top",
