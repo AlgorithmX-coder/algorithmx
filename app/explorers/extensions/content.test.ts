@@ -386,4 +386,13 @@ describe("Case 002 extension (The Golden Ticket)", () => {
     expect(spotDocDone(st, 0, [...others, web!.id])).toBe(true);
     expect(st.docs[0].done).toMatch(/address/);
   });
+  it("has Sam deal with the home address he gave away, and says so at the end (UAT sheet 14)", () => {
+    const st = ext.stages[2];
+    if (st.kind !== "response") throw new Error("stage 3 is the response");
+    expect(st.friendSays).toMatch(/home address/);
+    const right = st.steps.find((s) => /home address/.test(s.prompt))!.options.find((o) => o.correct)!;
+    expect(right.why).toMatch(/watch for strange post/);
+    expect(st.solved).toMatch(/still has his address/);
+    expect(st.solved).not.toMatch(/safe/);
+  });
 });

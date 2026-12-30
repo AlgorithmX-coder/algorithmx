@@ -114,11 +114,11 @@ export const mission02extVoiceScripts = {
   "/audio/wren/m02-ext-s3-password-4.mp3":
     "[warm] SIREN already has the old password, so the door opens again. SIREN knows the old one. Sam needs a brand-new password, and to keep it. Try this step again.",
   "/audio/wren/m02-ext-s3-card-1.mp3":
-    "[warm] A week later, more payments appear on his card. Small now, but SIREN has his card number. An adult and the bank need to know. Try this step again.",
+    "[warm] A week later, more payments appear on his card. Small now, but SIREN has his card number and his address. An adult and the bank need to know. Try this step again.",
   "/audio/wren/m02-ext-s3-card-2.mp3":
     "[warm] SIREN still has the first card number, and keeps using it. A new card next time doesn't protect the one SIREN already has. Try this step again.",
   "/audio/wren/m02-ext-s3-card-3.mp3":
-    "[warm] Sam tells his dad. Together they call the bank, which stops the card and watches for any more payments. Right. A grown-up can get the bank to stop it, and watch for more.",
+    "[warm] Sam tells his dad about both. Together they call the bank, which stops the card and watches for any more payments. Right. The bank can stop a card, but nobody can take an address back. So Sam and his dad watch for strange post or messages that use it.",
   "/audio/wren/m02-ext-s3-card-4.mp3":
     "[warm] SIREN asks for Sam's card number again, so she can send a refund. SIREN never gives money back. She only asks for more. Try this step again.",
   "/audio/wren/m02-ext-s3-report-1.mp3":
@@ -138,7 +138,7 @@ export const mission02extVoiceScripts = {
   "/audio/wren/m02-ext-s3-warn-4.mp3":
     "[warm] By the time Sam speaks up, his friend Ava has used her card too. Warning people early is the whole point. Do it now. Try this step again.",
   "/audio/wren/m02-ext-s3-solved.mp3":
-    "[warm] Sam's safe. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. Getting caught isn't the end.",
+    "[warm] Sam's back in control. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. SIREN still has his address, so he and his dad will watch for strange post and messages. Getting caught isn't the end.",
 
   // The agent debrief: each question, then the reason for every option
   "/audio/wren/m02-ext-q1.mp3":

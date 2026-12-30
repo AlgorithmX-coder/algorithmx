@@ -12,7 +12,8 @@
  *     (the same address, the same prize, the same clock);
  *   - guard the form: which boxes no prize ever needs;
  *   - SIREN's play, and if you got reeled in: stop paying, change the
- *     password in the real app, a trusted adult and the bank for a card,
+ *     password in the real app, a trusted adult for the card (and the bank) and
+ *     the address,
  *     report it, warn friends in plain words with no link.
  * Everything is pretend. No real brands: PixelPlay, GameHub and StreamNow
  * are the course's own. Nobody is asked for a real password or real details.
@@ -34,9 +35,10 @@
  *   Real and unrelated: a StreamNow receipt; GameHub's verified small sale.
  *   The funnel: 5 cards (her DM, a school chat, a corridor poster, her claim
  *   form, a "50 left" text); not hers: 3 cards.
- *   Sam: claimed last night; typed his PixelPlay password; used his bank card
- *   for the delivery fee; is now asked for a second fee at /release. Sam
- *   tells his dad, and they call the bank.
+ *   Sam: claimed last night; typed his PixelPlay password and his home
+ *   address; used his bank card for the delivery fee; is now asked for a second fee at /release. Sam
+ *   tells his dad about both, and they call the bank. SIREN still has the
+ *   address, so they watch for strange post and messages.
  *
  * WREN says the briefing, each stage's instruction and the closing line,
  * word for word as written here (scripts/wren-voice-scripts/mission02ext.mjs),
@@ -225,7 +227,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         body: "Your Golden Ticket is confirmed! Pay one more small fee to release your console today.",
         link: "goldenticket-draw.net/release",
       },
-      friendSays: "I filled in the claim form last night. I typed my PixelPlay password and used my bank card for the delivery fee. Now it wants another fee. Should I pay it?",
+      friendSays: "I filled in the claim form last night. I typed my PixelPlay password and my home address, and used my bank card for the delivery fee. Now it wants another fee. Should I pay it?",
       steps: [
         {
           id: "fee",
@@ -285,12 +287,12 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         },
         {
           id: "card",
-          prompt: "Sam used his bank card for the delivery fee. What should he do about that?",
+          prompt: "Sam gave the form his card number and his home address. What should he do about that?",
           options: [
             {
               text: "Nothing, because it was only a small delivery fee",
               outcome: "A week later, more payments appear on his card.",
-              why: "Small now, but SIREN has his card number. An adult and the bank need to know.",
+              why: "Small now, but SIREN has his card number and his address. An adult and the bank need to know.",
             },
             {
               text: "Use a different card next time",
@@ -298,10 +300,10 @@ export const CASE02_EXTENSION: ExplorersExtension = {
               why: "A new card next time doesn't protect the one SIREN already has.",
             },
             {
-              text: "Tell a trusted adult, who can call the bank",
+              text: "Tell a trusted adult about both straight away",
               correct: true,
-              outcome: "Sam tells his dad. Together they call the bank, which stops the card and watches for any more payments.",
-              why: "Right. A grown-up can get the bank to stop it, and watch for more.",
+              outcome: "Sam tells his dad about both. Together they call the bank, which stops the card and watches for any more payments.",
+              why: "Right. The bank can stop a card, but nobody can take an address back. So Sam and his dad watch for strange post or messages that use it.",
             },
             {
               text: "Message SIREN and ask her to send the money back",
@@ -309,11 +311,11 @@ export const CASE02_EXTENSION: ExplorersExtension = {
               why: "SIREN never gives money back. She only asks for more.",
             },
           ],
-          log: "Sam told his dad, and they called the bank.",
+          log: "Sam told his dad about the card and the address, and they called the bank.",
         },
         {
           id: "report",
-          prompt: "Sam's account and card are safe. What about SIREN's post and the fake account?",
+          prompt: "The password is changed, the card is stopped, and Sam's dad knows about the address. What about SIREN's post and the fake account?",
           options: [
             {
               text: "Delete the messages and forget about it",
@@ -369,7 +371,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         },
       ],
       solved:
-        "Sam's safe. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. Getting caught isn't the end.",
+        "Sam's back in control. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. SIREN still has his address, so he and his dad will watch for strange post and messages. Getting caught isn't the end.",
     },
   ],
 
@@ -432,7 +434,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
     proved: [
       "You picked SIREN's bait apart, line by line, and blacked out every box no prize should ever need.",
       "You followed her funnel by its fingerprints, and kept the real PixelPlay page and a small real deal out of it.",
-      "You helped Sam bounce back: stop paying, change the password, tell an adult about the card, report it and warn friends with no link.",
+      "You helped Sam bounce back: stop paying, change the password, tell an adult about the card and the address, report it and warn friends with no link.",
     ],
     text: "That's the Golden Ticket torn up, Agent. You saw through the bait, followed SIREN's funnel by its fingerprints, and helped a friend bounce back. Extension done.",
     voice: "/audio/wren/m02-ext-debrief.mp3",
