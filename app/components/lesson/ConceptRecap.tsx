@@ -122,7 +122,7 @@ export default function ConceptRecap({
           color: GREEN,
         }}
       >
-        ◇ Concept {concept} of {total} · Complete ◇
+        ◇ Concept {concept} of {total} complete ◇
       </div>
 
       {/* burst emblem */}

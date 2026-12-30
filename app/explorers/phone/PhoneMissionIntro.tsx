@@ -68,8 +68,8 @@ export default function PhoneMissionIntro({ data, onBegin }: { data: MissionIntr
 
   useEffect(() => {
     const a = audioRef.current; if (!a) return;
-    const onMeta = () => setLabel(`Voice note · ${fmt(a.duration)}`);
-    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS · ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
+    const onMeta = () => setLabel(`Voice note, ${fmt(a.duration)}`);
+    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
     const onEnd = () => { setPlaying(false); setLabel("Replay"); };
     a.addEventListener("loadedmetadata", onMeta); a.addEventListener("timeupdate", onTime); a.addEventListener("ended", onEnd);
     return () => { a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("timeupdate", onTime); a.removeEventListener("ended", onEnd); a.pause(); };
@@ -118,7 +118,7 @@ export default function PhoneMissionIntro({ data, onBegin }: { data: MissionIntr
             <div aria-hidden style={{ width: 40, height: 40, borderRadius: "50%", background: `radial-gradient(circle at 38% 32%, ${acc}55, ${C.chrome})`, border: `1px solid ${acc}`, display: "grid", placeItems: "center", fontFamily: MONO, fontWeight: 700, fontSize: 12, color: accHi }}>A</div>
             <div>
               <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 13 }}>ATLAS <span style={{ color: acc, fontSize: 10, letterSpacing: ".1em" }}>ARC CMD</span></div>
-              <div style={{ fontSize: 11, color: C.faint }}>{data.codename} · new transmission</div>
+              <div style={{ fontSize: 11, color: C.faint }}>{data.codename}, new transmission</div>
             </div>
           </div>
 
@@ -126,7 +126,7 @@ export default function PhoneMissionIntro({ data, onBegin }: { data: MissionIntr
           <div className="pmi-bubble" style={{ background: C.chip, border: `1px solid ${C.chipedge}`, borderRadius: "4px 16px 16px 16px", padding: "14px 16px", marginBottom: 12 }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".22em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 7 }}>{data.caseNumber} · {data.codename}</div>
+                <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".22em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 7 }}>{data.caseNumber}: {data.codename}</div>
                 <div className="pmi-title" style={{ fontWeight: 800, fontSize: "clamp(22px,6vw,28px)", lineHeight: 1.06, marginBottom: 8 }}>{data.title}</div>
               </div>
               {portrait && (
@@ -171,7 +171,7 @@ export default function PhoneMissionIntro({ data, onBegin }: { data: MissionIntr
           <button className="pmi-cta" onClick={onBegin} style={{ width: "100%", fontFamily: MONO, fontWeight: 700, fontSize: 14.5, letterSpacing: ".04em", color: "#17171f", background: `linear-gradient(180deg,${accHi},${acc})`, border: 0, borderRadius: 14, padding: "14px 20px", cursor: "pointer" }}>
             {data.beginLabel}
           </button>
-          <div className="pmi-foot" style={{ textAlign: "center", fontFamily: MONO, fontSize: 10, letterSpacing: ".1em", color: C.faint, marginTop: 10, textTransform: "uppercase" }}>ATLAS · ARC COMMAND</div>
+          <div className="pmi-foot" style={{ textAlign: "center", fontFamily: MONO, fontSize: 10, letterSpacing: ".1em", color: C.faint, marginTop: 10, textTransform: "uppercase" }}>ATLAS, ARC COMMAND</div>
         </div>
       </div>
     </main>

@@ -100,7 +100,7 @@ export function CaseBoardFileExplorer({
           </div>
           <div style={{ height: 24, display: "flex", alignItems: "flex-end", paddingBottom: 6, borderBottom: "1px solid rgba(255,255,255,0.12)" }}>
             <span style={{ fontFamily: MONO, fontSize: 10, color: "#b8a98f" }}>
-              {actor}'s build · {clearedCount} / {leads.length} entries decrypted
+              {actor}'s build, {clearedCount} / {leads.length} entries decrypted
             </span>
           </div>
         </div>
@@ -145,7 +145,7 @@ export function CaseBoardFileExplorer({
                       </div>
                     )}
                     <div style={{ fontFamily: MONO, fontSize: 9.5, color: "#6b6459", marginTop: 1 }}>
-                      {cleared ? SIZE[i] ?? "·" : "ENCRYPTED"} · lead {lead.n}
+                      {cleared ? SIZE[i] ?? "DECRYPTED" : "ENCRYPTED"}, lead {lead.n}
                     </div>
                   </div>
                 </div>

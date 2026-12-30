@@ -1046,8 +1046,8 @@ export default function VaultDrop({
           statLines={[
             ...(bonus ? [] : [`${correctCount}/${shownItems.length} sorted first try`]),
             dock
-              ? `${pinned.length} on the shelf · ${vaulted} sent back`
-              : `${vaulted} locked in the vault · ${pinned.length} pinned to share`,
+              ? `${pinned.length} on the shelf, ${vaulted} sent back`
+              : `${vaulted} locked in the vault, ${pinned.length} pinned to share`,
             ...(finalLine ? [finalLine] : []),
           ]}
           narration={completeNarration}

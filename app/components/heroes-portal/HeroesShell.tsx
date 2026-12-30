@@ -83,7 +83,7 @@ export function KidChip({ name, age, hex, ink }: { name: string; age: number | n
   return (
     <span className="hlm-kid">
       <span className="hlm-ava" style={{ "--kid": hex, color: ink } as React.CSSProperties} aria-hidden="true">{(name[0] || "?").toUpperCase()}</span>
-      <span className="nm">{name}{age !== null ? <small> · age {age}</small> : null}</span>
+      <span className="nm">{name}{age !== null ? <small>, age {age}</small> : null}</span>
     </span>
   );
 }
@@ -173,8 +173,8 @@ export default function HeroesShell({
               <svg className="pl" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>
             </button>
             <span>Cyber Heroes by AlgorithmX</span>
-            <span>Ages 6 to 9 · 20 weekly missions</span>
-            <span className="hlm-legal"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
+            <span>Ages 6 to 9, 20 weekly missions</span>
+            <span className="hlm-legal"><a href="/terms">Terms</a> <a href="/privacy">Privacy</a></span>
           </div>
         </footer>
       </div>

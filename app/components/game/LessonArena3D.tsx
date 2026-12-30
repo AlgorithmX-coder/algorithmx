@@ -338,14 +338,14 @@ function drawScrollingCode(lt: LiveTex, scroll: number, mood: Mood) {
     "  }",
     "  return hero;",
     "}",
-    "// stay curious",
+    "stay curious",
     "class CyberHero {",
     "  protect() {",
     "    validate();",
     "  }",
     "}",
     "encrypt(message);",
-    "// you got this",
+    "you got this",
   ];
 
   const lineH = 18;

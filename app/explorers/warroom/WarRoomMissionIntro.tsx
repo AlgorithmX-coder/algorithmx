@@ -48,8 +48,8 @@ export default function WarRoomMissionIntro({ data, onBegin }: { data: MissionIn
 
   useEffect(() => {
     const a = audioRef.current; if (!a) return;
-    const onMeta = () => setLabel(`Briefing · ${fmt(a.duration)}`);
-    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS · ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
+    const onMeta = () => setLabel(`Briefing, ${fmt(a.duration)}`);
+    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
     const onEnd = () => { setPlaying(false); setLabel("Replay briefing"); };
     a.addEventListener("loadedmetadata", onMeta); a.addEventListener("timeupdate", onTime); a.addEventListener("ended", onEnd);
     return () => { a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("timeupdate", onTime); a.removeEventListener("ended", onEnd); a.pause(); };
@@ -89,15 +89,15 @@ export default function WarRoomMissionIntro({ data, onBegin }: { data: MissionIn
         <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px 10px", borderBottom: `1px solid ${C.edge}`, fontFamily: MONO }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 11, letterSpacing: ".22em", textTransform: "uppercase", color: acc, fontWeight: 700 }}>
             <span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", background: acc, boxShadow: `0 0 8px ${acc}`, display: "block" }} />
-            {t.classification} · CASE BOARD
+            {t.classification} CASE BOARD
           </span>
-          <span style={{ fontSize: 10.5, letterSpacing: ".1em", color: C.faint }}>{data.caseNumber} · {data.codename}</span>
+          <span style={{ fontSize: 10.5, letterSpacing: ".1em", color: C.faint }}>{data.caseNumber}: {data.codename}</span>
         </div>
 
         <div style={{ padding: "20px 24px 24px", overflowY: "auto" }}>
           <div style={{ display: "flex", gap: 18, alignItems: "flex-start", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".26em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 8 }}>[ {data.caseNumber} · {data.codename} ]</div>
+              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".26em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 8 }}>[ {data.caseNumber}: {data.codename} ]</div>
               <h1 style={{ fontWeight: 800, fontSize: "clamp(28px,5vw,42px)", lineHeight: 1.02, margin: "0 0 10px", color: C.ink, textShadow: `0 2px 20px ${acc}3c` }}>{data.title}</h1>
               <p style={{ fontSize: 14.5, color: C.dim, lineHeight: 1.5, margin: 0, maxWidth: "54ch" }}>{data.thesis}</p>
             </div>
@@ -145,7 +145,7 @@ export default function WarRoomMissionIntro({ data, onBegin }: { data: MissionIn
           </div>
 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: C.faint, textTransform: "uppercase" }}>ATLAS · ARC COMMAND</div>
+            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: C.faint, textTransform: "uppercase" }}>ATLAS, ARC COMMAND</div>
             <button className="wmi-cta" onClick={onBegin} style={{ fontFamily: MONO, fontWeight: 700, fontSize: 15, letterSpacing: ".04em", color: C.page, background: `linear-gradient(180deg,${accHi},${acc})`, border: 0, borderRadius: 8, padding: "13px 24px", cursor: "pointer" }}>
               {data.beginLabel}
             </button>

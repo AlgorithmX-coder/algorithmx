@@ -144,7 +144,7 @@ export default function CoinCounter({
   bankLabel = "Piggy bank",
   coinWord = "coins",
   stopLabel = "I CAN'T AFFORD IT",
-  paidToast = "PAID! REAL MONEY.",
+  paidToast = "PAID WITH REAL MONEY!",
   stopToast = "SMART STOP!",
   fullNote = "That was real money",
   shortNote = "Not enough coins in the bank",

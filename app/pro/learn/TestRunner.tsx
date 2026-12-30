@@ -91,7 +91,7 @@ export default function TestRunner({ load, emptyNode, secondaryAction }: {
       </div>
 
       <div style={{ background: T.panel, border: `1px solid ${T.edge}`, borderRadius: 14, padding: "20px 22px" }}>
-        <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", color: T.faint, marginBottom: 10 }}>Module {q.moduleN} &middot; {q.moduleTitle}</div>
+        <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", color: T.faint, marginBottom: 10 }}>Module {q.moduleN}: {q.moduleTitle}</div>
         <div style={{ fontSize: 17, fontWeight: 700, color: T.ink, lineHeight: 1.4, marginBottom: 16 }}>{q.q}</div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

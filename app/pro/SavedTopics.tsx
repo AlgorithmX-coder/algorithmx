@@ -42,7 +42,7 @@ export default function SavedTopics({ initial, moduleTitle }: {
           {items.map((it) => (
             <li key={it.id} className="pro-saved-item">
               <a className="pro-saved-link" href={it.href}>
-                <span className="pro-saved-mod">Module {it.n}{it.mod ? <> &middot; {it.mod}</> : null}</span>
+                <span className="pro-saved-mod">Module {it.n}{it.mod ? <>: {it.mod}</> : null}</span>
                 <span className="pro-saved-title">{it.title}</span>
               </a>
               <button

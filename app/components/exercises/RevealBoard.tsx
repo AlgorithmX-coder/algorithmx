@@ -551,7 +551,7 @@ export default function RevealBoard({
                   </>
                 ) : (
                   <>
-                    <PixIcon emoji={planIcon} size={16} /> {planEyebrow} · {active.label.toUpperCase()}
+                    <PixIcon emoji={planIcon} size={16} /> {planEyebrow}: {active.label.toUpperCase()}
                   </>
                 )}
               </div>

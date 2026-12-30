@@ -39,7 +39,7 @@ export default function ResumeScreen({
           <i className="ops-resume-dot" aria-hidden="true" />
           <b>Cyber Ops</b>
           <span>
-            · Module {String(moduleNo).padStart(2, "0")}{unit === "extension" ? " extension" : ""}
+            Module {String(moduleNo).padStart(2, "0")}{unit === "extension" ? " extension" : ""}
           </span>
         </div>
         <h1 className="ops-resume-title" id="ops-resume-title">
@@ -49,7 +49,7 @@ export default function ResumeScreen({
           Last time you were on <b>{label}</b>.
         </p>
         <div className="ops-resume-module">
-          {code} · <b>{title}</b>
+          {code}: <b>{title}</b>
         </div>
         <div className="ops-resume-actions">
           <button ref={go} type="button" className="ops-resume-go" disabled={busy} onClick={onCarryOn}>

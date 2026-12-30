@@ -84,7 +84,7 @@ export default function Cipher({ payload, reduced, audio, onEvent }: MechanicPro
       {/* the captured note */}
       <div style={{ background: T.paper, borderRadius: 2, padding: "14px 16px", boxShadow: "0 2px 0 rgba(0,0,0,0.5)" }}>
         <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: "0.12em", color: "#A66A00", marginBottom: 6 }}>
-          CAPTURED NOTE · SEALED
+          CAPTURED NOTE, SEALED
         </div>
         <p style={{ margin: 0, fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", lineHeight: 1.7, color: T.fileInk }}>
           {ciphertext}

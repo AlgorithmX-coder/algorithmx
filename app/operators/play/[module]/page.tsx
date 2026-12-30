@@ -5,7 +5,7 @@ import { getOpsResume } from "@/app/lib/opsPortfolio.actions";
 import { opsTourAccount } from "@/app/operators/range/tourAccount";
 
 export const metadata: Metadata = {
-  title: "Cyber Ops · Module",
+  title: "Cyber Ops | Module",
   robots: { index: false, follow: false },
 };
 

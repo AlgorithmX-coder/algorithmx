@@ -24,6 +24,7 @@ import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type Journa
 import { CaseJournal } from "../engine/CaseJournal";
 import { ETHICS_LINE, ETHICS_VOICE } from "../engine/ethicsLine";
 import { SAFE_CENTER, SAFE_CENTER_CSS } from "../engine/safeCenter";
+import { plainLabel } from "@/app/lib/labelText";
 import type { ConsoleCase, ConsoleStep, ConsoleTest } from "./case11";
 
 const C = {
@@ -321,7 +322,7 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
     push({ id: nextId(), kind: "wren", text: b.intro }); await speak(b.intro, b.introVoice);
     for (let i = 0; i < b.phases.length; i++) {
       cur.at(`the boss, phase ${i + 1}`);
-      push({ id: nextId(), kind: "phase", label: `Phase ${i + 1} · ${b.phases[i].name}` }); await wait(320);
+      push({ id: nextId(), kind: "phase", label: `Phase ${i + 1}: ${b.phases[i].name}` }); await wait(320);
       await runSteps(b.phases[i].steps);
     }
     cur.at("the end of the boss");
@@ -463,8 +464,8 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
             <i style={{ width: 7, height: 7, borderRadius: "50%", background: "#4FD98A99", display: "block" }} />
           </span>
           <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: acc, boxShadow: `0 0 8px ${acc}`, animation: reduce ? "none" : "cn-led 1.6s infinite", display: "block" }} />
-          <span style={{ fontSize: 11.5, letterSpacing: ".16em", color: acc, fontWeight: 600 }}>ARC · SYSTEMS CONSOLE<span className="cn-cursor" aria-hidden /></span>
-          <span style={{ marginLeft: "auto", fontSize: 10.5, letterSpacing: ".12em", color: C.faint }}>{consoleCase.caseNumber} · {panel}</span>
+          <span style={{ fontSize: 11.5, letterSpacing: ".16em", color: acc, fontWeight: 600 }}>ARC SYSTEMS CONSOLE<span className="cn-cursor" aria-hidden /></span>
+          <span style={{ marginLeft: "auto", fontSize: 10.5, letterSpacing: ".12em", color: C.faint }}>{consoleCase.caseNumber}: {plainLabel(panel)}</span>
         </div>
         {/* persistent case identity — shown through every phase of play so a
             case reads as itself, not just a recolour of the last one (owner:
@@ -511,7 +512,7 @@ function ItemView({ it, acc, wrenDot }: { it: Item; acc: string; wrenDot: React.
   if (it.kind === "divider") {
     return (
       <div className="cn-row" style={{ margin: "6px 0 8px", textAlign: "center", padding: "13px 12px", background: it.boss ? "rgba(255,106,77,.08)" : "rgba(255,178,62,.07)", border: `1px solid ${it.boss ? "rgba(255,106,77,.4)" : "rgba(255,178,62,.4)"}`, borderRadius: R.card }}>
-        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".22em", textTransform: "uppercase", color: it.boss ? C.red : acc, fontWeight: 700 }}>// {it.kicker}</div>
+        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".22em", textTransform: "uppercase", color: it.boss ? C.red : acc, fontWeight: 700 }}>{it.kicker}</div>
         <div style={{ fontSize: 19, fontWeight: 800, color: C.ink, margin: "3px 0 2px" }}>{it.title}</div>
         {it.sub && <div style={{ fontSize: 12.5, color: C.dim, lineHeight: 1.35 }}>{it.sub}</div>}
       </div>
@@ -523,7 +524,7 @@ function ItemView({ it, acc, wrenDot }: { it: Item; acc: string; wrenDot: React.
   if (it.kind === "roadmap") {
     return (
       <div className="cn-row" style={{ margin: "8px 0 4px", background: "linear-gradient(180deg, rgba(255,178,62,.10), rgba(255,178,62,.03))", border: `1px solid rgba(255,178,62,.45)`, borderRadius: R.card, padding: "14px 15px" }}>
-        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", color: C.amberHi, fontWeight: 700, marginBottom: 2 }}>// build plan · vs {it.actor}</div>
+        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", color: C.amberHi, fontWeight: 700, marginBottom: 2 }}>build plan vs {it.actor}</div>
         <div style={{ fontSize: 18, fontWeight: 800, color: C.ink, marginBottom: 11 }}>{it.skills.length} systems to master</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
           {it.skills.map((s) => (
@@ -691,7 +692,7 @@ function DockView({ dock, nudge, acc, onResolve, onBad }: { dock: Dock; nudge: s
             );
           })}
         </div>
-        <button className="cn-btn" onClick={submit} disabled={spotSel.size === 0} style={{ width: "100%", fontFamily: MONO, fontWeight: 700, fontSize: 13, letterSpacing: ".04em", color: C.page, background: spotSel.size === 0 ? "#4a3d20" : acc, border: 0, borderRadius: R.btn, padding: "11px", cursor: spotSel.size === 0 ? "not-allowed" : "pointer" }}>{spotSel.size === 0 ? "[ TAP ABOVE TO START ]" : `[ ${spotSel.size} FLAGGED · SUBMIT ]`}</button>
+        <button className="cn-btn" onClick={submit} disabled={spotSel.size === 0} style={{ width: "100%", fontFamily: MONO, fontWeight: 700, fontSize: 13, letterSpacing: ".04em", color: C.page, background: spotSel.size === 0 ? "#4a3d20" : acc, border: 0, borderRadius: R.btn, padding: "11px", cursor: spotSel.size === 0 ? "not-allowed" : "pointer" }}>{spotSel.size === 0 ? "[ TAP ABOVE TO START ]" : `[ SUBMIT ${spotSel.size} FLAGGED ]`}</button>
       </>
     );
   }
@@ -822,7 +823,7 @@ function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: C
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflowY: "auto", padding: "18px 20px 20px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, fontFamily: MONO }}>
-        <span style={{ fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: acc, fontWeight: 700 }}>The Test · Prove it</span>
+        <span style={{ fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: acc, fontWeight: 700 }}>The Test: Prove it</span>
         <span style={{ fontSize: 12, color: C.dim, fontWeight: 600 }}>{qi + 1} / {test.questions.length}</span>
       </div>
       <div style={{ height: 4, background: C.chip, borderRadius: 2, marginBottom: 18, overflow: "hidden" }}><div style={{ height: "100%", width: `${(qi / test.questions.length) * 100}%`, background: acc, transition: "width .3s" }} /></div>

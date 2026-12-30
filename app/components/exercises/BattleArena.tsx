@@ -941,7 +941,7 @@ export default function BattleArena({
                 zIndex: 11,
               }}
             >
-              💥 SUPER MOVE READY · ANSWER NOW
+              💥 SUPER MOVE READY! ANSWER NOW
             </div>
           )}
 
@@ -949,7 +949,7 @@ export default function BattleArena({
             <PixarFinishOverlay
               badge="Hacker Defeated"
               title="YOU WON!"
-              subline={`${score}/${total} attacks blocked · Adam & Layla are safe!`}
+              subline={`${score}/${total} attacks blocked, and Adam & Layla are safe!`}
               stars={
                 score === total
                   ? 3

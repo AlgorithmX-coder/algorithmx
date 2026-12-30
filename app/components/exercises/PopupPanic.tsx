@@ -374,7 +374,7 @@ export default function PopupPanic({
 
   const verdictButtons = [
     { flag: false, label: fineLabel ?? "Fine. Friendly ask!", icon: fineIcon },
-    { flag: true, label: flagLabel ?? "Red flag! No way.", icon: flagIcon },
+    { flag: true, label: flagLabel ?? "Red flag! No way!", icon: flagIcon },
   ];
   const ordered = flip ? [verdictButtons[1], verdictButtons[0]] : verdictButtons;
 

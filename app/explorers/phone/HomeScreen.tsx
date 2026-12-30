@@ -284,7 +284,7 @@ export function HomeScreen({
       >
         <div>
           <div style={{ fontFamily: UI, fontSize: 9, fontWeight: 700, letterSpacing: "0.16em", color: hi }}>ARC FIELD OS</div>
-          <div style={{ fontFamily: UI, fontSize: 12, fontWeight: 600, color: "#F3F4F7", marginTop: 2 }}>{caseNo} · {KIND_STATUS[kind]}</div>
+          <div style={{ fontFamily: UI, fontSize: 12, fontWeight: 600, color: "#F3F4F7", marginTop: 2 }}>{caseNo}, {KIND_STATUS[kind]}</div>
         </div>
         <span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", background: accent, boxShadow: `0 0 8px ${accent}`, animation: !reduced ? "hs2Dot 1.4s ease-in-out infinite" : "none" }} />
       </div>

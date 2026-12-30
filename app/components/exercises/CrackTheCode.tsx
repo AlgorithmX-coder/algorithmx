@@ -1237,7 +1237,7 @@ function DefendPanel({
             borderRadius: 999,
           }}
         >
-          Phase 2 · Defend the Vault
+          Phase 2: Defend the Vault
         </span>
       </div>
 
@@ -1520,7 +1520,7 @@ function DefendPanel({
               letterSpacing: 0.5,
             }}
           >
-            Cracked in {ringAttempts} {ringAttempts === 1 ? "attempt" : "attempts"} · Defended {hits}/{total}
+            Cracked in {ringAttempts} {ringAttempts === 1 ? "attempt" : "attempts"}, defended {hits}/{total}
           </div>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <button

@@ -89,7 +89,7 @@ export default function AgentWardrobe({
                   ))}
                 </span>
                 <b>{item.name}</b>
-                <small>{item.week === 0 ? item.earnedFor : `Week ${item.week} · ${item.earnedFor}`}</small>
+                <small>{item.week === 0 ? item.earnedFor : `Week ${item.week}: ${item.earnedFor}`}</small>
                 <span className="wear">{isWorn ? <><Icon name="tick" /> Wearing</> : "Wear"}</span>
               </button>
             </li>

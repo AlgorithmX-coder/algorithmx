@@ -43,8 +43,8 @@ export default function SignalMissionIntro({ data, onBegin }: { data: MissionInt
 
   useEffect(() => {
     const a = audioRef.current; if (!a) return;
-    const onMeta = () => setLabel(`Briefing · ${fmt(a.duration)}`);
-    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS · ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
+    const onMeta = () => setLabel(`Briefing, ${fmt(a.duration)}`);
+    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
     const onEnd = () => { setPlaying(false); setLabel("Replay briefing"); };
     a.addEventListener("loadedmetadata", onMeta); a.addEventListener("timeupdate", onTime); a.addEventListener("ended", onEnd);
     return () => { a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("timeupdate", onTime); a.removeEventListener("ended", onEnd); a.pause(); };
@@ -84,15 +84,15 @@ export default function SignalMissionIntro({ data, onBegin }: { data: MissionInt
         <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 18px", borderBottom: `1px solid ${T.hairline}`, background: `linear-gradient(90deg, ${band}22, transparent 60%)`, fontFamily: MONO }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 11, letterSpacing: ".24em", textTransform: "uppercase", color: band, fontWeight: 700 }}>
             <span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", background: band, boxShadow: `0 0 8px ${band}`, display: "block" }} />
-            {t.classification} · ARC MISSION BRIEFING
+            {t.classification} ARC MISSION BRIEFING
           </span>
-          <span style={{ fontSize: 10.5, letterSpacing: ".1em", color: T.textSecondary }}>{data.caseNumber} · {data.codename}</span>
+          <span style={{ fontSize: 10.5, letterSpacing: ".1em", color: T.textSecondary }}>{data.caseNumber}: {data.codename}</span>
         </div>
 
         <div style={{ padding: "22px 24px 24px", overflowY: "auto" }}>
           <div style={{ display: "flex", gap: 18, alignItems: "flex-start", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".28em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 8 }}>[ {data.caseNumber} · {data.codename} ]</div>
+              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".28em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 8 }}>[ {data.caseNumber}: {data.codename} ]</div>
               <h1 style={{ fontWeight: 800, fontSize: "clamp(28px,5vw,42px)", lineHeight: 1.02, margin: "0 0 10px", letterSpacing: "-.01em", textShadow: `0 2px 24px ${acc}40` }}>{data.title}</h1>
               <p style={{ fontSize: 14.5, color: T.textSecondary, lineHeight: 1.5, margin: 0, maxWidth: "54ch" }}>{data.thesis}</p>
             </div>
@@ -153,7 +153,7 @@ export default function SignalMissionIntro({ data, onBegin }: { data: MissionInt
           </div>
 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: T.textSecondary, textTransform: "uppercase" }}>ATLAS · ARC COMMAND</div>
+            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: T.textSecondary, textTransform: "uppercase" }}>ATLAS, ARC COMMAND</div>
             <button className="smi-cta" onClick={onBegin} style={{ fontFamily: MONO, fontWeight: 700, fontSize: 15, letterSpacing: ".04em", color: "#04070c", background: `linear-gradient(180deg,${accHi},${acc})`, border: 0, borderRadius: 9, padding: "13px 24px", cursor: "pointer" }}>
               {data.beginLabel}
             </button>

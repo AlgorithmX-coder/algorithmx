@@ -790,7 +790,7 @@ function PermissionBits() {
       <Try>Switch the permissions on salaries.csv and watch all three views change</Try>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(86px, auto) repeat(3, minmax(0, 1fr))", gap: 6, alignItems: "center", marginBottom: 12 }}>
         <span />
-        {BITS.map((b) => <span key={b.k} style={{ fontSize: 11.5, fontFamily: T.mono, color: T.faint, textAlign: "center", textTransform: "uppercase", letterSpacing: "0.1em" }}>{b.k} &middot; {b.label}</span>)}
+        {BITS.map((b) => <span key={b.k} style={{ fontSize: 11.5, fontFamily: T.mono, color: T.faint, textAlign: "center", textTransform: "uppercase", letterSpacing: "0.1em" }}>{b.k}: {b.label}</span>)}
         {WHO.map((w) => (
           <div key={w.k} style={{ display: "contents" }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: T.body }}>{w.label}</span>

@@ -5294,15 +5294,13 @@ function LessonPlayerInner({ userName, moduleId, childName }: { userName: string
                   Pick up where you left off, or start the week again from the beginning?
                 </p>
                 <div style={{
-                  display: "flex", gap: 10, justifyContent: "center",
+                  display: "flex", gap: "10px 26px", justifyContent: "center",
                   fontFamily: "ui-monospace, monospace", fontSize: 11,
                   color: "#94a3b8", letterSpacing: 1, marginBottom: 18,
                   flexWrap: "wrap",
                 }}>
                   <span>SCREEN {savedState.screen + 1} / 18</span>
-                  <span>·</span>
                   <span>{savedState.coins} 🪙</span>
-                  <span>·</span>
                   <span>{savedState.lessonXp} XP</span>
                 </div>
                 <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
@@ -5449,7 +5447,7 @@ function LessonPlayerInner({ userName, moduleId, childName }: { userName: string
           <div style={{ width: 36, height: 36, borderRadius: 10, background: GRAD, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(255,178,110,0.4)" }}>
             <span style={{ fontWeight: 900, fontSize: 14, color: "#fff" }}>AX</span>
           </div>
-          <span style={{ color: "#9ca3af", fontSize: 13, fontWeight: 600 }}>Week 1 · Passwords: The Secret Code</span>
+          <span style={{ color: "#9ca3af", fontSize: 13, fontWeight: 600 }}>Week 1, Passwords: The Secret Code</span>
         </div>
         <CoinCounter coins={coins} animKey={coinAnimKey} />
       </header>

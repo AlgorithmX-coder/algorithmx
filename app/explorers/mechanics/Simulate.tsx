@@ -149,7 +149,7 @@ export default function Simulate({ payload, reduced, audio, onEvent }: MechanicP
           }}
         >
           <p style={{ margin: 0, fontFamily: MONO, fontSize: 11, letterSpacing: "0.1em", color: chosen === step.answer ? T.confirmedGreen : T.threatRed }}>
-            {chosen === step.answer ? "CALLED IT." : "THE CON MOVED DIFFERENTLY:"}
+            {chosen === step.answer ? "CALLED IT" : "THE CON MOVED DIFFERENTLY:"}
           </p>
           <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.6, color: T.textPrimary }}>{step.reveal}</p>
           <div style={{ marginTop: 12 }}>

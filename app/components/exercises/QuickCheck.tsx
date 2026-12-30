@@ -464,7 +464,7 @@ export default function QuickCheck({
             color: "#7df0ff",
           }}
         >
-          ◇ Prove it · {MODE_LABEL[mode]} ◇
+          ◇ Prove it: {MODE_LABEL[mode]} ◇
         </motion.div>
       </div>
 

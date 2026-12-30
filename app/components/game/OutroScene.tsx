@@ -328,7 +328,7 @@ function NextWeekCard({ title, coins }: { title: string; coins: number }) {
             fontFamily: "ui-monospace, 'JetBrains Mono', Menlo, monospace",
           }}
         >
-          {coins} COINS · NEXT UP
+          {coins} COINS, NEXT UP
         </div>
         <div style={{ fontWeight: 800, fontSize: 16 }}>{title}</div>
       </div>

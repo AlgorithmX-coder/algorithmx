@@ -132,7 +132,7 @@ export default function EncryptionLab({ onDidTry }: LabProps) {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* 1. LOCK IT */}
       <div style={{ background: T.panel, border: `1px solid ${T.edge}`, borderRadius: 12, padding: "16px 16px 18px" }}>
-        <div style={{ ...capLabel, color: T.cyan }}>1 · Lock a message</div>
+        <div style={{ ...capLabel, color: T.cyan }}>1. Lock a message</div>
         <label htmlFor="enc-msg" style={{ display: "block", fontSize: 13, fontWeight: 700, color: T.muted, margin: "0 0 8px" }}>
           Your secret message
         </label>
@@ -163,7 +163,7 @@ export default function EncryptionLab({ onDidTry }: LabProps) {
 
       {/* 2. OPEN IT */}
       <div style={{ background: T.panel, border: `1px solid ${T.edge}`, borderRadius: 12, padding: "16px" }}>
-        <div style={{ ...capLabel, color: T.amber }}>2 · Try to open it</div>
+        <div style={{ ...capLabel, color: T.amber }}>2. Try to open it</div>
         <div style={{ fontSize: 13, color: T.muted, marginBottom: 10 }}>
           Type a key and open the box. Try the wrong key first, then the real one.
         </div>

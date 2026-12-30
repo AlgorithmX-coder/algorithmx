@@ -1316,7 +1316,7 @@ function BuildPasswordSandbox({
             letterSpacing: 1,
           }}
         >
-          {built.length}/6 blocks · stays on this device only
+          {built.length}/6 blocks, stays on this device only
         </p>
       </div>
       <style>{`

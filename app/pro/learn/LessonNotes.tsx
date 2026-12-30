@@ -154,7 +154,7 @@ export default function LessonNotes({ notebookKey, title, leftSlot }: { notebook
           <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "16px 18px", borderBottom: `1px solid ${T.edge}` }}>
             <div>
               <div style={{ fontFamily: T.display, fontSize: 16, fontWeight: 800, color: T.ink }}>Your notes</div>
-              <div style={{ fontFamily: T.mono, fontSize: 10.5, letterSpacing: "0.08em", color: T.faint, marginTop: 2 }}>THIS MODULE &middot; SAVED ON THIS DEVICE</div>
+              <div style={{ fontFamily: T.mono, fontSize: 10.5, letterSpacing: "0.08em", color: T.faint, marginTop: 2 }}>THIS MODULE, SAVED ON THIS DEVICE</div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close notes" style={{ background: "transparent", border: "none", color: T.muted, cursor: "pointer", padding: 4, lineHeight: 0 }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>

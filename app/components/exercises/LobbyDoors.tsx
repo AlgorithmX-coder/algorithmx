@@ -630,7 +630,7 @@ export default function LobbyDoors({
             </div>
 
             <div style={{ marginTop: 10, textAlign: "center", fontFamily: LABEL_FONT, fontSize: 10, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: calm ? calmHue : isHall ? "rgba(255,243,223,0.6)" : "rgba(255,247,230,0.5)" }}>
-              {roundLabel} {Math.min(pos.w + 1, waves.length)} of {waves.length} · {calm ? guardedLabel ?? `${toggleLabel} lobby` : openLabel}
+              {roundLabel} {Math.min(pos.w + 1, waves.length)} of {waves.length}, {calm ? guardedLabel ?? `${toggleLabel} lobby` : openLabel}
             </div>
           </div>
 

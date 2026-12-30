@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { headlineText } from "@/app/lib/labelText";
 import { T } from "./tokens";
 import InlineVisual from "./learnVisuals";
 import TutorChat, { looksBulleted } from "./TutorChat";
@@ -455,7 +456,7 @@ function NewsCard({ news }: { news: NonNullable<CaseCard["news"]> }) {
     <>
       <div style={{ fontFamily: T.mono, fontSize: 9.5, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: T.faint, marginBottom: 6 }}>In the news</div>
       <div style={{ fontSize: 14.5, fontWeight: 700, color: T.ink, lineHeight: 1.4 }}>&ldquo;{news.headline}&rdquo;</div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 5 }}>{news.outlet} &middot; {news.date}{news.url ? " ›" : ""}</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 5 }}>{news.outlet}, {news.date}{news.url ? " ›" : ""}</div>
     </>
   );
   const style: React.CSSProperties = { display: "block", background: T.bgRaise, border: `1px solid ${T.edge}`, borderRadius: 9, padding: "12px 15px", textDecoration: "none" };
@@ -480,7 +481,7 @@ function NewsStory({ c }: { c: CaseCard }) {
         <CompanyLogo org={c.org} color={c.brandColor} size={58} />
         <div style={{ minWidth: 0 }}>
           <div className="pns-subject" style={{ color: b.color }}>{b.name}</div>
-          <h3 className="pns-headline">{c.headline}.</h3>
+          <h3 className="pns-headline">{c.headline}</h3>
         </div>
       </div>
       <p className="pns-standfirst">You&apos;ll investigate exactly how it happened, and find the one measure that would have stopped it.</p>
@@ -495,7 +496,7 @@ function NewsStory({ c }: { c: CaseCard }) {
       {c.news && (
         <div className="pns-source">
           <span className="pns-outlet">{c.news.outlet}</span>
-          <span className="pns-cite">&ldquo;{c.news.headline}&rdquo; &middot; {c.news.date}</span>
+          <span className="pns-cite">&ldquo;{c.news.headline}&rdquo;, {c.news.date}</span>
         </div>
       )}
     </article>
@@ -944,7 +945,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
                   <span style={{ fontFamily: T.display, fontWeight: 700, fontSize: 16, letterSpacing: "0.07em", color: T.ink }}>CYBER PRO</span>
                   <span style={{ fontFamily: T.mono, fontSize: 11, color: T.muted }}>
                     {lesson.weekLabel}
-                    {lesson.title ? (<>{" · "}<span style={{ color: T.ink }}>{lesson.title}</span></>) : null}
+                    {lesson.title ? (<>{": "}<span style={{ color: T.ink }}>{lesson.title}</span></>) : null}
                   </span>
                 </>
               )}
@@ -986,8 +987,8 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
                       const i = STAGE_ORDER.indexOf(s.key);
                       const idx = STAGE_ORDER.indexOf(phase as (typeof STAGE_ORDER)[number]);
                       return (
-                        <span key={s.key} style={{ fontFamily: T.mono, fontSize: 10, fontWeight: 600, letterSpacing: "0.06em", color: i === idx ? T.cyan : i < idx ? T.green : T.faint }}>
-                          {s.label.toUpperCase()}{j === 0 ? " ·" : ""}
+                        <span key={s.key} style={{ marginRight: j === 0 ? 8 : 0, fontFamily: T.mono, fontSize: 10, fontWeight: 600, letterSpacing: "0.06em", color: i === idx ? T.cyan : i < idx ? T.green : T.faint }}>
+                          {s.label.toUpperCase()}
                         </span>
                       );
                     })}
@@ -1300,7 +1301,7 @@ export default function LessonPlayer({ lesson, topicIndex, topicCount, onComplet
             <main style={{ marginTop: 34 }}>
               <div style={{ background: T.greenSoft, border: `1px solid ${T.green}66`, borderRadius: 12, padding: "16px 20px", marginBottom: 22 }}>
                 <span style={{ fontFamily: T.mono, fontSize: 11, letterSpacing: "0.18em", color: T.green, fontWeight: 600 }}>{embedded ? `TOPIC ${(topicIndex as number) + 1} OF ${topicCount} COMPLETE` : "LESSON COMPLETE"}</span>
-                <div style={{ fontFamily: T.display, fontSize: 22, fontWeight: 700, color: T.ink, marginTop: 6 }}>{lesson.wrap.headline ?? "Lesson complete. Well done."}</div>
+                <div style={{ fontFamily: T.display, fontSize: 22, fontWeight: 700, color: T.ink, marginTop: 6 }}>{headlineText(lesson.wrap.headline ?? "Lesson complete, well done")}</div>
               </div>
 
               <h3 style={{ fontFamily: T.display, fontSize: 18, fontWeight: 700, margin: "0 0 12px", color: T.ink }}>What you learned</h3>

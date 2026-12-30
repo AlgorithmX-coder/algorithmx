@@ -96,7 +96,7 @@ function BriefingAudio({ src, kind, blurb, accent, activeRef }: { src: string; k
       <button ref={btn} onClick={toggle} aria-label={playing ? `Pause the ${label.toLowerCase()}` : ended ? `Replay the ${label.toLowerCase()}` : `Play the ${label.toLowerCase()}`} style={{ flexShrink: 0, width: 46, height: 46, borderRadius: "50%", border: "none", background: accent, color: T.bg, fontSize: 15, fontWeight: 700, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: `0 0 18px -4px ${accent}`, boxSizing: "border-box", paddingLeft: playing || ended ? 0 : 3 }}>{playing ? "❚❚" : ended ? "↻" : "▶"}</button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label} &middot; {status}</span>
+          <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label}: {status}</span>
           <span style={{ fontFamily: T.mono, fontSize: 10.5, color: T.faint }}>{fmt(cur)} / {fmt(dur)}</span>
         </div>
         {blurb && <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.45, marginTop: 3 }}>{blurb}</div>}

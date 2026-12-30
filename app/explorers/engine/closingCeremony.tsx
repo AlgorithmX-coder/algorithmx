@@ -93,7 +93,7 @@ export function ClosingCeremony({
   return (
     <div style={{ marginTop: 4 }}>
       <div style={{ background: "rgba(255,255,255,.04)", border: `1px solid ${accent}55`, borderRadius: 10, padding: "11px 15px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-        <span style={{ fontFamily: font, fontSize: 11.5, letterSpacing: ".08em", color: accent, fontWeight: 700 }}>CLEARANCE: {rank} · {tier}</span>
+        <span style={{ fontFamily: font, fontSize: 11.5, letterSpacing: ".08em", color: accent, fontWeight: 700 }}>CLEARANCE: {rank}, {tier}</span>
         <span style={{ fontFamily: font, fontSize: 11.5, color: dim }}>
           CASES CLOSED&nbsp;<span style={{ color: accent, fontWeight: 700 }}>{stamped ? closedTotal : Math.max(0, closedTotal - 1)}</span>&nbsp;/ {total}
         </span>

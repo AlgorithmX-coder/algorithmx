@@ -63,7 +63,7 @@ export default function PlayClient({
       <div style={{ minHeight: "100vh", background: C.carbon, color: C.ink, fontFamily: SANS, display: "grid", placeItems: "center", padding: 24 }}>
         <div style={{ maxWidth: 420, textAlign: "center" }}>
           <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: ".28em", textTransform: "uppercase", color: C.indigo, fontWeight: 600 }}>Redoubt</div>
-          <h1 style={{ fontFamily: DISP, fontSize: 26, fontWeight: 700, margin: "12px 0 10px" }}>This module is still being built.</h1>
+          <h1 style={{ fontFamily: DISP, fontSize: 26, fontWeight: 700, margin: "12px 0 10px" }}>This module is still being built</h1>
           <p style={{ color: C.soft, fontSize: 14.5, lineHeight: 1.6 }}>
             Module {String(moduleNo).padStart(2, "0")} isn&rsquo;t open yet. New modules are added as they&rsquo;re cleared for the range.
           </p>

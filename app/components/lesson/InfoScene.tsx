@@ -258,7 +258,7 @@ export default function InfoScene({
           </div>
           <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 12, fontWeight: 800, letterSpacing: "0.24em", textTransform: "uppercase", color: themeAccent ?? "#9fe9ff", margin: shortViewport ? "6px 0 4px" : "7px 0 5px" }}>
             {conceptNumber && conceptTotal
-              ? `◇ Power ${conceptNumber} of ${conceptTotal} · Learn ◇`
+              ? `◇ Power ${conceptNumber} of ${conceptTotal}: Learn ◇`
               : "◇ Learn ◇"}
           </div>
           <h2 style={{
@@ -299,7 +299,7 @@ export default function InfoScene({
         {bullets && (
           <>
             <div style={{ textAlign: "center", fontFamily: "'Space Grotesk', sans-serif", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.18em", color: "#9fe9ff", margin: shortViewport ? "2px 0 6px" : "2px 0 7px" }}>
-              <PixIcon emoji="👆" size={15} style={{ verticalAlign: "-3px", marginRight: 4 }} />TAP EACH CLUE TO POWER IT UP · {Math.min(lit.size, total)} / {total}
+              <PixIcon emoji="👆" size={15} style={{ verticalAlign: "-3px", marginRight: 4 }} />TAP EACH CLUE TO POWER IT UP: {Math.min(lit.size, total)} / {total}
             </div>
             {/* Two-up on a short window. Five clue rows stacked are ~355px of
                 a board that already measures 923px against 413px of room on

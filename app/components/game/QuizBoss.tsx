@@ -1010,7 +1010,7 @@ export default function QuizBoss({ quiz, onEnd, onQuestionAnswered }: QuizBossPr
           </div>
           {stage === "ask" && (
             <div style={{ fontFamily: MONO, fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", color: "#cfe3ff", textShadow: "0 1px 6px rgba(5,10,30,0.8)" }}>
-              QUESTION {Math.min(qIdx + 1, total)}/{total} · {question?.label.toUpperCase()} · CORRECT {Math.min(beaten, passMark)}/{passMark} TO PASS
+              QUESTION {Math.min(qIdx + 1, total)}/{total}, {question?.label.toUpperCase()}, CORRECT {Math.min(beaten, passMark)}/{passMark} TO PASS
             </div>
           )}
         </div>
@@ -1065,7 +1065,7 @@ export default function QuizBoss({ quiz, onEnd, onQuestionAnswered }: QuizBossPr
                 />
               </div>
               <div style={{ fontFamily: MONO, fontSize: 10.5, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: accent, marginTop: 2 }}>
-                Target Locked &middot; <span style={{ color: "#fff" }}>{quiz.villain.name}</span>
+                Target Locked: <span style={{ color: "#fff" }}>{quiz.villain.name}</span>
               </div>
 
               <motion.h1
@@ -1114,7 +1114,7 @@ export default function QuizBoss({ quiz, onEnd, onQuestionAnswered }: QuizBossPr
               <div style={{ width: "100%", maxWidth: 640, textAlign: "center" }}>
                 <div style={{ position: "relative", padding: "18px 24px", borderRadius: 14, background: `linear-gradient(180deg, ${accent}1c, rgba(9,13,28,0.95))`, border: `1px solid ${accent}80`, boxShadow: `0 20px 44px -18px #000, inset 0 0 46px -22px ${accent}80`, color: "#eef4ff", fontSize: 19, fontWeight: 800, lineHeight: 1.4 }}>
                   <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: MONO, fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", color: accent, marginBottom: 10, textTransform: "uppercase" }}>
-                    <span style={{ width: 6, height: 6, borderRadius: "50%", background: accent, boxShadow: `0 0 8px ${accent}`, animation: reduce ? undefined : "qbBlink 1.4s steps(1) infinite" }} /> {quiz.villain.name} {"//"} Incoming Query
+                    <span style={{ width: 6, height: 6, borderRadius: "50%", background: accent, boxShadow: `0 0 8px ${accent}`, animation: reduce ? undefined : "qbBlink 1.4s steps(1) infinite" }} /> {quiz.villain.name}: Incoming Query
                   </span>
                   {question.ask.text}
                 </div>

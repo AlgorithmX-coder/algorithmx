@@ -1833,7 +1833,7 @@ function FinishOverlay({
         BRILLIANT!
       </div>
       <div style={{ marginTop: 6, fontSize: 16, opacity: 0.92 }}>
-        Time {mm}:{ss} &nbsp;·&nbsp; Flips {flipCount}
+        Time {mm}:{ss}, flips {flipCount}
       </div>
       {bestStreak >= 2 && (
         <div style={{ marginTop: 2, fontSize: 12, opacity: 0.7, letterSpacing: 1 }}>

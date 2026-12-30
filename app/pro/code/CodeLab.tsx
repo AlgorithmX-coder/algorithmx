@@ -244,7 +244,7 @@ export default function CodeLab() {
 
         <main style={{ marginTop: 34 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 9, fontFamily: T.mono, fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: T.primary, marginBottom: 16 }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: T.primary, boxShadow: `0 0 10px ${T.primary}` }} />Module 18 &middot; Scripting for defenders
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: T.primary, boxShadow: `0 0 10px ${T.primary}` }} />Module 18: Scripting for defenders
           </div>
           <h1 style={{ fontFamily: T.display, fontSize: 38, fontWeight: 700, lineHeight: 1.12, letterSpacing: "-0.01em", margin: "0 0 18px", color: T.ink }}>Your code area</h1>
           <p style={{ fontSize: 18, lineHeight: 1.6, color: T.body, maxWidth: "62ch", margin: "0 0 8px" }}>

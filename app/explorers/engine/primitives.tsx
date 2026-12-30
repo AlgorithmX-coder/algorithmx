@@ -64,7 +64,7 @@ export function RoomBackdrop({ reduced, tone }: { reduced: boolean; tone: string
         { text: "> scan --deep inbound.msg ... 3 flags", top: "16%", left: "2%", delay: "0s", peak: 0.15 },
         { text: "> trace route → skinstorm-event.net → HUB", top: "34%", left: "1.5%", delay: "4.5s", peak: 0.12 },
         { text: "> match fingerprint: domain ✓ clock ✓", top: "58%", left: "3%", delay: "9s", peak: 0.14 },
-        { text: "uplink 98.2% · signal locked", top: "12%", right: "3%", delay: "2.5s", peak: 0.12 },
+        { text: "uplink 98.2%, signal locked", top: "12%", right: "3%", delay: "2.5s", peak: 0.12 },
         { text: "> verify sender ... FAILED", top: "72%", right: "2%", delay: "7s", peak: 0.15 },
         { text: "> block(bait) && report(hub)", top: "86%", left: "2%", delay: "11.5s", peak: 0.12 },
       ].map((c, i) => (

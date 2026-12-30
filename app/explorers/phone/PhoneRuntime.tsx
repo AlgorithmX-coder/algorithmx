@@ -364,7 +364,7 @@ export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, auto
     for (let i = 0; i < b.phases.length; i++) {
       const ph = b.phases[i];
       cur.at(`the boss, phase ${i + 1}`);
-      push({ id: nextId(), kind: "phase", label: `Phase ${i + 1} · ${ph.name}` });
+      push({ id: nextId(), kind: "phase", label: `Phase ${i + 1}: ${ph.name}` });
       await wait(350);
       await runSteps(ph.steps);
     }
@@ -616,7 +616,7 @@ export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, auto
               )}
               {phoneCase.app?.kind === "call" && (
                 <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "6px 13px", background: "rgba(53,199,119,.1)", borderBottom: `1px solid ${C.line}`, fontSize: 11, fontWeight: 700, letterSpacing: ".06em", color: OUT }}>
-                  <span aria-hidden className="ph-pulse-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: OUT, display: "inline-block" }} /> ON CALL · CONNECTED
+                  <span aria-hidden className="ph-pulse-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: OUT, display: "inline-block" }} /> ON CALL, CONNECTED
                 </div>
               )}
 
@@ -693,7 +693,7 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
   if (it.kind === "roadmap") {
     return (
       <div className="ph-row" style={{ margin: "10px 2px 4px", background: "linear-gradient(180deg, rgba(255,61,138,.10), rgba(255,61,138,.03))", border: `1px solid rgba(255,61,138,.45)`, borderRadius: 16, padding: "14px 15px" }}>
-        <div style={{ fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", color: C.pinkHi, fontWeight: 800, marginBottom: 2 }}>Your mission · vs {it.actor}</div>
+        <div style={{ fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", color: C.pinkHi, fontWeight: 800, marginBottom: 2 }}>Your mission vs {it.actor}</div>
         <div style={{ fontSize: 18, fontWeight: 800, color: C.ink, marginBottom: 11 }}>{it.skills.length} skills to master</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
           {it.skills.map((s) => (
@@ -722,7 +722,7 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
       <div className="ph-row" style={{ margin: "9px 2px 3px", background: C.pinkbg, border: `1px solid rgba(255,61,138,.55)`, borderRadius: 16, padding: "12px 13px", display: "flex", gap: 12, alignItems: "flex-start" }}>
         <span aria-hidden style={{ flex: "0 0 auto", width: 46, height: 46, borderRadius: 13, background: "rgba(255,61,138,.16)", border: `1px solid rgba(255,61,138,.5)`, display: "grid", placeItems: "center", fontSize: 25 }}>{lv.emoji}</span>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 9.5, letterSpacing: ".12em", color: C.pinkHi, fontWeight: 800, textTransform: "uppercase", marginBottom: 1 }}>Lever · learn it</div>
+          <div style={{ fontSize: 9.5, letterSpacing: ".12em", color: C.pinkHi, fontWeight: 800, textTransform: "uppercase", marginBottom: 1 }}>Lever: learn it</div>
           <div style={{ fontSize: 18, fontWeight: 800, color: C.ink, letterSpacing: ".01em" }}>{lv.name}</div>
           <div style={{ fontSize: 13.5, color: C.ink, lineHeight: 1.4, margin: "3px 0 7px" }}>{it.line}</div>
           <div style={{ display: "inline-block", background: C.inc, borderRadius: 13, borderBottomLeftRadius: 5, padding: "6px 11px", fontSize: 13, color: C.dim, fontStyle: "italic" }}>“{it.example}”</div>
@@ -784,7 +784,7 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
       <div className="ph-row" style={{ margin: "8px 4px 2px", background: C.wrenbg, border: `1px solid rgba(43,212,180,.5)`, borderRadius: 16, padding: "10px 12px", display: "flex", gap: 10, alignItems: "flex-start" }}>
         <span style={{ flex: "0 0 auto", width: 29, height: 29, borderRadius: "50%", background: "radial-gradient(circle at 40% 35%,#1c5248,#0c2f29)", border: `1.5px solid ${C.wren}`, display: "grid", placeItems: "center" }}>{wrenAvatar}</span>
         <div style={{ fontSize: 13.5, lineHeight: 1.42 }}>
-          <b style={{ color: C.wren, fontWeight: 700, display: "block", fontSize: 10.5, letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 2 }}>WREN · in your ear</b>
+          <b style={{ color: C.wren, fontWeight: 700, display: "block", fontSize: 10.5, letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 2 }}>WREN in your ear</b>
           {it.text}
         </div>
       </div>
@@ -803,7 +803,7 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
         <div style={{ maxWidth: "82%", textAlign: me ? "right" : "left" }}>
           {!me && <div style={{ fontSize: 9.5, letterSpacing: ".1em", color: accent, fontWeight: 700, textTransform: "uppercase", marginBottom: 2 }}>live transcript</div>}
           <div style={{ fontSize: 15, lineHeight: 1.4, color: me ? "#fff" : C.ink, fontStyle: me ? "normal" : "italic" }}>{it.text}</div>
-          {tag && <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 5, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", color: C.mint, background: "rgba(49,217,160,.12)", border: `1px solid rgba(49,217,160,.4)`, padding: "1px 7px", borderRadius: 999 }}>⚑ {tag} · called</span>}
+          {tag && <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 5, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", color: C.mint, background: "rgba(49,217,160,.12)", border: `1px solid rgba(49,217,160,.4)`, padding: "1px 7px", borderRadius: 999 }}>⚑ {tag} called</span>}
         </div>
       </div>
     );
@@ -822,7 +822,7 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
             {it.text}
           </div>
           {tag && (
-            <span style={{ display: "flex", width: "fit-content", alignItems: "center", gap: 4, marginTop: 5, marginLeft: me ? "auto" : 0, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", color: C.mint, background: "rgba(49,217,160,.12)", border: `1px solid rgba(49,217,160,.4)`, padding: "1px 7px", borderRadius: 999 }}>⚑ {tag} · called</span>
+            <span style={{ display: "flex", width: "fit-content", alignItems: "center", gap: 4, marginTop: 5, marginLeft: me ? "auto" : 0, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", color: C.mint, background: "rgba(49,217,160,.12)", border: `1px solid rgba(49,217,160,.4)`, padding: "1px 7px", borderRadius: 999 }}>⚑ {tag} called</span>
           )}
         </div>
       </div>
@@ -834,7 +834,7 @@ function ItemView({ it, wrenAvatar, accent, kind, onTagSegment }: { it: Item; wr
       <div style={{ maxWidth: "80%", padding: "9px 13px", borderRadius: 19, fontSize: 15, lineHeight: 1.34, background: me ? accent : C.inc, color: me ? "#fff" : C.ink, borderBottomRightRadius: me ? 6 : 19, borderBottomLeftRadius: me ? 19 : 6, boxShadow: (it as { ask?: boolean }).ask ? `0 0 0 1.5px ${C.red}` : "none" }}>
         {it.text}
         {tag && (
-          <span style={{ display: "flex", width: "fit-content", alignItems: "center", gap: 4, marginTop: 6, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", color: C.mint, background: "rgba(49,217,160,.12)", border: `1px solid rgba(49,217,160,.4)`, padding: "1px 7px", borderRadius: 999 }}>⚑ {tag} · called</span>
+          <span style={{ display: "flex", width: "fit-content", alignItems: "center", gap: 4, marginTop: 6, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", color: C.mint, background: "rgba(49,217,160,.12)", border: `1px solid rgba(49,217,160,.4)`, padding: "1px 7px", borderRadius: 999 }}>⚑ {tag} called</span>
         )}
       </div>
     </div>
@@ -935,7 +935,7 @@ function DockView({ dock, wrongId, nudge, onLever, onReply, onContinue, onSubmit
           <p style={{ fontSize: 12, color: C.dim, textAlign: "center", margin: "0 0 9px", fontWeight: 600 }}>{dock.prompt ?? "Tap every part of the message above that’s pulling a lever on you."}</p>
         )}
         <button className="ph-btn" onClick={onSubmitTag} disabled={tagCount === 0} style={{ width: "100%", fontFamily: UI, fontWeight: 700, fontSize: 14, color: tagCount === 0 ? C.faint : C.page, background: tagCount === 0 ? C.chip : C.pink, border: `1px solid ${tagCount === 0 ? C.chipedge : C.pink}`, borderRadius: 14, padding: "11px 14px", cursor: tagCount === 0 ? "default" : "pointer" }}>
-          {tagCount === 0 ? "Tap above to start" : `${tagCount} tagged · SUBMIT →`}
+          {tagCount === 0 ? "Tap above to start" : `SUBMIT ${tagCount} tagged →`}
         </button>
       </>
     );
@@ -1055,7 +1055,7 @@ function TestView({ test, voiceOn, onPass, initial, onProgress }: { test: PhoneT
     return (
       <div className={SAFE_CENTER} style={{ flex: 1, padding: "16px 24px 30px", textAlign: "center" }}>
         <div style={{ fontSize: 44, marginBottom: 8 }}>{passed ? "🏅" : "🔁"}</div>
-        <div style={{ fontSize: 24, fontWeight: 800, color: passed ? C.mint : C.warn, marginBottom: 8 }}>{passed ? "Case closed." : "So close."}</div>
+        <div style={{ fontSize: 24, fontWeight: 800, color: passed ? C.mint : C.warn, marginBottom: 8 }}>{passed ? "Case closed" : "So close"}</div>
         <div style={{ fontSize: 15, color: C.ink, lineHeight: 1.5, marginBottom: 8 }}>You got <b style={{ color: passed ? C.mint : C.warn }}>{correct} of {test.questions.length}</b> right.</div>
         <div style={{ fontSize: 13.5, color: C.dim, lineHeight: 1.5, marginBottom: 24 }}>{passed ? "You spotted every scam on your own. That's a pass." : `You need ${test.pass} to close the case. Give it another go, you've got this.`}</div>
         {reviewReady ? (
@@ -1072,7 +1072,7 @@ function TestView({ test, voiceOn, onPass, initial, onProgress }: { test: PhoneT
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflowY: "auto", padding: "16px 18px 20px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-        <span style={{ fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: C.pink, fontWeight: 800 }}>The Test · Prove it</span>
+        <span style={{ fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: C.pink, fontWeight: 800 }}>The Test: Prove it</span>
         <span style={{ fontSize: 12, color: C.dim, fontWeight: 600 }}>{qi + 1} / {test.questions.length}</span>
       </div>
       <div style={{ height: 4, background: C.chip, borderRadius: 4, marginBottom: 18, overflow: "hidden" }}>

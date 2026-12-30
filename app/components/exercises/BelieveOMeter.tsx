@@ -606,8 +606,8 @@ export default function BelieveOMeter({
                   ? "Round 1: the glowing door is where this one belongs. Turn the needle there, then lock it in"
                   : "Round 1: the glowing stop is where this one belongs. Tap the arrows until the needle points there, then lock it in"
                 : doors
-                  ? "Listen · turn the needle to the door that fits · then lock it in"
-                  : "Listen to the offer · tap the arrows to turn the needle · then lock it in"}
+                  ? "Listen, turn the needle to the door that fits, then lock it in"
+                  : "Listen to the offer, tap the arrows to turn the needle, then lock it in"}
             </div>
           </div>
 

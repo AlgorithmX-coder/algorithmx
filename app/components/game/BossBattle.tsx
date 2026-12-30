@@ -3748,7 +3748,7 @@ export default function BossBattle({
               textTransform: "uppercase",
             }}
           >
-            {shieldArmed ? "Shield · Ready" : "Shield · Used"}
+            {shieldArmed ? "Shield Ready" : "Shield Used"}
           </div>
         </div>
       )}
@@ -3905,10 +3905,9 @@ export default function BossBattle({
               }}
             >
               <span style={{ opacity: 0.7 }}>
-                Phase {phaseIndex + 1} of {phases.length}
+                Phase {phaseIndex + 1} of {phases.length}:
               </span>
-              <span aria-hidden style={{ opacity: 0.45, margin: "0 6px" }}>·</span>
-              <span>{currentPhase.label}</span>
+              <span style={{ marginLeft: 8 }}>{currentPhase.label}</span>
             </div>
           );
         })()}
@@ -3997,7 +3996,7 @@ export default function BossBattle({
                           animation: stamped ? "bbForgeStampIn 400ms cubic-bezier(0.34,1.56,0.64,1)" : undefined,
                         }}
                       >
-                        {stamped ? `✓ ${p.forge.entry}` : isCurrent ? "…defending…" : "· · ·"}
+                        {stamped ? `✓ ${p.forge.entry}` : isCurrent ? "…defending…" : "…"}
                       </div>
                     </div>
                   );
