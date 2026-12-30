@@ -193,6 +193,7 @@ export const case11Console: ConsoleCase = {
           ],
           ok: "Right. There are too many, and there's no pattern to lean on. That is exactly why we hand the job to a tool.",
           okVoice: "/audio/wren/m11c-s1-q2ok.mp3",
+          bad: "Not quite. Pick the two that explain why forty-one passwords are too much for any memory.",
         },
         {
           t: "toggle",
@@ -305,6 +306,7 @@ export const case11Console: ConsoleCase = {
           ],
           ok: "Exactly. It builds an unguessable one and remembers it, so your brain stays free for the master key alone.",
           okVoice: "/audio/wren/m11c-s3-q3ok.mp3",
+          bad: "Not quite. Pick the two jobs the vault does so that you never have to.",
         },
         {
           t: "flip",
@@ -378,6 +380,7 @@ export const case11Console: ConsoleCase = {
           ],
           ok: "Right. There are two keys now, something you know and something you have. A thief needs both, and they only ever get one.",
           okVoice: "/audio/wren/m11c-s4-q3ok.mp3",
+          bad: "Not quite. Logging in now takes two keys. Pick the two a stranger couldn't just look up.",
         },
       ],
     },
@@ -427,6 +430,7 @@ export const case11Console: ConsoleCase = {
           ],
           ok: "Exactly. They already know it, so anyone who asks is after your second key. You never read it out.",
           okVoice: "/audio/wren/m11c-s5-q3ok.mp3",
+          bad: "Not quite. Think about who already has the code, and what it could open. Pick the two that are true.",
         },
       ],
     },
@@ -474,6 +478,7 @@ export const case11Console: ConsoleCase = {
           ],
           ok: "That's it. Unique means one stolen key opens one door, and 2FA means it can't even open that.",
           okVoice: "/audio/wren/m11c-s6-q3ok.mp3",
+          bad: "Not quite. One password is already stolen. Pick the two things that keep your doors shut anyway.",
         },
       ],
     },
@@ -510,6 +515,7 @@ export const case11Console: ConsoleCase = {
           ],
           ok: "Perfect. Put 2FA on your email first, then let a manager take over. Those are real switches, flipped for real.",
           okVoice: "/audio/wren/m11c-s7-q2ok.mp3",
+          bad: "Not quite. Pick the two that really change how your accounts are locked.",
         },
         {
           t: "toggle",
