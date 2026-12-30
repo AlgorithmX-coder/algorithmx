@@ -124,6 +124,11 @@ describe("the finding", () => {
   it("never claims a theft", () => {
     for (const s of finding.slots) for (const o of s.options) if (o.correct) expect(o.text).not.toMatch(/stolen|sent the admin cookie/i);
   });
+  it("says who ran what: posts from tester01, and Femi's run as admin", () => {
+    expect(allStrings(ext).join("\n")).not.toMatch(/tester01 only[,.:]|ran on staging as tester01/);
+    expect(reach.docs?.find((d) => d.tag === "RUN NOTES")?.title).toMatch(/Femi as admin in run 2/);
+    expect(right(4)).toMatch(/Every post came from tester01, and you opened the wall once as admin/);
+  });
   it("names the fix already working on the name field, and the clean-up", () => {
     expect(right(2)).toMatch(/listener name already is/);
     expect(right(4)).toMatch(/deleted after run 2/);

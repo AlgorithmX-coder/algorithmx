@@ -28,7 +28,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     test post is a live <img onerror> tag; 09 the search for <b>rain</b>
  *     came back bold; 12 the comment says posts are only cleaned of
  *     <script> tags.
- *   Jonah's notes: run 1 tester01 opened the wall, report() got
+ *   Jonah's notes (all posts as tester01; run 2 is Femi, signed in as
+ *     admin): run 1 tester01 opened the wall, report() got
  *     "tester01"; run 2 Femi opened the wall as admin, report() got
  *     "tester01" in Femi's browser; run 3 a search link for <b>rain</b>
  *     opened by tester01 showed rain in bold; nothing left the range and
@@ -88,7 +89,7 @@ const PAGE_DOC: EvidenceDoc = {
 const NOTES: EvidenceDoc = {
   tag: "RUN NOTES",
   via: "Jonah's notes · staging.saltmarshradio.range",
-  title: "Test runs, tester01 only",
+  title: "Test runs: tester01 in runs 1 and 3, Femi as admin in run 2",
   lines: [
     "Run 1 · tester01 posted the test post on line 07, then opened the wall: report() received \"tester01\"",
     "Run 2 · Femi opened the wall from the staff laptop, signed in as admin, as agreed: report() received \"tester01\" again, from Femi's browser",
@@ -264,7 +265,7 @@ export const EXT06: ExtensionDef = {
           kind: "compose",
           id: "finding",
           title: "The finding",
-          prompt: "Pick one sentence for each slot. The finding builds as you go. Femi's scope, from the email: staging only, tester01 only, harmless test posts that call report() and nothing else. Jonah deleted the test post after run 2.",
+          prompt: "Pick one sentence for each slot. The finding builds as you go. Femi's scope, from the email: staging only, posts only from tester01, harmless test posts that call report() and nothing else, and Femi opens the wall once as admin. Jonah deleted the test post after run 2.",
           to: "Femi Adeyemi, Station Manager, Saltmarsh Radio",
           subject: "Finding: request wall on staging.saltmarshradio.range",
           greeting: "Hi Femi,",
@@ -324,7 +325,7 @@ export const EXT06: ExtensionDef = {
                 { text: "(Leave it out: Femi was there for run 2.)", leaveOut: true, reason: "Femi saw one run. The finding should say how all of it was done and that the test post is gone." },
                 { text: "We sent the admin cookie to our own server to prove it.", reason: "That never happened, and Femi's scope forbids sending anything off the range." },
                 {
-                  text: "Every test ran on staging as tester01. The test post only called the range's report() collector with a word: nothing left the range, no session was collected, and the post was deleted after run 2.",
+                  text: "Every test ran on staging. Every post came from tester01, and you opened the wall once as admin, as agreed. The test post only called the range's report() collector with a word: nothing left the range, no session was collected, and the post was deleted after run 2.",
                   correct: true,
                   reason: "What was done, inside Femi's scope, and the clean-up.",
                 },
