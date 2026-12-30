@@ -2,13 +2,14 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
-import { cancelInvoice, createAndSendInvoice } from "@/app/lib/enquiryInvoices";
+import { cancelInvoice, createAndSendInvoice, previewInvoicePdf } from "@/app/lib/enquiryInvoices";
 
 /**
  * POST /api/admin/enquiries/invoices: invoices on one enquiry.
  *
- * action "send" makes the invoice in Stripe, which emails it to the
- * enquirer. action "cancel" voids an unpaid one. Staff only, like
+ * action "preview" answers with the PDF as it will look, marked Preview,
+ * without touching Stripe. action "send" makes the invoice in Stripe and
+ * emails our PDF to the enquirer. action "cancel" voids an unpaid one. Staff only, like
  * everything else under /api/admin. The checks on the figures live in
  * enquiryInvoices.ts; this only makes sure the shapes are right.
  */
@@ -18,9 +19,7 @@ const Line = z.object({
   unitPence: z.number(),
 });
 
-const Body = z.discriminatedUnion("action", [
-  z.object({
-    action: z.literal("send"),
+const Fields = {
     id: z.string().min(1),
     billTo: z.string().max(300),
     email: z.string().max(300),
@@ -30,7 +29,11 @@ const Body = z.discriminatedUnion("action", [
     payWithinDays: z.number(),
     poNumber: z.string().max(100).optional(),
     memo: z.string().max(1000).optional(),
-  }),
+};
+
+const Body = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("send"), ...Fields }),
+  z.object({ action: z.literal("preview"), ...Fields }),
   z.object({ action: z.literal("cancel"), invoiceId: z.string().min(1) }),
 ]);
 
@@ -42,6 +45,12 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Something in the form is missing. Check it and try again." }, { status: 400 });
   const b = parsed.data;
+
+  if (b.action === "preview") {
+    const p = await previewInvoicePdf({ enquiryId: b.id, billTo: b.billTo, email: b.email, address: b.address, lines: b.lines, units: b.units, payWithinDays: b.payWithinDays, poNumber: b.poNumber, memo: b.memo });
+    if (!p.ok) return Response.json({ error: p.error }, { status: p.status });
+    return new Response(p.pdf, { headers: { "Content-Type": "application/pdf", "Content-Disposition": 'inline; filename="AlgorithmX invoice preview.pdf"', "Cache-Control": "no-store" } });
+  }
 
   const result =
     b.action === "send"

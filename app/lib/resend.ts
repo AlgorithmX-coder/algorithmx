@@ -39,6 +39,8 @@ export interface SendOptions {
   text?: string;
   /** Reply-to override (defaults to FROM_ADDRESS). */
   replyTo?: string;
+  /** Files to attach, such as an invoice PDF. */
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 /**
@@ -79,6 +81,7 @@ export async function sendEmail(opts: SendOptions): Promise<{ id: string | null 
     html: opts.html,
     text: opts.text,
     replyTo: opts.replyTo,
+    ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
   });
 
   if (error) {

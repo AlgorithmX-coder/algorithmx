@@ -88,6 +88,7 @@ export default function InvoicePanel({
   const [memo, setMemo] = useState("");
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<string | null>(null);
@@ -140,9 +141,8 @@ export default function InvoicePanel({
     }
   }
 
-  async function send() {
-    const ok = await post({
-      action: "send",
+  function fields() {
+    return {
       id: enquiryId,
       billTo: billTo.trim(),
       email: sendTo.trim(),
@@ -152,10 +152,39 @@ export default function InvoicePanel({
       payWithinDays: days,
       poNumber: po.trim() || undefined,
       memo: memo.trim() || undefined,
-    });
+    };
+  }
+
+  async function send() {
+    const ok = await post({ action: "send", ...fields() });
     if (ok) {
       setChecking(false);
-      setDone(`Sent. Stripe has emailed the invoice to ${sendTo.trim()}.`);
+      setDone(`Sent. The invoice is on its way to ${sendTo.trim()}, with the PDF attached.`);
+    }
+  }
+
+  /* The PDF exactly as it will go, marked Preview. The tab is opened
+     before the wait, so a pop-up blocker lets it through. */
+  async function preview() {
+    const p = problem();
+    setErr(p);
+    if (p) return;
+    const tab = window.open("", "_blank");
+    setPreviewing(true);
+    try {
+      const res = await fetch("/api/admin/enquiries/invoices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "preview", ...fields() }) });
+      if (!res.ok) {
+        const j = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(j.error ?? "The preview did not open.");
+      }
+      const url = URL.createObjectURL(await res.blob());
+      if (tab) tab.location.href = url;
+      else window.location.assign(url);
+    } catch (e) {
+      tab?.close();
+      setErr(e instanceof Error ? e.message : "The preview did not open.");
+    } finally {
+      setPreviewing(false);
     }
   }
 
@@ -168,7 +197,7 @@ export default function InvoicePanel({
       <div className="ad-panel-head">
         <div>
           <h2 className="ad-h2">Invoices</h2>
-          <p className="ad-note">Stripe emails the invoice with a page to pay it on. No VAT is added, because AlgorithmX is not VAT registered.</p>
+          <p className="ad-note">We email the invoice as a PDF, with a button to pay it through Stripe by card or bank transfer. No VAT is added, because AlgorithmX is not VAT registered.</p>
         </div>
       </div>
 
@@ -197,8 +226,8 @@ export default function InvoicePanel({
                       </div>
                     ) : (
                       <div className="ad-enq-actions">
-                        {i.hostedUrl && <a className="ad-btn" href={i.hostedUrl} target="_blank" rel="noreferrer">View</a>}
-                        {i.pdfUrl && <a className="ad-btn" href={i.pdfUrl} target="_blank" rel="noreferrer">PDF</a>}
+                        <a className="ad-btn" href={`/api/admin/enquiries/invoices/pdf?id=${encodeURIComponent(i.id)}`} target="_blank" rel="noreferrer">PDF</a>
+                        {i.hostedUrl && i.status === "open" && <a className="ad-btn" href={i.hostedUrl} target="_blank" rel="noreferrer">Pay page</a>}
                         {i.status === "open" && ready && <button type="button" className="ad-btn ad-btn-danger" onClick={() => { setErr(null); setCancelling(i.id); }}>Cancel</button>}
                       </div>
                     )}
@@ -276,15 +305,17 @@ export default function InvoicePanel({
         {checking && total !== null ? (
           <div className="ad-made">
             <b>Send this invoice for {gbp(total)} to {sendTo.trim()}?</b>
-            <span>Stripe emails it to them straight away. It pays for {units} {unitWord.toLowerCase()}, due within {days} days.</span>
+            <span>It is emailed to them straight away, with the PDF attached and a button to pay through Stripe. It pays for {units} {unitWord.toLowerCase()}, due within {days} days.</span>
             <span>
               <button type="button" className="ad-btn ad-btn-pri" disabled={busy || !ready} onClick={send}>{busy ? "Sending…" : "Send invoice"}</button>
+              <button type="button" className="ad-btn" disabled={busy || previewing} onClick={preview}>{previewing ? "Opening…" : "Preview PDF"}</button>
               <button type="button" className="ad-btn" disabled={busy} onClick={() => setChecking(false)}>Go back</button>
             </span>
           </div>
         ) : (
           <div className="ad-reply-actions">
             <button type="button" className="ad-btn ad-btn-pri" onClick={check}>Check invoice</button>
+            <button type="button" className="ad-btn" disabled={previewing} onClick={preview}>{previewing ? "Opening…" : "Preview PDF"}</button>
             {done && <span className="ad-ok" role="status">{done}</span>}
           </div>
         )}
