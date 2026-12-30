@@ -369,6 +369,11 @@ describe("SIREN is she, to match her picture (UAT sheet 14)", () => {
     }
     expect(seen).toBeGreaterThan(15);
   });
+  it("in the prompt above the lever buttons, which every Case 006 villain shares", () => {
+    const runtime = FILES["../phone/PhoneRuntime.tsx"];
+    expect(runtime).toContain("Which lever is being pulled");
+    expect(runtime).not.toMatch(/\bis he pulling\b/);
+  });
 });
 
 describe("Case 002 extension (The Golden Ticket)", () => {
