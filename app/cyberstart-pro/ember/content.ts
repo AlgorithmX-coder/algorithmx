@@ -80,6 +80,16 @@ export const AXP = {
     },
   },
 
+  /* The Password Lab's band under the module strip. The lab's own footer
+   * says that all 22 modules are hands-on, so the line here does not. */
+  tryLab: {
+    anchorId: "try",
+    eyebrow: "try it",
+    h2Plain: "Try a real lab.",
+    h2Accent: "Right now.",
+    sub: "Type a password and watch how fast it falls.",
+  },
+
   passwordLab: {
     titleBar: "Module 3 · Password Lab",
     badge: "live",
@@ -94,12 +104,10 @@ export const AXP = {
     demoWord: "password123",
   },
 
-  /* The landing film, in its own band under the hero and the module strip.
+  /* The landing film, in the hero's right-hand column.
    * Captions and the end card are burned into the film itself. */
   film: {
     anchorId: "film",
-    eyebrow: "watch",
-    h2: "Could you do this? Yes.",
     titleBar: "Cyber Pro · the film",
     badge: "Film · 0:32",
     video: {

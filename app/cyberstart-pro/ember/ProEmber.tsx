@@ -146,8 +146,8 @@ function Lockup() {
   );
 }
 
-/* The real password lab (a slice of Module 3) in a terminal window. 2.6 s
- * after mount it types a wordlist entry, holds, then erases. Any focus,
+/* The real password lab (a slice of Module 3) in a terminal window. Shortly
+ * after it scrolls into view it types a wordlist entry, holds, then erases. Any focus,
  * pointer or keystroke from the visitor takes over at once. Under reduced
  * motion (or ?all) it shows the entry already typed, and the first focus
  * clears it. */
@@ -157,6 +157,7 @@ function PasswordLab({ calm }: { calm: boolean }) {
   const [show, setShow] = useState(true);
   const r = useMemo(() => crackEstimate(pw), [pw]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const winRef = useRef<HTMLDivElement>(null);
   const demo = useRef<{ on: boolean; timers: number[] }>({ on: false, timers: [] });
 
   const stopDemo = (clear: boolean) => {
@@ -172,6 +173,7 @@ function PasswordLab({ calm }: { calm: boolean }) {
     const dm = demo.current;
     const word = PL.demoWord;
     const t = (fn: () => void, ms: number) => { dm.timers.push(window.setTimeout(fn, ms)); };
+    let io: IntersectionObserver | undefined;
     dm.on = true;
     if (calm) {
       t(() => { if (dm.on) setPw(word); }, 0);
@@ -189,13 +191,19 @@ function PasswordLab({ calm }: { calm: boolean }) {
         setPw(word.slice(0, i));
         if (i < word.length) t(type, 95); else t(erase, 2200);
       };
-      t(type, 2600);
+      /* the lab sits below the fold, so its demo waits until it is seen */
+      io = new IntersectionObserver((ents) => {
+        if (!ents.some((en) => en.isIntersecting)) return;
+        io?.disconnect();
+        t(type, 900);
+      }, { threshold: 0.5 });
+      if (winRef.current) io.observe(winRef.current);
     }
-    return () => { dm.on = false; dm.timers.forEach((x) => window.clearTimeout(x)); dm.timers = []; };
+    return () => { io?.disconnect(); dm.on = false; dm.timers.forEach((x) => window.clearTimeout(x)); dm.timers = []; };
   }, [calm, PL.demoWord]);
 
   return (
-    <div className="pr9a-win pr9a-lab" data-reveal style={d(2)}>
+    <div className="pr9a-win pr9a-lab" ref={winRef} data-reveal style={d(3)}>
       <div className="bar"><i /><i /><i /><span>{PL.titleBar}</span><em>{PL.badge}</em></div>
       <div className="body">
         <label htmlFor="pr9a-pw">{PL.fieldLabel}</label>
@@ -507,7 +515,7 @@ export default function ProEmber({ product }: { product: Product }) {
   const ctaLabel = canBuy ? `${AXP.hero.cta.forPrice} ${priceLine}` : isActive ? AXP.hero.cta.active : AXP.hero.cta.inactive;
   const navLabel = isActive ? AXP.nav.cta.active : AXP.nav.cta.inactive;
 
-  const N = AXP.nav, H = AXP.hero, C = AXP.career, HW = AXP.how, FY = AXP.forYou, J = AXP.journey, B = AXP.breaches, HO = AXP.honest, F = AXP.faq, E = AXP.enrol, FO = AXP.footer;
+  const N = AXP.nav, H = AXP.hero, T = AXP.tryLab, C = AXP.career, HW = AXP.how, FY = AXP.forYou, J = AXP.journey, B = AXP.breaches, HO = AXP.honest, F = AXP.faq, E = AXP.enrol, FO = AXP.footer;
   const names = J.modules.map((m, i) => ({ n: pad2(i + 1), t: m.title.toUpperCase() }));
 
   return (
@@ -524,7 +532,7 @@ export default function ProEmber({ product }: { product: Product }) {
       </div>
 
       <main>
-        {/* HERO + the password lab */}
+        {/* HERO + the film */}
         <section className="pr9a-hero" id="top">
           <div className="pr9a-wrap g">
             <div>
@@ -541,7 +549,7 @@ export default function ProEmber({ product }: { product: Product }) {
                 <AccreditedMark course="cyber-pro" size={40} />
               </div>
             </div>
-            <PasswordLab calm={calm} />
+            <ProFilm still={still} />
           </div>
         </section>
 
@@ -550,9 +558,14 @@ export default function ProEmber({ product }: { product: Product }) {
           <div className="tr">{[...names, ...names].map((x, i) => <span key={i}><b>{x.n}</b>{x.t}</span>)}</div>
         </div>
 
-        {/* THE FILM: its own band under the hero and the strip */}
-        <section className="pr9a-sec pr9a-film" id={AXP.film.anchorId}>
-          <ProFilm still={still} />
+        {/* TRY IT: the password lab, under the strip */}
+        <section className="pr9a-sec pr9a-try" id={T.anchorId}>
+          <div className="pr9a-wrap">
+            <Eyebrow>{T.eyebrow}</Eyebrow>
+            <h2 data-reveal style={d(1)}>{T.h2Plain} <mark>{T.h2Accent}</mark></h2>
+            <p className="pr9a-sub" data-reveal style={d(2)}>{T.sub}</p>
+            <PasswordLab calm={calm} />
+          </div>
         </section>
 
         {/* NEXT, YOU'LL DO THIS */}

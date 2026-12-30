@@ -85,10 +85,11 @@
 
 /* hero */
 .pr9a .pr9a-hero{position:relative;display:flex;align-items:center;min-height:min(calc(100svh - 116px),820px);padding:28px 0 30px}
-.pr9a .pr9a-hero .g{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(26px,4.4vw,64px);align-items:center;width:100%}
+.pr9a .pr9a-hero .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(26px,3.4vw,48px);align-items:center;width:100%}
 .pr9a .pr9a-eyebrow{display:inline-flex;align-items:center;gap:9px;margin:0 0 18px;padding:6px 13px 6px 11px;border:1px solid #efd2b8;background:var(--tint2);border-radius:999px;font:600 12px var(--mono);color:var(--ember)}
 .pr9a .pr9a-eyebrow i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ember2);box-shadow:0 0 0 3px rgba(196,71,12,.18)}
-.pr9a .pr9a-hero h1{font-size:clamp(36px,3.9vw,58px);line-height:1.02;margin:0 0 18px}
+/* sized so the headline keeps its three lines beside the wider film column */
+.pr9a .pr9a-hero h1{font-size:clamp(36px,3.66vw,46px);line-height:1.02;margin:0 0 18px}
 .pr9a .pr9a-hero .lead{font-size:17.5px;max-width:44ch;margin:0 0 24px}
 .pr9a .pr9a-cta{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-bottom:18px}
 .pr9a .pr9a-price{display:flex;flex-direction:column;line-height:1.2}
@@ -130,17 +131,15 @@
 .pr9a .pr9a-strip .tr span b{font-weight:700;opacity:.62;margin-right:9px}
 @keyframes pr9a-tick{to{transform:translateX(-50%)}}
 
-/* the film: a centred terminal window under the strip (ProFilm.tsx). The
-   bottom padding is dropped so the gap to the labs matches the other bands. */
-.pr9a .pr9a-sec.pr9a-film{padding-bottom:0}
-.pr9a .pr9a-filmhd{max-width:980px;margin:0 auto 12px;text-align:center;scroll-margin-top:88px}
-.pr9a .pr9a-filmhd .pr9a-cmd{margin-bottom:6px}
-.pr9a .pr9a-filmhd h2{font-size:clamp(24px,2.2vw,30px)}
-/* the whole band (heading, bar, 16:9 film) fits one screen under the sticky
-   nav: 210px is the nav, the heading, the window bar and a little room. Never
-   narrower than 560px on desktop; on a phone that floor is wider than the
-   screen, so the window keeps the full width. */
-.pr9a .pr9a-filmwin{max-width:min(980px,max(560px,calc((100svh - 210px) * 16 / 9)));margin:0 auto}
+/* try it: the password lab, centred under the strip. The bottom padding is
+   dropped so the gap to the labs matches the other bands. */
+.pr9a .pr9a-sec.pr9a-try{padding-bottom:0;text-align:center}
+.pr9a .pr9a-try .pr9a-sub{margin:10px auto 0;text-wrap:balance}
+.pr9a .pr9a-try .pr9a-lab{max-width:640px;margin:24px auto 0;text-align:left}
+
+/* the film: a terminal window filling the hero's right-hand column
+   (ProFilm.tsx). The 16:9 box is fixed, so nothing moves as it loads. */
+.pr9a .pr9a-filmwin{width:100%;min-width:0;scroll-margin-top:100px}
 .pr9a .pr9a-filmwin .vid{position:relative;line-height:0;background:#000}
 .pr9a .pr9a-filmwin video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
 .pr9a .pr9a-filmwin .snd{position:absolute;right:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(243,164,58,.6);border-radius:12px;background:rgba(23,16,11,.82);color:#fff;font:700 11px var(--mono);line-height:1;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
