@@ -1,5 +1,6 @@
 import type { FirmView, LearnScreen } from "@/app/ai-cleared/engine/types";
 import { cardsFor, withoutTapLine } from "@/app/corporate-v2/player/screens";
+import { eyebrowText } from "@/app/corporate-v2/shell/eyebrowText";
 import { MAX_NOTE_BODY, MAX_NOTE_TITLE } from "./notes";
 
 /* A Learn screen as a note ("Save to my notes", UAT 12-14 point 21): its
@@ -20,7 +21,7 @@ export function learnScreenText(L: LearnScreen, t: (s: string) => string, firm: 
   if (lead) out.push(lead);
   switch (L.kind) {
     case "cards":
-      for (const c of cardsFor(L, firm)) out.push([`${t(c.title)}${c.tag ? ` (${t(c.tag)})` : ""}: ${t(c.body)}`, c.detail ? t(c.detail) : ""].filter(Boolean).join("\n"));
+      for (const c of cardsFor(L, firm)) out.push([`${t(c.title)}${c.tag ? ` (${eyebrowText(t(c.tag))})` : ""}: ${t(c.body)}`, c.detail ? t(c.detail) : ""].filter(Boolean).join("\n"));
       break;
     case "reveal":
       L.items.forEach((it, k) => out.push(`${k + 1}. ${t(it.title)}\n${t(it.body)}`));

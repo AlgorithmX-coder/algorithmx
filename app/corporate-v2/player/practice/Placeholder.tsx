@@ -14,7 +14,7 @@ import type { PracticeProps } from "./types";
 export default function PracticePlaceholder({ practise, index, fill, setCoach, onComplete, onBack }: PracticeProps<Practise>) {
   useEffect(() => {
     setCoach({
-      eyebrow: `Practise · ${practiseSub(practise)}`,
+      eyebrow: `Practise: ${practiseSub(practise)}`,
       title: `Placeholder: the ${practise.kind} practice`,
       task: fill(practise.task),
       children: "scene" in practise && practise.scene ? <p className="cv2-p">{fill(practise.scene)}</p> : undefined,
@@ -30,7 +30,7 @@ export default function PracticePlaceholder({ practise, index, fill, setCoach, o
         <span className="cvp-ph-tag">Placeholder</span>
         <b className="cvp-ph-name">Practice: {practise.kind}</b>
         <p>The v2 screen for this practice is not built yet. The real software it runs in goes here, at full size.</p>
-        <p className="cvp-ph-meta">practises[{index}] · kind &quot;{practise.kind}&quot; · {countOf(practise)}</p>
+        <p className="cvp-ph-meta">practises[{index}], kind &quot;{practise.kind}&quot;, {countOf(practise)}</p>
       </div>
     </div>
   );

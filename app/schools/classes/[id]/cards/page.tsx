@@ -112,7 +112,7 @@ export default async function LoginCardsPage({
           </Link>
           <span className="sp-eyebrow">
             <i />
-            <span>{school.orgName}</span> &middot; <b>Login cards</b>
+            <span>{school.orgName},</span> <b>Login cards</b>
           </span>
           <h1>{klass.className}</h1>
           <div className="sp-chips">

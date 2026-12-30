@@ -309,14 +309,14 @@ export async function sendInvite(args: { to: string; token: string; firmName: st
   const html = `
     <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
       <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">${CYBER_SECURED_BRAND}</p>
-      <h1 style="font-size:22px;margin:0 0 12px">${esc(args.firmName)} has reserved you a seat on ${CYBER_SECURED_NAME}.</h1>
+      <h1 style="font-size:22px;margin:0 0 12px">${esc(args.firmName)} has reserved you a seat on ${CYBER_SECURED_NAME}</h1>
       <p style="font-size:15px;line-height:1.55;margin:0 0 12px">${lead}</p>
       ${items.html}
       <p style="margin:18px 0 10px"><a href="${link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Claim my seat</a></p>
       <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:0">Or copy this link: <a href="${link}" style="color:#0a7085">${link}</a></p>
       <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:14px 0 0">Questions go to ${esc(args.adminName)}${args.adminEmail ? ` (${esc(args.adminEmail)})` : ""}.</p>
     </div>`;
-  const text = `${args.firmName} has reserved you a seat on ${CYBER_SECURED_NAME}.\n\n${args.adminName} has given you a seat on ${CYBER_SECURED_NAME}. It opens every course below, in any order, whenever suits:\n${items.text}\n\nClaim your seat: ${link}\n`;
+  const text = `${args.firmName} has reserved you a seat on ${CYBER_SECURED_NAME}\n\n${args.adminName} has given you a seat on ${CYBER_SECURED_NAME}. It opens every course below, in any order, whenever suits:\n${items.text}\n\nClaim your seat: ${link}\n`;
   return sendEmail({ to: args.to, subject: `${args.adminName} has given you a seat on ${CYBER_SECURED_NAME} at ${args.firmName}`, html, text, replyTo: args.adminEmail ?? undefined });
 }
 
@@ -354,7 +354,7 @@ export async function sendAdminWelcome(args: { to: string; token: string; firmNa
   const html = `
     <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:600px;margin:0 auto;padding:24px">
       <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">${CYBER_SECURED_BRAND}</p>
-      <h1 style="font-size:22px;margin:0 0 12px">${seatLine} ${args.seats === 1 ? "is" : "are"} ready for ${esc(args.firmName)}.</h1>
+      <h1 style="font-size:22px;margin:0 0 12px">${seatLine} ${args.seats === 1 ? "is" : "are"} ready for ${esc(args.firmName)}</h1>
       <p style="font-size:15px;line-height:1.55;margin:0 0 12px">You are the admin for ${esc(args.firmName)}. This email has everything you need to get your team started. One seat is one person, and every seat opens all of these courses:</p>
       ${items.html}
       <p style="margin:16px 0 10px"><a href="${link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">Set up my admin account</a></p>
@@ -393,7 +393,7 @@ export async function sendAdminWelcome(args: { to: string; token: string; firmNa
     </div>`;
 
   const text = [
-    `${seatLine} ${args.seats === 1 ? "is" : "are"} ready for ${args.firmName}.`,
+    `${seatLine} ${args.seats === 1 ? "is" : "are"} ready for ${args.firmName}`,
     `You are the admin for ${args.firmName}. One seat is one person, and every seat opens all of these courses:\n${items.text}`,
     `Set up my admin account: ${link}`,
     `1. SET UP YOUR OWN ACCOUNT (YOU, THE ADMIN)\n- Open the link above. Create your account with this email address and a password.\n- Your own seat is included. Your courses page: ${courses}\n- Your team page, where you run everything: ${teamPage}`,
@@ -431,13 +431,13 @@ export async function sendSeatsAdded(args: { to: string; firmName: string; seats
   const html = `
     <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">
       <p style="font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#0a7085;margin:0 0 16px">${CYBER_SECURED_BRAND}</p>
-      <h1 style="font-size:22px;margin:0 0 12px">${seatLine} added to ${esc(args.firmName)}.</h1>
+      <h1 style="font-size:22px;margin:0 0 12px">${seatLine} added to ${esc(args.firmName)}</h1>
       <p style="font-size:15px;line-height:1.55;margin:0 0 12px">Thank you. ${totalLine}The seats are on your firm's account now and your team page shows them. ${esc(claim)}</p>
       <p style="margin:18px 0 10px"><a href="${link}" style="display:inline-block;background:#0a7085;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Open my team page</a></p>
       <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:0">Or copy this link: <a href="${link}" style="color:#0a7085">${link}</a></p>
       <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:14px 0 0">Your VAT invoice comes separately from Stripe. Questions go to ${esc(args.staffName)}${args.staffEmail ? ` (${esc(args.staffEmail)})` : ""}.</p>
     </div>`;
-  const text = `${seatLine} added to ${args.firmName}.\n\n${totalLine}The seats are on your firm's account now and your team page shows them. ${claim}\n\nYour team page: ${link}\n`;
+  const text = `${seatLine} added to ${args.firmName}\n\n${totalLine}The seats are on your firm's account now and your team page shows them. ${claim}\n\nYour team page: ${link}\n`;
   return sendEmail({ to: args.to, subject: `${seatLine} added to ${args.firmName}`, html, text, replyTo: args.staffEmail ?? undefined });
 }
 

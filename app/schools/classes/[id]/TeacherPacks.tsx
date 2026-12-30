@@ -99,7 +99,7 @@ export function ExtensionsNote({ courseSlug, people }: { courseSlug: string; peo
   return (
     <p className="sp-xn">
       <b>{names.length === 1 ? "Extension" : "Extensions"}</b>
-      <span className="names">{names.join(" · ")}</span>
+      <span className="names">{names.join(", ")}</span>
       <span className="why">
         {people.charAt(0).toUpperCase() + people.slice(1)} are offered it when they {courseSlug === "cyberexplorers" ? "close the case" : courseSlug === "cyber-heroes" ? "finish the week" : "finish the module"}. It is
         optional, and it never counts towards {counts}.

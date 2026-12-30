@@ -39,7 +39,7 @@ async function saveTool(url: string, id: ToolId): Promise<boolean> {
 }
 
 export default function Picker({
-  eyebrow = "AI Cleared · Marlow Fenwick LLP",
+  eyebrow = "AI Cleared, Marlow Fenwick LLP",
   fallback,
   devLinks = true,
   heading = "Which AI tool do you use at work?",

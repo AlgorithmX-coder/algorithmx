@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import CoachGrip, { useCoachWidth } from "./CoachGrip";
 import { DoThis, type TaskGuide } from "./DoThis";
+import { eyebrowText } from "./eyebrowText";
 import { revealInCoach, shouldReveal } from "./reveal";
 import "./v2.css";
 
@@ -37,7 +38,7 @@ export function Workstation({
   resizable = false,
   actions,
   overlay,
-  chip = "Practice copy · nothing is sent",
+  chip = "Practice copy, nothing is sent",
 }: {
   course: string;
   /** The top bar chip: what happens to what the learner types here. The
@@ -76,7 +77,7 @@ export function Workstation({
       <header className="cv2-top">
         {mark ? <Link href={exitHref} className="cv2-mark" aria-label={`${course}, your course`}>{mark}</Link> : <span className="cv2-word">{course}</span>}
         <span className="cv2-sep" />
-        <span className="cv2-where">{where}</span>
+        <span className="cv2-where">{eyebrowText(where)}</span>
         <span className="cv2-steps" aria-label={`Step ${at + 1} of ${steps}`}>
           {Array.from({ length: steps }, (_, i) => (
             <i key={i} className={i < at ? "done" : i === at ? "now" : ""} />
@@ -164,7 +165,7 @@ export function Coach({
   return (
     <aside className="cv2-coach" aria-label="Your coach">
       <div className="cv2-coach-scroll">
-        <div className="cv2-eyebrow">{eyebrow}{label}</div>
+        <div className="cv2-eyebrow">{eyebrowText(eyebrow)}{label}</div>
         <h1 className="cv2-title">{title}</h1>
         {guide ? (
           <DoThis task={task} guide={guide} />

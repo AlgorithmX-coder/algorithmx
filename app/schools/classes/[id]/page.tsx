@@ -376,7 +376,7 @@ export default async function ClassPage({
 
       <section className="sp-panel sp-list" aria-labelledby="sp-list-h">
         <h2 id="sp-list-h">
-          The {w.group} &middot; {klass.pupils.length}{" "}
+          The {w.group}, {klass.pupils.length}{" "}
           {klass.pupils.length === 1 ? w.person : w.people}
         </h2>
         {/* Cyber Ops and Cyber Pro: which optional Extensions exist, said
@@ -399,10 +399,10 @@ export default async function ClassPage({
                       : p.pro
                         ? p.pro.topics === 0
                           ? "signed in, not started"
-                          : `${p.pro.topics} topic${p.pro.topics === 1 ? "" : "s"} done · ${p.pro.modules} module${p.pro.modules === 1 ? "" : "s"}`
+                          : `${p.pro.topics} topic${p.pro.topics === 1 ? "" : "s"} done, ${p.pro.modules} module${p.pro.modules === 1 ? "" : "s"}`
                         : p.currentWeek === null
                           ? "signed in, not started"
-                          : `${p.weeksComplete} of ${klass.weeksCount} weeks · ${p.totalStars} stars`}
+                          : `${p.weeksComplete} of ${klass.weeksCount} weeks, ${p.totalStars} stars`}
                   </small>
                   </span>
                 </div>
@@ -415,7 +415,7 @@ export default async function ClassPage({
                   {klass.tracksWeeks && <ClassStrip pupil={p} weeksCount={klass.weeksCount} />}
                   <small>
                     {klass.tracksWeeks && p.currentWeek !== null ? `Week ${p.currentWeek}` : ""}
-                    {p.lastSeen ? `${klass.tracksWeeks && p.currentWeek !== null ? " · " : ""}last worked ${WHEN(p.lastSeen)}` : ""}
+                    {p.lastSeen ? `${klass.tracksWeeks && p.currentWeek !== null ? ", " : ""}last worked ${WHEN(p.lastSeen)}` : ""}
                   </small>
                   {/* The optional Extensions this one finished, for Cyber Ops
                       and Cyber Pro alike: extra practice after a module,
@@ -425,7 +425,7 @@ export default async function ClassPage({
                     <small className="sp-ext" data-none={p.extensions.length === 0 ? "" : undefined}>
                       <b>Extensions</b>
                       {p.extensions.length === 0
-                        ? "none yet · optional"
+                        ? "none yet, optional"
                         : p.extensions.map((m) => (
                             <span key={m} className="x">
                               <i aria-hidden="true">✓</i>{klass.extensionLabels?.[m] ?? `Module ${m}`} extension
@@ -500,7 +500,7 @@ export default async function ClassPage({
                           const same = c.product.slug === klass.courseSlug;
                           return {
                             value: c.id,
-                            label: `${c.name}${same ? "" : ` · ${c.product.name}, uses a place`}`,
+                            label: `${c.name}${same ? "" : ` on ${c.product.name}, uses a place`}`,
                             title: `Move ${p.fullName} to ${c.name}?`,
                             detail: same
                               ? `${c.name} is on the same course, so this is free. They keep their pictures and everything they have finished.`

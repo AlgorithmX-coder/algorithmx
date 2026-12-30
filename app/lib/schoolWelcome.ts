@@ -166,7 +166,7 @@ export function leadWelcome(args: { schoolName: string; kind?: LearnerOrgKind; s
     },
   ]);
 
-  const headline = `${school} is ready for AlgorithmX.`;
+  const headline = `${school} is ready for AlgorithmX`;
   const html = schoolMail({
     eyebrow: w.eyebrow,
     headline,
@@ -179,7 +179,7 @@ export function leadWelcome(args: { schoolName: string; kind?: LearnerOrgKind; s
     guide,
     after: `Need more places, or stuck on anything? Reply to this email, or write to ${mailto}.`,
   });
-  const text = `${args.schoolName} is ready for AlgorithmX.\n\nYou are the lead for ${args.schoolName}. ${standing}\n\nYou set up the ${w.noun}, then each ${w.staff} sets up their own ${w.group} and adds their own ${w.people}.\n\nSet up your account: ${args.link}\n\n${plainGuide(guide)}\n\nNeed more places, or stuck on anything? Write to ${SCHOOLS_EMAIL}.\n`;
+  const text = `${args.schoolName} is ready for AlgorithmX\n\nYou are the lead for ${args.schoolName}. ${standing}\n\nYou set up the ${w.noun}, then each ${w.staff} sets up their own ${w.group} and adds their own ${w.people}.\n\nSet up your account: ${args.link}\n\n${plainGuide(guide)}\n\nNeed more places, or stuck on anything? Write to ${SCHOOLS_EMAIL}.\n`;
   return { subject: `Your AlgorithmX account for ${args.schoolName}`, html, text };
 }
 
@@ -226,7 +226,7 @@ export function teacherWelcome(args: { schoolName: string; kind?: LearnerOrgKind
     },
   ]);
 
-  const headline = invited ? `You have been added to AlgorithmX at ${school}.` : `Welcome to AlgorithmX at ${school}.`;
+  const headline = invited ? `You have been added to AlgorithmX at ${school}` : `Welcome to AlgorithmX at ${school}`;
   const pictures = w.org ? "" : ", with pictures of each screen";
   const link = invited ? (args.joinLink as string) : u("/schools/classes");
   const html = schoolMail({
@@ -243,7 +243,7 @@ export function teacherWelcome(args: { schoolName: string; kind?: LearnerOrgKind
       ? `This invite was sent by whoever holds the licence at ${school}. Stuck on anything? Write to ${mailto}.`
       : `Stuck on anything? Reply to this email, or write to ${mailto}.`,
   });
-  const plainHead = invited ? `You have been added to AlgorithmX at ${args.schoolName}.` : `Welcome to AlgorithmX at ${args.schoolName}.`;
+  const plainHead = invited ? `You have been added to AlgorithmX at ${args.schoolName}` : `Welcome to AlgorithmX at ${args.schoolName}`;
   const text = `${plainHead}\n\nYou make your own ${w.group} and add your own ${w.people}.\n\n${invited ? "Set up your account" : `Go to your ${w.groups}`}: ${link}\n\n${plainGuide(guide)}\n\nStuck on anything? Write to ${SCHOOLS_EMAIL}.\n`;
   const subject = invited ? `You have been added to AlgorithmX at ${args.schoolName}` : `Welcome to AlgorithmX at ${args.schoolName}: how to set up your ${w.group}`;
   return { subject, html, text };

@@ -85,8 +85,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
               title-cased, never upper-cased. */}
           <span className="sp-eyebrow">
             <i />
-            <span>{school.orgName}</span> &middot; <b>{w.Groups}</b>
-            {onTrial && <b>&nbsp;&middot; Trial &middot; ends {trialEnds}</b>}
+            <span>{school.orgName},</span> <b>{w.Groups}{onTrial ? "," : ""}</b>
+            {onTrial && <b>Trial ends {trialEnds}</b>}
           </span>
           <h1>Your <span className="acc">{w.groups}</span></h1>
           {/* The first-visit tour, and the button that replays it. */}
@@ -126,7 +126,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
                     {c.name}
                   </Link>
                   <p className="yrs">
-                    {c.yearGroup ? `${w.yearLabel} ${c.yearGroup} · ` : ""}{n === 0 ? `No ${w.people} yet` : count(n)}
+                    {c.yearGroup ? `${w.yearLabel} ${c.yearGroup}, ` : ""}{n === 0 ? `${c.yearGroup ? "no" : "No"} ${w.people} yet` : count(n)}
                   </p>
                   <div className="low">
                     {n === 0 ? (
@@ -168,7 +168,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
                   {c.name}
                 </Link>
                 <p className="yrs">
-                  {c.yearGroup ? `${w.yearLabel} ${c.yearGroup} · ` : ""}{count(c._count.pupils)}
+                  {c.yearGroup ? `${w.yearLabel} ${c.yearGroup}, ` : ""}{count(c._count.pupils)}
                 </p>
                 <span className="meta">
                   Year ended{" "}

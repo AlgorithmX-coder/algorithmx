@@ -98,7 +98,7 @@ export default function ReportSheet({
           <span className="lock" aria-hidden="true"><CourseLockup id={courseLook(klass.courseSlug).lockup} tone="sand" size={0.95} /></span>
         </div>
         <p className="eyebrow">
-          {orgName} &middot; {ended ? "End of course report" : "Progress report"}
+          {orgName}, {ended ? "end of course report" : "progress report"}
         </p>
         <h1>
           {klass.className}
@@ -108,7 +108,7 @@ export default function ReportSheet({
         </h1>
         <p className="meta">
           <b>{pupils.length}</b> {pupils.length === 1 ? w.person : w.people}
-          {" · Ran from "}
+          {", ran from "}
           <b>{DAY(klass.startedOn)}</b>
           {klass.archivedAt ? (
             <>
@@ -120,7 +120,7 @@ export default function ReportSheet({
           )}
           {lastWorked ? (
             <>
-              {" · Last worked on "}
+              {", last worked on "}
               <b>{DAY(lastWorked)}</b>
             </>
           ) : null}
@@ -129,7 +129,7 @@ export default function ReportSheet({
           {DAY(printedOn)}
           {!isPro && (
             <>
-              {" · Average "}
+              {", average "}
               <b>
                 {averageWeeks} of {klass.weeksCount}
               </b>
@@ -273,7 +273,7 @@ export default function ReportSheet({
           AlgorithmX does not hold those.
         </p>
         <p>
-          {orgName} &middot; {klass.className} &middot; {klass.courseName} &middot; AlgorithmX
+          {orgName}, {klass.className}, {klass.courseName} by AlgorithmX
         </p>
       </div>
     </div>

@@ -145,7 +145,7 @@ export default async function SchoolOverviewPage() {
           {/* The stored name exactly as the school gave it. */}
           <span className="sp-eyebrow">
             <i />
-            <span>{head.orgName}</span> &middot; <b>Overview</b>
+            <span>{head.orgName},</span> <b>Overview</b>
           </span>
           <h1>Your <span className="acc">{w.noun}</span></h1>
           <div className="sp-chips">
@@ -267,7 +267,7 @@ export default async function SchoolOverviewPage() {
             <div className="sxh-sechead">
               <h2 id="sxh-split-h" className="sxh-h2">Who used them</h2>
               <p className="sxh-sechint">
-                {places.redeemed} used &middot; {places.available} left in one shared pool
+                {places.redeemed} used, {places.available} left in one shared pool
               </p>
             </div>
             <p className="sxh-lede">
@@ -284,7 +284,7 @@ export default async function SchoolOverviewPage() {
                         {k.archived ? k.name : <Link href={`/schools/classes/${k.classId}`}>{k.name}</Link>}
                         <span className="sxh-sub">
                           {k.teacherName}
-                          {k.archived ? " · archived" : ""}
+                          {k.archived ? ", archived" : ""}
                         </span>
                       </span>
                       <b className="sxh-splitnum">{k.places} <small>{k.places === 1 ? w.person : w.people}</small></b>
@@ -329,7 +329,7 @@ export default async function SchoolOverviewPage() {
             {anyActivity && (
               <p className="sxh-sechint">
                 {weeksDone} week{weeksDone === 1 ? "" : "s"} finished across {pupilsNow}{" "}
-                {w.people} &middot; last played {ago(lastSeen)}
+                {w.people}, last played {ago(lastSeen)}
               </p>
             )}
           </div>
@@ -428,7 +428,7 @@ export default async function SchoolOverviewPage() {
             <h2 id="sxh-staff-h" className="sxh-h2">Who has access</h2>
             <p className="sxh-sechint">
               {staff.length} {staff.length === 1 ? "person" : "people"}
-              {invites.length > 0 && ` · ${invites.length} invite${invites.length === 1 ? "" : "s"} open`}
+              {invites.length > 0 && `, ${invites.length} invite${invites.length === 1 ? "" : "s"} open`}
             </p>
           </div>
 

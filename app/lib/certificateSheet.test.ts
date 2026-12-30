@@ -49,11 +49,11 @@ describe("the accreditation slot", () => {
 
   it("names the owner's schemes per course once switched on", () => {
     for (const c of ["cyber-heroes", "cyber-explorers", "cyber-ops"] as const) {
-      expect(accreditationsFor(c, true).map(accreditationLine)).toEqual(["Youth Learning Excellence Accreditation · CPD26-126"]);
+      expect(accreditationsFor(c, true).map(accreditationLine)).toEqual(["Youth Learning Excellence Accreditation, CPD26-126"]);
       expect(sheetAccreditation(accreditationsFor(c, true))?.seal).toBe("ylea");
     }
     for (const c of ["cyber-pro", "desk-ready", "ai-cleared", "ai-fluent", "cyber-awareness"] as const) {
-      expect(accreditationsFor(c, true).map(accreditationLine)).toEqual(["CPD accredited · CPD26-803"]);
+      expect(accreditationsFor(c, true).map(accreditationLine)).toEqual(["CPD accredited, CPD26-803"]);
       expect(sheetAccreditation(accreditationsFor(c, true))?.seal).toBe("cpd");
     }
     for (const c of COURSES) for (const a of ACCREDITATION[c]) expect(a.awardedBy).toBe("CPD");
@@ -85,7 +85,7 @@ describe("the certificate PDF", { timeout: 120_000 }, () => {
 
   it("switch on: the course's seal and its line", () => {
     const on = renderCertificatePdf(sheet(), accreditationsFor("cyber-pro", true));
-    expect(pdfText(on)).toContain("CPD accredited · CPD26-803");
+    expect(pdfText(on)).toContain("CPD accredited, CPD26-803");
     expect(images(on)).toBe(images(renderCertificatePdf(sheet(), [])) + 1);
   });
 
@@ -138,7 +138,7 @@ describe("the certificate PDF", { timeout: 120_000 }, () => {
       expect(t).toContain("for achieving the rank of");
       expect(t).toContain("Cyber Cadet");
       expect(t).toContain(`${w} of 20`);
-      expect(t).toContain("Youth Learning Excellence Accreditation · CPD26-126");
+      expect(t).toContain("Youth Learning Excellence Accreditation, CPD26-126");
       expect(raw(renderCertificatePdf(heroes(w)))).toContain("/BaseFont /Fredoka");
     }
   });

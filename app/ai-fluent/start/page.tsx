@@ -22,7 +22,7 @@ import { progressMarks } from "./limits";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Your course · AI Fluent | AlgorithmX",
+  title: "Your course | AI Fluent | AlgorithmX",
   robots: { index: false, follow: false },
 };
 

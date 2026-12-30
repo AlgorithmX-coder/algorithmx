@@ -35,7 +35,7 @@ export function Learn({ lesson, index, total, glossary, onNext }: { lesson: Less
     <div className="dr2-learn">
       <header className="dr2-beat-head">
         <div className="dr2-eyebrow">
-          Lesson {index + 1} of {total} <span aria-hidden>·</span> Learn
+          Lesson {index + 1} of {total}, Learn
         </div>
         <h2 className="dr2-beat-title">{lesson.title}</h2>
         <p className="dr2-beat-sub">

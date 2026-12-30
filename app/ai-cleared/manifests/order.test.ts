@@ -32,7 +32,7 @@ describe("AI Cleared's running order", () => {
       expect(m.place).toBe(placeOf(s.n));
       const intro = m.learn[0];
       expect(intro.kind).toBe("intro");
-      if (intro.kind === "intro") expect(intro.eyebrow).toBe(`Module ${placeOf(s.n)} of ${MODULE_LIST.length} · about ${s.minutes} minutes`);
+      if (intro.kind === "intro") expect(intro.eyebrow).toBe(`Module ${placeOf(s.n)} of ${MODULE_LIST.length}, about ${s.minutes} minutes`);
     }
     const shadow = getModule(5)!.learn[0];
     expect(shadow.kind === "intro" && shadow.eyebrow.startsWith("Module 7 of 7")).toBe(true);

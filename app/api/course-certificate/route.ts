@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         brand: c.name.toUpperCase(),
         courseName: c.name,
         doneName: c.name,
-        heading: `You finished ${c.name}, ${grant.holder}.`,
+        heading: `You finished ${c.name}, ${grant.holder}`,
         holder: grant.holder,
         serial: grant.serial,
         page: `${originOf(req)}${c.page}`,

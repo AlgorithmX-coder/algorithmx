@@ -75,7 +75,7 @@ describe("enquiry replies", () => {
     expect(html).toContain('width="138" height="30"');
     expect(html).toContain('<meta name="color-scheme" content="dark">');
     expect(html).toContain('bgcolor="#05070d"');
-    expect(html).toContain("YOUR ENQUIRY &middot; 29 DECEMBER 2026");
+    expect(html).toContain("YOUR ENQUIRY, 29 DECEMBER 2026");
     expect(html).toContain("How long is onboarding?");
     expect(html).toContain(REPLY_HINT);
     expect(html).toContain('href="https://algorithmx.io"');

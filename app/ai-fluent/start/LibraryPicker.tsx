@@ -186,7 +186,7 @@ export default function LibraryPicker({ modules, saved, startAtWork, editing, ma
           <span className="lp-card-t">
             <b>{m.does}</b>
             <small>
-              {m.title} · <span className="lp-nw">{m.minutes} min</span>
+              {m.title}, <span className="lp-nw">{m.minutes} min</span>
               {m.phoneFirst ? <i>Phone</i> : null}
               {mark ? (
                 <i className="lp-mark" data-mark={mark}>

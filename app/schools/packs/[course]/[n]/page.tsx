@@ -97,11 +97,11 @@ export default async function PackPage({
         <nav className="spk-tabs" aria-label="Documents in this pack">
           <Link href={packHref(pack)} className="spk-tab" aria-current={which === "teacher" ? "page" : undefined} scroll={false}>
             <b>Teacher pack</b>
-            <small>Run the hour · {pack.pages} pages</small>
+            <small>Run the hour, {pack.pages} pages</small>
           </Link>
           <Link href={`${packHref(pack)}?doc=resources`} className="spk-tab" aria-current={which === "resources" ? "page" : undefined} scroll={false}>
             <b>Resource pack</b>
-            <small>Worksheet, group activity, answers · {pack.resources.pages} pages</small>
+            <small>Worksheet, group activity and answers, {pack.resources.pages} pages</small>
           </Link>
         </nav>
       )}

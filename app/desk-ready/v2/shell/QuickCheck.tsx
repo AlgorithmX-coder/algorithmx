@@ -18,7 +18,7 @@ export function QuickCheck({ lesson, index, total, onNext, isLast }: { lesson: L
     <div className="dr2-check">
       <header className="dr2-beat-head">
         <div className="dr2-eyebrow">
-          Lesson {index + 1} of {total} <span aria-hidden>·</span> Quick check
+          Lesson {index + 1} of {total}, Quick check
         </div>
         <h2 className="dr2-beat-title">Three quick questions</h2>
         <p className="dr2-beat-sub">No marks and no clock. A wrong pick tells you why, then you try again.</p>

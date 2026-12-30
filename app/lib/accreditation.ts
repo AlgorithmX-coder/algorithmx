@@ -11,7 +11,7 @@
  * with the seal (accreditationSeals.ts).
  *
  * Turning it on prints, near the serial, one calm line per scheme the
- * course is in, "<scheme> · <reference>", and, for a scheme given a logo,
+ * course is in, "<scheme>, <reference>", and, for a scheme given a logo,
  * the logo with its reference under it (at most two). The references are
  * the course numbers on the official seals; one per scheme.
  *
@@ -99,5 +99,5 @@ export function accreditationsFor(
 
 /** The printed line for one scheme. */
 export function accreditationLine(a: AccreditationScheme): string {
-  return `${a.scheme} · ${a.reference}`;
+  return `${a.scheme}, ${a.reference}`;
 }

@@ -70,7 +70,6 @@
   text-transform: uppercase;
   color: var(--sxt-acc);
 }
-.sxt-count::before { content: "// "; letter-spacing: 0.1em; }
 .sxt-title {
   margin: 0 0 6px;
   font: 700 21px/1.2 var(--sxt-disp, "Space Grotesk"), "Inter", system-ui, sans-serif;

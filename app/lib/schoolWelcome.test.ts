@@ -42,7 +42,7 @@ describe("the lead's welcome", () => {
   it("opens with the whole picture: the lead sets up, each teacher makes their own class", () => {
     const m = lead();
     expect(m.subject).toBe("Your AlgorithmX account for Oakfield Primary");
-    expect(m.html).toContain("Oakfield Primary is ready for AlgorithmX.");
+    expect(m.html).toContain("Oakfield Primary is ready for AlgorithmX");
     expect(m.html).toContain("each teacher sets up their own class and adds their own children");
     expect(m.html).toContain("Your licence covers 120 pupil places.");
     expect(m.html).toContain(`${origin}/schools/join/tok-1`);

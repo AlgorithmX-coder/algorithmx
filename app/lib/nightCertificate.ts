@@ -102,7 +102,7 @@ export interface SheetAccreditation {
 export function sheetAccreditation(list: readonly AccreditationScheme[]): SheetAccreditation | null {
   const a = list[0];
   if (!a) return null;
-  return { line: `${a.scheme} · ${a.reference}`, seal: a.seal, alt: `${a.scheme} seal, ${a.reference}` };
+  return { line: `${a.scheme}, ${a.reference}`, seal: a.seal, alt: `${a.scheme} seal, ${a.reference}` };
 }
 
 /** A sheet as the screen takes it: the PDF works its accreditation out

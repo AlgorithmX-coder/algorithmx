@@ -151,7 +151,7 @@ export default function EnquiryForm({
           Received
         </p>
         <h3 style={{ margin: "10px 0 8px", fontFamily: "var(--lv2-font-display)", fontSize: "1.5rem", fontWeight: 500, color: "#14161d", letterSpacing: "-0.01em" }}>
-          Thanks, {f.name.trim().split(" ")[0]}.
+          Thanks, {f.name.trim().split(" ")[0]}
         </h3>
         <p style={{ margin: 0, fontFamily: "var(--lv2-font-display)", fontSize: 15.5, lineHeight: 1.6, color: "rgba(17,22,38,0.82)" }}>
           We&rsquo;ll reply to {f.email} within two working days with next steps for {f.school.trim()}.

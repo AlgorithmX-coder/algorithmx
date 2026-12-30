@@ -53,7 +53,7 @@ describe("/api/certificate (Cyber Heroes)", { timeout: 120_000 }, () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Type")).toBe("application/pdf");
       const text = pdfText(await res.arrayBuffer());
-      for (const s of ["CERTIFICATE OF ACHIEVEMENT", "Amira", "for achieving the rank of", rank, "12 December 2026", "WEEKS", `${week} of 20`, "Youth Learning Excellence Accreditation · CPD26-126", "Asad Jalal", "Programme Director, AlgorithmX"]) {
+      for (const s of ["CERTIFICATE OF ACHIEVEMENT", "Amira", "for achieving the rank of", rank, "12 December 2026", "WEEKS", `${week} of 20`, "Youth Learning Excellence Accreditation, CPD26-126", "Asad Jalal", "Programme Director, AlgorithmX"]) {
         expect(text, s).toContain(s);
       }
       expect(text).not.toContain("Mallory");
