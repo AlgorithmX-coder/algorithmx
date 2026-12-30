@@ -243,7 +243,7 @@ const module07Extension: ExtensionManifest = {
           id: "address",
           label: "The real address is accounts@brackwe11canning.co.uk",
           short: "the real address",
-          sheet: "The real address, brackwe11canning.co.uk",
+          sheet: "The sender's real address, brackwe11canning.co.uk, a lookalike",
           detail: "Brackwell's real addresses end brackwellcanning.co.uk.",
           accept: { sign: ["warn"] },
           why: "A lookalike domain, made to pass a skim-read. Read the part after the @ character by character: it is not Brackwell's.",
