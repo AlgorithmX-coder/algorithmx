@@ -75,6 +75,12 @@ describe("the scoring", () => {
     expect(sorted[0].text).toMatch(/^The chain/);
     expect(sorted[1].text).toContain("test member account");
   });
+  it("says only the chain comes from the notes, which never mention the others (UAT sheet 14)", () => {
+    const notes = chain.lines.map((l) => l.text).join(" ");
+    expect(notes).not.toMatch(/footer|lesson booking|reset link/i);
+    expect(ladder.prompt).toMatch(/the chain you rebuilt from his notes, and the others he reported separately/);
+    expect(ladder.prompt).not.toMatch(/findings from Idris's notes/);
+  });
   it("keeps the chain Critical when Kemi asks for High", () => {
     expect(rightOf("soften")).toMatch(/^Keep it Critical/);
   });
