@@ -173,6 +173,7 @@
 .oxt-all { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 8px; }
 
 /* the log audit */
+.oxt-ph[data-in="log"] { margin: 0; padding: 14px 14px 0; }
 .oxt-log { padding: 12px 14px; display: grid; gap: 6px; }
 .oxt-ln { display: grid; grid-template-columns: minmax(52px, max-content) minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 8px 11px; border-radius: 9px; background: var(--carbon); border: 1px solid var(--lineSoft); font-family: var(--mono); font-size: 12.2px; color: #9fb0d8; }
 .oxt-ln .ts { color: var(--mute); }

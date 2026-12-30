@@ -21,3 +21,12 @@ describe("the sources above a question", () => {
     }
   });
 });
+
+describe("the number on a part", () => {
+  it("is on every kind of part, the line-by-line ones included, with its title", () => {
+    for (const { where, p } of parts) {
+      expect(draw(p, "1 of 2"), where).toContain('<span class="n">1 of 2</span>');
+      expect(draw(p, "1 of 2").match(/<h3>/g), where).toHaveLength(1);
+    }
+  });
+});

@@ -291,7 +291,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
 /* ---------- the log audit ---------- */
 import { logFeedback } from "./marking";
 
-function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; onSolved: () => void }) {
+function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; n: string; onSolved: () => void }) {
   const [flags, setFlags] = useKeep<IndexPicks<string>>("flags", {});
   const [checked, setChecked] = useKeep("checked", false);
   const [solved, setSolved] = useKeep("solved", false);
@@ -338,6 +338,10 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
         <i style={{ background: "#55d98c" }} aria-hidden="true" />
         <span>{part.file}</span>
         <em>{part.window}</em>
+      </div>
+      <div className="oxt-ph" data-in="log">
+        <span className="n">{solved ? `✓ ${n}` : n}</span>
+        <h3>{part.title}</h3>
       </div>
       <div className="oxt-log">
         {part.lines.map((ln, i) => {
@@ -932,7 +936,7 @@ export function ExtensionPartView({ part, n, callsign, onSolved }: { part: Exten
     case "pickAll":
       return <PickAllSurface part={part} n={n} onSolved={onSolved} />;
     case "log":
-      return <LogSurface part={part} onSolved={onSolved} />;
+      return <LogSurface part={part} n={n} onSolved={onSolved} />;
     case "order":
       return <OrderSurface part={part} n={n} onSolved={onSolved} />;
     case "compose":
