@@ -8,6 +8,8 @@
  * and a spoken name, so a client that blocks images still says who wrote.
  * Every value that came from a person is escaped by the caller.
  */
+import { ADMISSIONS_EMAIL, ADMISSIONS_FROM } from "./mailSenders";
+
 const SITE = "https://algorithmx.io";
 /* Email clients load the logo from the live site, whichever host sent it. */
 const LOGO = `${SITE}/schools/email-lockup.png`;
@@ -18,12 +20,12 @@ const FONT = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
  *  not, and a teacher should not be replying to whoever happened to set
  *  their school up. Lives with the letterhead so every school email, and
  *  schoolOps.ts, reads it from one place. */
-export const SCHOOLS_EMAIL = "admissions@algorithmx.co.uk";
+export const SCHOOLS_EMAIL = ADMISSIONS_EMAIL;
 
 /** Who school emails come FROM (owner, 2026-12-30: "sent from admissions").
- *  Same verified domain as the site's support@ sender. Every other email
- *  (sign-up codes, courses, password resets) stays on support@. */
-export const SCHOOLS_FROM = `AlgorithmX <${SCHOOLS_EMAIL}>`;
+ *  Same verified domain as the site's support@ sender. The address lives in
+ *  mailSenders.ts, shared with the company onboarding email. */
+export const SCHOOLS_FROM = ADMISSIONS_FROM;
 
 /** A picture of a real screen, served from public/schools/email/. */
 export interface MailShot {
