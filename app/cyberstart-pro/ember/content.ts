@@ -94,6 +94,22 @@ export const AXP = {
     demoWord: "password123",
   },
 
+  /* The landing film, in its own band under the hero and the module strip.
+   * Captions and the end card are burned into the film itself. */
+  film: {
+    anchorId: "film",
+    eyebrow: "watch",
+    h2: "Could you do this? Yes.",
+    titleBar: "Cyber Pro · the film",
+    badge: "Film · 0:32",
+    video: {
+      src: "/pro/cyberpro-film.mp4",
+      poster: "/pro/cyberpro-film-poster.jpg",
+      ariaLabel: "Cyber Pro film",
+    },
+    sound: { on: "Play with sound", mute: "Mute", play: "Play the film with sound" },
+  },
+
   labs: {
     eyebrow: "real, not simulated",
     h2Plain: "You just cracked a password.",

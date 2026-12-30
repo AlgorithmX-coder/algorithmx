@@ -11,6 +11,7 @@ import { reduced, reveal } from "@/app/components/home-holo/fx";
 import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 import { AXP, moduleReadout, pad2, stackDepth, type TermLine } from "./content";
 import { EMPTY_COLOUR, crackEstimate, poolSize } from "./crack";
+import ProFilm from "./ProFilm";
 import "./pro-ember.css";
 
 /* Ember Console, the /pro page (landing lab round 9, version A, the owner's
@@ -548,6 +549,11 @@ export default function ProEmber({ product }: { product: Product }) {
         <div className="pr9a-strip" aria-hidden="true">
           <div className="tr">{[...names, ...names].map((x, i) => <span key={i}><b>{x.n}</b>{x.t}</span>)}</div>
         </div>
+
+        {/* THE FILM: its own band under the hero and the strip */}
+        <section className="pr9a-sec pr9a-film" id={AXP.film.anchorId}>
+          <ProFilm still={still} />
+        </section>
 
         {/* NEXT, YOU'LL DO THIS */}
         <section className="pr9a-sec" id="real">
