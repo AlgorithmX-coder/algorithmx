@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXTENSIONS } from "./index";
+import { markLog } from "./marking";
 import { stageRecap } from "./recap";
 import type { ExtensionPart } from "./types";
 
@@ -53,9 +54,10 @@ describe("the sign-in log", () => {
     expect(times[0]).toBe("10:00:00");
     expect(times[times.length - 1]).toBe("10:45:00");
   });
-  it("shows six weaknesses, every rule at least once, and each slip has a clue", () => {
+  it("shows six weaknesses on seven lines, every rule at least once, and each slip has a clue", () => {
     const slips = log.lines.filter((l) => l.rule);
-    expect(slips).toHaveLength(6);
+    expect(slips).toHaveLength(7);
+    expect(slips.filter((l) => l.together).map((l) => l.time)).toEqual(["10:31:02", "10:31:40"]);
     for (const r of log.rules) expect(slips.some((l) => l.rule === r), r).toBe(true);
     expect(slips.filter((l) => l.rule === "Tells real from fake").map((l) => l.time)).toEqual(["10:02:10", "10:02:31"]);
     for (const l of slips) expect(l.clue, l.time).toBeTruthy();
@@ -75,6 +77,17 @@ describe("the sign-in log", () => {
   it("issues reset codes in order, one apart", () => {
     const codes = (logText.match(/RST-\d+/g) ?? []).map((c) => Number(c.slice(4)));
     expect(codes).toEqual([5520, 5521]);
+  });
+  it("accepts either reset code, or both, as the guessable reset code", () => {
+    const at = (time: string) => String(log.lines.findIndex((l) => l.time === time));
+    const others = Object.fromEntries(log.lines.flatMap((l, i) => (l.rule && !l.together ? [[String(i), l.rule]] : [])));
+    const code = "Guessable reset code";
+    expect(markLog(log.lines, { ...others, [at("10:31:02")]: code })).toMatchObject({ solved: true, wrongFlags: [], wrongRules: [], missed: 0 });
+    expect(markLog(log.lines, { ...others, [at("10:31:40")]: code }).solved).toBe(true);
+    expect(markLog(log.lines, { ...others, [at("10:31:02")]: code, [at("10:31:40")]: code }).solved).toBe(true);
+    // Neither is one weakness missed, and the wrong name is still wrong.
+    expect(markLog(log.lines, others)).toMatchObject({ solved: false, missed: 1 });
+    expect(markLog(log.lines, { ...others, [at("10:31:02")]: "No second step" }).solved).toBe(false);
   });
   it("records no password found and no real member touched", () => {
     expect(log.lines.find((l) => l.time === "10:06:40")?.text).toMatch(/50 wrong passwords in 2 minutes/);
@@ -125,7 +138,7 @@ describe("the fixes", () => {
 describe("the finding", () => {
   it("cites every weakness the log shows", () => {
     const text = finding.slots.map((_, i) => right(i)).join("\n");
-    for (const l of log.lines.filter((x) => x.rule)) expect(text, l.time).toContain(l.time === "10:31:40" ? "RST-5521" : l.time);
+    for (const l of log.lines.filter((x) => x.rule)) expect(text, l.time).toContain(l.text.match(/RST-\d+/)?.[0] ?? l.time);
   });
   it("says how the test ran, inside Hana's scope", () => {
     expect(right(4)).toContain("tester01 and tester02");

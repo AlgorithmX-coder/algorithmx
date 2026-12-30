@@ -43,11 +43,18 @@ export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
   const wrongFlags: number[] = []; // a line that was fine, flagged
   const wrongRules: number[] = []; // a broken line, flagged with the wrong rule (or none yet)
   let missed = 0; // broken lines not flagged at all
+  // Groups of lines (LogLine.together) with at least one line flagged: the rest may be left.
+  const found = new Set(lines.flatMap((ln, i) => (ln.together && flags[String(i)] !== undefined ? [ln.together] : [])));
+  const counted = new Set<string>();
   lines.forEach((ln, i) => {
     const f = flags[String(i)];
     if (!ln.rule) {
       if (f !== undefined) wrongFlags.push(i);
-    } else if (f === undefined) missed += 1;
+    } else if (f === undefined) {
+      if (ln.together && (found.has(ln.together) || counted.has(ln.together))) return;
+      if (ln.together) counted.add(ln.together);
+      missed += 1;
+    }
     else if (f !== ln.rule) wrongRules.push(i);
   });
   const unnamed = lines.filter((_, i) => flags[String(i)] === "").length;

@@ -356,13 +356,13 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
               <span className="ts">{ln.time}</span>
               <span className="tx">{ln.text}</span>
               <button type="button" className="fl" aria-pressed={on} disabled={solved} onClick={() => toggle(i)} aria-label={/^\d+$/.test(ln.time) ? `${on ? "Unflag" : "Flag"} line ${ln.time}` : `${on ? "Unflag" : "Flag"} the ${ln.time} line`}>
-                {solved ? (ln.rule ? "⚑ caught" : "✓ fine") : on ? "⚑ flagged" : "flag"}
+                {solved ? (ln.rule ? (on ? "⚑ caught" : "⚑ shows it too") : "✓ fine") : on ? "⚑ flagged" : "flag"}
               </button>
               {(on || (solved && ln.rule)) && (
                 <div className="oxt-rules" role="group" aria-label={part.terms?.ruleLabel ? `${t.ruleLabel.replace(/:$/, "")}, line ${ln.time}` : `Rule broken at ${ln.time}`}>
                   <em>{t.ruleLabel}</em>
                   {part.rules.map((r) => (
-                    <button key={r} type="button" data-on={f === r ? "" : undefined} aria-pressed={f === r} disabled={solved} onClick={() => rule(i, r)}>
+                    <button key={r} type="button" data-on={(solved ? ln.rule : f) === r ? "" : undefined} aria-pressed={(solved ? ln.rule : f) === r} disabled={solved} onClick={() => rule(i, r)}>
                       {r}
                     </button>
                   ))}

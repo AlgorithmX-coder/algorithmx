@@ -37,6 +37,9 @@ export interface LogLine {
   text: string;
   rule?: string;
   note: string;
+  /** Lines that show one weakness between them (two codes that run in order)
+   *  share a word here: flagging any one of them, or all, finds it. */
+  together?: string;
   /** A slip only: the nudge shown when it is flagged with the wrong rule. It
    *  points at what to look at, never names the rule itself. */
   clue?: string;

@@ -21,7 +21,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     accounts tester01 and tester02 only. Never sign in as anyone else.
  *     Out: the live app larkspurclimbing.range. Log attached: the test
  *     window, 10:00 to 10:45.
- *   The log (12 lines, 6 weaknesses):
+ *   The log (12 lines, 6 weaknesses on 7 lines: the two reset codes show
+ *     one weakness together, so either line, or both, may be flagged):
  *     10:00:00 window opened (fine)
  *     10:02:10 unknown email: "No account with that email" (tells real from fake)
  *     10:02:31 tester02, wrong password: "Wrong password for this account" (tells real from fake)
@@ -30,8 +31,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     10:12:18 tester01 on a new device: no second step, no alert (no second step)
  *     10:15:02 config check: passwords stored as bcrypt hashes (fine)
  *     10:24:03 cookie edited to role staff, no signature: 200, staff rota (session can be edited)
- *     10:31:02 reset code RST-5520 to tester01 (fine on its own)
- *     10:31:40 reset code RST-5521 to tester02 (guessable reset code)
+ *     10:31:02 reset code RST-5520 to tester01 (guessable reset code, with the next)
+ *     10:31:40 reset code RST-5521 to tester02 (guessable reset code, with the last)
  *     10:38:10 password change asks for the current password (fine)
  *     10:45:00 window closed, both signed out (fine)
  *   Owen's ten changes: five close a weakness (one per weakness), three
@@ -76,11 +77,19 @@ const LOG: LogLine[] = [
     note: "The role lives in the cookie as plain base64 with no signature, and the server believed the edited one. Any member could make themselves staff.",
     clue: "Decode what the cookie says, then look at what the server did with it.",
   },
-  { time: "10:31:02", text: "Forgot password for tester01 · reset code RST-5520 emailed", note: "One code on its own looks fine. It is the next line that gives the pattern away." },
+  {
+    time: "10:31:02",
+    text: "Forgot password for tester01 · reset code RST-5520 emailed",
+    rule: "Guessable reset code",
+    together: "reset codes",
+    note: "One less than tester02's code, issued seconds later. Codes that run in order let anyone work out the next one from their own.",
+    clue: "Compare this code with the one issued at 10:31:40.",
+  },
   {
     time: "10:31:40",
     text: "Forgot password for tester02 · reset code RST-5521 emailed",
     rule: "Guessable reset code",
+    together: "reset codes",
     note: "One more than tester01's code, issued seconds earlier. Codes that run in order let anyone work out the next one from their own.",
     clue: "Compare this code with the one issued at 10:31:02.",
   },
@@ -133,9 +142,9 @@ export const EXT04: ExtensionDef = {
           lines: LOG,
           hints: [
             "Ask of each line: would a stranger gain anything from this? Compare the two failed sign-ins with each other, read what the server did about many wrong passwords, and compare the two reset codes.",
-            "Six lines show a weakness: the replies at 10:02:10 and 10:02:31 (together they tell real from fake), 10:06:40, 10:12:18, the edited cookie at 10:24:03 and the reset code at 10:31:40.",
+            "Seven lines show a weakness: the replies at 10:02:10 and 10:02:31 (together they tell real from fake), 10:06:40, 10:12:18, the edited cookie at 10:24:03 and the two reset codes at 10:31:02 and 10:31:40 (flag either one, or both).",
           ],
-          solved: "Six weaknesses, and every one came from the test accounts alone: no real member's account was needed to show any of them.",
+          solved: "Every weakness found, and every one came from the test accounts alone: no real member's account was needed to show any of them.",
         },
         {
           kind: "pick",
