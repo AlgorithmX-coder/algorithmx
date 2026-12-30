@@ -2,11 +2,13 @@ import { staffPage } from "@/app/lib/staffPage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
-import { getIndividual } from "@/app/lib/individualOps";
+import { getIndividual, listPayments } from "@/app/lib/individualOps";
 import { IndividualsIcon } from "../../icons";
 import { courseColor } from "../../courseColors";
 import { displayCourseName } from "../../courseNames";
 import { Fresh, Kpis, initialOf } from "../../bits";
+import { consumerCourse, formatPence } from "@/app/lib/consumerCatalogue";
+import RefundCourseButton from "./RefundCourseButton";
 import RevokeEntitlementButton from "./RevokeEntitlementButton";
 import DeleteIndividualButton from "./DeleteIndividualButton";
 import { auth } from "@/app/lib/auth";
@@ -24,6 +26,7 @@ export default async function AdminIndividualPage({ params }: { params: Promise<
   const { id } = await params;
   const person = await getIndividual(id);
   if (!person) notFound();
+  const payments = await listPayments(person.id);
   const session = await auth();
   const { refusal, notice } = await individualDeleteStatus(person.id, session?.user?.id ?? "");
 
@@ -75,6 +78,34 @@ export default async function AdminIndividualPage({ params }: { params: Promise<
           </tbody>
         </table>
       </section>
+
+      {payments.length > 0 && (
+        <section className="ad-card ad-table-wrap">
+          <div className="ad-panel-head">
+            <h2 className="ad-h2">Payments <span className="ad-n">{payments.length}</span></h2>
+          </div>
+          <table className="ad-table ad-list">
+            <thead>
+              <tr><th>Course</th><th>Paid</th><th>Date</th><th><span className="ad-sr">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              {payments.map((p) => {
+                const name = consumerCourse(p.slug)?.name ?? p.slug;
+                return (
+                  <tr key={p.id}>
+                    <td className="ad-cell-main"><span className="ad-course" style={{ "--c": courseColor(name) } as CSSProperties}>{name}</span></td>
+                    <td data-label="Paid">{formatPence(p.amountPence)}</td>
+                    <td data-label="Date"><span className="ad-date">{day(p.purchasedAt)}</span></td>
+                    <td className="ad-wide ad-num">
+                      {p.refundedAt ? <>Refunded {day(p.refundedAt)}</> : <RefundCourseButton purchaseId={p.id} courseName={name} amount={formatPence(p.amountPence)} />}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       {person.children.length > 0 && (
         <section className="ad-card ad-table-wrap">
