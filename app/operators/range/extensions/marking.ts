@@ -82,6 +82,20 @@ export function logFeedback(lines: readonly LogLine[], flags: IndexPicks<string>
   return out;
 }
 
+/** How a line looks in the log audit. "picked": flagged and not judged, so
+ *  neither right nor wrong. Only a check gives "right", "wrong" (a fine line,
+ *  flagged) or "wrongRule" (right to flag, wrong rule); a flag with no rule
+ *  yet is still only picked. Once solved, a line is "caught" or "ok". */
+export type LogLineState = "picked" | "right" | "wrong" | "wrongRule" | "caught" | "ok";
+export function logLineState(ln: LogLine, flag: string | undefined, checked: boolean, solved: boolean): LogLineState | undefined {
+  if (solved) return ln.rule ? "caught" : "ok";
+  if (flag === undefined) return undefined;
+  if (!checked) return "picked";
+  if (!ln.rule) return "wrong";
+  if (flag === "") return "picked";
+  return namesRule(ln, flag) ? "right" : "wrongRule";
+}
+
 /** The order cards. `order` lists card indexes top to bottom. */
 export function markOrder(cards: readonly OrderCard[], order: readonly number[]) {
   const wrongPositions = order.flatMap((cardIndex, pos) => (cards[cardIndex]?.step === pos ? [] : [pos]));

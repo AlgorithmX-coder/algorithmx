@@ -142,7 +142,7 @@ export const EXT04: ExtensionDef = {
           lines: LOG,
           hints: [
             "Ask of each line: would a stranger gain anything from this? Compare the two failed sign-ins with each other, read what the server did about many wrong passwords, and compare the two reset codes.",
-            "Seven lines show a weakness: the replies at 10:02:10 and 10:02:31 (together they tell real from fake), 10:06:40, 10:12:18, the edited cookie at 10:24:03 and the two reset codes at 10:31:02 and 10:31:40 (flag either one, or both).",
+            "Put the two failed sign-ins side by side, then the two reset codes. For the rest, look for a line where the server let something happen with no check, no delay or no alert. Lines where it did check are working as they should.",
           ],
           solved: "Every weakness found, and every one came from the test accounts alone: no real member's account was needed to show any of them.",
         },
@@ -162,7 +162,7 @@ export const EXT04: ExtensionDef = {
           ],
           hints: [
             "Think about who else reads that reply: not only members who mistype, but anyone trying emails to see which ones are real.",
-            "The safe login gives the same words whether the email has an account or not, so the reply helps nobody tell them apart.",
+            "Imagine typing two emails into the login, one with an account and one without. Which answer gives a stranger the same result both times, and still helps a member who mistypes?",
           ],
         },
       ],
@@ -190,7 +190,7 @@ export const EXT04: ExtensionDef = {
           ],
           hints: [
             "Hold each of Owen's lines against the log. A finding needs a line that shows it; something that only sounds likely is not enough.",
-            "Five are proved. Two are not: the 10:15:02 check shows bcrypt hashes, and 10:06:40 shows 50 wrong passwords with no sign-in.",
+            "Find the log line for each draft finding. Check the time of the config check against what is said about stored passwords, and look for a successful sign-in before you accept that a password was guessed.",
           ],
         },
         {
@@ -209,7 +209,7 @@ export const EXT04: ExtensionDef = {
           ],
           hints: [
             "Look at when the cookie was edited: before Zara signed in, or after?",
-            "After. A second step is asked at the door; the edited cookie was sent once Zara was already through it. Only the server can stop believing it.",
+            "Put the two moments in order: when a second step is asked for, and when the edited cookie was sent. Then ask who read the cookie and believed it.",
           ],
         },
       ],
@@ -240,7 +240,7 @@ export const EXT04: ExtensionDef = {
           ],
           hints: [
             "For each change ask: afterwards, could a stranger still do what the log showed? If yes, it only hides the weakness. Then ask whether it hurts real members.",
-            "Five close a weakness, one for each weakness you named. Three only hide one. Two cause new harm: locking accounts for good, and emailing passwords.",
+            "Take a weakness from the log and imagine the change is live. If the same request still works, it is only hidden. Then picture a real member on a bad day: could the change lock them out, or put their password somewhere it could be read?",
           ],
           solved: "Five real fixes, one for each weakness, and none of them shuts out a real climber.",
         },
@@ -256,7 +256,7 @@ export const EXT04: ExtensionDef = {
           ],
           hints: [
             "Think about an old reset email sitting in an inbox, or forwarded by mistake. What stops that code working?",
-            "Make each code work once, for a few minutes only. Then a code found later is useless.",
+            "Imagine finding a reset email from last week. Go through the answers and ask of each one: would that code still open the account?",
           ],
         },
       ],

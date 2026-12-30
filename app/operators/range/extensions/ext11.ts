@@ -146,7 +146,7 @@ export const EXT11: ExtensionDef = {
           lines: LOG,
           hints: [
             "Look for a burst of failures from one address, then follow what that same address did next. The club's own addresses (10.8.0.x) going about their usual business are not the attack.",
-            "Five lines are the attack, all from 198.51.100.77: the 40 failed tries (guessing), the sign-in that worked (the way in), then the members list, the export and the plugin upload (after the way in).",
+            "Find the line with failed sign-ins and note the address at the end of it. Then read only the lines with that same address, in time order, and ask of each one: still trying, getting in, or already in?",
           ],
           solved: "Five attack lines in a few minutes, all from one outside address, and five lines of the club's ordinary night and morning.",
         },
@@ -166,7 +166,7 @@ export const EXT11: ExtensionDef = {
           ],
           hints: [
             "Read the 03:00 line again: which machine is it, and how often does it run?",
-            "It is the backup server, running as it does every night. Nothing links it to 198.51.100.77.",
+            "Compare the address and the time on that line with the attack lines you flagged. Then read the last few words of the line.",
           ],
         },
       ],
@@ -194,7 +194,7 @@ export const EXT11: ExtensionDef = {
           ],
           hints: [
             "Real services live in system folders with clear names, and started when the server did. Look for the program that is odd on all three.",
-            "One program runs from /tmp with a hidden name (it starts with a dot) and started early on Tuesday, not Sunday. Compare its start time with the plugin upload in the log.",
+            "Compare three columns down the list: the folder each program runs from, its name, and when it started. Then compare the start times with the attack in the portal log.",
           ],
         },
         {
@@ -214,7 +214,7 @@ export const EXT11: ExtensionDef = {
           ],
           hints: [
             "A good indicator points at the attack and nothing else. Ask of each one: would it also go off on an ordinary day at the club?",
-            "Three are real: the outside address, the hidden program at /tmp/.qs and the plugin qs-helper.zip. Chidi signs in every day, the backup runs every night, the web server always runs as www, and /tmp is full of ordinary files.",
+            "Check each sign against both copies. Would Chidi, the backup server or the web server set it off on a normal day? Is it one exact thing the attacker used, or a whole group of ordinary things?",
           ],
         },
       ],
@@ -260,7 +260,7 @@ export const EXT11: ExtensionDef = {
           ],
           hints: [
             "Ask what would be lost if the file vanished now, and whether the way in would still be open afterwards.",
-            "Copy and fingerprint first and record who handled it, then remove it, and close the way in by resetting c.ndiaye's password before the portal comes back.",
+            "Look at what the plan deletes: does anyone have a safe copy of it yet? Then ask whether the stolen password would still work at lunchtime. Look for the answer that deals with both.",
           ],
         },
       ],
@@ -356,7 +356,7 @@ export const EXT11: ExtensionDef = {
           ],
           hints: [
             "Ottilie needs the night in order with the evidence for it, who it points to and what it cannot say, what was taken, the clean-up in the right order, and who has to be told. Never blame a person the evidence does not point to.",
-            "In each slot pick the line that sticks to the copies: the timeline, the account versus the address, the export without card numbers, the address, file and plugin to look for, preserve then clean up then who to tell, and the copies left unchanged.",
+            "Check every time, address and number against Declan's copies. For who it points to, compare the attack's address with the one Chidi uses. For what was taken, read the export line and what Ottilie says about PayDock.",
           ],
           solved: "That is a finding Ottilie can act on and Chidi can read without being blamed for something he did not do.",
         },

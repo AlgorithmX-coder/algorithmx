@@ -153,7 +153,7 @@ export const EXT20: ExtensionDef = {
           ],
           hints: [
             "Check each one against the email: is it a scenario written on paper, does it fake a real person, move real money or reach outside the room, or is it something she has not mentioned?",
-            "Three are in: the written video call, voicemail and email. Four are not allowed: the cloned voice, calling Jory at home, a real payment and Fenmoor Bank. Ask about the phishing email.",
+            "Ask of each item: would it exist only on paper in the room? Then compare it with Bettina's lines about voices and faces, payments, the bank and contacting people. If none of them covers it, read her last sentence.",
           ],
           solved: "Three scenarios on paper, four things ruled out, and one question for Bettina, straight from her email.",
         },
@@ -170,7 +170,7 @@ export const EXT20: ExtensionDef = {
           ],
           hints: [
             "What did Bettina's email say about recordings or fakes of real people? And does the exercise need a convincing fake to teach the habit?",
-            "Say no: Bettina ruled out faking any real person's voice, and verifying works however good the fake is, so a written call teaches it just as well.",
+            "Look at whose voice each answer uses, and compare it with Bettina's words \"ours included\". Then ask whether the call-back habit needs a real-sounding voice to practise.",
           ],
         },
       ],
@@ -192,7 +192,7 @@ export const EXT20: ExtensionDef = {
           lines: CALL,
           hints: [
             "Look for every part of the fraud shape the module named, and one thing about the picture itself. A familiar app, a friendly greeting or a compliment proves nothing either way.",
-            "Four signs: the 17:00 deadline (urgency), keeping Bettina out (secrecy), the new bank details (changed payment), and the blur at 16:44 (possible tell).",
+            "Go line by line and ask what \"Desmond\" is trying to change: how fast Jory acts, who he tells, or where the money goes. Then look for a line about what Jory could see, not what he was told.",
           ],
           solved: "The whole fraud shape, plus one hint in the picture. The shape is what you act on; the blur is a bonus you cannot count on.",
         },
@@ -209,7 +209,7 @@ export const EXT20: ExtensionDef = {
           ],
           hints: [
             "Would the answer change if the fake were perfect? Pick what still works when there is no blur at all.",
-            "The fraud shape, urgency, secrecy and a changed payment, decides. Then verify out-of-band, however real the picture looks.",
+            "Compare the answers by imagining the next call has a perfect picture, on the usual app, from somebody who knows the order. Which one would still stop the payment?",
           ],
         },
       ],
@@ -234,7 +234,7 @@ export const EXT20: ExtensionDef = {
           ],
           hints: [
             "Nothing can be checked while the caller is still in charge of the call. Then you need a contact you trust before you can use it, a second person before any change, and the record last.",
-            "Pause, find the known contact, call back and ask for the safe word, get a second approver, then record it.",
+            "Compare the cards in pairs and ask which one needs the other to have happened first. You cannot ring a number you have not found, and there is nothing to write down until it is settled.",
           ],
           solved: "Pause, known contact, call back, second approver, record. None of it depends on how good the fake is.",
         },
@@ -255,7 +255,7 @@ export const EXT20: ExtensionDef = {
           miss: "Read the supplier file. Who at Halden Sawmills does Quillmere already have a saved, confirmed contact for?",
           hints: [
             "Everything in the voicemail, Marco's name and the claim that Pia has moved on included, could be part of the trick. Which contact did Quillmere have before the voicemail arrived?",
-            "Pia Laurent, the account manager saved in the supplier file and confirmed in March. If she really has moved on, she or Halden's known contact will say so.",
+            "Set the two documents side by side. One was written by the person asking and one was there already. Look for a name in the second, and check when that contact was last confirmed.",
           ],
           solved: "Pia Laurent, on the contact already on file. If Pia really has moved on, a call to the contact Quillmere already trusts will say so; the voicemail cannot.",
           recap: ["The voicemail: call Pia Laurent on the contact in the supplier file, never the number Marco left"],
@@ -284,7 +284,7 @@ export const EXT20: ExtensionDef = {
           ],
           hints: [
             "For each control ask: does it depend on spotting the fake? If a perfect fake would beat it, it is not the control to rely on.",
-            "Four hold: call-backs on known contacts, a second approver, a safe word, and slowing down at urgency plus secrecy. The detector, spotting blurs and video-only all depend on spotting the fake.",
+            "Go back to the call and imagine the picture has no blur at all. Would each control still have stopped the money? Leave out any that ends with a person, or a machine, judging the picture.",
           ],
         },
         {
@@ -372,7 +372,7 @@ export const EXT20: ExtensionDef = {
           ],
           hints: [
             "Bettina needs what happened, what should decide, the call-back rule, what to do about the voicemail, the controls, and that the exercise kept to her rules.",
-            "In each slot pick the line that sticks to the exercise: the urgent, secret, changed payment with one blur; the shape over the picture; the five-step rule; Pia Laurent on file; the four controls; and paper only.",
+            "Check each line against the written call, the rule you put in order and the supplier file. For what should decide, use your own answer from stage 2. For the controls, leave out any you did not pick. For how you ran it, compare with Bettina's rules.",
           ],
           solved: "A summary Bettina can turn into the team's rule: it does not ask anyone to spot a fake, only to check.",
         },

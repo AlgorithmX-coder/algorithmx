@@ -108,7 +108,7 @@ export const EXT03: ExtensionDef = {
           ],
           hints: [
             "Go line by line and ask: would Fernway be any worse off if a stranger never saw this? Headers that name products and numbers, comments, and values in scripts are where leaks hide.",
-            "Four lines leak: Server and X-Powered-By (software versions), the comment naming /stock-admin (a hidden path) and the stockKey value in the script (a secret). The other lines are normal.",
+            "Read the headers first: which ones name a product and its number? Then read the page source for a note written by a developer, and for a value that only the server should hold. Ordinary links and settings are not leaks.",
           ],
           solved: "Four leaks, and none of them needed a login: all of it came in the response that any browser is sent.",
         },
@@ -128,7 +128,7 @@ export const EXT03: ExtensionDef = {
           ],
           hints: [
             "Where did you read the comment and the key? Not on Fernway's server: in the response your own browser was sent.",
-            "In the response every visitor gets. View source shows the whole page to anyone, so anything in it is public.",
+            "Think about what a browser has to receive before it can draw a page, and whether anyone could look at that. Then see which answer is true of both the comment and the key.",
           ],
         },
       ],
@@ -193,7 +193,7 @@ export const EXT03: ExtensionDef = {
           fallback: { status: 404, title: "Not Found", lines: ["Nothing here."], note: "Nothing at that path." },
           hints: [
             "Start with /robots.txt: it lists the paths Fernway would rather search engines skipped. Then send each path it names and read the status code.",
-            "Send /robots.txt, /stock-admin, /internal and /old-checkout in turn. 200 means it opened, 403 that it is there but refused you, 404 that nothing is there.",
+            "robots.txt adds the other paths to the list. Send every one it names, not only the first. 200 means it opened, 403 that it is there but refused you, 404 that nothing is there.",
           ],
           solved: "Every path robots.txt names, checked: one wide open, one refused, one gone. Only the status codes tell them apart.",
         },
@@ -211,7 +211,7 @@ export const EXT03: ExtensionDef = {
           ],
           hints: [
             "Go back to each reply's status code: 200 opened, 403 refused, 404 gone. And read what the stock tool's page offered.",
-            "Three are proved: the stock tool opens with no login, it offers Edit prices, and robots.txt names the staff paths. /internal refused you, and the old checkout has gone.",
+            "Match each claim to one reply. Open needs a 200, and still running needs one too. For the claims about robots.txt and the bike prices, read the words in the replies, not only the status codes.",
           ],
         },
       ],
@@ -273,7 +273,7 @@ export const EXT03: ExtensionDef = {
           oneAtATime: "Change one value at a time. Put the others back to their starting values first, or the reply cannot tell you which change did it.",
           hints: [
             "Send it once unchanged. Then try each value on its own (the price, then the coupon, then the header), putting the others back each time.",
-            "Send the starting order, then unitPrice 1.00, then couponPct 100, then X-Role staff, one at a time. The price and the header are trusted; the coupon is checked.",
+            "Each time, compare the reply with the one to the unchanged order. If the order went through on your terms, the server believed what you sent. If it was turned down, the server checked it against something of its own.",
           ],
           solved: "The price and the role are trusted; the coupon is checked. So the server already knows how to do it right.",
           recap: [
@@ -299,7 +299,7 @@ export const EXT03: ExtensionDef = {
           ],
           hints: [
             "Which value did the server get right? Ask how it handled that one, and whether each fix does the same for the price and the role.",
-            "The coupon was checked against the server's own list. The fix does the same: the price comes from the bike's id, and staff from the signed-in account.",
+            "Look back at your replies for the value the server would not accept, and ask where it looked that up. Then find the fix that treats both of the other values that way.",
           ],
         },
       ],
@@ -395,7 +395,7 @@ export const EXT03: ExtensionDef = {
           ],
           hints: [
             "Megan needs each finding exact enough to fix: what the page leaks, the open stock tool, the trusted price, the trusted header, one fix for both, and how the testing was done.",
-            "In each slot pick the line that says exactly what happened and what to do. Never leave a finding out, never report /internal as open, and list the test orders.",
+            "Check every status code, order number and total against the replies you saw. Look out for a line that says a refused page was open, and for one that forgets something Megan asked you to list.",
           ],
           solved: "That is a finding Megan's developers can fix before launch, and check.",
         },

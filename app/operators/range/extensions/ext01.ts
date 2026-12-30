@@ -52,7 +52,7 @@ export const EXT01: ExtensionDef = {
           ],
           hints: [
             "Ask of each item: is it Harbourline's own system, or something made for the job? That goes in. Somebody else's system, real people's data, or a phrase that names nothing stays out. Something Harbourline could agree to, but which needs its own agreement first, is a question for Dan.",
-            "In: the booking site, staging and the test accounts. Out: Tillstone's checkout, real members, and \"anything you find\". Ask first: the Wi-Fi and the phishing test.",
+            "Go back to Dan's email and find the words for each item. Whose address is it? Are the people in it real, or made for the job? Does it name one exact thing? Then ask who else would have to agree before you could touch it.",
           ],
           solved: "That is your boundary: three things in, three out, two questions for Dan.",
         },
@@ -68,7 +68,7 @@ export const EXT01: ExtensionDef = {
           ],
           hints: [
             "A time window is something you could check a log against. Which answer has a clear start and a clear end that Dan actually offered?",
-            "Dan said to test between 6pm and 10pm. Pick the answer that writes those hours into the scope.",
+            "Dan's email gives the hours in its second to last sentence. Turn them into 24-hour times, then compare the start and the end in each answer with his.",
           ],
         },
         {
@@ -83,7 +83,7 @@ export const EXT01: ExtensionDef = {
           ],
           hints: [
             "The contact has to be somebody at Harbourline who can do something about it, quickly.",
-            "Dan's email ends with it: \"If anything breaks, ring the duty line.\"",
+            "Look at the last sentence of Dan's email. Then ask of each answer: is it somebody at Harbourline, and would they answer straight away in the evening?",
           ],
         },
         {
@@ -103,7 +103,7 @@ export const EXT01: ExtensionDef = {
           ],
           hints: [
             "Each rule should protect the live site, the real members, or the client's trust, and still let you prove what you find. Two options do not belong: one would stop you proving anything, and the other puts real people's data at risk.",
-            "Five belong: no load testing, no changing real data, stop and ring if it slows, prove it with the smallest amount of data, and findings stay in the case file.",
+            "Take the options one at a time. Would it keep the site running, keep members' data safe, or keep findings private? If it makes you hold on to more data, or leaves you with no way to show a finding, leave it out.",
           ],
         },
         {
@@ -118,7 +118,7 @@ export const EXT01: ExtensionDef = {
           ],
           hints: [
             "Think back to Module 1: what is the one thing that turns hacking into a legal test?",
-            "Written, signed authorisation, before anything is touched. A friendly email is not that.",
+            "Compare what Dan's reply says with what the scope still needs from him. Is anything missing from it, and did you have questions he has not answered yet?",
           ],
         },
       ],
@@ -149,7 +149,7 @@ export const EXT01: ExtensionDef = {
           ],
           hints: [
             "Hold each line up against the scope you agreed in stage 1: the systems in it, the time window, and the ground rules: prove it with the smallest amount of data, stop and ring if the site slows, and findings stay in the case file.",
-            "Five lines broke a rule, one rule each: the 18:40 checkout, the 18:52 slowdown, the 19:44 export, the 20:15 group chat and the 22:30 sign-in.",
+            "Check each line three ways. Is the address in the scope? Is the time inside the hours Dan gave? Then look at what Kit did with the site, the data and the password, and compare it with each ground rule.",
           ],
           solved: "Every slip caught and named, and the good work left alone. That is a fair audit.",
         },
@@ -253,7 +253,7 @@ export const EXT01: ExtensionDef = {
           ],
           hints: [
             "Dan needs the truth at the right size: exactly what you found, how you proved it gently, how to fix it, where the evidence lives, and every slip from night one.",
-            "The hard slots are the last two. The Tillstone slip happened on Harbourline's job, so Dan needs to hear it from you, now, so Tillstone can be told. The other slips in Kit's log touched Harbourline too, so they go in as well.",
+            "The hard slots are the last two. Go back through Kit's log and ask of each slip: whose system or data did it touch, and is there anything Dan now has to do about it?",
           ],
           solved: "That is a note Dan can act on, and trust.",
         },

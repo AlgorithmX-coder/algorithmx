@@ -161,7 +161,7 @@ export const EXT08: ExtensionDef = {
           ],
           hints: [
             "Forget the comment. What would someone need, besides the string itself, to read line 2 back?",
-            "Nothing at all: base64 is encoding, and encoding has no key. Looking scrambled does not make it locked.",
+            "Compare lines 2 and 8. For one of them you would need a key from somewhere else. What would you need for the other? Pick the answer that is about that, not about the comment or the length.",
           ],
         },
       ],
@@ -211,7 +211,7 @@ export const EXT08: ExtensionDef = {
           ],
           hints: [
             "Suppose you had no test order. How many different shifts would you need to try before one turned HQMRB into a word?",
-            "At most 25. That is a few seconds' work, so the cipher's tiny keyspace is the weakness, sample or not.",
+            "Count the letters in the alphabet, and how many places you can move one before you are back where you started. Then ask how long it would take to try them all.",
           ],
         },
       ],
@@ -239,7 +239,7 @@ export const EXT08: ExtensionDef = {
           ],
           hints: [
             "For each value ask one question: does Copperleaf need to read it back later? If yes, encrypt it. If it only ever checks it, hash it. If it is public anyway, leave it.",
-            "Three need encrypting (the courier token, gift messages and the SMS key), two need hashing (the two kinds of password), and two need nothing (the checksum and the shop name).",
+            "Look at the verb in each label. Sent or printed means the shop needs the value itself. Only ever checked means it never has to be read back. Then ask what a stranger would gain from the ones that are left.",
           ],
           solved: "Encrypt what the shop needs back, hash what it only checks, and leave the public things alone.",
         },
@@ -259,7 +259,7 @@ export const EXT08: ExtensionDef = {
           ],
           hints: [
             "Look back at line 8, the card vault. Where is its key kept, and why is that line fine when line 9 is not?",
-            "The card vault's key is in the key manager, away from the data. Do the same for every key.",
+            "Compare line 8 with line 9: both use a strong algorithm, so what is different is where the key is. Ask which one somebody holding only the file could unlock.",
           ],
         },
       ],

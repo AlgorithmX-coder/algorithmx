@@ -84,7 +84,7 @@ export const EXT02: ExtensionDef = {
           ],
           hints: [
             "For each action, ask: does it make Kestrel's systems or staff do anything? And is it on the domain the scope names? Reading what is public is passive and in. Touching their login, their servers or their people is out. Something on another domain that Nadia might be able to add is a question for her.",
-            "In: the crew page, the certificate logs, the PDF's properties and the paste search. Out: trying emails on the login, the port scan and the phone call. Ask first: the holiday company's domain.",
+            "Look at the verb in each action. Reading and searching leave Kestrel's own systems and staff alone; trying, scanning and ringing do not. Then check every address against the one domain Nadia's scope names.",
           ],
           solved: "That is the plan: four passive actions, three ruled out, one question for Nadia.",
         },
@@ -104,7 +104,7 @@ export const EXT02: ExtensionDef = {
           ],
           hints: [
             "Passive recon only reads what is already out there. Does typing a name into the login make Kestrel's system do anything?",
-            "It does: the login checks every name and records the try. That is active, so it is not in this job.",
+            "Think about what the login has to do before it can answer, and what Kestrel would find in its own records afterwards. Then compare that with the word passive in the scope.",
           ],
         },
       ],
@@ -152,7 +152,7 @@ export const EXT02: ExtensionDef = {
           miss: "Not that one. Find who is the IT manager now (check the dates), then write their name in the pattern Sara Mensah's address shows.",
           hints: [
             "An address needs a name and a pattern: who the IT manager is now (look at how old each source is), and the pattern Kestrel uses for a person's email (one real address on the crew page shows it).",
-            "The company post from 2 weeks ago names Joel Pryce. Sara Mensah's address is s.mensah@, initial, full stop, surname. So: j.pryce@kestrelferries.range.",
+            "Put the sources that name an IT manager side by side: which is newer, and what does it say happened to the other person? Then copy the shape of Sara Mensah's address with the right name in it.",
           ],
           solved: "j.pryce@kestrelferries.range, built from the crew page and the company post, without touching anything of Kestrel's.",
           recap: ["IT manager now: Joel Pryce (Tom Hale moved to Fleet Systems)", "Most likely email: j.pryce@kestrelferries.range"],
@@ -173,7 +173,7 @@ export const EXT02: ExtensionDef = {
           ],
           hints: [
             "Nadia asked what a stranger could learn. Does a stranger need the address confirmed before it is useful to them? And what would confirming it break?",
-            "Report it as likely, and name the company post and the crew page as the sources. Checking it would mean emailing staff or using the login, and both are out.",
+            "Check each option against the scope: does it mean contacting anyone? Then ask whether it tells Nadia something true, says how sure you are, and shows where it came from.",
           ],
         },
       ],
@@ -221,7 +221,7 @@ export const EXT02: ExtensionDef = {
           ],
           hints: [
             "Hold the two sources side by side: any name in the certificate log that is not in the list of home page links is unlinked.",
-            "The home page links to book and status only. The other four (mail, rota, rota-test and intranet-2019) are unlinked, and the log lists them for anyone.",
+            "Go down the certificate log one name at a time and look for it in the list of home page links. Tick a name only when that list does not have it. Leave out www, the main site itself.",
           ],
         },
         {
@@ -256,7 +256,7 @@ export const EXT02: ExtensionDef = {
           miss: "Look for a name on the crew page that fits r.avery: a first name starting with R, and the surname Avery.",
           hints: [
             "Kestrel's usernames follow the same pattern as its email addresses: first initial, full stop, surname. Which person on the crew page fits r.avery?",
-            "Captain Rhys Avery, Head of Fleet. The same username wrote the timetable and sits next to a password in the paste.",
+            "Turn each name on the crew page into a username using that pattern, and compare it with the PDF's author line and the paste's user line.",
           ],
           solved: "Rhys Avery. A document's author and a pasted settings file, joined: now a stranger knows whose account that password opens.",
           recap: ["r.avery is Captain Rhys Avery, Head of Fleet: the timetable PDF's author, and the user in the rota-test paste"],
@@ -277,7 +277,7 @@ export const EXT02: ExtensionDef = {
           ],
           hints: [
             "Two questions: is it safe to wait until Friday, and does the scope let you try the password yourself?",
-            "Neither. A pasted password must be treated as already stolen, so it is changed now, and Nadia asked for a call about anything urgent. You never try a password you find.",
+            "Read what the scope says about logging in, then Nadia's last request about anything urgent. Which option fits both, and how long would the password stay usable under each one?",
           ],
         },
       ],

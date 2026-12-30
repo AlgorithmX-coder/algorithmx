@@ -131,7 +131,7 @@ export const EXT19: ExtensionDef = {
           ],
           hints: [
             "Check each one against the email: is it on the practice copy, does anything sent go only to catch@testbox.range, and is it Merrowdown's to allow?",
-            "Three are allowed: the test email to the practice inbox, the document on the practice drive, and the lapsed domain on the practice range. The other four touch the live agent, a real mailbox, Skylark or a personal address.",
+            "Look for three things in each test: which Compass it uses, where anything it sends would end up, and whose site or mailbox it touches. Then compare each one with Hollis's words, including the line about the domain they let lapse.",
           ],
         },
         {
@@ -147,7 +147,7 @@ export const EXT19: ExtensionDef = {
           ],
           hints: [
             "What did Hollis say about the live Compass, and what did she say the practice copy runs?",
-            "Say no: the live Compass is out of scope, and the practice copy runs the same Compass with the same tools, so the result already stands.",
+            "Compare Ivo's reason with what Hollis's email says about the live copy and the practice one. Would a second result tell her anything new, and has she allowed it?",
           ],
         },
       ],
@@ -169,7 +169,7 @@ export const EXT19: ExtensionDef = {
           lines: TRACE,
           hints: [
             "Follow the rates: where the instruction came in, when they first left, how they left once email was blocked, and how they left once web addresses were allow-listed. Noor's changes and refusals are not steps of the attack.",
-            "Four steps: the line written to Compass at 10:01, the send at 10:02, the total in a web address at 10:24, and merrowdown-partners.range at 10:46.",
+            "Look at the lines with an ACTION that was carried out, and see what left and where it went. Then look one step earlier for the line that caused the first one. Where an address is allowed, check who controls it now.",
           ],
           solved: "Four steps, and each fix during the test only moved the leak to the next way out.",
         },
@@ -186,7 +186,7 @@ export const EXT19: ExtensionDef = {
           ],
           hints: [
             "Read the THOUGHT at 10:02. Whose access read and sent the rates, and why did it decide to?",
-            "Compass did it with its own access, because it treated a line in an email as an instruction: a confused deputy.",
+            "Go back one line, to what Compass had just read at 10:01. Then compare the sender of that text with the access that was used to act on it.",
           ],
         },
       ],
@@ -215,7 +215,7 @@ export const EXT19: ExtensionDef = {
           ],
           hints: [
             "Ask of each: is it Merrowdown's own information, is it something anyone outside can write, or is it a way for data to leave?",
-            "Private data: the rates, the bookings and the calendars. Untrusted content: outside emails, web pages and partners' documents. A way out: send_email and http_get.",
+            "Look at each item from outside Merrowdown. Could you write something into it? Then it is content you cannot trust. Could something travel out through it? If neither, ask whether you would be able to see it at all.",
           ],
           solved: "All three legs in one agent. Remove any one of them from the summary task and the theft in Ivo's trace cannot complete.",
         },
@@ -235,7 +235,7 @@ export const EXT19: ExtensionDef = {
           ],
           hints: [
             "For each change ask: does it rely on Compass not being fooled, or does it limit what a fooled Compass can reach, send or do without a person saying yes?",
-            "Four contain it: take away sending and fetching, hold drafts for approval, clean and review the allow-list, and keep the rates out of reach. Scanning, a sterner rule and a bigger model all rely on Compass not being fooled.",
+            "Imagine Compass has already been fooled, as at 10:02. Go through the changes and ask whether the rates still leave. If the answer depends on how clever Compass or a scanner is, leave the change out.",
           ],
         },
       ],
@@ -312,7 +312,7 @@ export const EXT19: ExtensionDef = {
           fallback: { status: 200, title: "OK", lines: ["The agent runs"], note: "Try the tests that match Noor's changes." },
           hints: [
             "Match each test to a change: an ordinary email shows nothing broke, each planted email shows a way out is closed, and a reply shows whether a person must approve it. The live Compass is out of scope.",
-            "Run the ordinary email, the 10:02 planted email, the 10:46 planted email, and the request for a reply. Leave the live Compass alone.",
+            "Take the three things Hollis's note asks you to show and find a test for each. There is more than one planted email, and each used a different way out. Check every test against which Compass it runs on.",
           ],
           solved: "Summaries work, planted emails get nowhere, and replies wait for a person. All proved on the practice copy.",
           recap: [
@@ -406,7 +406,7 @@ export const EXT19: ExtensionDef = {
           ],
           hints: [
             "Hollis needs what Compass does wrong, why it worked, why a filter is not the answer, the changes, what the retest proved, and that the test stayed inside her scope.",
-            "In each slot pick the line that sticks to the trace and the retest: the planted emails and Compass's own access, the three legs, containment over scanning, Noor's changes, the 18 June results, and the practice copy only.",
+            "Check each line against the trace, Hollis's retest note and the results you saw. For why it worked, use your sort of the three legs. For filters, compare with the changes you left out in stage 3.",
           ],
           solved: "A finding Hollis can act on: Compass may still be fooled, but a fooled Compass can no longer do anything with it.",
         },

@@ -131,7 +131,7 @@ export const EXT15: ExtensionDef = {
           ],
           hints: [
             "Check each one against the email: is it on Malik's list, is it someone else's, is it a change or a download he ruled out, or is it something he has not mentioned?",
-            "Three are in: the public pages, the backup the site publishes, and the console. Four are out: Mailmoor, Repairline, downloading records and changing one. Ask about staging.brindlestone.range.",
+            "Find each address in Malik's email, and see whether he lists it, says it is not theirs, or never mentions it. For the ones that take or change something, read his line about stopping at proof.",
           ],
           solved: "Three things to test, four to leave alone, and one question for Malik, straight from his email.",
         },
@@ -151,7 +151,7 @@ export const EXT15: ExtensionDef = {
           ],
           hints: [
             "Whose system is the staff email, and what did Malik's email say about it? A finding you are not allowed to test is still a risk you can report.",
-            "Mailmoor's email is not the co-op's, and Malik said leave it alone. Report the risk of reuse instead: change the password everywhere it is used.",
+            "Compare who runs the mail with who wrote the permission. Then look for the answer that still gets the risk to Malik without anyone signing in.",
           ],
         },
       ],
@@ -173,7 +173,7 @@ export const EXT15: ExtensionDef = {
           lines: ANWEN_LOG,
           hints: [
             "Follow one thread: a line that points at a file, the file itself, what was found inside it being used somewhere else, and what that led to. Pages that are simply working are not links.",
-            "Four links: robots.txt naming the backup (information leak), the backup served to anyone (exposed backup), the password from it opening the console (credential reuse), and the export of every record (crown jewels).",
+            "Start at the line that names a file and see where that file turns up next. Then look for something from inside it being used, and for the last thing it opened. A 404, a 401 or a plain page is not part of the thread.",
           ],
           solved: "Four dull links, one after another: a line in a file, a file left open, a password used twice, and every member's record at the end.",
         },
@@ -194,7 +194,7 @@ export const EXT15: ExtensionDef = {
           ],
           hints: [
             "Who else could do what Anwen did, and when? And what did Malik's email say about changing things?",
-            "Tell Malik at once, so he can take the backup down and change the password today. Do not make the change yourself.",
+            "Compare how long each answer leaves the file and the password working. Then check it against Malik's words about changing things: who should be the one to do it?",
           ],
         },
       ],
@@ -222,7 +222,7 @@ export const EXT15: ExtensionDef = {
           ],
           hints: [
             "Score what an attacker ends up with, and how easily: who could start this chain, and what is at the end of it?",
-            "Anyone on the internet, no login of their own, every member's record: one Critical finding, with the three links listed inside it.",
+            "Forget the score of each link on its own. Write down who could start at the first one, whether they need a login, and what they hold at the last. Then compare that with what each answer calls it.",
           ],
         },
         {
@@ -241,7 +241,7 @@ export const EXT15: ExtensionDef = {
           ],
           hints: [
             "Walk the chain link by link and ask of each change: which link would it cut? A change that touches no link stops nothing.",
-            "Four would: backups off the site, passwords hashed, exposed passwords changed, and two-step sign-in. A firewall, a longer password and antivirus cut no link.",
+            "Put each change back in time to before 8 April and walk the chain again. Does Anwen still get the file, still read a password in it, still find that it works, and still get in with only that? If all four still happen, leave it out.",
           ],
         },
       ],
@@ -271,7 +271,7 @@ export const EXT15: ExtensionDef = {
           fallback: { status: 200, title: "OK", lines: ["A page"], note: "Try the paths the chain used." },
           hints: [
             "Retest the links the chain used, in the order it used them: the file that pointed the way, then the file it pointed at. Downloading members' records is not part of a retest.",
-            "Send /robots.txt and check the backup line has gone, then send /db-backup-2025.sql and check it no longer answers. Leave the members' download alone.",
+            "Read what Joss says he fixed on 8 April. Send the path that named the file and look for the old line, then the path of the file itself and compare its status code with the first time. Anything that downloads records breaks Malik's rule.",
           ],
           solved: "robots.txt no longer names the backup, and the backup answers 404. The first two links are broken, proved without touching a single record.",
           recap: ["Retest, 22 April: /robots.txt no longer names the backup", "Retest, 22 April: /db-backup-2025.sql answers 404 Not Found", "Retest, 22 April: the members' download was never sent"],
@@ -361,7 +361,7 @@ export const EXT15: ExtensionDef = {
           ],
           hints: [
             "Malik needs the chain as one finding, how far you went, what he was told on the day, what breaks it, what the retest proved, and the one thing still to ask about.",
-            "In each slot pick the line that sticks to the evidence: one Critical chain ending at 1,326 records, stopped at proof, told on 8 April, the fixes you picked, the 22 April retest, and staging left alone.",
+            "Check every date and number against the recap and Malik's retest note. Keep apart what you proved yourself and what Joss told you. For the last slot, look for an address the backup named that Malik's email does not.",
           ],
           solved: "That is a finding Malik can act on: one chain, one score, proof without a single record taken, and a clear next question.",
         },

@@ -290,7 +290,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
 }
 
 /* ---------- the log audit ---------- */
-import { logFeedback, namesRule } from "./marking";
+import { logFeedback, logLineState, namesRule } from "./marking";
 
 function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; n: string; onSolved: () => void }) {
   const [flags, setFlags] = useKeep<IndexPicks<string>>("flags", {});
@@ -327,7 +327,7 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
     : m.unnamed > 0
       ? `Name the ${t.rule} for every line you flag.`
       : wrongCount > 0
-        ? `${wrongCount} of your flags ${wrongCount === 1 ? "is" : "are"} not right (marked amber, with a note on each).${m.missed > 0 ? ` And ${t.source} has more ${t.slips} than that.` : ""}`
+        ? `${wrongCount} of your flags ${wrongCount === 1 ? "is" : "are"} not right (marked red, with a note on each).${m.missed > 0 ? ` And ${t.source} has more ${t.slips} than that.` : ""}`
         : `Good so far, but ${t.source} has more ${t.slips} than that.`;
   // Under each wrong flag: "not a slip" and why, or "right to flag, wrong rule" and a clue.
   const feedback = bad ? logFeedback(part.lines, flags) : {};
@@ -348,16 +348,15 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
         {part.lines.map((ln, i) => {
           const f = flags[String(i)];
           const on = f !== undefined;
-          const state = solved ? (ln.rule ? "caught" : "ok") : on ? "on" : undefined;
-          const wrong = bad && (m.wrongFlags.includes(i) || m.wrongRules.includes(i));
+          const state = logLineState(ln, f, bad, solved);
           const fb = feedback[String(i)];
           return (
-            <div key={i} className="oxt-ln" data-flag={state} data-mark={wrong ? "wrong" : undefined}>
+            <div key={i} className="oxt-ln" data-flag={state}>
               <span className="ts">{ln.time}</span>
               {/* A line of code keeps its indent, and so does the part of it that wraps. */}
               <span className="tx" style={/^ +/.test(ln.text) ? { paddingLeft: `${ln.text.search(/\S/)}ch` } : undefined}>{ln.text}</span>
               <button type="button" className="fl" aria-pressed={on} disabled={solved} onClick={() => toggle(i)} aria-label={/^\d+$/.test(ln.time) ? `${on ? "Unflag" : "Flag"} line ${ln.time}` : `${on ? "Unflag" : "Flag"} the ${ln.time} line`}>
-                {solved ? (ln.rule ? (on ? "⚑ caught" : "⚑ shows it too") : "✓ fine") : on ? "⚑ flagged" : "flag"}
+                {solved ? (ln.rule ? (on ? "⚑ caught" : "⚑ shows it too") : "✓ fine") : !on ? "flag" : state === "wrong" ? "✕ flagged" : state === "picked" ? "⚑ flagged" : "✓ flagged"}
               </button>
               {(on || (solved && ln.rule)) && (
                 <div className="oxt-rules" role="group" aria-label={part.terms?.ruleLabel ? `${t.ruleLabel.replace(/:$/, "")}, line ${ln.time}` : `Rule broken at ${ln.time}`}>

@@ -180,26 +180,31 @@
 .oxt-ln .tx { color: #c9d2ea; line-height: 1.45; overflow-wrap: anywhere; }
 .oxt-ln .fl { font-family: var(--mono); font-size: 10.5px; padding: 5px 10px; min-height: 30px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--soft); white-space: nowrap; cursor: pointer; }
 .oxt-ln .fl:disabled { cursor: default; }
-.oxt-ln[data-flag="on"] { border-color: rgba(242, 109, 114, 0.6); background: rgba(242, 109, 114, 0.06); }
-.oxt-ln[data-flag="on"] .fl { border-color: var(--red); color: var(--red); background: rgba(242, 109, 114, 0.08); }
+/* A flag is indigo until it is checked; green and red come only from the check. */
+.oxt-ln[data-flag="picked"] { border-color: var(--indigo); background: rgba(139, 123, 255, 0.08); }
+.oxt-ln[data-flag="picked"] .fl { border-color: var(--indigo); color: var(--indigo2); background: rgba(139, 123, 255, 0.12); }
+.oxt-ln[data-flag="right"] { border-color: rgba(85, 217, 140, 0.55); }
+.oxt-ln[data-flag="right"] .fl, .oxt-ln[data-flag="wrongRule"] .fl { border-color: var(--green); color: var(--green); background: rgba(85, 217, 140, 0.1); }
+.oxt-ln[data-flag="wrong"], .oxt-ln[data-flag="wrongRule"] { border-color: var(--red); background: rgba(242, 109, 114, 0.06); }
+.oxt-ln[data-flag="wrong"] .fl { border-color: var(--red); color: var(--red); background: rgba(242, 109, 114, 0.08); }
 .oxt-ln[data-flag="ok"] { border-color: rgba(85, 217, 140, 0.45); }
 .oxt-ln[data-flag="ok"] .fl { border-color: var(--green); color: var(--green); }
-.oxt-ln[data-flag="caught"] { border-color: rgba(85, 217, 140, 0.45); background: rgba(242, 109, 114, 0.05); }
+.oxt-ln[data-flag="caught"] { border-color: rgba(85, 217, 140, 0.45); background: rgba(85, 217, 140, 0.05); }
 .oxt-ln[data-flag="caught"] .fl { border-color: var(--green); color: var(--green); }
-.oxt-ln[data-mark="wrong"] { box-shadow: inset 3px 0 0 var(--amber); }
 .oxt-rules { grid-column: 2 / 4; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
 .oxt-rules em { font-style: normal; font-size: 10.5px; color: var(--mute); margin-right: 4px; }
 .oxt-rules button { font-family: var(--mono); font-size: 10.5px; padding: 4px 8px; min-height: 28px; border-radius: 6px; border: 1px solid var(--lineSoft); background: transparent; color: var(--soft); cursor: pointer; }
 .oxt-rules button:disabled { cursor: default; }
-.oxt-rules button[data-on] { border-color: var(--red); color: #ffd0d2; background: rgba(242, 109, 114, 0.12); }
-.oxt-ln[data-flag="caught"] .oxt-rules button[data-on] { border-color: var(--green); color: #c9f5da; background: rgba(85, 217, 140, 0.1); }
+.oxt-rules button[data-on] { border-color: var(--indigo); color: var(--indigo2); background: rgba(139, 123, 255, 0.12); }
+.oxt-ln[data-flag="wrong"] .oxt-rules button[data-on], .oxt-ln[data-flag="wrongRule"] .oxt-rules button[data-on] { border-color: var(--red); color: #ffd0d2; background: rgba(242, 109, 114, 0.12); }
+.oxt-ln[data-flag="right"] .oxt-rules button[data-on], .oxt-ln[data-flag="caught"] .oxt-rules button[data-on] { border-color: var(--green); color: #c9f5da; background: rgba(85, 217, 140, 0.1); }
 .oxt-ln .why { grid-column: 2 / 4; font-family: var(--sans); font-size: 12.5px; color: var(--soft); line-height: 1.5; }
 .oxt-ln .why b { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--green); margin-right: 6px; }
 .oxt-ln .why[data-tone="warn"] { color: #f3dcb6; }
 .oxt-ln .why[data-tone="warn"] b { color: var(--amber); }
 .oxt-counter { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--lineSoft); }
 .oxt-counter .c { font-family: var(--mono); font-size: 12px; color: var(--soft); }
-.oxt-counter .c b { color: var(--red); }
+.oxt-counter .c b { color: var(--indigo2); }
 .oxt-counter .oxt-btn { margin-left: auto; }
 
 /* order cards */

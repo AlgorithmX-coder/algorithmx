@@ -137,7 +137,7 @@ export const EXT10: ExtensionDef = {
           ],
           hints: [
             "Check each one against the email: is it on Rosalind's list of addresses, does it belong to someone else, or is it something she has not asked about yet? And is it looking, or trying to get in?",
-            "Four are in: the gateway, the website, the box office and the office sweep. Three are out: the next address up, Ticketfold's site, and trying a password. One needs asking: the StagePipe livestream box.",
+            "Compare each address with the first and last ones in Rosalind's range, and the office sweep with what she says about the test laptop. Then read what she says about signing in, about Ticketfold and about StagePipe.",
           ],
           solved: "Four things to scan, three to leave alone, and one to ask about, all straight from Rosalind's email.",
         },
@@ -157,7 +157,7 @@ export const EXT10: ExtensionDef = {
           ],
           hints: [
             "Read Rosalind's line about the livestream box again. Whose servers does it run on?",
-            "StagePipe's. Only the owner of a machine can allow it to be scanned, so ask before you touch it.",
+            "Compare the name on the box with the servers it runs on. Then look at whether Rosalind says she has asked those people yet.",
           ],
         },
       ],
@@ -179,7 +179,7 @@ export const EXT10: ExtensionDef = {
           lines: SCAN,
           hints: [
             "Ask of each line: should this service be reachable from where the scanner or laptop sits? Then hold every version number against the advisory feed.",
-            "Five exposures: Remote Desktop on the box office faces the internet; Apache 2.4.49 and vsftpd 2.3.4 are on the feed (vsftpd faces the internet too, so either name is right for it); and the ticket database and the lighting desk answer the guest wifi.",
+            "Read three things on each line: where it answered, what it is for, and its version. Compare the versions with the two on Suki's feed. For the inside machines, ask whether someone in the foyer has any reason to reach them. One line may fit two names.",
           ],
           solved: "Five exposures, and six lines that are just what a theatre's network should show.",
         },
@@ -199,7 +199,7 @@ export const EXT10: ExtensionDef = {
           ],
           hints: [
             "How did the range scanner find Remote Desktop in the first place? Would it have stopped at the usual ports?",
-            "A scanner can try every port. Moving the service hides it from nobody; only taking it off the internet does.",
+            "Look at the scan lines: does the scanner only try well-known port numbers? Compare who can reach Remote Desktop before Gareth's move and who can reach it after.",
           ],
         },
       ],
@@ -227,7 +227,7 @@ export const EXT10: ExtensionDef = {
           ],
           hints: [
             "A scan shows what answers, from where, and which version it says it is. It never shows who got in, or whether a password is set.",
-            "Four are proved: the internet-facing Remote Desktop, the website's version, and the ticket database and lighting desk on the guest wifi. Nothing was signed in to, and Ticketfold was never scanned.",
+            "Find the scan line for each finding, and look at where it answered. Then check Rosalind's email: were you allowed to sign in to anything, and whose site is Ticketfold's?",
           ],
         },
         {
@@ -243,7 +243,7 @@ export const EXT10: ExtensionDef = {
           ],
           hints: [
             "Ask of each job how many people can reach the door it closes. The whole internet is more than a foyer, and a door left reachable matters more than an old version behind it.",
-            "Remote Desktop and FTP first (the whole internet), then the guest wifi (anyone in the foyer), then the upgrades, then the monthly scan.",
+            "Go back to the scan and see who got an answer from each door: the scanner outside, or the laptop in the foyer. Then use the rule in the question to place the jobs that do not close a door.",
           ],
           solved: "The widest doors first, then the foyer, then the patches, then a habit that finds the next exposure before anyone else does.",
         },

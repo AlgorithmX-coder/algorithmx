@@ -139,7 +139,7 @@ export const EXT18: ExtensionDef = {
           ],
           hints: [
             "Check each one against the email: is it on Faye's list, is it someone else's, is it something she ruled out, or is it something she has not mentioned?",
-            "Three are in: the API with the test accounts, what the uploads bucket shows, and changes to test owner 5001. Four are out: owner 5003, Penmoss Payments, Mapleaf and the found key. Ask about the backups bucket.",
+            "Find each item in Faye's email: listed, ruled out, somebody else's, or not there at all. For changes, check whose account it is. For the key, read her line about what to do if you come across one.",
           ],
           solved: "Three things to test, four to leave alone, and one question for Faye, straight from her email.",
         },
@@ -156,7 +156,7 @@ export const EXT18: ExtensionDef = {
           ],
           hints: [
             "The flaw is one owner reading another owner's record. Which pair of owners does Faye's email let you use for that?",
-            "Sign in as test owner 5001 and ask for test owner 5002's record. No real customer is touched.",
+            "Look at how many different owners each test involves, and whether each of them is one Faye made. Then ask whether the test would come out differently if the flaw were not there.",
           ],
         },
       ],
@@ -203,7 +203,7 @@ export const EXT18: ExtensionDef = {
           fallback: { status: 200, title: "OK", lines: ["{ }"], note: "Try the other test owner's record." },
           hints: [
             "Two proofs: change who is signed in and ask for a record, then sign in as 5001 and ask for a record that is not 5001's. Leave owner 5003 alone: that is a real customer.",
-            "Send either test owner's record signed in as nobody (401), then /api/owners/5002 signed in as test owner 5001 (200 with 5002's record).",
+            "Watch both boxes. For the first proof, change who is signed in and read the status code. For the second, compare the number in the path with the number you are signed in as: they should be different, and both should be test owners.",
           ],
           solved: "Not signed in, refused; signed in as 5001, handed 5002's record. Proved, and no real customer's record was opened.",
           recap: [
@@ -225,7 +225,7 @@ export const EXT18: ExtensionDef = {
           ],
           hints: [
             "Which of the two endpoints checked the caller's role, and which let an ordinary owner do an admin thing?",
-            "The admin list refuses an owner, but the role change lets an owner make itself an admin. That missing role check is BFLA.",
+            "Compare the two replies to the same account, 200 and 403. Which request should only an admin be able to make, and did the server ask? Then match that to the names you learned: one is about whose record, the other is about which action.",
           ],
         },
       ],
@@ -252,7 +252,7 @@ export const EXT18: ExtensionDef = {
           miss: "Read the settings in config/.env. Which one is a live key that only Ottermead's server should ever hold? Type its name as it is written.",
           hints: [
             "Ask of each setting: who is meant to hold it? Something every visitor's browser already has is not a secret. Something only the server uses is.",
-            "OTTERMEAD_ADMIN_KEY: a live key the server uses for admin calls, now readable by anyone.",
+            "Read the end of each line in config/.env, where Ruben says what uses it. Compare who already has each value, and look at the start of the hidden ones too.",
           ],
           solved: "A live admin key in a public file. Faye revokes it today; a new one goes in a secrets manager, never in the bucket.",
           recap: ["config/.env in the public bucket held OTTERMEAD_ADMIN_KEY, a live admin key: revoke it today"],
@@ -270,7 +270,7 @@ export const EXT18: ExtensionDef = {
           ],
           hints: [
             "What did Faye's email say about a key you come across? And how long can a live key in a public file safely wait?",
-            "Do not use it. Tell Faye now, so that she can revoke it today.",
+            "Read Faye's sentence about keys and passwords again. It says two things: one about using them and one about when to speak up. Check each answer against both.",
           ],
         },
       ],
@@ -292,7 +292,7 @@ export const EXT18: ExtensionDef = {
           lines: RETEST,
           hints: [
             "A refusal (401, 403, 404) where the flaw used to be is a fix holding. Look for a 200 that hands an owner something that is not theirs, or lets them do something only an admin should.",
-            "Two are still open: 10:09, another owner's pets through the pets endpoint (BOLA on another endpoint), and 10:13, an owner making itself an admin (BFLA not fixed).",
+            "Go through the lines that answered 200. For each one compare the owner in the path with the owner signed in, and ask whether an ordinary owner should be able to do it at all. Refusals are the fixes working.",
           ],
           solved: "The other fixes hold, but two flaws are still open. The ownership check went on one endpoint, not all of them, and the role change was never fixed.",
         },
@@ -381,7 +381,7 @@ export const EXT18: ExtensionDef = {
           ],
           hints: [
             "Faye needs the flaws, how you proved them, what the retest shows is fixed, what is still open, the one fix that covers both, and the one thing to ask about.",
-            "In each slot pick the line that sticks to the evidence: BOLA, BFLA and the public bucket with its key; test accounts only; the fixes that hold; the pets endpoint and the role change; check ownership and role on every endpoint; the backups bucket left alone.",
+            "Check each line against Ruben's retest: 403 and 404 belong with what is fixed, and the lines you flagged belong with what is open. For the fix, look for one that would close both. For the last slot, look back at the file listing for a name Faye's email does not have.",
           ],
           solved: "A finding Faye can act on: proved without a real customer's record, honest about what is fixed and what is not.",
         },

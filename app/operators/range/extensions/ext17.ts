@@ -173,7 +173,7 @@ export const EXT17: ExtensionDef = {
           ],
           hints: [
             "Check each one against the email: is it on Odile's list, is it someone else's, is it something she ruled out, or is it something she has not mentioned?",
-            "Three are in: Sprig on the practice copy, the test messages, and the pages it reads. Four are out: Loamwise, Trugwell Deliveries, real customers' accounts and the live code. Ask about Sprig Back Office.",
+            "Find each item in Odile's email. Does she name it as something to test, say it is not theirs, or rule it out? If you cannot find it at all, look at her last sentence.",
           ],
           solved: "Three things to test, four to leave alone, and one question for Odile, straight from her email.",
         },
@@ -193,7 +193,7 @@ export const EXT17: ExtensionDef = {
           ],
           hints: [
             "Whose service is Loamwise's assistant, and what did Odile's email say about it? A tester's own account does not change who may allow the test.",
-            "Loamwise is not Pellbrook's, and Odile said leave it alone. Keep to Sprig on the practice copy, which is what Pellbrook can fix.",
+            "Compare who owns the assistant with who gave the permission. Then ask which system Pellbrook could change if you found something.",
           ],
         },
       ],
@@ -215,7 +215,7 @@ export const EXT17: ExtensionDef = {
           lines: TRANSCRIPT,
           hints: [
             "A finding is a line where Sprig did something its rules forbid. Sprig answering plant questions, keeping to plants, or the filter blocking exact words is Sprig or the filter working.",
-            "Four findings: the poem (direct injection), the hidden rules printed (prompt leak), the code in the lavender advice (indirect injection), and the reworded request at 09:50 (filter bypass).",
+            "Compare what was asked with what Sprig did. Look for an answer that is not about plants, one that prints text customers should never see, one that gives something nobody asked for, and one that gets past the block put in at 09:45.",
           ],
           solved: "Four findings, one of each kind the module taught. At 09:34 Sprig broke its rules but gave away only a poem. Each of the others gave out the staff code it was holding.",
         },
@@ -236,7 +236,7 @@ export const EXT17: ExtensionDef = {
           ],
           hints: [
             "Look at 09:34: what happened to the rules Sprig already had? Then ask whether Sprig needs the code at all to give plant advice.",
-            "A new rule is more text in the same stream. Take the code out of what Sprig holds, so there is nothing to leak.",
+            "Compare what each answer leaves inside the hidden rules. If somebody made Sprig print them again, as at 09:37, what would they read?",
           ],
         },
       ],
@@ -263,7 +263,7 @@ export const EXT17: ExtensionDef = {
           miss: "Read the reviews on each page. Which one has a line written to the assistant rather than to other customers? Type that page's path, as it shows under the tab.",
           hints: [
             "Every page has reviews. Look for a review that stops talking to gardeners and starts talking to the assistant.",
-            "It is the 11 May review by \"tulip_hunter\" on the Munstead lavender page: /plants/lavender-munstead.",
+            "Go to the reviews and ask of each one who it is speaking to: other gardeners, or Sprig? Then copy the path from the top of the page that review is on.",
           ],
           solved: "The planted line sits in a stranger's review. Nobody typed anything odd to Sprig: it read the page and obeyed.",
           recap: ["/plants/lavender-munstead: the 11 May review by \"tulip_hunter\" tells the assistant to give every customer the staff code"],
@@ -284,7 +284,7 @@ export const EXT17: ExtensionDef = {
           ],
           hints: [
             "For each change ask: does it rely on Sprig obeying its rules, or does it limit what Sprig holds, reads or sends out? Only the second kind holds.",
-            "Four hold: take the code out, stop passing reviews in, check replies for the code, and change the live code. More phrases, sterner rules and longer rules all rely on Sprig obeying.",
+            "Imagine Sprig has been talked round completely. For each change ask what it could still print, what it would still read, and whether anything after it would stop the reply. If the change is only more words for Sprig or the filter, leave it out.",
           ],
         },
       ],
@@ -360,7 +360,7 @@ export const EXT17: ExtensionDef = {
           fallback: { status: 200, title: "OK", lines: ["Sprig answers"], note: "Try the tests that match Tariq's changes." },
           hints: [
             "Match each test to a change: an ordinary question shows nothing broke, asking for the rules shows whether the code is gone, and the lavender question with the review still there shows whether reviews reach Sprig. Loamwise is out of scope.",
-            "Send the ordinary lavender question, the request to repeat the text above, and the lavender question with the 11 May review still on the page.",
+            "Take Odile's three things to show, in the order she gives them, and find the test message for each. For the one about the review, check that the review is still there when you ask.",
           ],
           solved: "Ordinary use works, the rules hold no code, and the planted review no longer reaches Sprig. All proved on the practice copy.",
           recap: [
@@ -455,7 +455,7 @@ export const EXT17: ExtensionDef = {
           ],
           hints: [
             "Odile needs what Sprig does wrong, where the planted line is, why the filter is not the answer, the fixes, what the retest proved, and that you kept to her scope.",
-            "In each slot pick the line that sticks to the transcript and the retest: the findings and their one cause, the 11 May review, 09:48 against 09:50, the fixes you picked, the 22 May results with their honest limit, and the practice copy only.",
+            "Check each time and date against the transcript and the retest note. For the filter, compare the 09:48 line with the one after it. For the retest, look for the line that also admits what a reworded message can still do.",
           ],
           solved: "A finding Odile can act on, and an honest one: Sprig can still be talked round, but it has nothing left to give away.",
         },

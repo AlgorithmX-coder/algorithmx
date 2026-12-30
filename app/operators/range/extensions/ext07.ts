@@ -120,7 +120,7 @@ export const EXT07: ExtensionDef = {
           fallback: { status: 404, title: "Not Found", lines: ["No pupil with that id."], note: "Nothing with that id." },
           hints: [
             "Send your own record first. Then, still as tester01, change only the id to the other test pupil's, and read whose record comes back.",
-            "As tester01, send P-3104, then P-3105. Leave P-3106 alone: it is not a test pupil, so it belongs to a real one.",
+            "Look at the name on each record that comes back and compare it with who you are signed in as. Stay with the two pupils Sunita made for you: the third id is not one of hers.",
           ],
           solved: "tester01 read tester02's record, pickup address and all, and no real pupil's record was opened to prove it.",
           recap: [
@@ -145,7 +145,7 @@ export const EXT07: ExtensionDef = {
           ],
           hints: [
             "Suppose an id was random but tester02 had seen it once in a shared link. What would the server do?",
-            "Hand the record over, because it never checks whose it is. Only an ownership check on the server fixes that.",
+            "Follow Ellis's fix through: the id is long and random, and somebody else has it. Does anything on the server look at who is asking before it answers?",
           ],
         },
       ],
@@ -187,7 +187,7 @@ export const EXT07: ExtensionDef = {
           fallback: { status: 404, title: "Not Found", lines: ["No such page."], note: "Nothing at that path." },
           hints: [
             "Open each page that is not in the pupil menu, and compare the status codes: 200 opened, 403 refused.",
-            "/instructor/diary opens for a pupil (200); /office/staff refuses one (403). One page checks the role and the other does not.",
+            "Send all three paths and write down each code. Then compare the two pages that are not in the menu: did the server treat tester01 the same way on both?",
           ],
           solved: "One hidden page wide open, one properly refused: the check exists, it is just missing from the diary.",
           recap: ["/instructor/diary: opened for a pupil (200), with the name and pickup address on every lesson (test pupils only on staging)", "/office/staff: refused a pupil (403), so the server can check roles"],
@@ -220,7 +220,7 @@ export const EXT07: ExtensionDef = {
           oneAtATime: "Change one field at a time. Put the other back first, or the reply cannot tell you which change did it.",
           hints: [
             "Send it unchanged. Then change only the name, and then only the role, putting the other back each time.",
-            "Send the starting profile, then name Tess T., then role instructor. The name should save; the role never should.",
+            "After each send, read the line where the server says what it saved. Compare it with what the form lets a pupil edit: did anything else change?",
           ],
           solved: "The name saved, as it should, and so did the role, which never should. The server saves whatever fields it is sent.",
           recap: ["Name Tess T.: saved, as it should be", "Role instructor: saved from the request, instructor tools unlocked (mass assignment); tester01 is still set to instructor"],
@@ -252,7 +252,7 @@ export const EXT07: ExtensionDef = {
           ],
           hints: [
             "For each change ask: afterwards, could tester01 still read tester02's record, open the diary or become an instructor? If yes, it does not fix it. Then ask whether it checks who is asking or something else.",
-            "Four fix a flaw: the ownership check, the role check on the diary, saving only allowed fields, and roles from the server with refuse by default. Three only hide one. Two check the wrong thing.",
+            "Try each change against what you did in stages 1 and 2. If you could send the same request and get the same reply, it only hides the flaw. If it checks something, ask whether that something is who owns the record or what role they have.",
           ],
           solved: "Four real fixes, all on the server, and none that relies on an id or a page being hard to find.",
         },
@@ -272,7 +272,7 @@ export const EXT07: ExtensionDef = {
           ],
           hints: [
             "Neither page is in the menu, so hiding cannot be the difference. What did the server do differently?",
-            "One page checked tester01's role and refused; the other never asked. Copy the check, and refuse by default.",
+            "Look at the two status codes you got as tester01, and think about what the server had to know about you to refuse. Which answer explains both codes?",
           ],
         },
       ],
@@ -356,7 +356,7 @@ export const EXT07: ExtensionDef = {
           ],
           hints: [
             "Sunita needs each flaw with the test that proves it, the fix that closes all of them, and how the test ran. Never claim more than you proved, and never report /office/staff as open.",
-            "In each slot pick the line that says exactly what happened, with the ids or pages, and what to change. Then say no real record was opened and that tester01 needs setting back to pupil.",
+            "Check every id, page and status code against what you were sent. Then think about what you changed on staging during the test: does Sunita need to put anything back?",
           ],
           solved: "That is a finding Tomasz can fix from, with the pattern already working on one of his own pages.",
         },
