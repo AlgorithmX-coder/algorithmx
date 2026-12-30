@@ -276,7 +276,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
             {
               text: "Her email, because it can reset all the others",
               correct: true,
-              outcome: "Priya changes her email password first. Now nobody can use her email to reset her other accounts.",
+              outcome: "Priya opens her email settings first. Once that password is changed, nobody can use her email to reset her other accounts.",
               why: "Right. Email is the master door. Save it first, then work down the list.",
             },
             {
@@ -285,7 +285,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
               why: "The forum can't change her other passwords. Only Priya can, and fast.",
             },
           ],
-          log: "Priya changed her email password first.",
+          log: "Priya started with her email.",
         },
         {
           id: "make",
@@ -294,7 +294,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
             {
               text: "Three or four random words, nothing to do with her",
               correct: true,
-              outcome: "She picks four random words and pictures them as one silly scene, so she won't forget it.",
+              outcome: "She picks four random words, pictures them as one silly scene so she won't forget them, and saves them as her new email password.",
               why: "Yes. Long, random and about nothing, so it's on no list.",
             },
             {
@@ -313,7 +313,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
               why: "Short is the problem. Length beats clever.",
             },
           ],
-          log: "Her new email password is four random words.",
+          log: "Her email has a new password: four random words.",
         },
         {
           id: "unique",

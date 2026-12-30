@@ -408,4 +408,12 @@ describe("Case 003 extension (The Long Night)", () => {
       expect(it.hint).toMatch(/One of the keys has a note/);
     }
   });
+  it("picks the new email password before it is saved, not after (UAT sheet 14)", () => {
+    const st = ext.stages[2];
+    if (st.kind !== "response") throw new Error("stage 3 is the response");
+    const [first, make] = st.steps;
+    expect([first.id, make.id]).toEqual(["first", "make"]);
+    expect([first.log, first.options.find((o) => o.correct)!.outcome].join(" ")).not.toMatch(/changed? her email password/);
+    expect(make.options.find((o) => o.correct)!.outcome).toMatch(/saves them as her new email password/);
+  });
 });

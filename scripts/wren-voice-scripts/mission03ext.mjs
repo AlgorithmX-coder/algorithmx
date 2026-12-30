@@ -118,11 +118,11 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s3-first-2.mp3":
     "[warm] Her games are safe for now, but from her email, SKELETON KEY resets her GameHub password anyway. From inside her email, he could reset GameHub too. Lock the master door first. Try this step again.",
   "/audio/wren/m03-ext-s3-first-3.mp3":
-    "[warm] Priya changes her email password first. Now nobody can use her email to reset her other accounts. Right. Email is the master door. Save it first, then work down the list.",
+    "[warm] Priya opens her email settings first. Once that password is changed, nobody can use her email to reset her other accounts. Right. Email is the master door. Save it first, then work down the list.",
   "/audio/wren/m03-ext-s3-first-4.mp3":
     "[warm] The forum fixes its own site. Meanwhile her copied password still opens her email and GameHub. The forum can't change her other passwords. Only Priya can, and fast. Try this step again.",
   "/audio/wren/m03-ext-s3-make-1.mp3":
-    "[warm] She picks four random words and pictures them as one silly scene, so she won't forget it. Yes. Long, random and about nothing, so it's on no list.",
+    "[warm] She picks four random words, pictures them as one silly scene so she won't forget them, and saves them as her new email password. Yes. Long, random and about nothing, so it's on no list.",
   "/audio/wren/m03-ext-s3-make-2.mp3":
     "[warm] The rig tries her cat's name and her birth year in its very first second. Her new key falls straight away. Her cat and her birth year are on her profile. The rig reads those first. Try this step again.",
   "/audio/wren/m03-ext-s3-make-3.mp3":
