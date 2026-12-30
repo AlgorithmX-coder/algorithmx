@@ -26,11 +26,11 @@ export const metadata: Metadata = {
 export default function SecurityPage() {
   return (
     <CorporateSubpage
-      eyebrow="// Security · how the courses handle a firm's data"
-      title={<>What we hold, where it lives, <span className="corp-sub-grad">and who can see it.</span></>}
+      eyebrow="Security: how the courses handle a firm's data"
+      title={<>What we hold, where it lives, <span className="corp-sub-grad">and who can see it</span></>}
       lede="A firm that puts its staff through Cyber Secured gives us very little: the names and work emails of the people on its seats, the modules each of them has finished, and the score and verdict on each practice send. Practice chats are never stored. This page sets out how that is handled, in the order a procurement questionnaire asks."
       asOf="10 November 2026"
-      mapsHeading="// In one line each"
+      mapsHeading="In one line each"
       maps={[
         "The application and the database run in London. Prompts go to Anthropic for the reply, error reports go to Sentry's EU region, and email and payments run through Resend and Stripe.",
         "Six sub-processors, named below. The model is never trained on what a learner types.",

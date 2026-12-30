@@ -35,9 +35,9 @@ export const AXS = {
 
   hero: {
     backLink: { label: "Back to home", href: "/" },
-    eyebrow: "// British curriculum · Schools and learning groups worldwide",
+    eyebrow: "British curriculum for schools and learning groups worldwide",
     headlineLead: "Cybersecurity lessons your pupils ",
-    headlineAccent: "teach themselves.",
+    headlineAccent: "teach themselves",
     sub: "Cyber Heroes for primary. Cyber Explorers and Cyber Ops for secondary. For schools, online schools, home-ed groups and youth clubs alike: pupils work on their own on any computer with a browser, one 50-minute lesson a week. Teachers see everything and prepare nothing.",
     ctas: [
       { label: "Register your interest", href: "#enquiry", style: "primary" },
@@ -51,7 +51,7 @@ export const AXS = {
   },
 
   proof: {
-    eyebrow: "// Certified, accredited, aligned and backed",
+    eyebrow: "Certified, accredited, aligned and backed",
     marks: [
       { name: "Cyber Essentials certified", copy: "The UK government backed standard for cyber security practice.", src: "/logos/cyber-essentials.png", alt: "Cyber Essentials", width: 96, plate: "light" },
       { name: "Aligned with the NCSC", copy: "Course content follows National Cyber Security Centre guidance.", src: "/logos/ncsc.svg", alt: "National Cyber Security Centre", width: 132, plate: "dark" },
@@ -63,14 +63,14 @@ export const AXS = {
   },
 
   reach: {
-    eyebrow: "// One build, every time zone",
-    headline: "Teach it in London. Teach it worldwide.",
-    headlineGradientSpan: "Teach it worldwide.",
+    eyebrow: "One build, every time zone",
+    headline: "Teach it in London, teach it worldwide",
+    headlineGradientSpan: "teach it worldwide",
     sub: "Built to the British curriculum and taught far beyond Britain. One build serves every site from the edge, so the same week, the same safeguarding and the same teacher dashboard open in a browser tab wherever your classroom is.",
   },
 
   phase: {
-    eyebrow: "// Step one · Pick your phase",
+    eyebrow: "Step one: pick your phase",
     headline: "Which ages do you teach?",
     headlineGradientSpan: "ages",
     sub: "Choose once. Every screen and example on this page follows.",
@@ -81,9 +81,9 @@ export const AXS = {
   },
 
   product: {
-    eyebrow: "// Inside the platform · ",
-    headline: "See the learning platform, not a brochure.",
-    headlineGradientSpan: "not a brochure.",
+    eyebrow: "Inside the platform: ",
+    headline: "See the learning platform, not a brochure",
+    headlineGradientSpan: "not a brochure",
     sub: "Four screens captured straight from the live product, as a pupil sees it, and two showing what teachers get. Pick a step, or open any screen full size.",
     tablistAriaLabel: "Product screens",
     frame: {
@@ -111,16 +111,16 @@ export const AXS = {
       title: "Curriculum map",
       downloadButton: "Download PDF",
       columns: ["Lesson", "Education for a Connected World", "Computing"],
-      eyebrow: { primary: "Cyber Heroes · Lessons 1 to 6", secondary: "Cyber Explorers · Cases 1 to 6" } as Record<"primary" | "secondary", string>,
+      eyebrow: { primary: "Cyber Heroes: Lessons 1 to 6", secondary: "Cyber Explorers: Cases 1 to 6" } as Record<"primary" | "secondary", string>,
       coverageLead: "Covers ",
       coverageTail: " of the 8 Education for a Connected World strands",
     },
   },
 
   howItWorks: {
-    eyebrow: "// Up and running within a week",
-    headline: "Four steps. Half of them are ours.",
-    headlineGradientSpan: "Half of them are ours.",
+    eyebrow: "Up and running within a week",
+    headline: "Four steps, and half of them are ours",
+    headlineGradientSpan: "half of them are ours",
     steps: [
       { n: "01", colour: "#0a7085", title: "We create your licence", text: "We set up your licence and your teacher logins. There is nothing to install: it runs in the browser you already have." },
       { n: "02", colour: "#5744c9", title: "You build your classes", text: "Make a class, add your pupils by name, and assign the course that class will take. Pupils sign in with a class code and a picture password." },
@@ -130,17 +130,17 @@ export const AXS = {
   },
 
   classroom: {
-    eyebrow: "// Built for a room of thirty",
-    headline: "Independent by design. Safe by default.",
-    headlineGradientSpan: "Safe by default.",
+    eyebrow: "Built for a room of thirty",
+    headline: "Independent by design, safe by default",
+    headlineGradientSpan: "safe by default",
     sub: "Thirty pupils in a classroom or six around a kitchen table. One adult, fifty minutes, and every part of the platform is built around that session.",
     pillars: [
-      { title: "Independent by design", accent: "#0a7085", icon: "headphones", points: ["Every instruction is spoken and captioned", "Pupils resume from the exact screen they left", "Wrong answers get a reason and another go", "Zero lesson prep. Zero marking."] },
+      { title: "Independent by design", accent: "#0a7085", icon: "headphones", points: ["Every instruction is spoken and captioned", "Pupils resume from the exact screen they left", "Wrong answers get a reason and another go", "Zero lesson prep, zero marking"] },
       { title: "Safe by default", accent: "#0e7a45", icon: "shield", points: ["Cyber Essentials certified, the NCSC-backed security standard", "A closed environment: pupils only ever interact with the lesson", "Pupil data is never sent to AI services", "A pupil's name, class and progress only, deleted whenever you ask"] },
       { title: "Matched to the curriculum", accent: "#8a5400", icon: "book", points: ["Education for a Connected World strands", "The computing programme of study", "Online safety within RSHE", "A mapping sheet for every lesson"] },
     ],
     marks: {
-      label: "// One platform, four courses",
+      label: "One platform, four courses",
       courses: [
         { id: "heroes", ages: "Ages 6 to 9", accent: "#8a5400" },
         { id: "explorers", ages: "Ages 10 to 13", accent: "#0a6675" },
@@ -151,9 +151,9 @@ export const AXS = {
   },
 
   receive: {
-    eyebrow: "// What you receive",
-    headline: "Everything your school or group receives.",
-    headlineGradientSpan: "school or group receives.",
+    eyebrow: "What you receive",
+    headline: "Everything your school or group receives",
+    headlineGradientSpan: "school or group receives",
     sub: "Please get in touch to find out about the onboarding process. We’ll take you from the first conversation to the first lesson.",
     items: [
       "A licence that covers your whole phase",
@@ -166,7 +166,7 @@ export const AXS = {
 
   pilotOffer: {
     chip: "No cost",
-    title: "See it with a real class first.",
+    title: "See it with a real class first",
     text: "Book a walkthrough and we will show you the lessons, the teacher view and the reporting, on your screen, with time for your questions.",
     points: [
       "A run through a real lesson, start to finish",
@@ -177,9 +177,9 @@ export const AXS = {
   },
 
   faq: {
-    eyebrow: "// Before you ask",
-    headline: "Questions heads and leaders ask.",
-    headlineGradientSpan: "heads and leaders ask.",
+    eyebrow: "Before you ask",
+    headline: "Questions heads and leaders ask",
+    headlineGradientSpan: "heads and leaders ask",
     items: [
       { q: "What do we need in the room?", a: "Any computer with a modern browser. Headphones help, and captions cover the rest. It runs entirely in the browser, so there is nothing to install or set up." },
       { q: "How long is a lesson?", a: "About 50 minutes, which fits an hour slot with time to log in and log out. Progress saves on every screen, so if the bell goes, the pupil picks up exactly where they left off next week." },
@@ -191,7 +191,7 @@ export const AXS = {
   },
 
   enquiry: {
-    eyebrow: "// Get in touch",
+    eyebrow: "Get in touch",
     headline: "Thinking of registering?",
     headlineGradientSpan: "registering?",
     sub: "We’ll explain the onboarding process, from the agreement to the first lesson, and reply within two working days. We bring the processing agreement and a data-protection summary to the first conversation so your DPO has what they need.",

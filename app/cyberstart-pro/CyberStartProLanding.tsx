@@ -116,7 +116,7 @@ function PasswordLab() {
         <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff5f57" }} />
         <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#febc2e" }} />
         <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#28c840" }} />
-        <span className="mono" style={{ marginLeft: 8, fontSize: 10.5, letterSpacing: "0.1em", color: PRIMARY, textTransform: "uppercase" }}>Module 3 &middot; Password Lab</span>
+        <span className="mono" style={{ marginLeft: 8, fontSize: 10.5, letterSpacing: "0.1em", color: PRIMARY, textTransform: "uppercase" }}>Module 3: Password Lab</span>
       </div>
       <div style={{ padding: "22px 20px 24px" }}>
         <label className="mono" style={{ display: "block", fontSize: 11, letterSpacing: "0.08em", color: "rgba(255,255,255,0.55)", marginBottom: 9, textTransform: "uppercase" }}>Try a password</label>
@@ -317,8 +317,8 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
                 From total beginner to job-ready
               </div>
               <h1 className="disp font-black text-white leading-[1.05] mb-6" style={{ fontSize: "clamp(2.5rem, 5.4vw, 4.2rem)", letterSpacing: "-0.02em" }}>
-                You don&apos;t need to be technical to start.{" "}
-                <span className="text-transparent bg-clip-text" style={{ backgroundImage: GRAD, WebkitBackgroundClip: "text", filter: `drop-shadow(0 0 30px ${PRIMARY}4d)` }}>You will be by the end.</span>
+                You don&apos;t need to be technical to start,{" "}
+                <span className="text-transparent bg-clip-text" style={{ backgroundImage: GRAD, WebkitBackgroundClip: "text", filter: `drop-shadow(0 0 30px ${PRIMARY}4d)` }}>you will be by the end</span>
               </h1>
               <p className="leading-relaxed mb-8 mx-auto lg:mx-0" style={{ color: MUT, fontSize: "clamp(1.02rem, 1.3vw, 1.18rem)", maxWidth: "34ch" }}>
                 Cyber security is one of the best-paid, most in-demand careers going, and far more learnable than it looks. Learn it from zero by doing, right in your browser.
@@ -328,13 +328,13 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
                   <Cta />
                   <div className="text-left">
                     <div className="disp font-black text-white" style={{ fontSize: 17 }}>{priceLine} once</div>
-                    <div className="mono" style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>lifetime &middot; no subscription</div>
+                    <div className="mono" style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>lifetime, no subscription</div>
                   </div>
                 </div>
               </div>
               <div className="mt-7 flex items-center justify-center lg:justify-start gap-4 flex-wrap">
                 <a href="/pro/course" className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: ACCENT }}>See all 22 modules <span aria-hidden>&rarr;</span></a>
-                <span className="text-xs font-bold uppercase tracking-widest mono" style={{ color: "rgba(255,255,255,0.4)" }}>18+ &middot; aligned to Security+</span>
+                <span className="text-xs font-bold uppercase tracking-widest mono" style={{ color: "rgba(255,255,255,0.4)" }}>18+, aligned to Security+</span>
               </div>
             </div>
             <PasswordLab />
@@ -344,7 +344,7 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
         {/* Do real things */}
         <Section className="py-16 sm:py-20">
           <div className="rise text-center mb-3"><Eyebrow>Real, not simulated</Eyebrow></div>
-          <div className="rise text-center mb-4"><h2 className="disp text-3xl sm:text-4xl font-black text-white">You just cracked a password. <span className="text-transparent bg-clip-text" style={{ backgroundImage: GRAD, WebkitBackgroundClip: "text" }}>Next, you&apos;ll do this.</span></h2></div>
+          <div className="rise text-center mb-4"><h2 className="disp text-3xl sm:text-4xl font-black text-white">You just cracked a password, <span className="text-transparent bg-clip-text" style={{ backgroundImage: GRAD, WebkitBackgroundClip: "text" }}>and next you&apos;ll do this</span></h2></div>
           <div className="rise text-center mb-12"><p className="text-base max-w-2xl mx-auto" style={{ color: MUT }}>No slideshows, no multiple-choice quizzes about hacking. You do the real thing, safely, in your browser. Nothing you can break, nothing that ever leaves the page.</p></div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {HOOKS.map((d) => (
@@ -437,7 +437,7 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
                   <div className="card rounded-2xl p-5 flex-1" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                       <h3 className="disp font-black text-white text-lg">{a.t}</h3>
-                      <span className="mono" style={{ fontSize: 11, color: PRIMARY }}>&middot; {a.span}</span>
+                      <span className="mono" style={{ fontSize: 11, color: PRIMARY }}>{a.span}</span>
                     </div>
                     <p className="text-sm leading-relaxed" style={{ color: MUT }}>{a.d}</p>
                   </div>
@@ -538,7 +538,7 @@ export default function CyberStartProLanding({ product }: { product: Product }) 
                   <Cta label={`Get the course for ${priceLine}`} />
                 ) : (
                   <div className="flex flex-col items-center gap-3">
-                    <span className="disp font-black text-white text-base">{isActive ? "The course is live. Buying opens any day now." : "Opening very soon."}</span>
+                    <span className="disp font-black text-white text-base">{isActive ? "The course is live, and buying opens any day now" : "Opening very soon"}</span>
                     <span className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>Leave your email and be first in line.</span>
                     <WaitlistForm courseSlug={product.slug as "cyberstart-pro"} accent={PRIMARY} accentSoft={ACCENT} buttonGradient={GRAD} buttonShadow={`0 8px 32px ${PRIMARY}50`} source="enrol" />
                   </div>

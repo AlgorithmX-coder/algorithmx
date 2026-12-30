@@ -68,15 +68,15 @@ export const AXP = {
 
   hero: {
     eyebrow: "From total beginner to job-ready",
-    h1Plain: "You don’t need to be technical to start.",
-    h1Accent: "You will be by the end.",
+    h1Plain: "You don’t need to be technical to start,",
+    h1Accent: "you will be by the end",
     lead: "Cyber security is one of the best-paid, most in-demand careers going. Learn it from zero by doing, right in your browser.",
     /* canBuy ? `${forPrice} ${price}` : isActive ? active : inactive */
     cta: { forPrice: "Get the course for", active: "Get the course", inactive: "Enrol now" },
-    priceStack: { once: "once", line2: "lifetime · no subscription" },
+    priceStack: { once: "once", line2: "lifetime, no subscription" },
     secondaryRow: {
       link: { label: "See all 22 modules", href: "#journey" },
-      badge: "18+ · aligned to Security+",
+      badge: "18+, aligned to Security+",
     },
   },
 
@@ -85,13 +85,13 @@ export const AXP = {
   tryLab: {
     anchorId: "try",
     eyebrow: "try it",
-    h2Plain: "Try a real lab.",
-    h2Accent: "Right now.",
+    h2Plain: "Try a real lab",
+    h2Accent: "right now",
     sub: "Type a password and watch how fast it falls.",
   },
 
   passwordLab: {
-    titleBar: "Module 3 · Password Lab",
+    titleBar: "Module 3: Password Lab",
     badge: "live",
     fieldLabel: "Try a password",
     placeholder: "type here...",
@@ -108,8 +108,8 @@ export const AXP = {
    * Captions and the end card are burned into the film itself. */
   film: {
     anchorId: "film",
-    titleBar: "Cyber Pro · the film",
-    badge: "Film · 0:32",
+    titleBar: "Cyber Pro: the film",
+    badge: "Film, 0:32",
     video: {
       src: "/pro/cyberpro-film.mp4",
       poster: "/pro/cyberpro-film-poster.jpg",
@@ -120,11 +120,11 @@ export const AXP = {
 
   labs: {
     eyebrow: "real, not simulated",
-    h2Plain: "You just cracked a password.",
-    h2Accent: "Next, you’ll do this.",
+    h2Plain: "You just cracked a password,",
+    h2Accent: "and next you’ll do this",
     sub: "You do the real thing, safely, in your browser. Nothing you can break, nothing that ever leaves the page.",
     tabsAriaLabel: "Hands-on labs",
-    barPrefix: "pro@lab · module",
+    barPrefix: "pro@lab: module",
     badge: "sandboxed",
     items: [
       {
@@ -166,7 +166,7 @@ export const AXP = {
     h2Accent: "but new",
     sub: "Every topic follows the same four steps, so you are never lost and never bored.",
     stepsAriaLabel: "The four steps",
-    bar: "topic · passwords",
+    bar: "topic: passwords",
     badge: "Module 3",
     steps: [
       {
@@ -197,10 +197,10 @@ export const AXP = {
     h2Plain: "Made for you,",
     h2Accent: "wherever you’re starting",
     items: [
-      { key: "> start: zero", title: "Never touched security", desc: "You start at the very beginning. Module 1 assumes nothing at all." },
-      { key: "> start: switching", title: "Eyeing a career change", desc: "A real, in-demand field with a clear first rung. We show you the honest route in." },
-      { key: "> start: some tech", title: "A bit techy already", desc: "You still learn the proper names, the frameworks and the hands-on craft employers test for." },
-      { key: "> goal: proof", title: "Want proof you can do it", desc: "You finish with a portfolio of real work, not just a line on a CV." },
+      { key: "start: zero", title: "Never touched security", desc: "You start at the very beginning. Module 1 assumes nothing at all." },
+      { key: "start: switching", title: "Eyeing a career change", desc: "A real, in-demand field with a clear first rung. We show you the honest route in." },
+      { key: "start: some tech", title: "A bit techy already", desc: "You still learn the proper names, the frameworks and the hands-on craft employers test for." },
+      { key: "goal: proof", title: "Want proof you can do it", desc: "You finish with a portfolio of real work, not just a line on a CV." },
     ],
   },
 
@@ -293,8 +293,8 @@ export const AXP = {
     },
     action: {
       live: "course live",
-      headlineActive: "The course is live. Buying opens any day now.",
-      headlineInactive: "Opening very soon.",
+      headlineActive: "The course is live, and buying opens any day now",
+      headlineInactive: "Opening very soon",
       sub: "Leave your email and be first in line.",
     },
   },
@@ -339,7 +339,7 @@ export function moduleReadout(i: number) {
     title: m.title,
     blurb: m.blurb,
     act: a,
-    actLabel: `ACT ${a.badge.slice(1)} · ${a.span.toUpperCase()}`,
+    actLabel: `ACT ${a.badge.slice(1)}: ${a.span.toUpperCase()}`,
   };
 }
 

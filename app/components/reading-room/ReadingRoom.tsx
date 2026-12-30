@@ -379,7 +379,7 @@ export default function ReadingRoom({
                 ) : (
                   <span className="dc-chip" data-legal="">{updated}</span>
                 )}
-                <span className="dc-chip dc-count"><b>{secs.length}</b> sections · <b>{mins}</b> min read</span>
+                <span className="dc-chip dc-count"><b>{secs.length}</b> sections, <b>{mins}</b> min read</span>
                 <button className="dc-chip" type="button" onClick={() => window.print()}>{PRINT}<span className="lbl">Print</span></button>
                 <button className="dc-chip" type="button" onClick={copyLink}>{LINK}<span className="lbl">Copy link</span></button>
                 <span className="sr-only" role="status">{copied}</span>

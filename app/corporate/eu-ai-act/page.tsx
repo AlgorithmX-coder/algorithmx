@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 export default function EuAiActPage() {
   return (
     <CorporateSubpage
-      eyebrow="// Regulation · EU AI Act, Article 4"
-      title={<>The AI literacy duty, <span className="corp-sub-grad">in plain English.</span></>}
+      eyebrow="Regulation: EU AI Act, Article 4"
+      title={<>The AI literacy duty, <span className="corp-sub-grad">in plain English</span></>}
       lede="Since 2 February 2025, companies that deploy AI systems have had a duty under Article 4 of the EU AI Act to make sure their staff have a sufficient level of AI literacy. Here is what that asks of a UK company that uses Copilot, ChatGPT, Gemini or Claude, and what evidence of meeting it looks like."
       asOf="26 September 2026"
       sections={[

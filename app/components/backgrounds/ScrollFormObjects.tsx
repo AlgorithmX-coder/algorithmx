@@ -47,7 +47,7 @@ const SAND_BY_NIGHT: Record<string, string> = Object.fromEntries(
   (Object.keys(NIGHT_SYNTAX) as Array<keyof typeof NIGHT_SYNTAX>).map((k) => [NIGHT_SYNTAX[k], SAND_SYNTAX[k]]),
 );
 const CODE: Tok[][] = [
-  [{ t: "// AlgorithmX · from first line to real skill", c: C.com }],
+  [{ t: "// AlgorithmX: from first line to real skill", c: C.com }],
   [{ t: "import ", c: C.kw }, { t: "{ Brain } ", c: C.def }, { t: "from ", c: C.kw }, { t: '"@algorithmx/core"', c: C.str }, { t: ";", c: C.def }],
   [{ t: "", c: C.def }],
   [{ t: "async function ", c: C.kw }, { t: "learn", c: C.fn }, { t: "(student) {", c: C.def }],

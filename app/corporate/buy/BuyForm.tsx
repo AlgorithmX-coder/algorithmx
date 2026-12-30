@@ -112,7 +112,7 @@ export default function BuyForm({ seats: initialSeats, vatPercent, vatMode, vatL
           </div>
           <div className="odk-band" aria-hidden="true">
             <div className="track one">
-              <span className="zone" data-on="">Every seat · {gbp(SECURED_SEAT_PENCE)}</span>
+              <span className="zone" data-on="">Every seat, {gbp(SECURED_SEAT_PENCE)}</span>
               <i className="dot" style={{ "--p": dotAt } as React.CSSProperties} />
             </div>
             <div className="scale"><span>{SECURED_SEAT_MIN} seats</span><span>{SECURED_SEAT_MAX} seats</span></div>

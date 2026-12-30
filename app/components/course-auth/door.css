@@ -145,7 +145,7 @@
 /* the code step of sign-up: one wide box, and the lines under it */
 .r8d .r8-form .sub{overflow-wrap:anywhere}
 .r8d .r8-field input.r8-code{height:62px;font:700 25px var(--mono);letter-spacing:.38em;text-align:center;padding:0 0 0 .38em}
-.r8d .r8-alt .code-dot{margin:0 5px}
+.r8d .r8-alt .code-dot{margin:0 8px}
 .r8d .r8-alt .code-link{background:none;border:0;cursor:pointer;font:inherit;font-weight:600;color:var(--acc);padding:2px 3px;border-radius:5px}
 .r8d .r8-alt .code-link:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
 .r8d .r8-alt .code-link:disabled{opacity:.6;cursor:default}
@@ -162,6 +162,7 @@
 .r8d .r8-trust svg{width:12px;height:12px;color:var(--acc)}
 .r8d .r8-legal{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--faint)}
 .r8d .r8-legal a{color:var(--faint)}
+.r8d .r8-legal a + a{margin-left:16px}
 .r8d .r8-legal a:hover{color:var(--ink)}
 
 /* the live pages' messages, in the door's colours */

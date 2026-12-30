@@ -108,7 +108,7 @@ export default function ParentTrust() {
       >
         <FadeUp>
           <p style={{ margin: "0 0 18px", textAlign: "center" }}>
-            <span style={sectionMark}>// WHY ALGORITHMX</span>
+            <span style={sectionMark}>WHY ALGORITHMX</span>
           </p>
         </FadeUp>
 
@@ -126,7 +126,7 @@ export default function ParentTrust() {
               textAlign: "center",
             }}
           >
-            Our promises to every learner.
+            Our promises to every learner
           </h2>
         </FadeUp>
 

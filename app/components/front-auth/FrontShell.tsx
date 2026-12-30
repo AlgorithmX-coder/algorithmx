@@ -144,7 +144,7 @@ export default function FrontShell({
           {school && (
             <div className="fra-side">
               <SchoolHolo />
-              <p className="eyebrow">{"// Cyber School"}</p>
+              <p className="eyebrow">Cyber School</p>
               <p className="big">{school.head}</p>
               <p className="say">{school.sub}</p>
             </div>

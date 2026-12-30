@@ -52,7 +52,7 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 84, fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1.04, maxWidth: 1000 }}>
-            Cyber and AI skills for people, schools and companies.
+            Cyber and AI skills for people, schools and companies
           </div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 32, lineHeight: 1.4, color: "rgba(232,237,255,0.74)", maxWidth: 940 }}>
             Interactive cybersecurity courses from age 6 to adult, plus AI training for every member of staff.
@@ -61,7 +61,7 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", alignItems: "center", fontSize: 26, letterSpacing: "0.2em", color: "rgba(232,237,255,0.6)" }}>
           <div style={{ display: "flex", width: 14, height: 14, borderRadius: 4, background: VIOLET, marginRight: 16 }} />
-          ALGORITHMX.IO · UK
+          ALGORITHMX.IO, UK
         </div>
       </div>
     ),

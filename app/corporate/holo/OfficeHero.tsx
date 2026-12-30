@@ -18,7 +18,7 @@ import { holoAccent, tilt } from "./fx";
  * portal. The film is the REAL HeroVideo (poster, muted, loop, Pause video
  * remembered, still under reduced motion).
  *
- * Left: eyebrow, the headline whose accent ("Train your staff to stop them.")
+ * Left: eyebrow, the headline whose accent ("so train your staff to stop them")
  * is drawn from coloured points that settle into the gradient type (the DOM
  * text stays underneath for assistive tech and search), the lede with its
  * bold spans, the two CTAs, the seat price (owner 2026-12-30: the price at

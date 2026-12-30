@@ -83,7 +83,7 @@ export function CodeFoot({ step, skin }: { step: CodeStep; skin: Skin }) {
           {step.sending ? F.resending : F.resend}
         </button>
       )}
-      <span className="code-dot" aria-hidden="true">·</span>
+      <span className="code-dot" aria-hidden="true" />
       <button type="button" className="code-link" onClick={step.cancel} disabled={step.busy}>{F.change}</button>
     </p>
   );

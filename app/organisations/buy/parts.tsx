@@ -3,7 +3,7 @@
 export const ORG_FOOT_LEFT = (
   <>Questions about places: <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a></>
 );
-export const ORG_FOOT_RIGHT = "AlgorithmX · For organisations";
+export const ORG_FOOT_RIGHT = "AlgorithmX for organisations";
 
 /* The three steps after paying, as the buy page has always listed them. */
 export function OrgSteps() {

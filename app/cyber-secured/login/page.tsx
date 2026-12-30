@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FirmAuthPage } from "@/app/components/course-auth/CourseAuthPage";
 
 export const metadata: Metadata = {
-  title: "Sign in · Cyber Secured | AlgorithmX",
+  title: "Sign in | Cyber Secured | AlgorithmX",
 };
 
 export default function Page() {

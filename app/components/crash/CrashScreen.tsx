@@ -108,7 +108,7 @@ export default function CrashScreen({
   }, [error, variant]);
 
   const ref = error.digest ?? eventId;
-  const refLine = ref ? `${ref}${when ? ` · ${when}` : ""}` : null;
+  const refLine = ref ? `${ref}${when ? `, ${when}` : ""}` : null;
 
   function retry() {
     if (busy) return;

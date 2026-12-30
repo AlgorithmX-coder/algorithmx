@@ -182,7 +182,7 @@ export default function PasswordGatePage() {
             </form>
           </div>
           <div className="agt-meta" {...rise(3)}>
-            <span>Six streams &middot; one key</span>
+            <span>Every course, one key</span>
             <span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 017 0v3" />

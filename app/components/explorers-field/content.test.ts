@@ -62,7 +62,7 @@ describe("the trimmed page (seven blocks)", () => {
       "Is Cyber Explorers right for my child's age?",
       "Is this teaching my kid to hack?",
       "How much time does it take?",
-      "My kid says they already know about scams.",
+      "My kid says they already know about scams",
       "What if my child loses interest?",
     ]);
     expect(CX.price.bullets).toHaveLength(5);

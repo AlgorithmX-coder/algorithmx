@@ -330,7 +330,7 @@ function ModulePicker() {
       <div className="pr9a-acts" data-reveal style={d(3)}>
         {J.acts.map((a, i) => (
           <div className="pr9a-act" key={a.badge} style={col(a.colour)} data-on={actOf === i ? "" : undefined}>
-            <span className="bd">{a.badge} · {a.span}</span><b>{a.title}</b>
+            <span className="bd">{a.badge}: {a.span}</span><b>{a.title}</b>
           </div>
         ))}
       </div>
@@ -338,7 +338,7 @@ function ModulePicker() {
         {J.acts.map((a, ai) => {
           const mods = J.modules.map((x, i) => ({ x, i })).filter(({ x }) => x.act === ai);
           return (
-            <div className={`grp g${mods.length}`} key={a.badge} style={col(a.colour)} data-label={`${a.badge} · ${a.title}`}>
+            <div className={`grp g${mods.length}`} key={a.badge} style={col(a.colour)} data-label={`${a.badge}: ${a.title}`}>
               {mods.map(({ x, i }) => (
                 <button
                   key={x.title}

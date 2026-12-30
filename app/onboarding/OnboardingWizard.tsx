@@ -125,7 +125,7 @@ export default function OnboardingWizard({ pupil }: { pupil?: { name: string; fu
                 <RailItem key={t} i={i} t={t} step={railStep} />
               ))}
             </ol>
-            <span className="hlm-eyebrow" data-rise>{pupil ? "Set up your hero" : "For grown-ups · set up your hero"}</span>
+            <span className="hlm-eyebrow" data-rise>{pupil ? "Set up your hero" : "For grown-ups: set up your hero"}</span>
             <h1 className="ob-h1" id="ob-h1" ref={h1Ref} tabIndex={-1} data-rise>{title}</h1>
             <p className="hlm-lead" data-rise>{lead}</p>
 
@@ -215,7 +215,7 @@ export default function OnboardingWizard({ pupil }: { pupil?: { name: string; fu
               </div>
               <div className="ob-who">
                 <span className="hlm-ava" style={{ "--kid": colour.hex, color: ink } as React.CSSProperties} aria-hidden="true">{(name[0] || "?").toUpperCase()}</span>
-                <div className="nm"><b>{name ? `${name}'s Profile` : "Your hero's profile"}</b><span>{showAge ? `Age ${age} · Cyber Heroes` : "Cyber Heroes"}</span></div>
+                <div className="nm"><b>{name ? `${name}'s Profile` : "Your hero's profile"}</b><span>{showAge ? `Age ${age}, Cyber Heroes` : "Cyber Heroes"}</span></div>
               </div>
               <dl className="ob-facts">
                 <div><dt>Name</dt><dd data-empty={name ? undefined : ""}>{name || "..."}</dd></div>

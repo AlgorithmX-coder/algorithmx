@@ -21,7 +21,7 @@
    gradient, which is how /schools does it ("...your pupils [teach
    themselves.]"), and here the payoff is the range itself. */
 const HEADLINE_LEAD = "Cyber and AI skills for ";
-const HEADLINE_ACCENT = "people, schools and companies.";
+const HEADLINE_ACCENT = "people, schools and companies";
 /* Owner 2026-09-22: the old line spent half its length on courses that
    are not out yet. It now says what is live and how it is taught. */
 /* Owner 2026-09-23: the last clause should say that these projects come

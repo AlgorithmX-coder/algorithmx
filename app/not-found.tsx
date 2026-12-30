@@ -13,7 +13,7 @@ export default function NotFound() {
       lockup="ax"
       back={{ href: "/", label: "Back to home" }}
       err
-      eyebrow="404 · Page not found"
+      eyebrow="404: Page not found"
       title="This page isn’t here"
       asked={<AskedPath />}
       glyph="404"

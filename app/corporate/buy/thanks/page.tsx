@@ -45,7 +45,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
         <div>
           <span className="odk-eyebrow" data-rise><i />Payment received</span>
           <h1 className="odk-h1" data-rise>
-            {firm ? <>{what} for {firm} {seats === 1 ? "is" : "are"} being <span className="acc">set up</span>.</> : <>{what} {seats === 1 ? "is" : "are"} being <span className="acc">set up</span>.</>}
+            {firm ? <>{what} for {firm} {seats === 1 ? "is" : "are"} being <span className="acc">set up</span></> : <>{what} {seats === 1 ? "is" : "are"} being <span className="acc">set up</span></>}
           </h1>
           <p className="odk-lead" data-rise>
             {email ? <>An email is on its way to {email}.</> : <>An email is on its way to the address you gave.</>} It usually lands within a minute. If this is your company&rsquo;s first purchase, it is your admin invite: open it, sign up with that address, and invite your staff from the admin console. Each seat is one person and opens every course. If you already run a company with us under that email, the seats have been added to it and the console shows the new total.

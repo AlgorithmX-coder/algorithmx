@@ -33,7 +33,6 @@
 .pr9a h2{font-size:clamp(28px,2.95vw,40px);line-height:1.06}
 .pr9a mark{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pr9a .pr9a-cmd{display:block;font:600 12px var(--mono);letter-spacing:.04em;color:var(--ember);margin-bottom:12px}
-.pr9a .pr9a-cmd::before{content:"$ ";color:var(--amber)}
 .pr9a .pr9a-sub{font-size:17px;max-width:68ch;margin:12px 0 0;color:var(--body)}
 
 /* reveal on scroll (before the component rules so their own transitions win) */
@@ -105,7 +104,6 @@
 /* password lab */
 .pr9a .pr9a-lab .body{padding:20px 22px 18px}
 .pr9a .pr9a-lab label{display:block;font:600 12px var(--mono);color:var(--tdim);margin-bottom:9px}
-.pr9a .pr9a-lab label::before{content:"$ ";color:var(--amber2)}
 .pr9a .pr9a-lab .row{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;background:#0e0906;border:1px solid #3d2c1e;border-radius:12px;transition:border-color .2s,box-shadow .2s}
 .pr9a .pr9a-lab .row:focus-within{border-color:var(--amber2);box-shadow:0 0 0 3px rgba(243,164,58,.2)}
 .pr9a .pr9a-lab input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:600 20px var(--mono);padding:8px 0;caret-color:var(--amber2)}
@@ -289,7 +287,6 @@
 .pr9a .pr9a-end::after{content:"";position:absolute;left:50%;top:-220px;width:760px;height:420px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(222,127,10,.3),transparent);pointer-events:none}
 .pr9a .pr9a-end > *{position:relative;z-index:1}
 .pr9a .pr9a-end .pr9a-cmd{color:var(--amber2)}
-.pr9a .pr9a-end .pr9a-cmd::before{color:#fff}
 .pr9a .pr9a-end h2{color:#fff;font-size:clamp(30px,3.8vw,50px)}
 .pr9a .pr9a-end h2 mark{background:linear-gradient(95deg,#ff8f4a,#ffc46b);-webkit-background-clip:text;background-clip:text}
 .pr9a .pr9a-end .hd > p{max-width:52ch;margin:12px auto 0;font-size:17px}

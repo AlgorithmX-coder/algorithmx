@@ -47,7 +47,7 @@ const STREAMS: Stream[] = [
   {
     id: "cybersecurity",
     name: "Cybersecurity",
-    ages: "Ages 6 → Adult · all 4 tracks live",
+    ages: "Ages 6 → Adult, all 4 tracks live",
     status: "LIVE NOW",
     isLive: true,
     blurb:
@@ -62,7 +62,7 @@ const STREAMS: Stream[] = [
   {
     id: "workplace",
     name: "Workplace Skills",
-    ages: "Adults · 1 of 4 tracks live",
+    ages: "Adults, 1 of 4 tracks live",
     status: "LIVE NOW",
     isLive: true,
     blurb:
@@ -197,7 +197,7 @@ export default function SubjectShowcase() {
                 color: "var(--lv2-ink)",
               }}
             >
-              Pick your stream.
+              Pick your stream
             </h2>
           </FadeUp>
           <FadeUp delay={0.1}>
@@ -261,9 +261,9 @@ export default function SubjectShowcase() {
                     color: "transparent",
                   }}
                 >
-                  Five new streams.
-                </span>{" "}
-                Releasing soon.
+                  Five new streams
+                </span>
+                , releasing soon
               </h3>
               <p
                 style={{
@@ -719,7 +719,7 @@ const WORKPLACE_TRACK_CARDS: ReadonlyArray<FeaturedTrack> = [
     family: "Desk",
     label: "Ready",
     accent: "#7fb2ff",
-    ages: "Adults · 14 modules",
+    ages: "Adults, 14 modules",
     verb: "Practise",
     mark: DESK_MARK,
     items: [
@@ -790,7 +790,7 @@ const FEATURED: Record<string, FeaturedLook> = {
       "--ssf-cta-glow2": "rgba(55, 224, 138, 0.75)",
     },
     bracket: "#37e08a",
-    hud: ["AX // CYBER.SEC", "ENC:256 · STATUS:SECURE · TRACKS:4/4"],
+    hud: ["AX CYBER.SEC", "ENC:256 STATUS:SECURE TRACKS:4/4"],
     emblem: "shield",
     strip: { text: "Aligned with UK’s National Cyber Security Centre", logo: { src: "/logos/ncsc.svg", alt: "National Cyber Security Centre" } },
     tracks: CYBER_TRACK_CARDS,
@@ -835,7 +835,7 @@ const FEATURED: Record<string, FeaturedLook> = {
       "--ssf-cta-glow2": "rgba(91, 140, 240, 0.75)",
     },
     bracket: "#7fb2ff",
-    hud: ["AX // WORK.SKILLS", "STATUS:LIVE · TRACKS:1/4"],
+    hud: ["AX WORK.SKILLS", "STATUS:LIVE TRACKS:1/4"],
     emblem: "desk",
     strip: { text: "Practise in a pretend Outlook, Excel and desktop" },
     tracks: WORKPLACE_TRACK_CARDS,
@@ -1569,7 +1569,7 @@ function RoadmapCard({ stream, idx }: { stream: Stream; idx: number }) {
             color: a,
           }}
         >
-          {"// CLASSIFIED"}
+          CLASSIFIED
         </span>
         <CipherText
           length={19 + ((idx + 1) % 3) * 2}

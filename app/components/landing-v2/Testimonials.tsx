@@ -62,7 +62,7 @@ export default function Testimonials() {
               margin: 0,
             }}
           >
-            Learn the technology the industry runs on.
+            Learn the technology the industry runs on
           </h2>
         </FadeUp>
       </div>

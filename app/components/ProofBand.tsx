@@ -99,7 +99,7 @@ export default function ProofBand({
         <FadeUp>
           <div className="lv2-proof">
             <p style={{ margin: "0 0 18px", textAlign: "left" }}>
-              <span style={sectionMark}>{"// Accredited, certified and backed"}</span>
+              <span style={sectionMark}>Accredited, certified and backed</span>
             </p>
             <ul className="lv2-proof-cols">
               <li className="lv2-proof-col" data-mark="accreditation">

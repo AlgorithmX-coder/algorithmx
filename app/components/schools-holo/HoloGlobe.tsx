@@ -212,7 +212,7 @@ export default function HoloGlobe({ motion }: { motion: boolean }) {
       <canvas ref={cvRef} aria-hidden="true" />
       <div className="glabel" ref={labelRef} aria-hidden="true">
         <span className="gl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS.globe} /></svg></span>
-        <span><div className="t1">{L.head}</div><div className="t2">{L.lead} · {L.brand}</div></span>
+        <span><div className="t1">{L.head}</div><div className="t2">{L.lead}: {L.brand}</div></span>
       </div>
       <div className="gchip" ref={chipRef} aria-hidden="true"><img ref={chipImgRef} alt="" /><b ref={chipTxtRef} /></div>
     </div>

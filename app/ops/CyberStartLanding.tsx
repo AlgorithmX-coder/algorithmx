@@ -401,9 +401,9 @@ export default function CyberStartLanding() {
               <div className="chiprow">
                 <span className="chip"><span className="pip" />Recruitment open</span>
                 <span className="chip range"><span className="pip" />Ages 14-17</span>
-                <span className="chip mono">20 modules . about an hour each</span>
+                <span className="chip mono">20 modules, about an hour each</span>
               </div>
-              <h1>Get recruited.<br /><span className="g">Do the real work.</span></h1>
+              <h1>Get recruited,<br /><span className="g">do the real work</span></h1>
               <p className="lead">Cyber Ops hires you as a junior security operator. Break into real targets, defend against real attacks, and write up real findings - inside a walled range where nothing can actually go wrong. You leave with a portfolio and a certificate.</p>
               <div className="hbtns">
                 <a href="/ops/signup" className="cta">Sign up</a>
@@ -435,8 +435,8 @@ export default function CyberStartLanding() {
               <div className="mini reel">
                 <div className="mbar">
                   <span className="dots"><i /><i /><i /></span>
-                  <span className="t"><b>opr</b>@range . the reel</span>
-                  <span className="live">Film . 0:32</span>
+                  <span className="t"><b>opr</b>@range: the reel</span>
+                  <span className="live">Film, 0:32</span>
                 </div>
                 <div className="reelstage">
                   {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
@@ -478,7 +478,7 @@ export default function CyberStartLanding() {
           <div className="wrap two">
             <div>
               <div className="ey"><span className="k">What you actually do</span></div>
-              <h2>A walled range. Real tools. Real targets.</h2>
+              <h2>A walled range, real tools and real targets</h2>
               <p className="lead" style={{ marginTop: 16 }}>Every module, Cyber Ops hands you a client engagement. You run it the way professionals do - on genuinely vulnerable systems we build for you to break. It all lives inside a sandbox that never touches the real internet, so you can do the real thing without any of the real risk.</p>
               <p className="lead" style={{ marginTop: 14, color: "var(--muted)", fontSize: ".98rem" }}>Your payloads actually run. Your exploits actually land. Nothing ever leaves your browser.</p>
             </div>
@@ -498,7 +498,7 @@ export default function CyberStartLanding() {
         <section className="band" id="curriculum">
           <div className="wrap">
             <div className="ey"><span className="k">The curriculum</span></div>
-            <h2>Twenty modules, attacker to defender to the AI frontier.</h2>
+            <h2>Twenty modules, attacker to defender to the AI frontier</h2>
             <p className="lead" style={{ marginTop: 14 }}>You spend the first modules learning to break in - then turn around and learn to catch it - and finish on the newest attack surface of all: AI. That&rsquo;s the honest arc of the profession, and it&rsquo;s why this is never just a hacking course.</p>
             <div className="acts">
               <div className="act">
@@ -560,7 +560,7 @@ export default function CyberStartLanding() {
           <div className="wrap two">
             <div>
               <div className="ey"><span className="k">What you leave with</span></div>
-              <h2>A portfolio, not a sticker.</h2>
+              <h2>A portfolio, not a sticker</h2>
               <p className="lead" style={{ marginTop: 16 }}>Every engagement produces a real finding, written up the way a professional would - impact, proof, remediation. They stack into a portfolio you can actually show a teacher, a UCAS statement, or a first employer. Your standing at Cyber Ops climbs with the quality of the work, not just finishing it.</p>
               <div className="ranks">
                 <div className="rank on"><span className="rn">Junior</span><span className="bar"><i style={{ width: "64%" }} /></span><span className="pct">64%</span></div>
@@ -572,12 +572,12 @@ export default function CyberStartLanding() {
             <div>
               <div className="finding">
                 <div className="fh">
-                  <div className="fr"><span className="sev">High</span><span className="cv">CVSS 8.1</span><span className="fid">F-1 . E-05</span></div>
+                  <div className="fr"><span className="sev">High</span><span className="cv">CVSS 8.1</span><span className="fid">F-1, E-05</span></div>
                   <div className="ft">Authentication bypass via SQL injection</div>
                 </div>
                 <div className="fb">
                   <span className="lbl">Target</span>
-                  <span className="tgt">tgt-04.range.lab . POST /login</span>
+                  <span className="tgt">tgt-04.range.lab, POST /login</span>
                   <span className="lbl" style={{ marginTop: 8 }}>Impact</span>
                   <p>The email field is concatenated straight into the login query. A crafted value logs in as any account - including admin - with no password.</p>
                   <span className="lbl" style={{ marginTop: 8 }}>Remediation</span>
@@ -592,7 +592,7 @@ export default function CyberStartLanding() {
         <section className="band" id="safety">
           <div className="wrap">
             <div className="ey"><span className="k">For parents</span></div>
-            <h2>Real skills. Zero real risk.</h2>
+            <h2>Real skills, zero real risk</h2>
             <p className="lead" style={{ marginTop: 14 }}>Cyber Ops teaches genuine offensive and defensive security - the reason it&rsquo;s safe is architecture, not promises.</p>
             <div className="safe">
               <div className="scard">
@@ -619,7 +619,7 @@ export default function CyberStartLanding() {
         <section id="faq">
           <div className="wrap" style={{ maxWidth: 820 }}>
             <div className="ey"><span className="k">Questions</span></div>
-            <h2>Straight answers.</h2>
+            <h2>Straight answers</h2>
             <div className="faq">
               <details open><summary>Is this teaching my child to hack?<span className="pl">+</span></summary><p>Yes - and that&rsquo;s the point. You cannot defend what you don&rsquo;t understand. Cyber Ops teaches real offensive technique against fake targets in a sealed range, then turns your child around to defend and disclose. They finish as someone who protects systems, with the professional ethics to match.</p></details>
               <details><summary>Is it actually safe and legal?<span className="pl">+</span></summary><p>Completely. Every target is simulated inside the browser with no route to any real system, and every engagement starts by signing an authorization scope - the exact habit that keeps real professionals on the right side of the law. We frame the relevant UK law (the Computer Misuse Act) throughout.</p></details>
@@ -633,7 +633,7 @@ export default function CyberStartLanding() {
         <section className="final band" id="join">
           <div className="wrap">
             <div className="ey" style={{ justifyContent: "center" }}><span className="k">Enlist</span></div>
-            <h2>The range is open.</h2>
+            <h2>The range is open</h2>
             <p className="lead" style={{ margin: "0 auto", textAlign: "center" }}>Create an operator account and take the first engagement today. Twenty modules, one payment, a portfolio at the end.</p>
             <div style={{ marginTop: 30, display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
               <a href="/ops/signup" className="cta">Sign up</a>

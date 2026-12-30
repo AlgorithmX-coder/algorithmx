@@ -29,7 +29,7 @@ export default function DeskHeroSim() {
     <div className="dr-sim" role="group" aria-label="Try it: write a subject line">
       <div className="dr-sim-bar">
         <span className="dr-sim-dots" aria-hidden><i /><i /><i /></span>
-        <span className="dr-sim-app">Outlook <span>· practice inbox</span></span>
+        <span className="dr-sim-app">Outlook <span>practice inbox</span></span>
         <span className="dr-sim-chip">Module 2</span>
       </div>
       <div className="dr-sim-body">

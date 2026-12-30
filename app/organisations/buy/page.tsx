@@ -39,9 +39,9 @@ export default async function OrganisationsBuyPage({
 
   const intro = (
     <>
-      <span className="odk-eyebrow" data-rise><i />AlgorithmX &middot; For organisations</span>
+      <span className="odk-eyebrow" data-rise><i />AlgorithmX for organisations</span>
       <h1 className="odk-h1" data-rise>
-        Buy places for your <span className="acc">young people</span>.
+        Buy places for your <span className="acc">young people</span>
       </h1>
       {/* All four, Cyber Pro included. This page is for ORGANISATIONS, and
           owner, 2026-11-09: "for schools, remove CyberPro because we're not

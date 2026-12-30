@@ -65,7 +65,7 @@ const ecw = (lit: number, total: number) => `${lit} of the ${total} Education fo
 
 export const MAPS: Record<Course, CourseMap> = {
   heroes: {
-    eyebrow: "Cyber Heroes · Weeks 1 to 6 of 20",
+    eyebrow: "Cyber Heroes: Weeks 1 to 6 of 20",
     columns: ["Lesson", "Education for a Connected World", "Computing"],
     rows: fromCurriculum("primary"),
     all: STRANDS,
@@ -74,7 +74,7 @@ export const MAPS: Record<Course, CourseMap> = {
     caption: "One row per lesson, so the computing lead can evidence coverage in minutes.",
   },
   explorers: {
-    eyebrow: "Cyber Explorers · Cases 1 to 6 of 20",
+    eyebrow: "Cyber Explorers: Cases 1 to 6 of 20",
     columns: ["Case", "Education for a Connected World", "Computing"],
     rows: fromCurriculum("secondary"),
     all: STRANDS,
@@ -83,7 +83,7 @@ export const MAPS: Record<Course, CourseMap> = {
     caption: "One row per case, so the computing lead can evidence coverage in minutes.",
   },
   ops: {
-    eyebrow: "Cyber Ops · 6 of 20 modules",
+    eyebrow: "Cyber Ops: 6 of 20 modules",
     columns: ["Module", "Phase", "Skill evidenced"],
     rows: [
       { k: "M01", title: "Rules of Engagement", tag: "Foundations", out: "Work inside a written scope and the law" },
@@ -99,7 +99,7 @@ export const MAPS: Record<Course, CourseMap> = {
     caption: "Every module sits in one of six phases and ends in a filed finding, so progress is evidenced as it happens.",
   },
   pro: {
-    eyebrow: "Cyber Pro · 6 of 22 modules",
+    eyebrow: "Cyber Pro: 6 of 22 modules",
     columns: ["Module", "Framework", "Outcome"],
     rows: [
       { k: "M01", title: "What security actually means", tag: "Security+", out: "The CIA triad, risk and thinking like a defender" },

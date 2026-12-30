@@ -248,7 +248,7 @@ html:has(.cx9){scroll-behavior:smooth}
 /* footer: the live legal line and links, restyled */
 .cx9 .cx9-foot{position:relative;z-index:1;padding:26px 0 34px;font-size:12.5px;color:var(--muted)}
 .cx9 .cx9-foot .row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.cx9 .cx9-foot nav a + a::before{content:"·";display:inline-block;margin:0 5px;color:var(--muted);text-decoration:none}
+.cx9 .cx9-foot nav a + a{margin-left:16px}
 .cx9 .cx9-foot nav{display:flex;flex-wrap:wrap}
 .cx9 .cx9-foot nav a{color:var(--teal);text-decoration:underline}
 .cx9 .cx9-foot nav a:hover{color:var(--ink)}

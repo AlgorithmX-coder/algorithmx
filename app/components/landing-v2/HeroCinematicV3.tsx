@@ -599,7 +599,7 @@ export default function HeroCinematicV3({ overlay = true, staticOpen = false, em
                     userSelect: "none",
                   }}
                 >
-                  MODEL AX-26 · DESIGNED BY ALGORITHMX LABS
+                  MODEL AX-26, DESIGNED BY ALGORITHMX LABS
                 </div>
 
                 {/* standby LED on the front lip */}
@@ -1096,7 +1096,7 @@ function ScreenDashboard({ progress }: { progress: MotionValue<number> }) {
           </svg>
           <span>23:47</span>
           <span>
-            SYS-07 · <span style={{ color: "#2fe28a" }}>SHIELDS UP</span>
+            SYS-07 <span style={{ color: "#2fe28a" }}>SHIELDS UP</span>
           </span>
         </span>
       </div>
@@ -1278,7 +1278,7 @@ function ScreenDashboard({ progress }: { progress: MotionValue<number> }) {
           <div style={{ ...PANEL, flex: 1, padding: "7px 9px", minHeight: 0, overflow: "hidden" }}>
             <span style={{ fontSize: 6.5, letterSpacing: "0.14em", color: DIM }}>INTERCEPT LOG</span>
             {[
-              ["23:46:58", "Port scan dropped · 203.0.113.9", "#ff5d73"],
+              ["23:46:58", "Port scan dropped, 203.0.113.9", "#ff5d73"],
               ["23:46:31", "Phishing URL quarantined", "#ffb347"],
               ["23:46:02", "Brute force locked out", "#2fe28a"],
             ].map(([time, msg, c]) => (

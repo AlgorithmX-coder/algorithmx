@@ -115,6 +115,7 @@
 .odk .odk-field input:invalid{box-shadow:none}
 .odk .odk-note{font-size:13.5px;line-height:1.55;color:var(--muted);margin-top:10px}
 .odk .odk-note a,.odk .odk-foot a{color:var(--acc);font-weight:600}
+.odk .odk-legal a + a{margin-left:16px}
 .odk .odk-note a:hover{text-decoration:underline}
 .odk .odk-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 

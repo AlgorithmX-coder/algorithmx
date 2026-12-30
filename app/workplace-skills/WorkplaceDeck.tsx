@@ -42,11 +42,11 @@ const MARK: Record<string, ReactNode> = {
 
 /* What the hero panes type: office work, in the same glass panes as /cybersecurity. */
 const SCRIPTS: Script[] = [
-  { file: "reply.eml", ok: "sent · one clear ask", lines: ["# an email that gets an answer", "To: sam@client.example", "Subject: Invoice 2041, due Friday", "Hi Sam,", "The invoice is attached.", "Could you confirm by Thursday?", "Thanks, Priya"] },
-  { file: "budget.xlsx", ok: "4 formulas · 0 errors", lines: ["# a sheet people trust", "=SUM(B2:B13)", "=AVERAGE(C2:C13)", "=IF(D2>1000, \"Check\", \"OK\")", "=XLOOKUP(A2, Staff!A:A, Staff!C:C)"] },
-  { file: "prompt.txt", ok: "draft ready · now verify", lines: ["# brief the AI like a colleague", "Role:   office manager", "Task:   summarise this meeting", "Format: 5 bullet points", "Check:  names and dates"] },
+  { file: "reply.eml", ok: "sent, one clear ask", lines: ["# an email that gets an answer", "To: sam@client.example", "Subject: Invoice 2041, due Friday", "Hi Sam,", "The invoice is attached.", "Could you confirm by Thursday?", "Thanks, Priya"] },
+  { file: "budget.xlsx", ok: "4 formulas, 0 errors", lines: ["# a sheet people trust", "=SUM(B2:B13)", "=AVERAGE(C2:C13)", "=IF(D2>1000, \"Check\", \"OK\")", "=XLOOKUP(A2, Staff!A:A, Staff!C:C)"] },
+  { file: "prompt.txt", ok: "draft ready, now verify", lines: ["# brief the AI like a colleague", "Role:   office manager", "Task:   summarise this meeting", "Format: 5 bullet points", "Check:  names and dates"] },
   { file: "paste-test", ok: "safe to send", lines: ["# before you paste into AI", "client names?   remove", "passwords?      never", "public info?    fine", "not sure?       ask first"] },
-  { file: "shortcuts", ok: "5 shortcuts · hours saved", lines: ["Ctrl + C    copy", "Ctrl + V    paste", "Ctrl + Z    undo", "Alt + Tab   switch window", "Win + V     clipboard history"] },
+  { file: "shortcuts", ok: "5 shortcuts, hours saved", lines: ["Ctrl + C    copy", "Ctrl + V    paste", "Ctrl + Z    undo", "Alt + Tab   switch window", "Win + V     clipboard history"] },
   { file: "report.msg", ok: "reported to IT", lines: ["# a suspicious email", "sender:  accounts@your-bank.example", "urgent:  yes", "link:    do not click", "action:  report it"] },
 ];
 
@@ -86,13 +86,13 @@ export default function WorkplaceDeck() {
           <div className="wrap">
             <div className="copy">
               <Link className="back" href="/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>Back to home</Link>
-              <div className="eyebrow"><i />{"// Workplace Skills · 4 tracks · Adults and companies"}</div>
-              <h1 className="h" id="ws-h1">Workplace skills for <span className="acc">every desk.</span></h1>
+              <div className="eyebrow"><i />Workplace Skills: 4 tracks for adults and companies</div>
+              <h1 className="h" id="ws-h1">Workplace skills for <span className="acc">every desk</span></h1>
               <p className="sub">From your first confident email to a whole firm using AI safely. Four courses, all practised in a pretend office, on the tools real jobs use.</p>
               <div className="ctas">
                 <a className="btn" href="#tracks">Choose your course<Icon name="chevron" size={14} /></a>
               </div>
-              <div><span className="accline"><img src="/logos/cpd-accredited-course-cpd26-803.webp" alt="CPD Accredited Course" />Every course CPD accredited · Certificate on completion</span></div>
+              <div><span className="accline"><img src="/logos/cpd-accredited-course-cpd26-803.webp" alt="CPD Accredited Course" />Every course CPD accredited, certificate on completion</span></div>
               <div>
                 <button className="motion" type="button" aria-pressed={paused} aria-label={paused ? "Play motion" : "Pause motion"} onClick={() => setPaused((p) => !p)}>
                   <span className="ring">
@@ -108,7 +108,7 @@ export default function WorkplaceDeck() {
         </section>
 
         <section className="s wrap tight" id="tracks" aria-label="Workplace Skills courses">
-          <div className="rhead" data-reveal><h2 className="t">One desk, every skill.</h2><span className="kicker"><i />{"// CHOOSE YOUR COURSE · 4 TRACKS LIVE"}</span></div>
+          <div className="rhead" data-reveal><h2 className="t">One desk, every skill</h2><span className="kicker"><i />CHOOSE YOUR COURSE: 4 TRACKS LIVE</span></div>
           <div className="rail" data-reveal>
             {cards.map((c, i) => {
               const look = LOOK[c.label];

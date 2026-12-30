@@ -1139,7 +1139,7 @@ function SubjectNode({
           outlineWidth={0.005}
           outlineOpacity={0.88}
         >
-          {data.age}  ·  {data.status}
+          {data.age}, {data.status}
         </Text>
       </group>
     </group>

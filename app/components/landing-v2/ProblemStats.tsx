@@ -37,8 +37,8 @@ const STATS = [
     icon: "shield" as const,
     label: "of UK children have experienced harm online",
     badgeTop: "9–17s",
-    badgeSub: "UK · 2026",
-    source: "Internet Matters · Pulse 2026",
+    badgeSub: "UK, 2026",
+    source: "Internet Matters, Pulse 2026",
     /* Parents — safety angle */
     spark: [30, 28, 32, 24, 27, 21, 25, 16, 19, 9, 5],
   },
@@ -67,7 +67,7 @@ const STATS = [
     label: "median advertised UK cyber security salary",
     badgeTop: "↑ +6%",
     badgeSub: "year on year",
-    source: "ITJobsWatch · 2026",
+    source: "ITJobsWatch, 2026",
     /* Adult / career angle */
     spark: [31, 29, 30, 26, 24, 22, 20, 17, 15, 10, 6],
   },

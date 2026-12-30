@@ -136,7 +136,7 @@ export default function FAQ() {
                 color: "transparent",
               }}
             >
-              start.
+              start
             </span>
           </h2>
         </FadeUp>
