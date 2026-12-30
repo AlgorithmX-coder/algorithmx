@@ -137,6 +137,11 @@ describe("the report", () => {
   it("restores the clean backup, after the way in is closed", () => {
     expect(right(4)).toMatch(/reset.*boatman.*support2.*then restores the portal from the Sat 01:00 backup/);
   });
+  it("redoes the fixes the older backup undoes, in the plan, the backup and the report (UAT sheet 14)", () => {
+    expect(plan.cards.find((c) => c.tag === "Recover")!.text).toMatch(/reset boatman and limit wrong guesses again .* then go online/);
+    expect(backup.options.find((o) => o.correct)!.reason).toMatch(/brings back the guessed boatman password/);
+    expect(right(4)).toMatch(/older than those fixes, so he resets boatman and limits guesses again before going online/);
+  });
   it("recommends exactly the lessons picked in stage 4", () => {
     const picked = lessons.options.filter((o) => o.correct).map((o) => o.text);
     expect(picked).toHaveLength(4);

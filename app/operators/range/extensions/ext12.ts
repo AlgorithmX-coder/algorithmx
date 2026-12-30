@@ -56,7 +56,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     at 06:12), Sat 07:04 (after support2 was made).
  *   The rest of the plan, in order: contain (done); eradicate (reset
  *     boatman, delete support2, limit wrong guesses); recover (restore Sat
- *     01:00, watch the logs); lessons learned.
+ *     01:00, which is older than those changes, so reset boatman and limit
+ *     wrong guesses AGAIN, go online, watch the logs); lessons learned.
  *   Lessons: own admin account per volunteer instead of the shared boatman
  *     login; two-step sign-in for admin accounts; a limit on wrong guesses;
  *     write the steps into an incident plan and rehearse it. */
@@ -234,15 +235,15 @@ export const EXT12: ExtensionDef = {
           title: "The response, in order",
           prompt: "Harriet wants the whole response written down in the order it should run, first at the top. Put the five steps in order.",
           cards: [
-            { text: "Restore the portal from the newest backup taken before the break-in, and watch the logs for a return", step: 3, tag: "Recover" },
+            { text: "Restore the newest backup from before the break-in, reset boatman and limit wrong guesses again because the backup undoes both, then go online and watch the logs", step: 3, tag: "Recover" },
             { text: "Block 198.51.100.23 and end boatman's live session", step: 0, tag: "Contain" },
             { text: "Hold a review, and turn what you learned into changes", step: 4, tag: "Lessons learned" },
             { text: "Reset the boatman password, delete support2, and limit how many wrong guesses the portal accepts", step: 2, tag: "Eradicate" },
             { text: "Copy the logs to the evidence drive, noting who copied them and when", step: 1, tag: "Contain: keep the evidence" },
           ],
           hints: [
-            "Stop the harm, keep the evidence, remove every way in, then restore, then learn. Nothing comes back online while the way in is still open.",
-            "Block and end the session; copy the logs; reset boatman, delete support2 and limit wrong guesses; restore from a clean backup and watch; then the review.",
+            "Stop the harm, keep the evidence, remove every way in, then restore, then learn. A backup brings back whatever was true when it was taken, the old password too, and nothing goes online while a way in is open.",
+            "Block and end the session; copy the logs; reset boatman, delete support2 and limit wrong guesses; restore from a clean backup, redo the reset and the limit, then go online and watch; then the review.",
           ],
           solved: "Contain, keep the evidence, eradicate, recover, learn: the order that would have stopped the 07:10 slip.",
         },
@@ -258,7 +259,7 @@ export const EXT12: ExtensionDef = {
             {
               text: "Sat 01:00: the newest backup from before the first guess at 06:12",
               correct: true,
-              reason: "Known clean, and it loses as little as possible.",
+              reason: "Known clean, and it loses as little as possible. It is older than this morning's fixes, so it brings back the guessed boatman password and no limit on guesses: put both right again before the portal goes online.",
             },
           ],
           hints: [
@@ -355,11 +356,11 @@ export const EXT12: ExtensionDef = {
               label: "What happens next",
               options: [
                 {
-                  text: "Next, in this order: Rhys resets the boatman password, deletes support2 and limits wrong guesses, then restores the portal from the Sat 01:00 backup, taken before the first guess, and watches the logs.",
+                  text: "Next, in this order: Rhys resets the boatman password, deletes support2 and limits wrong guesses, then restores the portal from the Sat 01:00 backup. It is older than those fixes, so he resets boatman and limits guesses again before going online and watching the logs.",
                   correct: true,
-                  reason: "Eradicate, then recover from a clean backup, then watch.",
+                  reason: "Eradicate, recover from a clean backup, redo the fixes it undoes, then go online and watch.",
                 },
-                { text: "Next, Rhys restores the portal from the 07:04 backup, so that nobody loses a single regatta entry.", reason: "That backup holds support2. It would let the attacker straight back in." },
+                { text: "Next, in this order: Rhys restores the portal from the 07:04 backup, so that nobody loses a single regatta entry, puts it straight back online for the members, and then, once the regatta is over and things are quieter, resets the boatman password, deletes support2, limits wrong guesses and watches the logs.", reason: "That backup holds support2 and the guessed password. It would let the attacker straight back in." },
                 { text: "Next, Rhys puts the portal back just as it was, since 198.51.100.23 has been blocked now.", reason: "The guessed password and support2 would still be there. Blocking one address is not eradicating." },
               ],
             },
