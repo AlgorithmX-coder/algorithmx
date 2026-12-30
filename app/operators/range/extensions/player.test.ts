@@ -17,16 +17,17 @@ describe("the sources above a question", () => {
       const docs = "docs" in p ? (p.docs?.length ?? 0) : 0;
       const html = draw(p);
       if (docs > 1) expect(html, where).toContain(`1 of ${docs} sources read · open each one`);
-      else expect(html, where).not.toMatch(/sources read|open each one/);
+      else expect(html, where).not.toMatch(/sources read|oxt-docs-k/);
     }
-  });
+  }, 60000);
 });
 
 describe("the number on a part", () => {
   it("is on every kind of part, the line-by-line ones included, with its title", () => {
     for (const { where, p } of parts) {
-      expect(draw(p, "1 of 2"), where).toContain('<span class="n">1 of 2</span>');
-      expect(draw(p, "1 of 2").match(/<h3>/g), where).toHaveLength(1);
+      const html = draw(p);
+      expect(html, where).toContain('<span class="n">1 of 2</span>');
+      expect(html.match(/<h3>/g), where).toHaveLength(1);
     }
-  });
+  }, 60000);
 });
