@@ -26,6 +26,7 @@ import { CURRICULUM } from "../curriculum";
 import { ExtensionPartView, ReflectionResult, ReflectionRun } from "./surfaces";
 import { DEBRIEF_MINUTES, REFLECT_MINUTES, extensionCode } from "./index";
 import { recapFrom, recapShowsOn, recapStages, stageRecap } from "./recap";
+import { nextPartLine } from "./wording";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import type { ExtensionDef } from "./types";
 
@@ -322,7 +323,7 @@ function StageRun({ ext, si, callsign, onCleared }: { ext: ExtensionDef; si: num
         ))}
         {!cleared && shown < stage.parts.length && (
           <div className="oxt-wait">
-            Next: {stage.parts[shown].title}. It opens when this one is done.
+            {nextPartLine(stage.parts[shown].title)}
           </div>
         )}
         {cleared && (
