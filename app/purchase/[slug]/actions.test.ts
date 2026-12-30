@@ -17,17 +17,18 @@ const m = vi.hoisted(() => ({
   hasEntitlement: vi.fn(),
   isStaffUser: vi.fn(),
   createConsumerCheckout: vi.fn(),
+  deleteMany: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("next/headers", () => ({ headers: async () => new Map([["host", "example.test"], ["x-forwarded-proto", "https"]]) }));
 vi.mock("@/app/lib/auth", () => ({ auth: m.auth }));
-vi.mock("@/app/lib/prisma", () => ({ prisma: { product: { findUnique: m.findUnique }, user: { findUnique: vi.fn() } } }));
+vi.mock("@/app/lib/prisma", () => ({ prisma: { product: { findUnique: m.findUnique }, user: { findUnique: vi.fn() }, entitlement: { deleteMany: m.deleteMany } } }));
 vi.mock("@/app/lib/entitlements", () => ({ grantEntitlement: m.grantEntitlement, hasEntitlement: m.hasEntitlement }));
 vi.mock("@/app/lib/courseIntent", () => ({ CATALOGUE: "/" }));
 vi.mock("@/app/lib/aiClearedStaff", () => ({ isStaffUser: m.isStaffUser }));
 vi.mock("@/app/lib/consumerCheckout", () => ({ createConsumerCheckout: m.createConsumerCheckout }));
 
-import { startCheckoutAction } from "./actions";
+import { startCheckoutAction, staffRetestAction } from "./actions";
 
 function ticked(): FormData {
   const f = new FormData();
@@ -94,5 +95,30 @@ describe("startCheckoutAction", () => {
     m.auth.mockResolvedValue(null);
     await expect(startCheckoutAction("cyberstart", ticked())).rejects.toThrow(`REDIRECT /ops/signup?callbackUrl=${encodeURIComponent("/purchase/cyberstart")}`);
     expect(m.createConsumerCheckout).not.toHaveBeenCalled();
+  });
+});
+
+describe("staffRetestAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.auth.mockResolvedValue({ user: { id: "u1", email: "buyer@example.test" } });
+    m.isStaffUser.mockResolvedValue(false);
+  });
+
+  it("changes nothing for someone who is not staff", async () => {
+    await expect(staffRetestAction("desk-ready")).rejects.toThrow("REDIRECT /purchase/desk-ready");
+    expect(m.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("changes nothing when signed out", async () => {
+    m.auth.mockResolvedValue(null);
+    await expect(staffRetestAction("desk-ready")).rejects.toThrow("REDIRECT /desk-ready/login");
+    expect(m.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("takes off only the staff member's own tester access, never a paid course", async () => {
+    m.isStaffUser.mockResolvedValue(true);
+    await expect(staffRetestAction("desk-ready")).rejects.toThrow("REDIRECT /purchase/desk-ready");
+    expect(m.deleteMany).toHaveBeenCalledWith({ where: { userId: "u1", product: { slug: "desk-ready" }, source: "MANUAL" } });
   });
 });
