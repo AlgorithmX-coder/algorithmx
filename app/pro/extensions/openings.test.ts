@@ -95,32 +95,37 @@ const CASES: Record<number, Record<string, { yes: string[]; no: string[] }>> = {
   9: {
     top: { yes: ["A copy of our customers' details can be downloaded by anyone.", "Anybody can read other people's orders."], no: ["The staff page is easy to find, in order to help staff."] },
     first: { yes: ["Take the file down today.", "Make sure each order belongs to the person who asked."], no: ["This has been open since last spring, and today anyone can still see it."] },
+    tell: { yes: ["Let our customers know.", "Find out who has downloaded it since last spring.", "Check whether our customers have to be told.", "We may have to report it to the ICO.", "See if anyone took it."], no: ["Anyone can download our whole customer list."] },
     next: { yes: ["People can also put code in the reviews box.", "The staff page can be opened by anyone."], no: ["In order to sell more, we rebuild the shop."] },
   },
   10: {
     top: { yes: ["Every computer in the office is on the same network.", "Last spring one computer at reception opened the way to everything."], no: ["The venue Wi-Fi is slow and busy."] },
-    first: { yes: ["Keep reception apart from the client files.", "Give each team its own network."], no: ["This month we talk to the team about it."] },
+    first: { yes: ["Keep reception apart from the client files.", "Give each team its own network.", "Change all the passwords that got out.", "Tell our clients first."], no: ["This month we talk to the team about it."] },
+    tell: { yes: ["Let every client know their list was copied.", "Check whether the ICO has been told.", "Our clients must be told today."], no: ["Last spring someone copied every client's guest list."] },
     next: { yes: ["Fake calls from the bank are the next worry.", "Hotel and train Wi-Fi needs care."], no: ["Then we carry on as before."] },
   },
   11: {
     top: { yes: ["The box that lets staff work from home can be broken into.", "Attackers are using a hole in the VPN."], no: ["The camera PCs are very old."] },
     first: { yes: ["Put the fix on it tonight.", "Shut the box off until it is fixed."], no: ["Today attackers are already using this flaw."] },
+    often: { yes: ["The IT company should update everything each month.", "Do not wait for the quarterly visit.", "Updates need to happen more often."], no: ["The IT company only comes once a quarter."] },
     next: { yes: ["The booking website comes next.", "Take the eye camera PCs off the internet."], no: ["Then everything else follows."] },
   },
   12: {
     top: { yes: ["Anyone on the internet can try to sign in to our server.", "Someone who left a year ago can still get in."], no: ["There is only a year left before the council checks."] },
     first: { yes: ["Shut that door at the firewall.", "Turn the old account off."], no: ["This week we will talk about it."] },
+    logs: { yes: ["Look at the logs.", "Find out whether anyone got in that way.", "Check if somebody has used it since.", "Someone may already have got in, so we look."], no: ["Someone who left a year ago can still get in."] },
     next: { yes: ["Then install the missing updates.", "Then stop everyone being an administrator."], no: ["Then we send the form back."] },
   },
   13: {
     top: { yes: ["Someone abroad got into the HR manager's account.", "Her email was being sent outside."], no: ["The web shop had a busy night."] },
     did: { yes: ["I passed it to Ravi at once.", "I escalated it."], no: ["I looked at it carefully for a while."] },
-    more: { yes: ["Everything else in the queue was normal.", "The Taunton laptop went to him too."], no: ["I started at half past six."] },
+    more: { yes: ["Everything else in the queue was normal.", "The Taunton laptop went to him too.", "The failed sign-ins on the shop came to nothing."], no: ["I started at half past six."] },
   },
   14: {
     top: { yes: ["Nobody had changed the password the server came with.", "Someone guessed the password."], no: ["All staff should pick better passwords and lock their screens."] },
     out: { yes: ["About 2 gigabytes of files went to an outside address.", "Some of our drawings were taken."], no: ["Someone was on the server for half an hour."] },
-    now: { yes: ["Delete the extra account they made.", "Reset it today."], no: ["The password was never changed, and today we know it."] },
+    close: { yes: ["Take the server off the internet.", "Shut off the server from outside today.", "Make sure nobody outside can reach it.", "Close the server to the outside world."], no: ["The server is open to the whole internet.", "Today we change the password."] },
+    now: { yes: ["Take the server offline.", "Delete the extra account they made.", "Reset it today."], no: ["The password was never changed, and today we know it."] },
   },
   15: {
     top: { yes: ["They send an email with a link to a fake page.", "A copy of our login page tricks staff."], no: ["They add a new device to an account."] },
