@@ -75,6 +75,8 @@ describe("the scan", () => {
     const by = (r?: string) => scan.lines.filter((l) => l.rule === r).map((l) => l.time);
     expect(by("Faces the whole internet")).toEqual(["box 3389"]);
     expect(by("Known-vulnerable version")).toEqual(["www 443", "box 21"]);
+    // The old FTP service is both, so both are taken (UAT sheet 14).
+    expect(scan.lines.filter((l) => l.also).map((l) => [l.time, l.also])).toEqual([["box 21", "Faces the whole internet"]]);
     expect(by("Reachable from the wrong place")).toEqual(["10.20.0.40", "10.20.0.60"]);
     expect(by(undefined)).toHaveLength(6);
   });

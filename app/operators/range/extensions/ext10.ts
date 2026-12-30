@@ -29,7 +29,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     www 443 Apache 2.4.49 (known-vulnerable); www 80 redirects (fine);
  *     box 3389 Remote Desktop answers the range scanner (faces the internet);
  *     box 443 box office web app nginx 1.24 (fine);
- *     box 21 vsftpd 2.3.4 ticket uploads (known-vulnerable);
+ *     box 21 vsftpd 2.3.4 ticket uploads (known-vulnerable, with a known
+ *       backdoor, and faces the internet: either name is right);
  *     10.20.0.1 gateway and 10.20.0.5 guest access point (expected);
  *     10.20.0.40 db-tickets 5432 answers the guest wifi (wrong place);
  *     10.20.0.60 lighting desk control panel answers the guest wifi (wrong place).
@@ -47,7 +48,7 @@ const SCAN: LogLine[] = [
     text: "open · https · Apache 2.4.49",
     rule: "Known-vulnerable version",
     note: "Apache 2.4.49 is on Suki's advisory feed, with a published path-traversal flaw. A version that matches the feed tells an attacker exactly what to try.",
-    clue: "Hold the version number against Suki's advisory feed in the goal above.",
+    clue: "A website is meant to face the public. Hold its version number against Suki's advisory feed in the goal above.",
   },
   { time: "www 80", text: "open · http · sends every visitor on to https", note: "Plain web traffic, passed straight on to the secure port. Expected." },
   {
@@ -62,8 +63,9 @@ const SCAN: LogLine[] = [
     time: "box 21",
     text: "open · ftp · vsftpd 2.3.4 · used for ticket file uploads",
     rule: "Known-vulnerable version",
-    note: "vsftpd 2.3.4 is on the advisory feed: a version with a known backdoor.",
-    clue: "Read the version, then check it against the advisory feed.",
+    also: "Faces the whole internet",
+    note: "Both are true, so either name is right. vsftpd 2.3.4 is on the advisory feed, a version with a known backdoor, and it answered the scanner from outside, so anyone on the internet can reach it.",
+    clue: "This was scanned from outside, on the public addresses. Read the version as well, and check it against the advisory feed.",
   },
   { time: "10.20.0.1", text: "gateway · answers the guest wifi", note: "The network's own gateway answering. Expected on any network." },
   { time: "10.20.0.5", text: "guest wifi access point · answers the guest wifi", note: "The access point the laptop is connected through. Expected." },
@@ -177,7 +179,7 @@ export const EXT10: ExtensionDef = {
           lines: SCAN,
           hints: [
             "Ask of each line: should this service be reachable from where the scanner or laptop sits? Then hold every version number against the advisory feed.",
-            "Five exposures: Remote Desktop on the box office faces the internet; Apache 2.4.49 and vsftpd 2.3.4 are on the feed; and the ticket database and the lighting desk answer the guest wifi.",
+            "Five exposures: Remote Desktop on the box office faces the internet; Apache 2.4.49 and vsftpd 2.3.4 are on the feed (vsftpd faces the internet too, so either name is right for it); and the ticket database and the lighting desk answer the guest wifi.",
           ],
           solved: "Five exposures, and six lines that are just what a theatre's network should show.",
         },
