@@ -115,7 +115,6 @@ function BucketSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { k
                     key={b}
                     type="button"
                     className="oxt-tog"
-                    data-b={b}
                     data-on={p === b ? "" : undefined}
                     aria-pressed={p === b}
                     disabled={solved}
