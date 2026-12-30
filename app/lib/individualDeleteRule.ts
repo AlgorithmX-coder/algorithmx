@@ -5,10 +5,12 @@
  * Owner, 2026-12-27: the site opens with free sign-up still on, and anyone
  * who signs up who should not have is removed by hand. Revoking a course
  * does not stick while free access is on (requireCourse grants it again),
- * so the only real removal is the account itself. That is safe here only
- * for a free individual: someone a school or a firm put on the platform is
- * that organisation's to remove, and a paying customer is never deleted
- * from a button. */
+ * so the only real removal is the account itself. Someone a school or a
+ * firm put on the platform is that organisation's to remove.
+ *
+ * Owner, 2026-12-30: a paying customer can be deleted from the button too,
+ * once staff confirm they mean to (deletePaidNotice). The payment record is
+ * kept, no longer tied to an account. */
 
 export interface DeleteFacts {
   /** The staff member is looking at their own account. */
@@ -51,13 +53,26 @@ export function deleteRefusal(f: DeleteFacts): string | null {
   const firm = first([...f.memberships.filter((m) => !m.school).map((m) => m.orgName), ...f.seatsAt, ...f.firmEnrolmentsAt]);
   if (firm) return `This person belongs to ${firm}. Remove them from that firm's page in Firms.`;
 
-  if (f.sources.includes("PURCHASE") || f.purchases.some((p) => !p.refunded)) return "This person has paid. Refund first.";
-  /* A refunded card payment is still a payment record, kept for six years
-     (retention policy), and deleting the account would take it with it. */
-  if (f.purchases.length > 0) return "This person has a refunded payment on record, which must be kept. Their account cannot be deleted from here.";
-
   /* BUNDLE access comes with a school place or a firm seat, caught above.
-     Anything else that is not MANUAL is not ours to remove here. */
-  if (f.sources.some((s) => s !== "MANUAL")) return "This person has course access that was not given free. Only free accounts can be deleted here.";
+     Anything else that was neither given free nor bought by this person is
+     not ours to remove here. */
+  if (f.sources.some((s) => s !== "MANUAL" && s !== "PURCHASE")) return "This person has course access that was not given free. Only free accounts can be deleted here.";
   return null;
+}
+
+export interface PaidNotice {
+  /** They have bought a course, refunded or not. */
+  paid: boolean;
+  /** Some of what they paid has not been refunded, as far as we know. */
+  unrefunded: boolean;
+}
+
+/** Whether this is a paying customer. The page shows the warning and the
+ *  tick box from it, and the server asks for the confirmation from it. */
+export function deletePaidNotice(f: Pick<DeleteFacts, "sources" | "purchases">): PaidNotice {
+  const bought = f.sources.includes("PURCHASE");
+  return {
+    paid: bought || f.purchases.length > 0,
+    unrefunded: bought || f.purchases.some((p) => !p.refunded),
+  };
 }
