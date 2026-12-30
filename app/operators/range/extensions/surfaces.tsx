@@ -626,9 +626,12 @@ function DocViewer({ docs }: { docs: EvidenceDoc[] }) {
   const doc = docs[at];
   return (
     <div className="oxt-docs">
-      <div className="oxt-docs-k">
-        {seen.filter((i) => i < docs.length).length} of {docs.length} sources read · open each one
-      </div>
+      {/* One source is already open: nothing to count, and nothing else to open. */}
+      {docs.length > 1 && (
+        <div className="oxt-docs-k">
+          {seen.filter((i) => i < docs.length).length} of {docs.length} sources read · open each one
+        </div>
+      )}
       <div className="oxt-doctabs" role="tablist" aria-label="Sources">
         {docs.map((d, i) => (
           <button
