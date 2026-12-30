@@ -36,7 +36,10 @@ import type { ExtensionManifest } from "./types";
  *   at 06:58 an accounts clerk signed in at head office, her usual start.
  * - The Taunton alert, checked (task 3): the EDR shows the command window
  *   downloaded a file from one outside address; the SIEM shows no other
- *   Pellbrook device has contacted that address. */
+ *   Pellbrook device has contacted that address. You judge it real, isolate
+ *   the laptop in the EDR and send it to Ravi.
+ * - The web shop sign-ins, checked (task 1): the SIEM shows that address
+ *   tried nothing else at Pellbrook, so the alert is closed with a note. */
 
 const module13Extension: ExtensionManifest = {
   module: 13,
@@ -59,7 +62,7 @@ const module13Extension: ExtensionManifest = {
       { lead: "The company", text: "is a builders' merchant with eight branches and a head office, 140 people." },
       { lead: "The desk", text: ": you, the Tier 1 analyst on the morning shift, 06:30 to 14:30. Ravi is the Tier 2 analyst. Morgan does the Tier 3 work: hunting, serious incidents and building detections. Jo runs the desk." },
       { lead: "The escalation path", text: ": Tier 1 to Ravi; Ravi to Morgan and Jo; Jo tells the managing director about a confirmed incident." },
-      { lead: "The tools", text: ": a SIEM gathers the logs from staff sign-ins, email, the firewall, the web shop and the servers. EDR runs on every laptop and server, and can isolate one." },
+      { lead: "The tools", text: ": a SIEM gathers the logs from staff sign-ins, email, the firewall, the web shop and the servers. EDR runs on every laptop and server, and can isolate one: you may do that yourself once you judge an alert real." },
       { lead: "Last year,", text: "before the desk existed, an attacker was inside the buyer's email from March to November. Nobody was watching, and a supplier's phone call found it." },
     ],
   },
@@ -69,7 +72,7 @@ const module13Extension: ExtensionManifest = {
       kind: "classify",
       title: "Sort the morning queue",
       minutes: 8,
-      summary: "Six entries are waiting when your shift starts. For each, say whether it is an event, an alert or an incident, then your next step.",
+      summary: "By 07:00, half an hour into your shift, six entries are in the queue. For each, say whether it is an event, an alert or an incident, then your next step.",
       label: "The queue at 07:00 \u00b7 six entries",
       itemHead: "Entry",
       fields: [
@@ -145,7 +148,7 @@ const module13Extension: ExtensionManifest = {
           sheet: "05:41 failed shop sign-ins",
           detail: "A rule fired: 37 failed sign-ins to the admin page from one address abroad, then they stopped. None succeeded.",
           accept: { what: ["alert"], next: ["siem"] },
-          why: "A rule flagged it, and none succeeded, so nothing is confirmed. The question is what else that address tried across Pellbrook: the SIEM's whole-company view answers it.",
+          why: "A rule flagged it, and none succeeded, so nothing is confirmed. The question is what else that address tried across Pellbrook, and the SIEM's whole-company view answers it: nothing else at all. You close the alert, with a note.",
           notes: {
             what: {
               event: "A rule fired on it, and 37 failures from one address is not routine. It is worth a look.",
@@ -363,32 +366,32 @@ const module13Extension: ExtensionManifest = {
         { id: "edr", label: "Open the laptop in the EDR: what the command window did, and which address it reached" },
         { id: "siem", label: "Search the SIEM for that address: has anything else at Pellbrook contacted it?" },
         { id: "judge", label: "Decide on the evidence, not a hunch: is it real?" },
-        { id: "note", label: "Write a short, factual note that someone else can act on" },
+        { id: "note", label: "Isolate the laptop in the EDR, then write a short, factual note that someone else can act on" },
       ],
       start: ["siem", "note", "read", "judge", "edr"],
       pick: {
-        question: "Using the order above: the EDR shows the command window downloaded a file from one outside address, and the SIEM shows no other Pellbrook device has contacted it. You judge it real. What do you do with it?",
+        question: "Using the order above: the EDR shows the command window downloaded a file from one outside address, and the SIEM shows no other Pellbrook device has contacted it. You judge it real and isolate the laptop. What do you do with the alert?",
         noun: "next step",
         cue: "pick what you do with it",
         wrongLine: "is not what a real alert needs",
         answer: "escalate",
         options: [
-          { id: "close", label: "Close it: only one laptop is involved, so it is minor", reason: "One laptop that downloaded a file from an outside address is real, whatever the count. Closing it leaves it in place." },
+          { id: "close", label: "Close it: only one laptop is involved, so it is minor", reason: "One laptop that downloaded a file from an outside address is real, whatever the count. The laptop is cut off, not cleaned: closing the alert leaves the file in place." },
           { id: "warn", label: "Email all 140 staff now, warning them about spreadsheets", reason: "That is a reaction, not triage, and it skips the people whose job is to decide. It goes up the path first." },
-          { id: "escalate", label: "Send it to Ravi now, with your note of what you found", reason: "Right. A real alert goes up the escalation path, with a note that lets Ravi act at once." },
+          { id: "escalate", label: "Send it to Ravi now, with your note of what you found", reason: "Right. The laptop is cut off, so the file can reach nothing else. A real alert then goes up the escalation path, with a note that lets Ravi act at once." },
           { id: "wait", label: "Keep watching it alone until the end of your shift", reason: "Sitting on a real alert is how incidents fester. A missed alert does the same harm as no alert." },
         ],
       },
       stuck: {
         nudge: "Each step needs something the step before it found. Where does the address you search for come from?",
-        hint: "Read, then look at the laptop, then search for what the laptop reached, then judge, then write it down. For the question: it is real, and it is not yours to investigate in depth.",
-        why: "Good triage is calm and evidence-led: gather context before judging, judge on what you can confirm, escalate through the path, and document it so others can act.",
+        hint: "Read, then look at the laptop, then search for what the laptop reached, then judge, then cut the laptop off and write it down. For the question: it is real, and it is not yours to investigate in depth.",
+        why: "Good triage is calm and evidence-led: gather context before judging, judge on what you can confirm, cut a real threat off, escalate through the path, and document it so others can act.",
         answer: [
           "Read the whole alert",
           "Open the laptop in the EDR: what it did, which address it reached",
           "Search the SIEM for that address",
           "Decide on the evidence: is it real?",
-          "Write a short, factual note",
+          "Isolate the laptop in the EDR, then write a short, factual note",
           "Then: send it to Ravi now, with your note",
         ],
       },
@@ -448,11 +451,11 @@ const module13Extension: ExtensionManifest = {
         anyOf: ["hr manager", "manager", "email", "forward", "account", "taunton", "laptop", "spreadsheet", "alert", "incident", "ravi", "escalat", "queue", "sign-in", "signin", "pellbrook", "shop"],
         hint: "name what happened in Pellbrook's own terms: such as the HR manager's email, the Taunton laptop or the web shop",
       },
-      model: "The most serious thing this morning was the HR manager's email: someone signed in to her account from a new country and set up a rule forwarding her email outside, which she confirms she did not do. I escalated it to Ravi straight away, sent him the Taunton laptop alert with my notes too, and found the rest of the queue routine.",
+      model: "The most serious thing this morning was the HR manager's email: someone signed in to her account from a new country and set up a rule forwarding her email outside, which she confirms she did not do. I escalated it to Ravi straight away, then isolated a Taunton laptop that had downloaded a file from an unknown address and sent him that too; the failed web shop sign-ins came to nothing when I checked them, and the rest of the queue was routine.",
       checks: [
         { id: "top", label: "Names the HR manager's email as the most serious thing", anyOf: ["hr manager", "her email", "her account", "forwarding", "mailbox"] },
         { id: "did", label: "Says what you did: escalated it to Ravi", anyOf: ["escalat", "ravi", "tier 2", "passed it", "sent it"] },
-        { id: "more", label: "Mentions the rest: the Taunton laptop, or that the rest was routine", anyOf: ["taunton", "laptop", "routine", "the rest", "web shop"] },
+        { id: "more", label: "Mentions the rest of the queue: the Taunton laptop, the web shop alert or the routine entries", anyOf: ["taunton", "laptop", "routine", "the rest", "web shop"] },
       ],
       stuck: {
         nudge: "Write it for someone who reads only the first two sentences. What is confirmed, and what did you do?",
@@ -460,7 +463,7 @@ const module13Extension: ExtensionManifest = {
         why: "A shift report must stand on its own for someone who was not there. Lead with the confirmed harm and the action taken, in plain words.",
         answer: [
           "The most serious thing this morning was the HR manager's email: someone signed in to her account from a new country and set up a rule forwarding her email outside, which she confirms she did not do.",
-          "I escalated it to Ravi straight away, sent him the Taunton laptop alert with my notes too, and found the rest of the queue routine.",
+          "I escalated it to Ravi straight away, then isolated a Taunton laptop that had downloaded a file from an unknown address and sent him that too; the failed web shop sign-ins came to nothing when I checked them, and the rest of the queue was routine.",
         ],
       },
     },
@@ -482,7 +485,7 @@ const module13Extension: ExtensionManifest = {
     {
       id: "q2",
       topic: { id: "m13t2", title: "Tiers, roles & escalation" },
-      question: "You judged the Taunton alert real. Why send it to Ravi, rather than dig into it yourself?",
+      question: "You judged the Taunton alert real and isolated the laptop. Why send it to Ravi, rather than dig into it yourself?",
       options: [
         { id: "a", label: "The path moves it to the person whose job is to look deeper", reason: "Right. Tier 1 triages and escalates; Tier 2 investigates. The path gets the right person on it fast." },
         { id: "b", label: "Tier 1 analysts are not allowed to open the EDR at all", reason: "You did open the EDR: it is part of triage. The path is about who investigates in depth." },
@@ -534,6 +537,15 @@ const module13Extension: ExtensionManifest = {
     fileName: "pellbrook-shift-report",
     heading: "A one-page shift report, written by you",
     tables: [{ from: "queue", heading: "The queue at 07:00, triaged" }],
+    sections: [
+      {
+        heading: "The two alerts, and what I did",
+        lines: [
+          "The Taunton laptop had downloaded a file from an outside address nothing else here had contacted. I judged it real, isolated the laptop in the EDR and sent it to Ravi with my notes.",
+          "The web shop sign-ins: none of the 37 got in, and the SIEM shows that address tried nothing else here. I closed the alert, with a note.",
+        ],
+      },
+    ],
     opening: "write",
     topCheck: "top",
     topNote: {
