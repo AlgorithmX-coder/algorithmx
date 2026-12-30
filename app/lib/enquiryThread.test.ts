@@ -22,7 +22,7 @@ vi.mock("@/app/lib/prisma", () => {
   };
 });
 
-import { addTheirReply, bodyHtml, defaultSubject, sendEnquiryReply, teamInbox } from "./enquiryThread";
+import { REPLY_HINT, REPLY_LOGO, addTheirReply, bodyHtml, defaultSubject, replyEmail, sendEnquiryReply, teamInbox } from "./enquiryThread";
 
 const ENQ = { id: "e1", kind: "company", school: "Harbour Accountants", email: "sam@harbour.example", message: "Twenty staff.", stage: "new", createdAt: new Date("2026-12-28T09:00:00Z") };
 
@@ -65,6 +65,38 @@ describe("enquiry replies", () => {
     m.findUnique.mockResolvedValueOnce(null);
     expect(await sendEnquiryReply({ id: "nope", subject: "", body: "Hi", staffId: "s" })).toMatchObject({ ok: false, status: 404 });
     expect(m.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("draws the reply on the dark letterhead with the logo, the hint and the dated enquiry", () => {
+    const { html, text } = replyEmail({ body: "Hello James,\n\nWould you like to onboard?", theirMessage: "How long is onboarding?", sentOn: new Date("2026-12-29T10:00:00Z") });
+    expect(html).toContain(`src="${REPLY_LOGO}"`);
+    expect(REPLY_LOGO).toMatch(/^https:\/\/.+\.png$/);
+    expect(html).toContain('alt="AlgorithmX"');
+    expect(html).toContain('width="138" height="30"');
+    expect(html).toContain('<meta name="color-scheme" content="dark">');
+    expect(html).toContain('bgcolor="#05070d"');
+    expect(html).toContain("YOUR ENQUIRY &middot; 29 DECEMBER 2026");
+    expect(html).toContain("How long is onboarding?");
+    expect(html).toContain(REPLY_HINT);
+    expect(html).toContain('href="https://algorithmx.io"');
+    expect(text).toContain(REPLY_HINT);
+    expect(text).toContain("> Your enquiry, 29 December 2026:\n> How long is onboarding?");
+    expect(html + text).not.toMatch(/\u2014/);
+  });
+
+  it("escapes markup in the body and in the quoted enquiry", () => {
+    const { html } = replyEmail({ body: "Hi <script>alert(1)</script>", theirMessage: "<script>steal()</script>\n<img src=x>", sentOn: new Date("2026-12-29T10:00:00Z") });
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<img src=x>");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("&lt;script&gt;steal()&lt;/script&gt;<br>&lt;img src=x&gt;");
+  });
+
+  it("leaves out the quoted block when there is no enquiry text", () => {
+    const { html, text } = replyEmail({ body: "Hello", theirMessage: "   ", sentOn: new Date("2026-12-29T10:00:00Z") });
+    expect(html).not.toContain("YOUR ENQUIRY");
+    expect(html).not.toContain("#6a5cff;border-radius:10px");
+    expect(text).not.toContain("Your enquiry");
   });
 
   it("adds their reply without sending anything", async () => {

@@ -113,22 +113,55 @@ export function bodyHtml(body: string): string {
   return body
     .trim()
     .split(/\n\s*\n/)
-    .map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`)
+    .map((p) => `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, "<br>")}</p>`)
     .join("");
 }
 
+const SITE = "https://algorithmx.io";
+/* Mail clients load the logo from the live site, whichever host sent the
+   email. The lockup sits on the page colour already, so a client that drops
+   transparency still shows it cleanly. 276 x 60, drawn at half size. */
+export const REPLY_LOGO = `${SITE}/email/algorithmx-dark.png`;
+export const REPLY_HINT = "Just reply to this email. It comes straight to us.";
+
+const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const MONO = "'SFMono-Regular',Consolas,'Courier New',monospace";
+
 /** The reply as the enquirer sees it: what staff wrote, then their own
-    enquiry quoted underneath so they know what this is about. */
+    enquiry quoted underneath so they know what this is about. Dark, like
+    the site's console screens: tables and inline styles only, with bgcolor
+    as well as CSS backgrounds so Outlook keeps the colours. */
 export function replyEmail(args: { body: string; theirMessage: string; sentOn: Date }) {
   const day = args.sentOn.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const quoted = args.theirMessage.trim();
-  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14161d;">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e3e6eb;border-radius:14px;padding:28px;font-size:15px;line-height:1.6;">
-    ${bodyHtml(args.body)}
-    <p style="margin:18px 0 0;font-size:13px;color:#5b6572;">Reply to this email and it comes straight to us.</p>
-    ${quoted ? `<div style="margin-top:22px;padding:12px 16px;border-left:3px solid #d5dae1;color:#5b6572;font-size:13.5px;"><div style="font-weight:600;margin-bottom:4px;">Your enquiry, ${esc(day)}</div>${esc(quoted).replace(/\n/g, "<br>")}</div>` : ""}
-  </div></body></html>`;
-  const text = `${args.body.trim()}\n\nReply to this email and it comes straight to us.${quoted ? `\n\n> Your enquiry, ${day}:\n> ${quoted.replace(/\n/g, "\n> ")}` : ""}\n`;
+  const quoteBlock = quoted
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;"><tr>
+   <td bgcolor="#080c15" style="background:#080c15;border:1px solid #182236;border-left:3px solid #6a5cff;border-radius:10px;padding:14px 18px;">
+    <div style="font-family:${MONO};font-size:11px;line-height:1.5;letter-spacing:2px;color:#8d9bff;margin-bottom:6px;">YOUR ENQUIRY &middot; ${esc(day.toUpperCase())}</div>
+    <div style="font-family:${SANS};font-size:14px;line-height:1.55;color:#a9b6cf;word-break:break-word;overflow-wrap:anywhere;">${esc(quoted).replace(/\n/g, "<br>")}</div>
+   </td></tr></table>`
+    : "";
+  const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>
+<body bgcolor="#05070d" style="margin:0;padding:0;background:#05070d;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#05070d" style="background:#05070d;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:${SANS};">
+ <tr><td align="left" style="padding:0 6px 18px;"><img src="${REPLY_LOGO}" width="138" height="30" alt="AlgorithmX" style="display:block;width:138px;height:30px;border:0;color:#eef3ff;font:700 15px/30px ${MONO};letter-spacing:3px;"></td></tr>
+ <tr><td bgcolor="#00e5ff" style="height:3px;line-height:3px;font-size:0;border-radius:3px 3px 0 0;background:#00e5ff;background-image:linear-gradient(90deg,#00e5ff,#6a5cff 55%,#ff3df0);">&nbsp;</td></tr>
+ <tr><td bgcolor="#0c111c" style="background:#0c111c;border:1px solid #1c2740;border-top:0;border-radius:0 0 18px 18px;padding:32px 26px 28px;">
+  <div style="font-family:${SANS};font-size:17px;line-height:1.65;color:#eef3ff;word-break:break-word;overflow-wrap:anywhere;">${bodyHtml(args.body)}</div>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;"><tr>
+   <td bgcolor="#07222b" style="border:1px solid #1f6f80;background:#07222b;border-radius:999px;padding:9px 16px;font-family:${SANS};font-size:13px;line-height:1.45;color:#9defff;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#00e5ff;margin-right:8px;vertical-align:middle;"></span>${REPLY_HINT}</td>
+  </tr></table>
+  ${quoteBlock}
+ </td></tr>
+ <tr><td align="center" style="padding:20px 10px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:#62708c;">AlgorithmX &middot; Cyber security and AI training for schools and companies<br><a href="${SITE}" style="color:#7fdcec;text-decoration:none;">algorithmx.io</a></td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>`;
+  const text = `${args.body.trim()}\n\n${REPLY_HINT}${quoted ? `\n\n> Your enquiry, ${day}:\n> ${quoted.replace(/\n/g, "\n> ")}` : ""}\n`;
   return { html, text };
 }
 
