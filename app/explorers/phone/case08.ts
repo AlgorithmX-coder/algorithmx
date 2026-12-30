@@ -347,6 +347,7 @@ export const case08Phone: PhoneCase = {
 
   /* ================= BOSS · "The Pen Pal" (blind, no coaching) ================= */
   boss: {
+    title: "The Pen Pal",
     who: "Alex 🌍",
     avatar: "A",
     tag: "ONLINE FRIEND",

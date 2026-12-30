@@ -341,6 +341,7 @@ export const case09Phone: PhoneCase = {
 
   /* ================= BOSS · "The Collector" (blind, no coaching) ================= */
   boss: {
+    title: "The Collector",
     who: "Jamie ⭐",
     avatar: "J",
     tag: "6 WEEKS",
