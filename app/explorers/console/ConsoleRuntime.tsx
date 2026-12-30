@@ -763,7 +763,7 @@ function DockView({ dock, nudge, acc, onResolve, onBad }: { dock: Dock; nudge: s
   // build
   const need = dock.need;
   const toggleSel = (i: number) => setSel((a) => (a.includes(i) ? a.filter((x) => x !== i) : a.length < need ? [...a, i] : a));
-  const submit = () => { const chosen = sel.map((i) => dock.parts[i]); if (chosen.length === need && chosen.every((p) => p.good)) onResolve("ok"); else onBad(dock.bad ?? "Not quite. Pick only the strong, unguessable parts.", dock.badVoice); };
+  const submit = () => { const chosen = sel.map((i) => dock.parts[i]); if (chosen.length === need && chosen.every((p) => p.good)) onResolve("ok"); else onBad(dock.bad ?? "Not quite. Check each of your picks, then try again.", dock.badVoice); };
   return (
     <>
       {nudge ? <p style={{ fontSize: 12.5, color: C.red, textAlign: "center", margin: "0 0 9px", fontWeight: 600, fontFamily: MONO }}>{nudge}</p>

@@ -20,7 +20,7 @@
  *
  * FACT TABLE (every stage, hint and debrief line is written from this):
  *   Ruby, Max and Josh are friends from school, and all play on one
- *   PixelPlay server. sunny_sparrow joined it three weeks ago and is
+ *   PixelPlay server. sunny_sparrow joined it a month ago and is
  *   generous to everyone.
  *   Stage 1, four clues. Proof of a business 2: the same "only one on this
  *   server I trust" line to Ruby and to Max, six minutes apart; Josh asked
@@ -89,7 +89,7 @@ export const CASE09_EXTENSION: ExplorersExtension = {
         title: "Who's who",
         lines: [
           "Ruby, Max and Josh are friends from school. All three play on the same PixelPlay server.",
-          "An account called sunny_sparrow joined the server three weeks ago, and it's generous to everyone.",
+          "An account called sunny_sparrow joined the server a month ago, and it's generous to everyone.",
           "Each clue below is something one of them noticed.",
         ],
       },

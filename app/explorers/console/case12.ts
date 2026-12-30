@@ -56,6 +56,7 @@ export const case12Console: ConsoleCase = {
           ],
           ok: "Right. You need a message plus its key. Without the key it stays gibberish, and that is exactly the point of a cipher.",
           okVoice: "/audio/wren/m12c-s1-q2ok.mp3",
+          bad: "Not quite. Think about how a cipher works. Pick the two things nobody could read the message without.",
         },
         {
           t: "toggle",
@@ -103,6 +104,7 @@ export const case12Console: ConsoleCase = {
           ],
           ok: "Right. Strength is size. There are so many possible keys that trying them all is hopeless, even for a computer.",
           okVoice: "/audio/wren/m12c-s2-q2ok.mp3",
+          bad: "Not quite. Picture a computer trying every key in turn. Pick the two that would make that hopeless.",
         },
         {
           t: "toggle",
@@ -152,6 +154,7 @@ export const case12Console: ConsoleCase = {
           ],
           ok: "Exactly. It's the padlock and the s in https. Those two, and nothing else, tell you the line is encrypted.",
           okVoice: "/audio/wren/m12c-s3-q2ok.mp3",
+          bad: "Not quite. Check the address bar, not how the page looks. Pick the two signs of a sealed line.",
         },
         {
           t: "toggle",
@@ -211,6 +214,7 @@ export const case12Console: ConsoleCase = {
           ],
           ok: "Exactly. Anything private goes in a sealed envelope, like passwords, bank details and private messages. Public things don't need one, but secrets always do.",
           okVoice: "/audio/wren/m12c-s4-q3ok.mp3",
+          bad: "Not quite. Ask who should be able to read each one. Pick the three that aren't for everyone.",
         },
       ],
     },
@@ -260,6 +264,7 @@ export const case12Console: ConsoleCase = {
           ],
           ok: "That's the rule for open wi-fi. Use padlocked sites only, and leave anything private for a network you trust.",
           okVoice: "/audio/wren/m12c-s5-q3ok.mp3",
+          bad: "Not quite. On open wi-fi, someone could be listening. Pick the two moves that give them nothing to read.",
         },
         {
           t: "flip",
@@ -323,6 +328,7 @@ export const case12Console: ConsoleCase = {
           ],
           ok: "That's the whole play. He sits, captures, reads the unsealed traffic, and sells it. Notice he never has to ask. He just listens.",
           okVoice: "/audio/wren/m12c-s6-q2ok.mp3",
+          bad: "Not quite. PACKRAT's play is a quiet one. Pick the four moves a listener would make.",
         },
         {
           t: "toggle",
