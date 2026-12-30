@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T11:18:26.958Z",
+  "generatedAt": "2026-12-30T16:23:55.679Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -44252,14 +44252,14 @@
       "file": "/audio/voice/3334c732fbca85c7.mp3"
     },
     {
-      "key": "d43f5c816fcd0df5",
+      "key": "7bcaa5302a962571",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
+      "text": "Marble run video: so tricky to build, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
       "lines": [
-        "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you."
+        "Marble run video: so tricky to build, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you."
       ],
-      "file": "/audio/voice/d43f5c816fcd0df5.mp3"
+      "file": "/audio/voice/7bcaa5302a962571.mp3"
     },
     {
       "key": "b848224b5a444d73",
@@ -52184,14 +52184,14 @@
       "file": "/audio/voice/ec4055e5d1a2b7fa.mp3"
     },
     {
-      "key": "e9690c8ed913fd80",
+      "key": "11f88f1c2d464566",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Look at what is behind you both. Max asked you not to post the photo at all, not just to crop him.",
+      "text": "Look at what is behind you all. Max asked you not to post the photo at all, not just to crop him.",
       "lines": [
-        "Look at what is behind you both. Max asked you not to post the photo at all, not just to crop him."
+        "Look at what is behind you all. Max asked you not to post the photo at all, not just to crop him."
       ],
-      "file": "/audio/voice/e9690c8ed913fd80.mp3"
+      "file": "/audio/voice/11f88f1c2d464566.mp3"
     },
     {
       "key": "5dcfeafdb00ab127",
@@ -52844,14 +52844,14 @@
       "file": "/audio/voice/aa4a50bc06d56d89.mp3"
     },
     {
-      "key": "267ab45e4f6d2042",
+      "key": "92e18a42c6eb53fe",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "A photo of you and Max by his front door, with his house number showing. Tap each friend to ask before you post.",
+      "text": "A photo of you, Zara and Max by his front door, with his house number showing. Tap each friend to ask before you post.",
       "lines": [
-        "A photo of you and Max by his front door, with his house number showing. Tap each friend to ask before you post."
+        "A photo of you, Zara and Max by his front door, with his house number showing. Tap each friend to ask before you post."
       ],
-      "file": "/audio/voice/267ab45e4f6d2042.mp3"
+      "file": "/audio/voice/92e18a42c6eb53fe.mp3"
     },
     {
       "key": "9d17e9a0d4ac3b08",
@@ -86614,15 +86614,15 @@
       "file": "/audio/voice/aa99e4b63fda6d28.mp3"
     },
     {
-      "key": "dce6a7d1a490a3bf",
+      "key": "19ddcca68e3a8fc8",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Look at what is behind you both. Max asked you not to post the photo at all, not just to crop him.",
+      "text": "Not quite. Look at what is behind you all. Max asked you not to post the photo at all, not just to crop him.",
       "lines": [
         "Not quite.",
-        "Look at what is behind you both. Max asked you not to post the photo at all, not just to crop him."
+        "Look at what is behind you all. Max asked you not to post the photo at all, not just to crop him."
       ],
-      "file": "/audio/voice/dce6a7d1a490a3bf.mp3"
+      "file": "/audio/voice/19ddcca68e3a8fc8.mp3"
     },
     {
       "key": "165a762393ccac79",

@@ -51,7 +51,8 @@ import type { HeroesExtension } from "./types";
  *     (numbers in a row).
  *   Use it: the show photos. On stage, taking a bow: Leo, Zara and Omar all
  *     say yes. Backstage: Leo yes, Nia "Not that one, I'm mid yawn! Crop me
- *     out?", Omar "Post it, it's funny!". By Max's front door: Max "My house
+ *     out?", Omar "Post it, it's funny!". You, Zara and Max by Max's front
+ *     door: Max "My house
  *     number is right behind us. Please don't post it.", Zara "Love it, post
  *     it!".
  *
@@ -332,9 +333,9 @@ export const WEEK_20_EXTENSION: HeroesExtension = {
           },
           {
             id: "w20x-door",
-            caption: "You and Max by his front door, house number showing",
+            caption: "You, Zara and Max by his front door, house number showing",
             photoIcon: "🏠",
-            readAloud: "A photo of you and Max by his front door, with his house number showing. Tap each friend to ask before you post.",
+            readAloud: "A photo of you, Zara and Max by his front door, with his house number showing. Tap each friend to ask before you post.",
             friends: [
               {
                 id: "max",
@@ -344,7 +345,7 @@ export const WEEK_20_EXTENSION: HeroesExtension = {
                 readAloud: "Max says: My house number is right behind us. Please don't post it.",
                 noMove: "dontPost",
                 why: "His house number says where he lives, and he asked for the whole photo to stay off. So it does.",
-                whyWrong: "Look at what is behind you both. Max asked you not to post the photo at all, not just to crop him.",
+                whyWrong: "Look at what is behind you all. Max asked you not to post the photo at all, not just to crop him.",
               },
               { id: "zara2", name: "Zara", answer: "yes", says: "Love it, post it!", readAloud: "Zara says: Love it, post it!" },
             ],

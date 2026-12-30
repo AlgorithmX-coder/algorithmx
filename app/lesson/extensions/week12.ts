@@ -37,7 +37,7 @@ import type { HeroesExtension } from "./types";
  * a trail of prints. These two engines take every visible word from here.
  *
  * Fact table (every later line is written from this, standard rule 1):
- *   Spot it: Marble run video (golden): "Took all afternoon. Watch the jump
+ *   Spot it: Marble run video (golden): "So tricky to build. Watch the jump
  *     at the end!", no place, no time, nobody else. Your bio (pointy, the
  *     where): "Hi! I love drawing. I go to Snowfield School." Park photo
  *     (pointy, ONE pointy bit, the when): you and Kit smiling at a park with
@@ -141,8 +141,8 @@ export const WEEK_12_EXTENSION: HeroesExtension = {
             id: "w12x-marble",
             handle: "Marble run video",
             avatar: "🎲",
-            pitch: "Took all afternoon. Watch the jump at the end!",
-            readAloud: "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
+            pitch: "So tricky to build. Watch the jump at the end!",
+            readAloud: "Marble run video: so tricky to build, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
             clues: [
               { id: "when", evidence: "A marble run you built", isRedFlag: false, teach: "The marble run shows you sticking at a hard thing. That row checks out, so lift the stamp." },
               { id: "who", evidence: "No place in it", isRedFlag: false, teach: "There is no place anywhere in this print. That row checks out, so lift the stamp." },

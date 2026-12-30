@@ -345,6 +345,25 @@ describe.each(EXTENSION_WEEKS.map((w) => [w, extensionFor(w) as HeroesExtension]
       }
     });
 
+    it("only asks people who are in the photo, and never says there is no time when the caption gives one", () => {
+      for (const { screen } of ext.challenges) {
+        if (screen.type === "askRing") {
+          for (const r of screen.rounds) {
+            for (const f of r.friends) {
+              expect(r.caption, `${r.id} caption`).toContain(f.name);
+              expect(r.readAloud, `${r.id} read-aloud`).toContain(f.name);
+            }
+          }
+        }
+        if (screen.type === "clueStamper" && /when/i.test(screen.rowLabels?.how ?? "")) {
+          for (const c of screen.cases) {
+            if (c.clues.find((k) => k.id === "how")?.isRedFlag) continue;
+            expect(c.pitch, `${c.id} caption`).not.toMatch(/\b(morning|afternoon|evening|night|today|tomorrow|yesterday|week|weekend|hours?|minutes?|o'clock|\w+day|same time)\b/i);
+          }
+        }
+      }
+    });
+
     it("ends with a reflection of exactly five questions: four options, one right, a reason on every option", () => {
       expect(ext.reflectionIntro.narration.lines.length).toBeGreaterThan(1);
       expect(ext.reflection).toHaveLength(5);
