@@ -6,7 +6,7 @@ import { teamInbox } from "@/app/lib/enquiryThread";
 import { sendEmail } from "@/app/lib/resend";
 import { invoiceEmail } from "@/app/lib/invoiceMail";
 import { renderInvoicePdf, type InvoiceSheet } from "@/app/lib/invoicePdf";
-import { INVOICE_FOOTER, PAY_WITHIN_DAYS, checkLines, defaultMemo, gbp, invoiceTotalPence, type InvoiceLine } from "@/app/lib/invoiceLines";
+import { INVOICE_FOOTER, PAID_WAYS, PAY_WITHIN_DAYS, checkLines, defaultMemo, gbp, invoiceTotalPence, type InvoiceLine, type PaidWay } from "@/app/lib/invoiceLines";
 
 /**
  * Invoices sent to an enquirer from /admin/enquiries/<id> (owner,
@@ -46,6 +46,8 @@ export interface InvoiceRow {
   pdfUrl: string;
   dueAt: Date | null;
   paidAt: Date | null;
+  /** "stripe", "bank transfer", "cash", "cheque", or "" while unpaid. */
+  paidVia: string;
   createdAt: Date;
 }
 
@@ -65,6 +67,7 @@ export function toInvoiceRow(r: Row): InvoiceRow {
     pdfUrl: r.pdfUrl ?? "",
     dueAt: r.dueAt,
     paidAt: r.paidAt,
+    paidVia: r.paidVia ?? "",
     createdAt: r.createdAt,
   };
 }
@@ -319,6 +322,172 @@ export async function createAndSendInvoice(n: NewInvoice): Promise<InvoiceResult
   return { ok: true, invoice: toInvoiceRow(row) };
 }
 
+/* ── Paid and cancelled ───────────────────────────────────────────────
+ * An invoice turns Paid in one of two ways (owner, 2026-12-29: "What if
+ * they pay cash?"):
+ *  - online: Stripe tells the webhook (invoice.paid), and the enquiry page
+ *    also asks Stripe about open invoices each time it opens, so a missed
+ *    webhook cannot leave one stuck on "Awaiting payment";
+ *  - another way (bank transfer straight to us, cash, cheque): staff tick
+ *    it in /admin, and Stripe is told it was paid outside Stripe, so its
+ *    books agree and the pay page stops taking money.
+ * Both end in recordPaid, which only moves an OPEN row, so whichever
+ * arrives second changes nothing and writes no second note. */
+
+const isPaidWay = (v: unknown): v is PaidWay => typeof v === "string" && (PAID_WAYS as readonly string[]).includes(v);
+
+/** "Paid online through Stripe", "Paid by cash". */
+export function paidViaLabel(v: string | null | undefined): string {
+  if (!v) return "";
+  return v === "stripe" ? "Paid online through Stripe" : `Paid by ${v}`;
+}
+
+const longDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+
+/** A "2026-12-30" from the date box, as midday that day (so no time zone
+    can move it onto the day before). */
+function dayFrom(s: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s ? null : d;
+}
+
+/** Today in London, as "2026-12-30". */
+export function londonToday(now = new Date()): string {
+  return now.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+}
+
+/** What is wrong with a "paid another way" tick, or null. */
+export function checkPaidTick(way: unknown, receivedOn: string, now = new Date()): string | null {
+  if (!isPaidWay(way)) return "Say how they paid.";
+  const d = dayFrom(receivedOn);
+  if (!d) return "Say which day the money arrived.";
+  if (receivedOn > londonToday(now)) return "The day the money arrived cannot be in the future.";
+  if (now.getTime() - d.getTime() > 400 * 86_400_000) return "Check the day the money arrived; that is over a year ago.";
+  return null;
+}
+
+/** Move an open invoice to Paid, note it on the conversation and move the
+    enquiry on. Returns the row, and whether this call was the one that
+    changed it. Null if the Stripe invoice is not one of ours. */
+async function recordPaid(a: { stripeInvoiceId: string; paidAt: Date; paidVia: string; staffId: string | null }): Promise<{ row: Row; changed: boolean } | null> {
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.enquiryInvoice.updateMany({ where: { stripeInvoiceId: a.stripeInvoiceId, status: "open" }, data: { status: "paid", paidAt: a.paidAt, paidVia: a.paidVia } });
+    const row = await tx.enquiryInvoice.findUnique({ where: { stripeInvoiceId: a.stripeInvoiceId } });
+    if (!row) return null;
+    if (!count) return { row, changed: false };
+    const what = `${invoiceName(row.number)} for ${gbp(row.totalPence)}`;
+    const body =
+      a.paidVia === "stripe"
+        ? `${what} was paid online through Stripe on ${longDate(a.paidAt)}.`
+        : `${what} was marked paid by ${a.paidVia}, received ${longDate(a.paidAt)}. Stripe records it as paid outside Stripe, so it can no longer be paid online.`;
+    await tx.enquiryMessage.create({ data: { enquiryId: row.enquiryId, direction: "note", subject: `${invoiceName(row.number)} paid`, body, staffId: a.staffId } });
+    await tx.schoolEnquiry.update({ where: { id: row.enquiryId }, data: { stage: "paid" } });
+    return { row, changed: true };
+  });
+}
+
+/** Move an open invoice to Cancelled and step the enquiry back to where
+    its other invoices leave it. */
+async function recordVoid(a: { stripeInvoiceId: string; staffId: string | null }): Promise<{ row: Row; changed: boolean } | null> {
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.enquiryInvoice.updateMany({ where: { stripeInvoiceId: a.stripeInvoiceId, status: "open" }, data: { status: "void" } });
+    const row = await tx.enquiryInvoice.findUnique({ where: { stripeInvoiceId: a.stripeInvoiceId } });
+    if (!row) return null;
+    if (!count) return { row, changed: false };
+    await tx.enquiryMessage.create({
+      data: { enquiryId: row.enquiryId, direction: "note", subject: `${invoiceName(row.number)} cancelled`, body: `${invoiceName(row.number)} for ${gbp(row.totalPence)} was cancelled. Stripe marks it void, so it can no longer be paid.`, staffId: a.staffId },
+    });
+    const paid = await tx.enquiryInvoice.count({ where: { enquiryId: row.enquiryId, status: "paid" } });
+    const open = paid ? 0 : await tx.enquiryInvoice.count({ where: { enquiryId: row.enquiryId, status: "open" } });
+    await tx.schoolEnquiry.update({ where: { id: row.enquiryId }, data: { stage: paid ? "paid" : open ? "invoiced" : "talking" } });
+    return { row, changed: true };
+  });
+}
+
+/** Stripe says an invoice is paid (webhook, or the check when the enquiry
+    page opens). A tick from staff wrote how they paid onto the Stripe
+    invoice first, so that is kept; anything else was paid online. */
+export async function invoicePaidInStripe(inv: Stripe.Invoice): Promise<{ recorded: boolean } | { skipped: string }> {
+  if (!inv.id) return { skipped: "no invoice id" };
+  const way = inv.metadata?.paid_via;
+  const ticked = isPaidWay(way) ? dayFrom(inv.metadata?.paid_on ?? "") : null;
+  const paidAt = ticked ?? (inv.status_transitions?.paid_at ? new Date(inv.status_transitions.paid_at * 1000) : new Date());
+  const r = await recordPaid({ stripeInvoiceId: inv.id, paidAt, paidVia: ticked && isPaidWay(way) ? way : "stripe", staffId: null });
+  return r ? { recorded: r.changed } : { skipped: "not an enquiry invoice" };
+}
+
+/** Stripe says an invoice was voided (perhaps from the Stripe dashboard). */
+export async function invoiceVoidedInStripe(inv: Stripe.Invoice): Promise<{ recorded: boolean } | { skipped: string }> {
+  if (!inv.id) return { skipped: "no invoice id" };
+  const r = await recordVoid({ stripeInvoiceId: inv.id, staffId: null });
+  return r ? { recorded: r.changed } : { skipped: "not an enquiry invoice" };
+}
+
+/** Ask Stripe about this enquiry's open invoices and catch up on any paid
+    or voided since. Runs when the enquiry page opens; never throws, and
+    gives up quickly so a slow Stripe cannot hold the page. */
+export async function syncOpenInvoices(enquiryId: string): Promise<void> {
+  if (!invoicesReady()) return;
+  try {
+    const open = await prisma.enquiryInvoice.findMany({ where: { enquiryId, status: "open" }, select: { stripeInvoiceId: true } });
+    const s = stripe();
+    for (const { stripeInvoiceId } of open) {
+      const inv = await s.invoices.retrieve(stripeInvoiceId, {}, { timeout: 4000, maxNetworkRetries: 0 });
+      if (inv.status === "paid") await invoicePaidInStripe(inv);
+      else if (inv.status === "void") await invoiceVoidedInStripe(inv);
+    }
+  } catch (err) {
+    console.error("[enquiry-invoice] sync failed", enquiryId, err instanceof Error ? err.message : err);
+  }
+}
+
+/** Staff tick an invoice paid because the money came another way. Stripe
+    is told first (paid outside Stripe), so its pay page stops taking money;
+    if Stripe says it was paid online meanwhile, that is what is recorded. */
+export async function markInvoicePaid(args: { invoiceId: string; way: string; receivedOn: string; staffId: string }): Promise<InvoiceResult> {
+  if (!invoicesReady()) return { ok: false, error: "Stripe is not connected here.", status: 503 };
+  const bad = checkPaidTick(args.way, args.receivedOn);
+  if (bad) return { ok: false, error: bad, status: 400 };
+  const way = args.way as PaidWay;
+  const r = await prisma.enquiryInvoice.findUnique({ where: { id: args.invoiceId } });
+  if (!r) return { ok: false, error: "That invoice does not exist.", status: 404 };
+  if (r.status !== "open") return { ok: false, error: r.status === "paid" ? "That invoice is already marked paid." : "That invoice is cancelled, so it cannot be marked paid.", status: 409 };
+
+  const s = stripe();
+  let inv: Stripe.Invoice;
+  try {
+    inv = await s.invoices.retrieve(r.stripeInvoiceId);
+  } catch (err) {
+    console.error("[enquiry-invoice] retrieve failed", err);
+    return { ok: false, error: "Stripe did not answer, so nothing was changed. Try again in a moment.", status: 502 };
+  }
+  if (inv.status === "paid") {
+    const done = await invoicePaidInStripe(inv);
+    const now = "recorded" in done ? await prisma.enquiryInvoice.findUnique({ where: { id: r.id } }) : null;
+    return now ? { ok: true, invoice: toInvoiceRow(now) } : { ok: false, error: "Stripe says it is paid already. Open the page again.", status: 409 };
+  }
+  if (inv.status === "void") {
+    await invoiceVoidedInStripe(inv);
+    return { ok: false, error: "That invoice was cancelled in Stripe, so it cannot be marked paid.", status: 409 };
+  }
+  if (inv.status !== "open") return { ok: false, error: "Stripe cannot mark that invoice paid. Check it in Stripe.", status: 409 };
+
+  try {
+    await s.invoices.update(r.stripeInvoiceId, { metadata: { paid_via: way, paid_on: args.receivedOn } });
+    await s.invoices.pay(r.stripeInvoiceId, { paid_out_of_band: true });
+  } catch (err) {
+    console.error("[enquiry-invoice] pay out of band failed", err);
+    /* Take the note off again, so a later payment online is not
+       mistaken for this tick. Empty values delete the keys. */
+    await s.invoices.update(r.stripeInvoiceId, { metadata: { paid_via: "", paid_on: "" } }).catch(() => {});
+    return { ok: false, error: "Stripe did not mark it paid, so nothing was changed. It may have just been paid online; check Stripe before trying again.", status: 502 };
+  }
+
+  const done = await recordPaid({ stripeInvoiceId: r.stripeInvoiceId, paidAt: dayFrom(args.receivedOn)!, paidVia: way, staffId: args.staffId });
+  return done ? { ok: true, invoice: toInvoiceRow(done.row) } : { ok: false, error: "That invoice does not exist.", status: 404 };
+}
+
 /** Cancel an invoice that went out by mistake. Only an unpaid one. */
 export async function cancelInvoice(args: { invoiceId: string; staffId: string }): Promise<InvoiceResult> {
   if (!invoicesReady()) return { ok: false, error: "Stripe is not connected here.", status: 503 };
@@ -331,14 +500,6 @@ export async function cancelInvoice(args: { invoiceId: string; staffId: string }
     console.error("[enquiry-invoice] void failed", err);
     return { ok: false, error: "Stripe did not cancel it. It may have just been paid; check Stripe before trying again.", status: 502 };
   }
-  const updated = await prisma.$transaction(async (tx) => {
-    const u = await tx.enquiryInvoice.update({ where: { id: r.id }, data: { status: "void" } });
-    await tx.enquiryMessage.create({
-      data: { enquiryId: r.enquiryId, direction: "note", subject: `${invoiceName(r.number)} cancelled`, body: `${invoiceName(r.number)} for ${gbp(r.totalPence)} was cancelled. Stripe marks it void, so it can no longer be paid.`, staffId: args.staffId },
-    });
-    const stillOpen = await tx.enquiryInvoice.count({ where: { enquiryId: r.enquiryId, status: { in: ["open", "paid"] } } });
-    if (!stillOpen) await tx.schoolEnquiry.update({ where: { id: r.enquiryId }, data: { stage: "talking" } });
-    return u;
-  });
-  return { ok: true, invoice: toInvoiceRow(updated) };
+  const done = await recordVoid({ stripeInvoiceId: r.stripeInvoiceId, staffId: args.staffId });
+  return done ? { ok: true, invoice: toInvoiceRow(done.row) } : { ok: false, error: "That invoice does not exist.", status: 404 };
 }

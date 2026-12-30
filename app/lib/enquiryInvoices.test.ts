@@ -12,12 +12,15 @@ const m = vi.hoisted(() => ({
   invCreate: vi.fn(async (a: { data: Record<string, unknown> }) => ({ id: "i1", createdAt: new Date("2026-12-29T10:00:00Z"), paidAt: null, ...a.data })),
   invUpdate: vi.fn(async (a: { data: Record<string, unknown> }) => ({ id: "i1", number: "AX-0001", totalPence: 172500, units: 25, billTo: "Harbour", sentTo: "sam@harbour.example", hostedUrl: null, pdfUrl: null, dueAt: null, paidAt: null, createdAt: new Date(), ...a.data })),
   invCount: vi.fn(async () => 0),
+  invUpdateMany: vi.fn(async () => ({ count: 1 })),
+  txInvFindUnique: vi.fn(),
+  invFindMany: vi.fn(async () => [] as { stripeInvoiceId: string }[]),
   msgCreate: vi.fn(async () => ({})),
   enqUpdate: vi.fn(async () => ({})),
   sendEmail: vi.fn(async (_o: { to: string; subject: string; html: string; replyTo?: string; attachments?: { filename: string; content: Buffer }[] }) => ({ id: "em_1" })),
   s: {
     customers: { list: vi.fn(), create: vi.fn(), update: vi.fn() },
-    invoices: { create: vi.fn(), finalizeInvoice: vi.fn(), sendInvoice: vi.fn(), del: vi.fn(), voidInvoice: vi.fn() },
+    invoices: { create: vi.fn(), finalizeInvoice: vi.fn(), sendInvoice: vi.fn(), del: vi.fn(), voidInvoice: vi.fn(), retrieve: vi.fn(), update: vi.fn(async () => ({})), pay: vi.fn(async () => ({})) },
     invoiceItems: { create: vi.fn() },
   },
 }));
@@ -26,20 +29,20 @@ vi.mock("@/app/lib/stripe", () => ({ stripe: () => m.s }));
 vi.mock("@/app/lib/resend", () => ({ sendEmail: m.sendEmail }));
 vi.mock("@/app/lib/prisma", () => {
   const tx = {
-    enquiryInvoice: { create: m.invCreate, update: m.invUpdate, count: m.invCount },
+    enquiryInvoice: { create: m.invCreate, update: m.invUpdate, count: m.invCount, updateMany: m.invUpdateMany, findUnique: m.txInvFindUnique },
     enquiryMessage: { create: m.msgCreate },
     schoolEnquiry: { update: m.enqUpdate },
   };
   return {
     prisma: {
       schoolEnquiry: { findUnique: m.findUnique },
-      enquiryInvoice: { findUnique: m.invFindUnique },
+      enquiryInvoice: { findUnique: m.invFindUnique, findMany: m.invFindMany },
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
   };
 });
 
-import { cancelInvoice, checkNewInvoice, createAndSendInvoice, invoicePdfFor, previewInvoicePdf } from "./enquiryInvoices";
+import { cancelInvoice, checkNewInvoice, checkPaidTick, createAndSendInvoice, invoicePaidInStripe, invoicePdfFor, invoiceVoidedInStripe, markInvoicePaid, paidViaLabel, previewInvoicePdf, syncOpenInvoices } from "./enquiryInvoices";
 import { INVOICE_FOOTER, checkLines, defaultMemo, invoiceTotalPence, poundsToPence, presetsFor } from "./invoiceLines";
 
 const ENQ = { id: "e1", kind: "company", school: "Harbour Accountants", email: "sam@harbour.example", stage: "talking" };
@@ -194,10 +197,11 @@ describe("cancelling an invoice", () => {
 
   it("voids an unpaid one in Stripe, notes it, and steps the enquiry back when none is left", async () => {
     m.invFindUnique.mockResolvedValue({ id: "i1", enquiryId: "e1", stripeInvoiceId: "in_1", status: "open", number: "AX-0001", totalPence: 172500 });
+    m.txInvFindUnique.mockResolvedValue({ ...ROW, status: "void" });
     const r = await cancelInvoice({ invoiceId: "i1", staffId: "s" });
     expect(r.ok).toBe(true);
     expect(m.s.invoices.voidInvoice).toHaveBeenCalledWith("in_1");
-    expect(m.invUpdate).toHaveBeenCalledWith({ where: { id: "i1" }, data: { status: "void" } });
+    expect(m.invUpdateMany).toHaveBeenCalledWith({ where: { stripeInvoiceId: "in_1", status: "open" }, data: { status: "void" } });
     expect(m.msgCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ direction: "note" }) });
     expect(m.enqUpdate).toHaveBeenCalledWith({ where: { id: "e1" }, data: { stage: "talking" } });
   });
@@ -207,5 +211,119 @@ describe("cancelling an invoice", () => {
     const r = await cancelInvoice({ invoiceId: "i1", staffId: "s" });
     expect(r).toMatchObject({ ok: false, status: 409 });
     expect(m.s.invoices.voidInvoice).not.toHaveBeenCalled();
+  });
+});
+
+/* A stored row as the transaction reads it back. */
+const ROW = { id: "i1", enquiryId: "e1", stripeInvoiceId: "in_1", status: "paid", number: "AX-0001", totalPence: 172500, units: 25, billTo: "Harbour", sentTo: "sam@harbour.example", hostedUrl: null, pdfUrl: null, dueAt: null, paidAt: new Date("2026-12-30T12:00:00Z"), paidVia: "stripe", createdAt: new Date("2026-12-29T10:00:00Z") };
+const NOW = new Date("2026-12-30T15:00:00Z");
+
+describe("paid, and how", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.STRIPE_SECRET_KEY = "sk_test_x";
+    m.invUpdateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it("checks the tick before anything is called", () => {
+    expect(checkPaidTick("cash", "2026-12-30", NOW)).toBeNull();
+    expect(checkPaidTick("bank transfer", "2026-12-01", NOW)).toBeNull();
+    expect(checkPaidTick("card", "2026-12-30", NOW)).toMatch(/how they paid/);
+    expect(checkPaidTick("cash", "30/12/2026", NOW)).toMatch(/which day/);
+    expect(checkPaidTick("cash", "2026-02-30", NOW)).toMatch(/which day/);
+    expect(checkPaidTick("cash", "2026-12-31", NOW)).toMatch(/future/);
+    expect(checkPaidTick("cash", "2025-01-01", NOW)).toMatch(/over a year/);
+  });
+
+  it("words how it was paid", () => {
+    expect(paidViaLabel("stripe")).toBe("Paid online through Stripe");
+    expect(paidViaLabel("cash")).toBe("Paid by cash");
+    expect(paidViaLabel(null)).toBe("");
+  });
+
+  it("ticks an invoice paid online from Stripe's webhook, once", async () => {
+    m.txInvFindUnique.mockResolvedValue(ROW);
+    const r = await invoicePaidInStripe({ id: "in_1", metadata: {}, status_transitions: { paid_at: Date.parse("2026-12-30T09:15:00Z") / 1000 } } as never);
+    expect(r).toEqual({ recorded: true });
+    expect(m.invUpdateMany).toHaveBeenCalledWith({ where: { stripeInvoiceId: "in_1", status: "open" }, data: { status: "paid", paidAt: new Date("2026-12-30T09:15:00Z"), paidVia: "stripe" } });
+    expect(m.msgCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ direction: "note", body: expect.stringContaining("paid online through Stripe on 30 December 2026") }) });
+    expect(m.enqUpdate).toHaveBeenCalledWith({ where: { id: "e1" }, data: { stage: "paid" } });
+
+    /* Stripe sends it again: nothing more is written. */
+    vi.clearAllMocks();
+    m.invUpdateMany.mockResolvedValue({ count: 0 });
+    m.txInvFindUnique.mockResolvedValue(ROW);
+    expect(await invoicePaidInStripe({ id: "in_1", metadata: {}, status_transitions: { paid_at: 1 } } as never)).toEqual({ recorded: false });
+    expect(m.msgCreate).not.toHaveBeenCalled();
+    expect(m.enqUpdate).not.toHaveBeenCalled();
+  });
+
+  it("keeps the way and day staff ticked when Stripe echoes it back", async () => {
+    m.txInvFindUnique.mockResolvedValue(ROW);
+    await invoicePaidInStripe({ id: "in_1", metadata: { paid_via: "cash", paid_on: "2026-12-28" }, status_transitions: { paid_at: 1 } } as never);
+    expect(m.invUpdateMany).toHaveBeenCalledWith(expect.objectContaining({ data: { status: "paid", paidAt: new Date("2026-12-28T12:00:00Z"), paidVia: "cash" } }));
+  });
+
+  it("ignores invoices that are not ours", async () => {
+    m.invUpdateMany.mockResolvedValue({ count: 0 });
+    m.txInvFindUnique.mockResolvedValue(null);
+    expect(await invoicePaidInStripe({ id: "in_other", metadata: {}, status_transitions: {} } as never)).toEqual({ skipped: "not an enquiry invoice" });
+    expect(await invoiceVoidedInStripe({ id: "in_other" } as never)).toEqual({ skipped: "not an enquiry invoice" });
+    expect(m.msgCreate).not.toHaveBeenCalled();
+  });
+
+  it("a cancel in Stripe keeps the enquiry Paid if another invoice is paid", async () => {
+    m.txInvFindUnique.mockResolvedValue({ ...ROW, status: "void" });
+    m.invCount.mockResolvedValueOnce(1);
+    expect(await invoiceVoidedInStripe({ id: "in_1" } as never)).toEqual({ recorded: true });
+    expect(m.enqUpdate).toHaveBeenCalledWith({ where: { id: "e1" }, data: { stage: "paid" } });
+  });
+
+  it("marks one paid another way: Stripe told first, outside Stripe, then noted", async () => {
+    m.invFindUnique.mockResolvedValue({ ...ROW, status: "open", paidAt: null, paidVia: null });
+    m.s.invoices.retrieve.mockResolvedValue({ id: "in_1", status: "open" });
+    m.txInvFindUnique.mockResolvedValue({ ...ROW, paidVia: "cash" });
+    const r = await markInvoicePaid({ invoiceId: "i1", way: "cash", receivedOn: "2026-12-29", staffId: "staff1" });
+    expect(r).toMatchObject({ ok: true, invoice: { status: "paid", paidVia: "cash" } });
+    expect(m.s.invoices.update).toHaveBeenCalledWith("in_1", { metadata: { paid_via: "cash", paid_on: "2026-12-29" } });
+    expect(m.s.invoices.pay).toHaveBeenCalledWith("in_1", { paid_out_of_band: true });
+    expect(m.invUpdateMany).toHaveBeenCalledWith({ where: { stripeInvoiceId: "in_1", status: "open" }, data: { status: "paid", paidAt: new Date("2026-12-29T12:00:00Z"), paidVia: "cash" } });
+    expect(m.msgCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ staffId: "staff1", body: expect.stringContaining("marked paid by cash, received 29 December 2026") }) });
+  });
+
+  it("records it as paid online if Stripe already took the money", async () => {
+    m.invFindUnique.mockResolvedValueOnce({ ...ROW, status: "open", paidAt: null, paidVia: null }).mockResolvedValueOnce(ROW);
+    m.s.invoices.retrieve.mockResolvedValue({ id: "in_1", status: "paid", metadata: {}, status_transitions: { paid_at: 1_767_000_000 } });
+    m.txInvFindUnique.mockResolvedValue(ROW);
+    const r = await markInvoicePaid({ invoiceId: "i1", way: "cash", receivedOn: "2026-12-29", staffId: "staff1" });
+    expect(r).toMatchObject({ ok: true, invoice: { paidVia: "stripe" } });
+    expect(m.s.invoices.pay).not.toHaveBeenCalled();
+  });
+
+  it("changes nothing if Stripe refuses, and takes its note off again", async () => {
+    m.invFindUnique.mockResolvedValue({ ...ROW, status: "open", paidAt: null, paidVia: null });
+    m.s.invoices.retrieve.mockResolvedValue({ id: "in_1", status: "open" });
+    m.s.invoices.pay.mockRejectedValueOnce(new Error("nope"));
+    const r = await markInvoicePaid({ invoiceId: "i1", way: "cheque", receivedOn: "2026-12-29", staffId: "staff1" });
+    expect(r).toMatchObject({ ok: false, status: 502 });
+    expect(m.s.invoices.update).toHaveBeenLastCalledWith("in_1", { metadata: { paid_via: "", paid_on: "" } });
+    expect(m.invUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("never ticks a paid or cancelled one, or a bad tick", async () => {
+    m.invFindUnique.mockResolvedValue({ ...ROW, status: "void" });
+    expect(await markInvoicePaid({ invoiceId: "i1", way: "cash", receivedOn: "2026-12-29", staffId: "s" })).toMatchObject({ ok: false, status: 409 });
+    expect(await markInvoicePaid({ invoiceId: "i1", way: "barter", receivedOn: "2026-12-29", staffId: "s" })).toMatchObject({ ok: false, status: 400 });
+    expect(m.s.invoices.retrieve).not.toHaveBeenCalled();
+  });
+
+  it("catches up on open invoices when the enquiry page opens, and never throws", async () => {
+    m.invFindMany.mockResolvedValue([{ stripeInvoiceId: "in_1" }, { stripeInvoiceId: "in_2" }]);
+    m.s.invoices.retrieve.mockResolvedValueOnce({ id: "in_1", status: "paid", metadata: {}, status_transitions: { paid_at: 1_767_000_000 } }).mockResolvedValueOnce({ id: "in_2", status: "open" });
+    m.txInvFindUnique.mockResolvedValue(ROW);
+    await syncOpenInvoices("e1");
+    expect(m.invUpdateMany).toHaveBeenCalledTimes(1);
+    m.s.invoices.retrieve.mockRejectedValue(new Error("Stripe down"));
+    await expect(syncOpenInvoices("e1")).resolves.toBeUndefined();
   });
 });

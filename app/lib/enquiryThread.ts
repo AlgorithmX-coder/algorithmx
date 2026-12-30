@@ -16,12 +16,13 @@ import { toInvoiceRow, type InvoiceRow } from "@/app/lib/enquiryInvoices";
  * Server only.
  */
 
-export type EnquiryStage = "new" | "talking" | "invoiced";
+export type EnquiryStage = "new" | "talking" | "invoiced" | "paid";
 
 export const STAGE_LABEL: Record<string, string> = {
   new: "New",
   talking: "In conversation",
   invoiced: "Invoiced",
+  paid: "Paid",
 };
 export function stageLabel(stage: string | null | undefined): string {
   return (stage && STAGE_LABEL[stage]) || STAGE_LABEL.new;
