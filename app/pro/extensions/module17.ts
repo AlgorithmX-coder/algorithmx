@@ -283,7 +283,7 @@ const module17Extension: ExtensionManifest = {
       kind: "treat",
       title: "Treat each risk",
       minutes: 8,
-      summary: "Pick reduce, transfer, avoid or accept for each risk, then choose controls and tag them preventive, detective or corrective. The check: your top two risks each need more than one layer.",
+      summary: "Pick reduce, transfer, avoid or accept for each risk, then choose controls and tag them preventive, detective or corrective. A risk you accept still needs the control that keeps it small. The check: your top two risks each need more than one layer.",
       from: "risks",
       /* The two highest risks on the learner's own grid in task 2 need two layers each. */
       top: { count: 2, layers: 2 },
@@ -291,7 +291,7 @@ const module17Extension: ExtensionManifest = {
         { id: "reduce", label: "Reduce", note: "Reduce means making the risk smaller with controls." },
         { id: "transfer", label: "Transfer", note: "Transfer moves the cost to someone else, such as an insurer. It pays out afterwards; it does not stop anything happening." },
         { id: "avoid", label: "Avoid", note: "Avoid means stopping the activity that causes the risk altogether." },
-        { id: "accept", label: "Accept", note: "Accept means knowingly living with the risk and doing nothing more about it." },
+        { id: "accept", label: "Accept", note: "Accept means knowingly living with the risk as it is: nothing new is added, but what keeps it small today stays in place and is checked." },
       ],
       items: [
         {
