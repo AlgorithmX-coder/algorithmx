@@ -1112,14 +1112,11 @@ export const WEEK_11: WeekContent = {
     ],
     hard: [
       { question: "Why does 'keep it secret' make everything heavier?", answers: ["Carrying it alone grows the worry - telling shares the weight", "Secrets are illegal", "Grown-ups always find out", "It doesn't"], correctIndex: 0, explanation: "Telling someone starts making it lighter right away - that's the whole trick." },
-      { question: "The full protocol, in order, is...", answers: ["Stop → Screenshot → Block → Tell", "Reply → Delete → Forget", "Stop → Block → Screenshot → Tell", "Screenshot → Fire back → Tell"], correctIndex: 0, explanation: "Fingers, camera, door, team - freeze the proof BEFORE the door shuts." },
+      { question: "The full protocol, in order, is...", answers: ["Breathe → Snap → Stop → Block → Tell", "Reply → Delete → Forget", "Stop → Block → Snap → Tell", "Snap → Fire back → Tell"], correctIndex: 0, explanation: "Fingers, camera, door, team - freeze the proof BEFORE the door shuts." },
       { question: "Your friend says 'don't tell anyone what happened to me online.' What's the hero move?", answers: ["Tell a trusted grown-up anyway - some secrets need helpers", "Promise and keep the secret", "Post about it", "Ignore your friend"], correctIndex: 0, explanation: "Safety secrets are the kind you SHARE with a grown-up - that's real friendship." },
     ],
   },
 
-  // Keyed by SCREEN INDEX (0-28). Must stay in lock-step with `screens` above -
-  // if a screen is inserted/removed, shift these too (the trailing labels help).
-  // The 5 "recap" checkpoints (after each Prove beat) are indices 6/10/14/18/22.
   // Keyed by SCREEN INDEX (0-29). Must stay in lock-step with `screens` above -
   // if a screen is inserted/removed, shift these too (the trailing labels help).
   // The 5 "recap" checkpoints (after each Prove beat) are indices 7/11/15/19/23.

@@ -470,7 +470,7 @@ export const WEEK_10: WeekContent = {
           layout: "list",
           buttons: [
             { id: "pause", label: "Pause", step: 1 },
-            { id: "share", label: "Share", note: "Sharing it puts a grown-ups video on a friend's screen too. Now two of you have seen it." },
+            { id: "share", label: "Share", note: "Sharing it puts a video made for grown-ups on a friend's screen too. Now two of you have seen it." },
             { id: "back", label: "Back", step: 2 },
             { id: "sub", label: "Subscribe", note: "Subscribing asks for MORE videos like this one, and your funny tummy already said no." },
             { id: "tell", label: "Tell a grown-up", step: 3 },
@@ -1176,7 +1176,7 @@ export const WEEK_10: WeekContent = {
     0: { adam: { mood: "excited", message: "Mission 10 - the rabbit hole!" }, layla: null }, // intro video
     1: { adam: { mood: "worried", message: "That belt never stops..." }, layla: null }, // alert
     2: { adam: null, layla: { mood: "curious", message: "Here's the climb-out plan, hero." } }, // ATLAS briefing
-    3: { adam: null, layla: { mood: "thumbsup", message: "Three powers, one ladder." } }, // mission brief
+    3: { adam: null, layla: { mood: "thumbsup", message: "Five powers, one ladder." } }, // mission brief
     4: { adam: { mood: "thinking", message: "Who picked that next video? Not you..." }, layla: null }, // learn: belt
     5: { adam: { mood: "excited", message: "Grab the rungs - climb out!" }, layla: null }, // game: climbOut
     6: { adam: null, layla: { mood: "thumbsup", message: "Finish the belt's name!" } }, // prove: finish

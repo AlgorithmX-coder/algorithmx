@@ -977,7 +977,7 @@ export const WEEK_13: WeekContent = {
       introWelcome: "Power up!",
       introSubtitle: "Flip the cards and match each Battery Thief trick to its hero move. Fewer flips earn more stars.",
       threat: {
-        raccoonLine: "Five of my best tricks, all face down in one place. Go on then, hero. See if you can even remember what beats them.",
+        raccoonLine: "My best tricks, all face down in one place. Go on then, hero. See if you can even remember what beats them.",
       },
       pairs: [
         { term: "A day tipping over with screens", match: "Get it level, keep the fun in", colour: "#7eff97", why: "Level is the goal, never empty. Two screen blocks stayed on that see-saw and it still balanced." },
@@ -1114,7 +1114,7 @@ export const WEEK_13: WeekContent = {
         },
         options: [
           { text: "Right now, before I start, out loud with a grown-up" },
-          { text: "Nothing, that's just how voices work mid-game" },
+          { text: "Halfway through, once I'm already playing" },
           { text: "When the game starts to feel finished" },
         ],
         correctIndex: 0,
@@ -1128,7 +1128,7 @@ export const WEEK_13: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w13-wrong-c2-1",
-          text: "Snappy voices are normal! Nothing to hear! Keep playing, keep dripping!",
+          text: "Halfway through, perfect! Nobody inside a game ever wants to stop! Keep playing, keep dripping!",
         },
       },
       {
@@ -1137,7 +1137,7 @@ export const WEEK_13: WeekContent = {
         label: "Sleep Guard",
         ask: {
           slug: "quiz-w13-ask-c3-1",
-          text: "Sleepover at Gran's, and there's no charging garage anywhere. Where does the tablet spend the night?",
+          text: "Sleepover at Gran's, and you can't see a charger anywhere. Where does the tablet spend the night?",
         },
         options: [
           { text: "Out of the room I sleep in, like on the kitchen side" },
@@ -1167,18 +1167,18 @@ export const WEEK_13: WeekContent = {
           text: "Mum hands you a screen-time rule she wrote all by herself. What actually makes a plan WORK?",
         },
         options: [
-          { text: "Building it together and both signing it, like teammates" },
+          { text: "Agreeing it together and saying it out loud, like teammates" },
           { text: "A grown-up writing it alone, they know best" },
           { text: "No plan at all, I can feel when I've had enough" },
         ],
         correctIndex: 0,
         teachOnWrong: {
           title: "Build it together!",
-          explanation: "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you build and sign WITH a grown-up is yours, and plans you own actually work.",
+          explanation: "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you agree WITH a grown-up, out loud, is yours, and plans you own actually work.",
         },
         villainRight: {
           slug: "quiz-w13-right-c4-1",
-          text: "You SIGNED it together?! Co-signed plans are leech-proof, it's so unfair!",
+          text: "You AGREED it together, out loud?! Team plans are leech-proof, it's so unfair!",
         },
         villainWrong: {
           slug: "quiz-w13-wrong-c4-1",
@@ -1188,7 +1188,7 @@ export const WEEK_13: WeekContent = {
       {
         phaseId: "phase-w13-c5",
         key: "quiz-w13-c5-1",
-        label: "The Power-Down Five",
+        label: "Off Like a Pro",
         ask: {
           slug: "quiz-w13-ask-c5-1",
           text: "You keep telling yourself you'll stop 'when the game feels done.' Why does that never work?",
@@ -1222,7 +1222,7 @@ export const WEEK_13: WeekContent = {
   // W10's lane; in-game spending W7's; this is drain/sleep/stopping).
   bossAttacks: [
     { name: "ONE MORE EPISODE", icon: "🌀", color: "#c084fc", glow: "rgba(192, 132, 252, 0.55)", tag: "You choose the ending", emblemColor: 0xc084fc },
-    { name: "UNDER-THE-COVERS SCREEN", icon: "🤫", color: "#7df0ff", glow: "rgba(125, 240, 255, 0.55)", tag: "Screens sleep in the garage", emblemColor: 0x7df0ff },
+    { name: "UNDER-THE-COVERS SCREEN", icon: "🤫", color: "#7df0ff", glow: "rgba(125, 240, 255, 0.55)", tag: "Screens sleep outside your room", emblemColor: 0x7df0ff },
     { name: "BATTERY DRAIN", icon: "⚡", color: "#ffd158", glow: "rgba(255, 209, 88, 0.55)", tag: "Set it before you start", emblemColor: 0xffd158 },
   ],
 
@@ -1231,17 +1231,17 @@ export const WEEK_13: WeekContent = {
   bossQuestions: {
     easy: [
       { question: "When is the easiest moment to decide how long you will play?", answers: ["Before I start, out loud, with a grown-up", "When the game feels finished", "Halfway through", "When somebody makes me stop"], correctIndex: 0, explanation: "Deciding is easy outside a game and hardest inside one, so Keepers set it before they start." },
-      { question: "Where do devices sleep at night?", answers: ["In the charging garage, outside the bedroom", "Under the pillow", "Under the covers", "On the bed, volume up"], correctIndex: 0, explanation: "Park the screen, and the moon handles the biggest recharge of all." },
+      { question: "Where do devices sleep at night?", answers: ["On charge, outside the bedroom", "Under the pillow", "Under the covers", "On the bed, volume up"], correctIndex: 0, explanation: "Park the screen, and the moon handles the biggest recharge of all." },
       { question: "What refills your power bar?", answers: ["Sleep, snacks, moving and your people", "A brighter screen", "Louder volume", "Extra episodes"], correctIndex: 0, explanation: "Screens are fun and they USE charge - the refills come from everywhere else." },
     ],
     medium: [
       { question: "Why do games never feel 'finished'?", answers: ["They're built that way - so YOU choose the ending", "Because you're bad at them", "They finish after one more level, promise", "Games always finish by themselves"], correctIndex: 0, explanation: "Waiting for a game to feel finished is waiting forever - pros pick their own ending." },
-      { question: "The screen plan works best when...", answers: ["You and a grown-up build it and sign it TOGETHER", "It's done TO you as a punishment", "You hide it from everyone", "There are no rules at all"], correctIndex: 0, explanation: "A plan you helped build is a plan you own - and plans you own actually work." },
+      { question: "The screen plan works best when...", answers: ["You and a grown-up agree it TOGETHER, out loud", "It's done TO you as a punishment", "You hide it from everyone", "There are no rules at all"], correctIndex: 0, explanation: "A plan you helped build is a plan you own - and plans you own actually work." },
       { question: "Which is a REAL recharge - not a screen in disguise?", answers: ["A park game of catch with friends", "Cartoons with the sound off", "Watching on a smaller phone", "Scrolling with brightness down"], correctIndex: 0, explanation: "Quieter, smaller and dimmer are still screens - real recharges have no glow at all." },
     ],
     hard: [
       { question: "Why does a bright screen at bedtime steal your sleep?", answers: ["Its light shouts 'daytime!' so your brain hides the sleepiness", "Screens are too heavy for beds", "The moon gets jealous", "It doesn't - screens help sleep"], correctIndex: 0, explanation: "Screen light works like a tiny sun - and brains don't sleep in 'daytime'." },
-      { question: "What's the FIRST move of the Power-Down Five?", answers: ["Finish the level or episode", "Throw the controller", "Screen off mid-game", "Hide the tablet"], correctIndex: 0, explanation: "Finish first - endings feel great when they're tidy and YOURS." },
+      { question: "What's the FIRST move when you switch off like a pro?", answers: ["Save the game", "Throw the controller", "Screen off mid-game", "Hide the tablet"], correctIndex: 0, explanation: "Save first, so nothing you did is lost. Then say bye, then plug it in." },
       { question: "A Battery Keeper knows 'balance' means...", answers: ["SOME screen fun plus real recharges - not zero screens", "No screens ever again", "Screens all day if they're educational", "Only weekends count"], correctIndex: 0, explanation: "The see-saw kept two screen blocks aboard - balance keeps the fun IN." },
     ],
   },
@@ -1253,7 +1253,7 @@ export const WEEK_13: WeekContent = {
     0: { adam: { mood: "excited", message: "Mission 13: one more level?" }, layla: null }, // intro video
     1: { adam: { mood: "worried", message: "He's been thieving KID batteries..." }, layla: null }, // alert
     2: { adam: null, layla: { mood: "curious", message: "Keeper kit ready? Here's the plan." } }, // ATLAS briefing
-    3: { adam: null, layla: { mood: "curious", message: "Three powers to pack. Let's go." } }, // mission brief
+    3: { adam: null, layla: { mood: "curious", message: "Five powers to pack. Let's go." } }, // mission brief
     4: { adam: { mood: "thinking", message: "Screens stay. They just get a size." }, layla: null }, // learn: size
     5: { adam: { mood: "curious", message: "Get that plank level!" }, layla: null }, // game: seesaw
     6: { adam: null, layla: { mood: "thumbsup", message: "Level, not empty. Remember?" } }, // prove: recall

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:23:55.679Z",
+  "generatedAt": "2026-12-30T23:04:05.438Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -3664,14 +3664,14 @@
       "file": "/audio/voice/65e5f7617dffa00d.mp3"
     },
     {
-      "key": "2a73d10304f828c7",
+      "key": "4b5bf7cef86778d3",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Sharing it puts a grown-ups video on a friend's screen too. Now two of you have seen it.",
+      "text": "Sharing it puts a video made for grown-ups on a friend's screen too. Now two of you have seen it.",
       "lines": [
-        "Sharing it puts a grown-ups video on a friend's screen too. Now two of you have seen it."
+        "Sharing it puts a video made for grown-ups on a friend's screen too. Now two of you have seen it."
       ],
-      "file": "/audio/voice/2a73d10304f828c7.mp3"
+      "file": "/audio/voice/4b5bf7cef86778d3.mp3"
     },
     {
       "key": "0360f7c7a8b3cf08",
@@ -8988,29 +8988,29 @@
       "file": "/audio/voice/724b1a391a1a5485.mp3"
     },
     {
-      "key": "8ad19308021ae304",
+      "key": "82aaba81fc464c02",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Saturday morning, and you are about to start a game. When is the EASIEST moment to decide how long you will play? Is it option A... When the game starts to feel finished. Option B... Nothing, that's just how voices work mid-game. Or is it option C... Right now, before I start, out loud with a grown-up. So, what do you think?",
+      "text": "Saturday morning, and you are about to start a game. When is the EASIEST moment to decide how long you will play? Is it option A... When the game starts to feel finished. Option B... Halfway through, once I'm already playing. Or is it option C... Right now, before I start, out loud with a grown-up. So, what do you think?",
       "lines": [
         "Saturday morning, and you are about to start a game. When is the EASIEST moment to decide how long you will play?",
         "Is it option A...",
         "When the game starts to feel finished.",
         "Option B...",
-        "Nothing, that's just how voices work mid-game.",
+        "Halfway through, once I'm already playing.",
         "Or is it option C...",
         "Right now, before I start, out loud with a grown-up.",
         "So, what do you think?"
       ],
-      "file": "/audio/voice/8ad19308021ae304.mp3"
+      "file": "/audio/voice/82aaba81fc464c02.mp3"
     },
     {
-      "key": "6eda69f4b8571241",
+      "key": "f1e559c259c97fb5",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Sleepover at Gran's, and there's no charging garage anywhere. Where does the tablet spend the night? Is it option A... Inside my sleeping bag to keep it nice and warm. Option B... Out of the room I sleep in, like on the kitchen side. Or is it option C... Under my pillow so it can't get lost in the night. So, what do you think?",
+      "text": "Sleepover at Gran's, and you can't see a charger anywhere. Where does the tablet spend the night? Is it option A... Inside my sleeping bag to keep it nice and warm. Option B... Out of the room I sleep in, like on the kitchen side. Or is it option C... Under my pillow so it can't get lost in the night. So, what do you think?",
       "lines": [
-        "Sleepover at Gran's, and there's no charging garage anywhere. Where does the tablet spend the night?",
+        "Sleepover at Gran's, and you can't see a charger anywhere. Where does the tablet spend the night?",
         "Is it option A...",
         "Inside my sleeping bag to keep it nice and warm.",
         "Option B...",
@@ -9019,24 +9019,24 @@
         "Under my pillow so it can't get lost in the night.",
         "So, what do you think?"
       ],
-      "file": "/audio/voice/6eda69f4b8571241.mp3"
+      "file": "/audio/voice/f1e559c259c97fb5.mp3"
     },
     {
-      "key": "33ca918323e5d331",
+      "key": "f5f88231b7305b70",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Mum hands you a screen-time rule she wrote all by herself. What actually makes a plan WORK? Is it option A... Building it together and both signing it, like teammates. Option B... A grown-up writing it alone, they know best. Or is it option C... No plan at all, I can feel when I've had enough. So, what do you think?",
+      "text": "Mum hands you a screen-time rule she wrote all by herself. What actually makes a plan WORK? Is it option A... Agreeing it together and saying it out loud, like teammates. Option B... A grown-up writing it alone, they know best. Or is it option C... No plan at all, I can feel when I've had enough. So, what do you think?",
       "lines": [
         "Mum hands you a screen-time rule she wrote all by herself. What actually makes a plan WORK?",
         "Is it option A...",
-        "Building it together and both signing it, like teammates.",
+        "Agreeing it together and saying it out loud, like teammates.",
         "Option B...",
         "A grown-up writing it alone, they know best.",
         "Or is it option C...",
         "No plan at all, I can feel when I've had enough.",
         "So, what do you think?"
       ],
-      "file": "/audio/voice/33ca918323e5d331.mp3"
+      "file": "/audio/voice/f5f88231b7305b70.mp3"
     },
     {
       "key": "925ce1231c1aa0b8",
@@ -9122,26 +9122,26 @@
       "file": "/audio/voice/f1e0ac899ae2fa7b.mp3"
     },
     {
-      "key": "449d510f1fe2b0a6",
+      "key": "34120243cc7133ed",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "That's right! A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you build and sign WITH a grown-up is yours, and plans you own actually work.",
+      "text": "That's right! A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you agree WITH a grown-up, out loud, is yours, and plans you own actually work.",
       "lines": [
         "That's right!",
-        "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you build and sign WITH a grown-up is yours, and plans you own actually work."
+        "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you agree WITH a grown-up, out loud, is yours, and plans you own actually work."
       ],
-      "file": "/audio/voice/449d510f1fe2b0a6.mp3"
+      "file": "/audio/voice/34120243cc7133ed.mp3"
     },
     {
-      "key": "8ef5f4f2a9657bda",
+      "key": "04b09d45ebc7203d",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Not quite. A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you build and sign WITH a grown-up is yours, and plans you own actually work.",
+      "text": "Not quite. A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you agree WITH a grown-up, out loud, is yours, and plans you own actually work.",
       "lines": [
         "Not quite.",
-        "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you build and sign WITH a grown-up is yours, and plans you own actually work."
+        "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you agree WITH a grown-up, out loud, is yours, and plans you own actually work."
       ],
-      "file": "/audio/voice/8ef5f4f2a9657bda.mp3"
+      "file": "/audio/voice/04b09d45ebc7203d.mp3"
     },
     {
       "key": "7ed35f577c392f15",
@@ -9846,14 +9846,14 @@
       "file": "/audio/voice/264161de29434b3e.mp3"
     },
     {
-      "key": "e17a94b1333d0244",
+      "key": "e8391472ff7089b1",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you build and sign WITH a grown-up is yours, and plans you own actually work.",
+      "text": "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you agree WITH a grown-up, out loud, is yours, and plans you own actually work.",
       "lines": [
-        "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you build and sign WITH a grown-up is yours, and plans you own actually work."
+        "A rule dropped on you feels unfair, and 'I can feel it' usually notices AFTER the battery is empty. A plan you agree WITH a grown-up, out loud, is yours, and plans you own actually work."
       ],
-      "file": "/audio/voice/e17a94b1333d0244.mp3"
+      "file": "/audio/voice/e8391472ff7089b1.mp3"
     },
     {
       "key": "5c03e227f9444a4e",
@@ -9936,14 +9936,14 @@
       "file": "/audio/voice/4b6988d68c091a74.mp3"
     },
     {
-      "key": "b1cfc9518c652964",
+      "key": "98a77267bd5f258d",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Finish first - endings feel great when they're tidy and YOURS.",
+      "text": "Save first, so nothing you did is lost. Then say bye, then plug it in.",
       "lines": [
-        "Finish first - endings feel great when they're tidy and YOURS."
+        "Save first, so nothing you did is lost. Then say bye, then plug it in."
       ],
-      "file": "/audio/voice/b1cfc9518c652964.mp3"
+      "file": "/audio/voice/98a77267bd5f258d.mp3"
     },
     {
       "key": "e0a9666c829970ca",
@@ -34321,24 +34321,24 @@
       "file": "/audio/voice/84e576a1b52d10ae.mp3"
     },
     {
-      "key": "cdfa8cf56df8312c",
+      "key": "b2eded53053b9c3d",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Your message says: it's my birthday on June 12th! Which words give you away?",
+      "text": "Your message says: it's my birthday on the twelfth of June! Which words give you away?",
       "lines": [
-        "Your message says: it's my birthday on June 12th! Which words give you away?"
+        "Your message says: it's my birthday on the twelfth of June! Which words give you away?"
       ],
-      "file": "/audio/voice/cdfa8cf56df8312c.mp3"
+      "file": "/audio/voice/b2eded53053b9c3d.mp3"
     },
     {
-      "key": "947967e8dd1c3ef0",
+      "key": "c1598167a04dd71c",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Your message says: message me on 555-0123 to plan. Which word gives you away?",
+      "text": "Your message says: message me on oh seven seven oh oh, nine oh oh, one two three, to plan. Which word gives you away?",
       "lines": [
-        "Your message says: message me on 555-0123 to plan. Which word gives you away?"
+        "Your message says: message me on oh seven seven oh oh, nine oh oh, one two three, to plan. Which word gives you away?"
       ],
-      "file": "/audio/voice/947967e8dd1c3ef0.mp3"
+      "file": "/audio/voice/c1598167a04dd71c.mp3"
     },
     {
       "key": "c5c535c104afe9cf",
@@ -36794,19 +36794,20 @@
       "file": "/audio/voice/a463c600041351fa.mp3"
     },
     {
-      "key": "2d5931c92f225a20",
+      "key": "0c46ff8e615e9aaf",
       "speaker": "layla",
       "voice": "Emma (Kids Educator)",
-      "text": "[warmly] Cyber Hero, picture four doors. A tiny door marked Just Me. A small door for friends. A bigger door for school. And a HUGE door marked Everyone. [whispers] Whatever walks through a door can't walk back out. So faces and clues get the smallest door that fits. A photo with no faces and no clues can go to everyone. [warmly] And photos of your body, like bath time or getting changed, are Just Me photos. They get no door at all. If anyone ever asks you for one, tell a trusted grown-up. [excited] Come and find the door that fits on the Door Dial!",
+      "text": "[warmly] Cyber Hero, picture four doors. A tiny door marked Just Me. A small door for friends. A bigger door for school. And a HUGE door marked Everyone. [whispers] Whatever walks through a door can't walk back out. So faces and clues get the smallest door that fits. A photo with no faces and no clues can go to everyone. [warmly] And photos of your body, like bath time or getting changed, are Just Me photos. They get no door at all. If anyone ever asks you for one, tell a trusted grown-up. And if one has already been sent, it is never your fault. Tell a grown-up straight away. [excited] Come and find the door that fits on the Door Dial!",
       "lines": [
         "[warmly] Cyber Hero, picture four doors.",
         "A tiny door marked Just Me. A small door for friends. A bigger door for school. And a HUGE door marked Everyone.",
         "[whispers] Whatever walks through a door can't walk back out.",
         "So faces and clues get the smallest door that fits. A photo with no faces and no clues can go to everyone.",
         "[warmly] And photos of your body, like bath time or getting changed, are Just Me photos. They get no door at all. If anyone ever asks you for one, tell a trusted grown-up.",
+        "And if one has already been sent, it is never your fault. Tell a grown-up straight away.",
         "[excited] Come and find the door that fits on the Door Dial!"
       ],
-      "file": "/audio/voice/2d5931c92f225a20.mp3"
+      "file": "/audio/voice/0c46ff8e615e9aaf.mp3"
     },
     {
       "key": "071fa0dc12130e18",
@@ -66968,15 +66969,15 @@
       "file": "/audio/voice/a1452d1d68cb9218.mp3"
     },
     {
-      "key": "9d79e57149c284d0",
+      "key": "b3ffeab1676b64d1",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Not quite. Sharing it puts a grown-ups video on a friend's screen too. Now two of you have seen it.",
+      "text": "Not quite. Sharing it puts a video made for grown-ups on a friend's screen too. Now two of you have seen it.",
       "lines": [
         "Not quite.",
-        "Sharing it puts a grown-ups video on a friend's screen too. Now two of you have seen it."
+        "Sharing it puts a video made for grown-ups on a friend's screen too. Now two of you have seen it."
       ],
-      "file": "/audio/voice/9d79e57149c284d0.mp3"
+      "file": "/audio/voice/b3ffeab1676b64d1.mp3"
     },
     {
       "key": "202cface57f5d425",

@@ -580,7 +580,7 @@ export const WEEK_8: WeekContent = {
       conceptTotal: 5,
       title: "Pick the Door That Fits",
       content:
-        "Before a photo goes anywhere, ask: who can actually see this? Think of four doors. EVERYONE means the whole world, forever, strangers too. SCHOOL means the whole school, not just your class. FRIENDS sounds safe, but friends can screenshot and send it on. So faces and clues get the smallest door that fits, and a photo with no faces and no clues can go to everyone. Some photos are JUST ME: pictures of your body, like bath time or getting changed, and your secrets. They go through no door at all.",
+        "Before a photo goes anywhere, ask: who can actually see this? Think of four doors. EVERYONE means the whole world, forever, strangers too. SCHOOL means the whole school, not just your class. FRIENDS sounds safe, but friends can screenshot and send it on. So faces and clues get the smallest door that fits, and a photo with no faces and no clues can go to everyone. Some photos are JUST ME: pictures of your body, like bath time or getting changed, and your secrets. They go through no door at all. If one has already been sent, it is never your fault: tell a grown-up straight away.",
       bullets: [
         "Everyone = the whole world, forever",
         "School = the whole school, not just your class",
@@ -598,6 +598,7 @@ export const WEEK_8: WeekContent = {
           "[whispers] Whatever walks through a door can't walk back out.",
           "So faces and clues get the smallest door that fits. A photo with no faces and no clues can go to everyone.",
           "[warmly] And photos of your body, like bath time or getting changed, are Just Me photos. They get no door at all. If anyone ever asks you for one, tell a trusted grown-up.",
+          "And if one has already been sent, it is never your fault. Tell a grown-up straight away.",
           "[excited] Come and find the door that fits on the Door Dial!",
         ],
       },
