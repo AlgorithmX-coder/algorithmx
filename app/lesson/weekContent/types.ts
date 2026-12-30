@@ -3172,6 +3172,10 @@ export type ScreenDef = (
         readAloud?: string;
         /** "speaker" skin: the short chip a safe pick puts on the shelf. Never spoken. */
         keptLabel?: string;
+        /** "speaker" skin: this moment's own strip words after the right pick
+         *  (`kept`) and after a wrong one (`retry`), for a moment whose right
+         *  move is to say it out loud. Left out = the default strip. Never spoken. */
+        strip?: { kept?: string; retry?: string };
         /** 3-4 reply cards; exactly one has isSafe: true. */
         replies: {
           text: string;

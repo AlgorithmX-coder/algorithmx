@@ -141,6 +141,12 @@ export interface ReplyRound {
   readAloud?: string;
   /** Speaker skin: the short chip a safe pick puts on the shelf. Never spoken. */
   keptLabel?: string;
+  /** Speaker skin: this moment's own words for the strip under the board, for
+   *  a moment whose right move is to say it out loud, where the default strip
+   *  ("Kept off the air", "Which one never goes through the air?") would
+   *  contradict it. `kept` shows after the right pick, `retry` after a wrong
+   *  one; either left out keeps the default. Never spoken. */
+  strip?: { kept?: string; retry?: string };
   /** 3-4 options; exactly one isSafe. */
   replies: ReplyOption[];
 }
@@ -391,9 +397,9 @@ export default function ReplyCards({
       : {};
   const roomStrip =
     sent !== null
-      ? "Kept off the air. Nice work, Cyber Hero"
+      ? round?.strip?.kept ?? "Kept off the air. Nice work, Cyber Hero"
       : roundWrongs > 0
-        ? "Have another think. Which one never goes through the air?"
+        ? round?.strip?.retry ?? "Have another think. Which one never goes through the air?"
         : guided
           ? "Tap what you would say out loud here"
           : "Tap what you would say out loud";
