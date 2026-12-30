@@ -2,6 +2,10 @@ import Stripe from "stripe";
 import { prisma } from "@/app/lib/prisma";
 import { stripe } from "@/app/lib/stripe";
 import { enquiryKind } from "@/app/lib/schoolEnquiries";
+import { teamInbox } from "@/app/lib/enquiryThread";
+import { sendEmail } from "@/app/lib/resend";
+import { invoiceEmail } from "@/app/lib/invoiceMail";
+import { renderInvoicePdf, type InvoiceSheet } from "@/app/lib/invoicePdf";
 import { INVOICE_FOOTER, PAY_WITHIN_DAYS, checkLines, defaultMemo, gbp, invoiceTotalPence, type InvoiceLine } from "@/app/lib/invoiceLines";
 
 /**
@@ -9,14 +13,19 @@ import { INVOICE_FOOTER, PAY_WITHIN_DAYS, checkLines, defaultMemo, gbp, invoiceT
  * 2026-12-28: "generate an invoice ... once they have paid it, we can
  * confirm it, and then we'll onboard them").
  *
- * Stripe does the invoice itself: it numbers it, emails it to the
- * enquirer, and hosts the page they pay on, by card or bank transfer,
- * whichever is switched on in the Stripe dashboard. Our row is a copy so
- * the enquiry page lists invoices without calling Stripe.
+ * Stripe keeps the books: it numbers the invoice (set its prefix to "AX"
+ * in the Stripe dashboard for AX-0001, AX-0002...) and hosts the page it is
+ * paid on, by card or bank transfer, whichever is switched on there. The
+ * invoice itself is ours (owner, 2026-12-29: "Invoices need to look far
+ * better than that"): invoicePdf.ts draws it in the "Holo" design and we
+ * email it from AlgorithmX (invoiceMail.ts) with the PDF attached, so
+ * Stripe's own email is never sent. Our row is a copy, so the enquiry page
+ * lists invoices without calling Stripe, and holds what the PDF shows so
+ * it can be drawn again.
  *
- * All or nothing: if any Stripe step fails, the half-made invoice is
- * deleted (a draft) or voided (already finalised), nothing is stored, and
- * staff are told nothing was sent. No VAT (see invoiceLines.ts).
+ * All or nothing: if any Stripe step or the email fails, the half-made
+ * invoice is deleted (a draft) or voided (already finalised), nothing is
+ * stored, and staff are told nothing was sent. No VAT (see invoiceLines.ts).
  *
  * Server only.
  */
@@ -77,6 +86,72 @@ export type InvoiceResult = { ok: true; invoice: InvoiceRow } | { ok: false; err
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const asLines = (v: unknown): InvoiceLine[] =>
+  Array.isArray(v) ? v.map((l) => ({ description: String(l?.description ?? ""), quantity: Number(l?.quantity ?? 0), unitPence: Number(l?.unitPence ?? 0) })) : [];
+
+function addressLines(a: NewInvoice["address"]): string[] {
+  return [a?.line1, a?.city, a?.postcode].map((x) => x?.trim() ?? "").filter(Boolean);
+}
+
+function memoFor(n: Pick<NewInvoice, "memo" | "billTo" | "units">, kind: "school" | "company"): string {
+  return (n.memo?.trim() || defaultMemo(kind, n.billTo.trim(), n.units)).slice(0, 500);
+}
+
+/** The PDF of an invoice staff are about to send, marked Preview, with no
+    pay code. Nothing goes to Stripe. */
+export async function previewInvoicePdf(n: Omit<NewInvoice, "staffId">): Promise<{ ok: true; pdf: ArrayBuffer } | { ok: false; error: string; status: number }> {
+  const bad = checkNewInvoice(n);
+  if (bad) return { ok: false, error: bad, status: 400 };
+  const enquiry = await prisma.schoolEnquiry.findUnique({ where: { id: n.enquiryId } });
+  if (!enquiry) return { ok: false, error: "That enquiry does not exist.", status: 404 };
+  const kind = enquiryKind(enquiry.kind);
+  const pdf = renderInvoicePdf({
+    number: "",
+    status: "preview",
+    issuedAt: new Date(),
+    dueAt: null,
+    payWithinDays: n.payWithinDays,
+    poNumber: n.poNumber?.trim() || undefined,
+    kind,
+    units: n.units,
+    billTo: n.billTo.trim(),
+    address: addressLines(n.address),
+    email: n.email.trim().toLowerCase(),
+    memo: memoFor(n, kind),
+    lines: n.lines,
+    payUrl: "",
+    fromEmail: teamInbox(kind),
+  });
+  return { ok: true, pdf };
+}
+
+/** A sent invoice's PDF, drawn again from our copy, for /admin. */
+export async function invoicePdfFor(invoiceId: string): Promise<{ number: string; pdf: ArrayBuffer } | null> {
+  const r = await prisma.enquiryInvoice.findUnique({ where: { id: invoiceId }, include: { enquiry: { select: { kind: true } } } });
+  if (!r) return null;
+  const kind = enquiryKind(r.enquiry.kind);
+  const status: InvoiceSheet["status"] = r.status === "paid" || r.status === "void" ? r.status : "open";
+  const pdf = renderInvoicePdf({
+    number: r.number ?? "",
+    status,
+    issuedAt: r.createdAt,
+    dueAt: r.dueAt,
+    payWithinDays: 30,
+    poNumber: r.poNumber ?? undefined,
+    kind,
+    units: r.units,
+    billTo: r.billTo,
+    address: r.billAddress,
+    email: r.sentTo,
+    memo: r.memo ?? defaultMemo(kind, r.billTo, r.units),
+    lines: asLines(r.lines),
+    payUrl: r.hostedUrl ?? "",
+    paidAt: r.paidAt,
+    fromEmail: teamInbox(kind),
+  });
+  return { number: r.number ?? r.id, pdf };
+}
+
 function invoiceName(number: string | null): string {
   return number ? `Invoice ${number}` : "The invoice";
 }
@@ -126,9 +201,14 @@ export async function createAndSendInvoice(n: NewInvoice): Promise<InvoiceResult
 
   const kind = enquiryKind(enquiry.kind);
   const total = invoiceTotalPence(n.lines);
+  const memo = memoFor(n, kind);
+  const address = addressLines(n.address);
+  const sentTo = n.email.trim().toLowerCase();
+  const contact = teamInbox(kind);
   const s = stripe();
   let made: Stripe.Invoice | null = null;
   let sent: Stripe.Invoice;
+  let emailId: string | null;
   try {
     const customer = await customerFor(s, n);
     made = await s.invoices.create({
@@ -138,7 +218,7 @@ export async function createAndSendInvoice(n: NewInvoice): Promise<InvoiceResult
       days_until_due: n.payWithinDays,
       auto_advance: false,
       pending_invoice_items_behavior: "exclude",
-      description: (n.memo?.trim() || defaultMemo(kind, n.billTo.trim(), n.units)).slice(0, 500),
+      description: memo,
       footer: INVOICE_FOOTER,
       ...(n.poNumber?.trim() ? { custom_fields: [{ name: "PO number", value: n.poNumber.trim() }] } : {}),
       metadata: { enquiryId: enquiry.id, kind, units: String(n.units) },
@@ -155,9 +235,40 @@ export async function createAndSendInvoice(n: NewInvoice): Promise<InvoiceResult
     }
     made = await s.invoices.finalizeInvoice(made.id!);
     if (made.total !== total) throw new Error(`Stripe total ${made.total} does not match ${total}`);
-    sent = await s.invoices.sendInvoice(made.id!);
+    if (!made.hosted_invoice_url || !made.number) throw new Error("Stripe gave no pay page or number");
+    sent = made;
+
+    /* Our invoice, by our email. Stripe's sendInvoice is never called, so
+       the customer gets this one only. */
+    const dueAt = sent.due_date ? new Date(sent.due_date * 1000) : new Date(Date.now() + n.payWithinDays * 86_400_000);
+    const pdf = renderInvoicePdf({
+      number: sent.number!,
+      status: "open",
+      issuedAt: new Date(),
+      dueAt,
+      payWithinDays: n.payWithinDays,
+      poNumber: n.poNumber?.trim() || undefined,
+      kind,
+      units: n.units,
+      billTo: n.billTo.trim(),
+      address,
+      email: sentTo,
+      memo,
+      lines: n.lines,
+      payUrl: sent.hosted_invoice_url!,
+      fromEmail: contact,
+    });
+    const mail = invoiceEmail({ number: sent.number!, billTo: n.billTo.trim(), memo, lines: n.lines, totalPence: total, dueAt, payUrl: sent.hosted_invoice_url!, poNumber: n.poNumber, contactEmail: contact });
+    ({ id: emailId } = await sendEmail({
+      to: sentTo,
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+      replyTo: contact,
+      attachments: [{ filename: `AlgorithmX invoice ${sent.number}.pdf`, content: Buffer.from(pdf) }],
+    }));
   } catch (err) {
-    console.error("[enquiry-invoice] Stripe failed", err);
+    console.error("[enquiry-invoice] send failed", err);
     if (made?.id) {
       try {
         if (made.status === "draft") await s.invoices.del(made.id);
@@ -166,7 +277,7 @@ export async function createAndSendInvoice(n: NewInvoice): Promise<InvoiceResult
         console.error("[enquiry-invoice] cleanup failed", made.id, cleanup);
       }
     }
-    return { ok: false, error: "Stripe did not create the invoice, so nothing was sent. Try again in a moment.", status: 502 };
+    return { ok: false, error: "The invoice did not go out, so nothing was sent and nothing was saved. Try again in a moment.", status: 502 };
   }
 
   const dueAt = sent.due_date ? new Date(sent.due_date * 1000) : null;
@@ -181,9 +292,12 @@ export async function createAndSendInvoice(n: NewInvoice): Promise<InvoiceResult
         units: n.units,
         lines: n.lines.map((l) => ({ description: l.description.trim(), quantity: l.quantity, unitPence: l.unitPence })),
         billTo: n.billTo.trim(),
-        sentTo: n.email.trim().toLowerCase(),
+        sentTo,
+        memo,
+        poNumber: n.poNumber?.trim() || null,
+        billAddress: address,
         hostedUrl: sent.hosted_invoice_url ?? null,
-        pdfUrl: sent.invoice_pdf ?? null,
+        pdfUrl: null,
         dueAt,
         staffId: n.staffId,
       },
@@ -194,8 +308,9 @@ export async function createAndSendInvoice(n: NewInvoice): Promise<InvoiceResult
         enquiryId: enquiry.id,
         direction: "out",
         subject: invoiceName(r.number),
-        body: `${invoiceName(r.number)} for ${gbp(total)}, sent to ${r.sentTo} by Stripe${due ? `, due ${due}` : ""}. ${lineSummary(n.lines)}`,
+        body: `${invoiceName(r.number)} for ${gbp(total)}, emailed to ${r.sentTo} with the PDF attached${due ? `, due ${due}` : ""}. ${lineSummary(n.lines)}`,
         staffId: n.staffId,
+        emailId,
       },
     });
     await tx.schoolEnquiry.update({ where: { id: enquiry.id }, data: { stage: "invoiced" } });

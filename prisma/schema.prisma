@@ -1286,7 +1286,7 @@ model EnquiryInvoice {
   enquiryId       String
   enquiry         SchoolEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
   stripeInvoiceId String        @unique
-  /// Stripe's invoice number, e.g. "A1B2C3D4-0001".
+  /// Stripe's invoice number, e.g. "AX-0001" once the Stripe prefix is set.
   number          String?
   /// "open" (sent, not paid), "paid" or "void" (cancelled).
   status          String        @default("open")
@@ -1298,7 +1298,14 @@ model EnquiryInvoice {
   lines           Json
   billTo          String
   sentTo          String
+  /// What the invoice PDF shows, kept so /admin can draw it again:
+  /// the note, the PO number and the postal address lines.
+  memo            String?
+  poNumber        String?
+  billAddress     String[]      @default([])
   hostedUrl       String?
+  /// Stripe's own PDF. Unused since invoices are drawn by us
+  /// (invoicePdf.ts); kept for invoices sent before that.
   pdfUrl          String?
   dueAt           DateTime?
   paidAt          DateTime?

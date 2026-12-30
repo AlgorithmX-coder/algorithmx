@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/* Invoices from /admin: Stripe makes and emails them, no VAT is added,
- * the stored total is the one Stripe charges, and a failure half-way
- * leaves nothing behind (no row, no open invoice in Stripe). */
+/* Invoices from /admin: Stripe makes them and takes the money, we draw
+ * the PDF and email it (Stripe's own email is never sent), no VAT is
+ * added, the stored total is the one Stripe charges, and a failure
+ * half-way, the email included, leaves nothing behind (no row, no open
+ * invoice in Stripe). */
 
 const m = vi.hoisted(() => ({
   findUnique: vi.fn(),
@@ -12,6 +14,7 @@ const m = vi.hoisted(() => ({
   invCount: vi.fn(async () => 0),
   msgCreate: vi.fn(async () => ({})),
   enqUpdate: vi.fn(async () => ({})),
+  sendEmail: vi.fn(async (_o: { to: string; subject: string; html: string; replyTo?: string; attachments?: { filename: string; content: Buffer }[] }) => ({ id: "em_1" })),
   s: {
     customers: { list: vi.fn(), create: vi.fn(), update: vi.fn() },
     invoices: { create: vi.fn(), finalizeInvoice: vi.fn(), sendInvoice: vi.fn(), del: vi.fn(), voidInvoice: vi.fn() },
@@ -20,6 +23,7 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("@/app/lib/stripe", () => ({ stripe: () => m.s }));
+vi.mock("@/app/lib/resend", () => ({ sendEmail: m.sendEmail }));
 vi.mock("@/app/lib/prisma", () => {
   const tx = {
     enquiryInvoice: { create: m.invCreate, update: m.invUpdate, count: m.invCount },
@@ -35,7 +39,7 @@ vi.mock("@/app/lib/prisma", () => {
   };
 });
 
-import { cancelInvoice, checkNewInvoice, createAndSendInvoice } from "./enquiryInvoices";
+import { cancelInvoice, checkNewInvoice, createAndSendInvoice, invoicePdfFor, previewInvoicePdf } from "./enquiryInvoices";
 import { INVOICE_FOOTER, checkLines, defaultMemo, invoiceTotalPence, poundsToPence, presetsFor } from "./invoiceLines";
 
 const ENQ = { id: "e1", kind: "company", school: "Harbour Accountants", email: "sam@harbour.example", stage: "talking" };
@@ -76,7 +80,7 @@ describe("invoice lines", () => {
   });
 });
 
-describe("sending an invoice", () => {
+describe("sending an invoice", { timeout: 30_000 }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.STRIPE_SECRET_KEY = "sk_test_x";
@@ -85,15 +89,14 @@ describe("sending an invoice", () => {
     m.s.customers.create.mockResolvedValue({ id: "cus_1" });
     m.s.invoices.create.mockResolvedValue({ id: "in_1", status: "draft" });
     m.s.invoiceItems.create.mockResolvedValue({});
-    m.s.invoices.finalizeInvoice.mockResolvedValue({ id: "in_1", status: "open", total: 172500 });
-    m.s.invoices.sendInvoice.mockResolvedValue({ id: "in_1", status: "open", total: 172500, number: "AX-0001", hosted_invoice_url: "https://invoice.stripe.com/i/x", invoice_pdf: "https://pay.stripe.com/pdf", due_date: 1769904000 });
+    m.s.invoices.finalizeInvoice.mockResolvedValue({ id: "in_1", status: "open", total: 172500, number: "AX-0001", hosted_invoice_url: "https://invoice.stripe.com/i/x", invoice_pdf: "https://pay.stripe.com/pdf", due_date: 1769904000 });
   });
   afterEach(() => {
     delete process.env.STRIPE_SECRET_KEY;
   });
 
-  it("makes a Stripe invoice that Stripe emails, with no tax, then stores it and logs it on the thread", async () => {
-    const r = await createAndSendInvoice({ ...NEW, poNumber: "PO-77" });
+  it("makes a Stripe invoice with no tax, emails our PDF of it, then stores it and logs it on the thread", async () => {
+    const r = await createAndSendInvoice({ ...NEW, poNumber: "PO-77", address: { line1: "12 Quay Street", city: "Bristol", postcode: "BS1 4DJ" } });
     expect(r.ok).toBe(true);
     const inv = m.s.invoices.create.mock.calls[0][0];
     expect(inv).toMatchObject({ customer: "cus_1", currency: "gbp", collection_method: "send_invoice", days_until_due: 30, footer: INVOICE_FOOTER, custom_fields: [{ name: "PO number", value: "PO-77" }] });
@@ -103,9 +106,16 @@ describe("sending an invoice", () => {
     expect(item).toMatchObject({ customer: "cus_1", invoice: "in_1", quantity: 25 });
     expect(String(item.unit_amount_decimal)).toBe("6900");
     expect(item.tax_rates).toBeUndefined();
-    expect(m.s.invoices.sendInvoice).toHaveBeenCalledWith("in_1");
-    expect(m.invCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ stripeInvoiceId: "in_1", number: "AX-0001", totalPence: 172500, units: 25, sentTo: "accounts@harbour.example" }) });
-    expect(m.msgCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ direction: "out", subject: "Invoice AX-0001" }) });
+    expect(m.s.invoices.sendInvoice).not.toHaveBeenCalled();
+    const mail = m.sendEmail.mock.calls[0][0];
+    expect(mail.to).toBe("accounts@harbour.example");
+    expect(mail.subject).toContain("AX-0001");
+    expect(mail.html).toContain("https://invoice.stripe.com/i/x");
+    expect(mail.replyTo).toBe("admissions@algorithmx.co.uk");
+    expect(mail.attachments?.[0].filename).toBe("AlgorithmX invoice AX-0001.pdf");
+    expect(mail.attachments?.[0].content.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(m.invCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ stripeInvoiceId: "in_1", number: "AX-0001", totalPence: 172500, units: 25, sentTo: "accounts@harbour.example", poNumber: "PO-77", billAddress: ["12 Quay Street", "Bristol", "BS1 4DJ"], pdfUrl: null }) });
+    expect(m.msgCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ direction: "out", subject: "Invoice AX-0001", emailId: "em_1" }) });
     expect(m.enqUpdate).toHaveBeenCalledWith({ where: { id: "e1" }, data: { stage: "invoiced" } });
   });
 
@@ -135,6 +145,34 @@ describe("sending an invoice", () => {
     expect(m.s.invoices.voidInvoice).toHaveBeenCalledWith("in_1");
     expect(m.s.invoices.sendInvoice).not.toHaveBeenCalled();
     expect(m.invCreate).not.toHaveBeenCalled();
+  });
+
+  it("voids the Stripe invoice and stores nothing when our email does not go", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    m.sendEmail.mockRejectedValueOnce(new Error("Email send failed"));
+    const r = await createAndSendInvoice(NEW);
+    expect(r).toMatchObject({ ok: false, status: 502 });
+    expect(m.s.invoices.voidInvoice).toHaveBeenCalledWith("in_1");
+    expect(m.invCreate).not.toHaveBeenCalled();
+    expect(m.enqUpdate).not.toHaveBeenCalled();
+  });
+
+  it("previews the PDF without touching Stripe", async () => {
+    const r = await previewInvoicePdf(NEW);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(Buffer.from(r.pdf).subarray(0, 5).toString()).toBe("%PDF-");
+    expect(m.s.invoices.create).not.toHaveBeenCalled();
+    expect(m.sendEmail).not.toHaveBeenCalled();
+    expect((await previewInvoicePdf({ ...NEW, lines: [] })).ok).toBe(false);
+  });
+
+  it("draws a sent invoice again from the stored copy", async () => {
+    m.invFindUnique.mockResolvedValue({ id: "i1", number: "AX-0001", status: "paid", totalPence: 172500, units: 25, lines: NEW.lines, billTo: "Harbour", sentTo: "a@h.example", memo: null, poNumber: null, billAddress: [], hostedUrl: "https://invoice.stripe.com/i/x", dueAt: new Date("2027-01-28"), paidAt: new Date("2027-01-02"), createdAt: new Date("2026-12-29"), enquiry: { kind: "company" } });
+    const r = await invoicePdfFor("i1");
+    expect(r?.number).toBe("AX-0001");
+    expect(Buffer.from(r!.pdf).subarray(0, 5).toString()).toBe("%PDF-");
+    m.invFindUnique.mockResolvedValue(null);
+    expect(await invoicePdfFor("nope")).toBeNull();
   });
 
   it("refuses before Stripe when the form is wrong, or Stripe is not connected", async () => {
