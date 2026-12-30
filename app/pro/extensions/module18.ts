@@ -409,9 +409,9 @@ const module18Extension: ExtensionManifest = {
       },
       model: "This morning the counter found 4 failed sign-ins to the admin account, all between 07:02 and 07:09, so it now runs every morning and we look closer whenever admin fails. The password checker scores new passwords the same way every time, and of the six we tried only Crusty-Loaf-Oven-7 came out strong.",
       checks: [
-        { id: "count", label: "Says how many failed sign-ins: 4", anyOf: ["4 failed", "four failed", "4 sign", "four sign", " 4 ", "four"] },
-        { id: "admin", label: "Says they were all on the admin account", anyOf: ["admin"] },
-        { id: "strong", label: "Says which password came out strong", anyOf: ["crusty", "strong"] },
+        { id: "count", label: "Says how many failed sign-ins: 4", match: [/\b(4|four)\b[^.]{0,40}\b(fail\w*|wrong|bad|sign ?ins?|log ?ins?|attempts?|tries|times)\b|\b(fail\w*|wrong)\b[^.]{0,40}\b(4|four)\b/] },
+        { id: "admin", label: "Says they were all on the admin account", match: [/\badmin\w*/] },
+        { id: "strong", label: "Says which password came out strong, by name", match: [/crusty|\bloaf\b|\boven\b/] },
       ],
       stuck: {
         nudge: "Write it for an owner who will never read the code. What did the counter find, and what does the checker tell you?",

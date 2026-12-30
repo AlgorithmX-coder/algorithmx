@@ -417,9 +417,9 @@ const module19Extension: ExtensionManifest = {
       },
       model: "Our biggest weakness is the single back-office server: if it fails, appointments, records and bills all stop, and our first restore test took 9 hours against a 4-hour limit, from a copy made at 02:00. We will add a spare to fail over to, copy the practice system far more often, and teach a second person to restore before the practice manager goes away, then test again.",
       checks: [
-        { id: "top", label: "Names the top single point: the one server", anyOf: ["server"] },
-        { id: "test", label: "Says what the restore test showed", anyOf: ["9 hours", "nine hours", "test"] },
-        { id: "fix", label: "Says the main fix: a spare, more frequent copies, or a second person", anyOf: ["spare", "fail over", "failover", "more often", "second person", "another person", "teach"] },
+        { id: "top", label: "Names the top single point: the one server", match: [/\b(one|single|only|lone|same|back office)\b[^.]{0,30}\b(server|machine|computer)\b|\bserver\b[^.]{0,60}\b(fails?|stops?|breaks?|dies|goes down|down|on its own)\b/] },
+        { id: "test", label: "Says what the restore test showed", match: [/\b(9|nine) hours?\b|\brestore test\b|\btest(ed|s)?\b[^.]{0,40}\b(too long|slow|hours|took)\b|\b(restor\w*|recover\w*|getting [^.]{0,20}back)\b[^.]{0,60}\b(took|hours|too long|too slow)\b/] },
+        { id: "fix", label: "Says the main fix: a spare, more frequent copies, or a second person", match: [/\bspares?\b|fail ?over|\b(second|another|extra|stand ?by|back ?up) (server|machine|computer|person|member|pair)\b|more (often|frequent\w*)|\bevery (few |couple of |\w+ )?(minutes?|hours?|hour)\b|hourly|\b(teach\w*|train\w*|show\w*)\b[^.]{0,30}\b(second|another|someone|somebody|else|staff|colleague|people|person)\b|\b(someone|somebody) else\b/] },
       ],
       stuck: {
         nudge: "Write it for a vet, not an IT team. What stops everything, what did the test prove, and what changes?",

@@ -445,9 +445,9 @@ const module16Extension: ExtensionManifest = {
       },
       model: "On Monday afternoon an attachment in a fake delivery-note email started a remote-access tool on the accounts laptop, the payroll folder was copied that day, and on Wednesday at 09:10 ransomware began locking files. We stopped the spread within minutes by isolating the laptop and restored the files from Sunday's offline copy; the main change is to stop attachments from outside starting programs on our computers.",
       checks: [
-        { id: "top", label: "Names the way in: the attachment that could start a program", anyOf: ["attachment", "delivery note", "delivery-note"] },
-        { id: "scope", label: "Says how far it reached: the payroll folder was copied", anyOf: ["payroll"] },
-        { id: "change", label: "Says the main change", anyOf: ["change", "stop attachments", "block", "prevent", "no longer"] },
+        { id: "top", label: "Names the way in: the attachment that could start a program", match: [/attachments?|delivery note|\bfiles?\b[^.]{0,15}\b(in|on|with|from)\b[^.]{0,30}\be ?mail\b|\be ?mail\b[^.]{0,40}\b(attached|file)\b/] },
+        { id: "scope", label: "Says how far it reached: the payroll folder was copied", match: [/pay ?roll|\bwages\b|salar(y|ies)|staff pay/] },
+        { id: "change", label: "Says the main change", match: [/\b(stop|stopping|block|blocking|prevent\w*|no longer|(not|never|cannot|can't|won't|unable to) (be )?(able to )?(be )?(start|run|open|launch|allowed?|let)|ban|banning|hold)\b[^.]*\b(attachments?|programs?|e ?mailed files?|macros?|from outside)\b|\b(attachments?|programs?|e ?mailed files?|outside files?|from outside)\b[^.]*\b(no longer|(not|never|cannot|can't|won't|unable to) (be )?(able to )?(be )?(start|run|open|launch|allowed?|let)|(be|are|get) (blocked|stopped|held|banned))\b/] },
       ],
       stuck: {
         nudge: "Write it for someone who was not in the office on Wednesday. How did it start, how far did it reach, and what changes?",
