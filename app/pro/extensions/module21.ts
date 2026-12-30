@@ -416,9 +416,9 @@ const module21Extension: ExtensionManifest = {
       },
       model: "I am a career-changer after ten years on a hotel front desk, where I learnt to stay calm, keep careful records and explain things clearly, and I am looking for an entry-level SOC analyst role. My portfolio shows real work: a security audit of my home network, a phishing field guide, a password-rating script, and a ransomware investigation written up for a technical reader and for a manager.",
       checks: [
-        { id: "role", label: "Names the role Casey wants: an entry-level analyst", anyOf: ["analyst", "soc"] },
-        { id: "past", label: "Links the hotel years to the role", anyOf: ["hotel", "front desk", "career"] },
-        { id: "work", label: "Points to real work in the portfolio", anyOf: ["audit", "field guide", "script", "investigation", "incident report"] },
+        { id: "role", label: "Names the role Casey wants: an entry-level analyst", match: [/\banalyst\b|\bsoc\b|\bsecurity (job|role|team|operations)\b/] },
+        { id: "past", label: "Links the hotel years to the role", match: [/hotel|front desk|reception\w*|\bguests\b/] },
+        { id: "work", label: "Points to real work in the portfolio", match: [/\baudit\w*|field guide|\bscripts?\b|investigat\w*|incident report|\b(check|review|scan|test)\w*\b[^.]{0,12}\b(my|our) (own )?(home|house)\b|home (network|wi ?fi)|\bguides?\b[^.]{0,40}\b(e ?mails?|phishing|scams?)\b|\b(e ?mails?|phishing|scams?)\b[^.]{0,20}\bguides?\b|\b(program|tool|app|code)\b[^.]{0,40}\bpasswords?\b|\bpasswords?\b[^.]{0,20}\b(program|tool|app|checker|rater)\b|ransomware/] },
       ],
       stuck: {
         nudge: "An employer reads this first, in seconds. What does Casey want, what does Casey bring, and where is the proof?",
@@ -504,6 +504,7 @@ const module21Extension: ExtensionManifest = {
       { from: "cv", heading: "CV lines, reviewed" },
     ],
     opening: "write",
+    openingHead: "Cover summary",
     topCheck: "role",
     topNote: {
       met: "Your cover summary names the same role as the model answer: an entry-level SOC analyst.",

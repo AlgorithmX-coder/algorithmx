@@ -23,14 +23,14 @@ import type { ExtensionManifest } from "./types";
  *   factory password.
  * - Lookups for the web address are answered only by the domain company's
  *   own name servers.
- * - Three odd things last month: Saturday 8am to noon nobody could reach the
- *   site though the server ran (domain company emailed about a fault on its
+ * - Three odd things last month: Saturday 8am to noon almost nobody could reach
+ *   the site though the server ran (domain company emailed about a fault on its
  *   name servers); a guest on campsite Wi-Fi clicked past a certificate
  *   warning and lost her account (certificate valid, nobody else affected);
  *   the site slows every evening with thousands of failed Remote Desktop
  *   sign-ins from all over the world.
- * - One regular guest booked as normal on the Saturday; she had looked at
- *   the site at 7.45, before the fault (stated in task 3's question). */
+ * - One regular guest booked as normal on the Saturday (stated in task 2);
+ *   she had looked at the site at 7.45, before the fault (task 3's question). */
 
 const module02Extension: ExtensionManifest = {
   module: 2,
@@ -225,7 +225,7 @@ const module02Extension: ExtensionManifest = {
             { id: "dns2", label: "Add a second provider to answer lookups for the web address", short: "A second provider for lookups" },
             { id: "broadband", label: "Buy faster broadband for the office", short: "Faster office broadband" },
             { id: "rdp", label: "Take Remote Desktop off the open internet", short: "Remote Desktop off the open internet" },
-            { id: "warn", label: "Tell guests never to click past a certificate warning", short: "Never click past a certificate warning" },
+            { id: "warn", label: "Reset the stolen login, put the booking right, warn guests", short: "Reset her password, put her booking right, and warn guests about certificate warnings" },
           ],
         },
       ],
@@ -234,20 +234,20 @@ const module02Extension: ExtensionManifest = {
           id: "sat",
           label: "Saturday morning: the site vanished",
           short: "Saturday morning",
-          sheet: "Saturday morning: nobody could reach the site",
-          detail: "From 8am to noon no guest could open the booking site, from anywhere. In the back office the server was running, and the site opened on the server itself. That morning the domain company emailed its customers about a fault on its name servers.",
+          sheet: "Saturday morning: almost nobody could reach the site",
+          detail: "From 8am to noon guests everywhere rang to say they could not open the booking site; only one regular guest booked as normal. In the back office the server was running, and the site opened on the server itself. That morning the domain company emailed its customers about a fault on its name servers.",
           accept: { stage: ["lookup"], next: ["dns2"] },
           why: "The server was healthy; the name simply stopped turning into an address, as at Dyn in 2016. With only the domain company answering lookups, its fault took the booking site down too. A second provider keeps the name working when one fails.",
           notes: {
             stage: {
               journey: "Nothing points to the route: the evidence points to the name servers, which turn the name into an address.",
-              destination: "The server was running and the site opened on it, so the destination was fine. Guests could not find it.",
+              destination: "The server was running and the site opened on it, so the destination was fine. Almost no guest could find it.",
             },
             next: {
               restart: "The server was never the problem: it was running all morning.",
               broadband: "The office line was fine: the site opened in the office, and guests never got as far as the line.",
               rdp: "Remote Desktop played no part: guests could not even look the site up.",
-              warn: "No warning appeared: guests could not reach the site at all.",
+              warn: "Nobody's account was touched and no warning appeared: guests could not reach the site at all.",
             },
           },
         },
@@ -258,7 +258,7 @@ const module02Extension: ExtensionManifest = {
           sheet: "A guest's login taken on campsite Wi-Fi",
           detail: "A guest booking on a campsite's free Wi-Fi saw a certificate warning on the booking page, clicked past it and signed in. The next day someone changed her booking and her email address. Nobody else reported a problem, and the site's certificate is valid.",
           accept: { stage: ["journey"], next: ["warn"] },
-          why: "The site and its name were fine for everyone else, so the stranger sat on her path: a fake hotspot between her and the site. The certificate warning was HTTPS doing its job; clicking past it handed over her login.",
+          why: "The site and its name were fine for everyone else, so the stranger sat on her path: a fake hotspot between her and the site. The certificate warning was HTTPS doing its job; clicking past it handed over her login. So reset her password, put her booking and email address back, and tell every guest never to click past a warning.",
           notes: {
             stage: {
               lookup: "Everyone else reached the real site by name. The warning says something on her path was pretending to be the site: an evil-twin hotspot sits on the journey.",
@@ -289,7 +289,7 @@ const module02Extension: ExtensionManifest = {
               restart: "A restart clears nothing: the guessing starts again the next evening.",
               dns2: "Lookups are fine; the server is being hit directly.",
               broadband: "More bandwidth just lets the guessing go faster. Remove the door being guessed at.",
-              warn: "Guests did nothing wrong here: someone is guessing at the server's Remote Desktop.",
+              warn: "No guest's account was touched here: someone is guessing at the server's Remote Desktop.",
             },
           },
         },
@@ -300,7 +300,7 @@ const module02Extension: ExtensionManifest = {
         why: "Naming the stage tells you what kind of problem it is and where to look next: the name for the lookup, the path for the journey, the server and its open doors for the destination.",
         answer: [
           "Saturday morning: the lookup. A second provider for lookups",
-          "The campsite guest: the journey. Never click past a certificate warning",
+          "The campsite guest: the journey. Reset her password, put her booking right, and warn guests about certificate warnings",
           "Slow every evening: the destination. Remote Desktop off the open internet",
         ],
       },
@@ -362,9 +362,9 @@ const module02Extension: ExtensionManifest = {
       },
       model: "The most dangerous door is Remote Desktop on the office server, open to the whole internet: someone is already guessing its password every evening. Switch on the router's VPN this week and reach the server only through it, then close the CCTV and old mail doors that nothing uses.",
       checks: [
-        { id: "top", label: "Names Remote Desktop as the most dangerous door", anyOf: ["remote desktop", "rdp", "3389"] },
-        { id: "first", label: "Says what to do first", anyOf: ["vpn", "close", "shut", "switch off", "turn off", "off the internet", "off the open internet"] },
-        { id: "next", label: "Mentions the doors nothing uses, or the second provider for lookups", anyOf: ["cctv", "recorder", "telnet", "mail", "smtp", "second provider", "name server", "lookup"] },
+        { id: "top", label: "Names Remote Desktop as the most dangerous door", match: [/remote desktop|\brdp\b|\b3389\b|remote (access|control|log ?in|working)|\bserver\b[^.]{0,60}(from home|anyone|whole (internet|world)|guess)|guess\w*[^.]{0,60}(password|server)/] },
+        { id: "first", label: "Says what to do first", match: [/\b(vpn|clos(e|es|ed|ing)|shut(ting)?|switch(ed|ing)? off|turn(ed|ing)? off|block(ing)?|off the (open )?internet|private (connection|link|tunnel))\b|\bstop (anyone|strangers|people|the (public|world))/] },
+        { id: "next", label: "Mentions the doors nothing uses, or the second provider for lookups", match: [/\bcctv\b|cameras?|recorder|telnet|smtp|\b(old|e) ?mail\b|old e ?mail|mail (program|door|server)|second (provider|company)|name servers?|look ?ups?|(nothing|nobody|no one) (uses|needs)|no longer (use|need)/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word port. What would worry them, and what would they do this week?",
@@ -432,7 +432,7 @@ const module02Extension: ExtensionManifest = {
       topic: { id: "m2t5", title: "Where each attack fits into the flow" },
       question: "Why did naming the stage of each odd thing help you choose its next step?",
       options: [
-        { id: "a", label: "Every stage has the same fix, so naming the stage first just saves time on the others", reason: "The opposite: each stage had its own next step, a second provider, a warning heeded, a door taken off the internet." },
+        { id: "a", label: "Every stage has the same fix, so naming the stage first just saves time on the others", reason: "The opposite: each stage had its own next step, a second provider, an account put right, a door taken off the internet." },
         { id: "b", label: "The stage says what failed, the name, the path or the server, so you know where to look", reason: "Right. It is the analyst's first question of any network alert, and here it pointed each odd thing at a different fix." },
         { id: "c", label: "The stage comes from the time of day each problem happened, and that points to the cause", reason: "Timing is evidence, but the stage comes from what failed: the name, the path, or the server." },
         { id: "d", label: "Naming the stage decides which company has to pay for putting each problem right", reason: "Who pays was never the question. The stage tells you where to look and what kind of fix fits." },

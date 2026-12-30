@@ -21,7 +21,7 @@ import type { ExtensionManifest } from "./types";
  *   the PCs had not been updated for.
  * - Also found this week by the IT contractor: a "free font pack" Mia
  *   downloaded six weeks ago, which records every key typed on her PC and
- *   sends it out; code in the shared price-list spreadsheet that runs when it
+ *   sends it out (so every password she typed since then is changed); code in the shared price-list spreadsheet that runs when it
  *   is opened, adds itself to other spreadsheets, and makes each PC take
  *   orders from an outside server; a "printer driver update" from a download
  *   site that hides itself from the security software and the task list.
@@ -119,7 +119,7 @@ const module08Extension: ExtensionManifest = {
           sheet: "The free font pack on Mia's PC",
           detail: "Mia downloaded it from a website six weeks ago. Since then it has recorded every key typed on her PC and sent it out.",
           accept: { spread: ["trojan"], goal: ["spy"] },
-          why: "It posed as something useful, so Mia installed it herself: a trojan. Recording keys and sending them out is spyware, stealing quietly for six weeks.",
+          why: "It posed as something useful, so Mia installed it herself: a trojan. Recording keys and sending them out is spyware, stealing quietly for six weeks. Every password she typed in that time has gone, so she changes them all, from a clean PC.",
           notes: {
             spread: {
               virus: "It did not ride inside another file. It posed as a font pack, and Mia installed it: a trojan.",
@@ -190,8 +190,8 @@ const module08Extension: ExtensionManifest = {
       kind: "classify",
       title: "Close the doors",
       minutes: 8,
-      summary: "There are five ways malware could get into Inkwell. For each, name the route, then the door to close.",
-      label: "The ways in \u00b7 five routes",
+      summary: "There are six ways malware could get into Inkwell, including how Monday's ransomware reached every PC. For each, name the route, then the door to close.",
+      label: "Six ways in",
       itemHead: "The way in",
       fields: [
         {
@@ -215,6 +215,7 @@ const module08Extension: ExtensionManifest = {
           options: [
             { id: "isolate", label: "Cut it off from the office network and the internet", short: "Cut it off the network" },
             { id: "approved", label: "Only approved software, from approved places", short: "Approved software only" },
+            { id: "patch", label: "Install updates on every PC as soon as they come out", short: "Install updates as they come out" },
             { id: "limit", label: "Limit what it can reach, and watch it for odd behaviour", short: "Limit and watch it" },
             { id: "spare", label: "Check them on a spare PC cut off from the rest", short: "Check on a cut-off spare PC" },
             { id: "hold", label: "Hold outside attachments, and teach staff to report", short: "Hold attachments, report" },
@@ -239,6 +240,32 @@ const module08Extension: ExtensionManifest = {
             door: {
               antivirus: "Monday's ransomware got past it. New variants slip by signatures, so the door is the attachment and the person.",
               approved: "Nothing was installed from a website. It arrived as an email attachment.",
+              patch: "Updates matter for what happened next, but this one started because somebody opened it.",
+            },
+          },
+        },
+        {
+          id: "office",
+          label: "The office PCs' missed updates",
+          short: "the office PCs",
+          sheet: "The office PCs: updates missed for months",
+          detail: "Monday's ransomware copied itself on to every one of them, with nobody clicking anything, through a Windows flaw fixed months ago.",
+          accept: { route: ["unpatched"], door: ["patch"] },
+          why: "This is how one infected PC became every PC. The fix had been out for months, so installing updates promptly closes the flaw a worm needs.",
+          notes: {
+            route: {
+              phish: "The email reached one PC at the front desk. These were reached with no email and no click.",
+              download: "Nobody downloaded anything on these PCs. The ransomware came across the office network.",
+              media: "No stick was plugged in. The ransomware came across the office network.",
+              supply: "Nothing arrived from a trusted supplier. What was missing was something Inkwell never installed.",
+            },
+            door: {
+              isolate: "The office works on these PCs, so they cannot all be cut off. And unlike the print-room PC, they can be fixed.",
+              approved: "Nobody installed anything here. The way in was a flaw in Windows itself.",
+              limit: "Limiting would slow a worm down, but the flaw it uses would still be there.",
+              spare: "A spare PC is for checking sticks and files. Nothing was plugged in here.",
+              hold: "That guards the front door. Once one PC was infected, the rest needed no attachment at all.",
+              antivirus: "Monday's ransomware got past it, and the flaw it used stayed open.",
             },
           },
         },
@@ -258,6 +285,7 @@ const module08Extension: ExtensionManifest = {
             door: {
               isolate: "The design PCs need the network. It is the sticks that get checked, on a spare PC.",
               antivirus: "A new variant can slip past it. Checking on a cut-off spare PC means a bad stick reaches nothing.",
+              patch: "An up-to-date PC can still run what is on a bad stick. Ask where the stick should be opened first.",
             },
           },
         },
@@ -275,6 +303,7 @@ const module08Extension: ExtensionManifest = {
               media: "The risk is its old, unfixable Windows, not something plugged into it.",
             },
             door: {
+              patch: "Its old Windows gets no more updates, so this door cannot be closed that way.",
               approved: "Approved software does not fix an old Windows. It cannot be patched, so it is cut off instead.",
               limit: "Limiting is a start, but it cannot be patched at all: take it off the network and the internet.",
               antivirus: "Worms come through flaws with no file to catch. A PC that can never be patched is cut off instead.",
@@ -297,6 +326,7 @@ const module08Extension: ExtensionManifest = {
             door: {
               isolate: "The software needs its updates. Cut it off and it can never be patched.",
               approved: "It is already approved software from its maker. The risk is the maker being compromised.",
+              patch: "Installing its updates is right, but here the update itself could carry the malware.",
             },
           },
         },
@@ -316,16 +346,18 @@ const module08Extension: ExtensionManifest = {
             door: {
               hold: "Nothing came as an email attachment. Staff downloaded it themselves.",
               antivirus: "Both trojans got past it. Controlling what can be installed closes the door.",
+              patch: "An update does not stop someone installing a fake program themselves.",
             },
           },
         },
       ],
       stuck: {
         nudge: "Ask of each route: does it need someone to open, download or plug something in, or can it come in on its own?",
-        hint: "Three need a person: an email, a download, a stick. Two are quiet: a PC that can never be patched, and a trusted update. Relying on antivirus is never the door.",
+        hint: "Three need a person: an email, a download, a stick. Three are quiet: PCs that missed their updates, a PC that can never be updated, and a trusted update. Relying on antivirus is never the door.",
         why: "The list of ways in is short and known, so defending against malware becomes closing a handful of doors, and watching the few that must stay open.",
         answer: [
           "The proof emails: phishing. Hold outside attachments, and teach staff to report",
+          "The office PCs: unpatched flaw. Install updates on every PC as soon as they come out",
           "The USB sticks: removable media. Check them on a spare PC cut off from the rest",
           "The print-room PC: unpatched flaw. Cut it off from the office network and the internet",
           "The software updates: supply chain. Limit what it can reach, and watch it",
@@ -356,7 +388,7 @@ const module08Extension: ExtensionManifest = {
         answer: "offline",
         options: [
           { id: "password", label: "A stronger password on the shared drive", reason: "A password does not stop ransomware running inside the office, and it would not have brought a single file back." },
-          { id: "offline", label: "A backup kept unplugged, away from the network", reason: "Right. The backup was scrambled because it was plugged in. One kept offline is out of reach, so the files can be restored without the attacker's key." },
+          { id: "offline", label: "A backup kept unplugged, away from the network", reason: "Right. The backup was scrambled because it was plugged in. One kept offline is out of reach, so the files can be restored without the attacker's key. It does not undo the copy they took, so the customers are told their artwork may be published, and the attack is reported." },
           { id: "payfast", label: "Paying at once, before the price goes up", reason: "Paying buys no guarantee of a working key, funds the next attack, and marks Inkwell as a payer." },
           { id: "antivirus", label: "Antivirus that knows this ransomware's file", reason: "It might have caught a known file at the start, but new variants slip past. And it brings nothing back once the files are scrambled." },
         ],
@@ -527,19 +559,20 @@ const module08Extension: ExtensionManifest = {
         anyOf: ["ransomware", "backup", "monday", "windows", "patch", "update", "front desk", "attachment", "proof", "print-room", "print room", "font", "mia", "spreadsheet", "price list", "price-list", "driver", "usb", "stick", "sandbox", "contractor", "pay"],
         hint: "name the problem in Inkwell's own terms: such as Monday's ransomware, the plugged-in backup or the unpatched PCs",
       },
-      model: "The most serious problem is that Monday's ransomware spread to every office PC through a Windows flaw we had not patched, and scrambled the backup because it was plugged in. This week we patch every PC, keep a backup unplugged and offline, and cut the old print-room PC off the network; we do not pay the ransom.",
+      model: "The most serious problem is that Monday's ransomware spread to every office PC through a Windows flaw we had not patched, and scrambled the backup because it was plugged in. Today we tell the customers whose artwork was taken, report the attack, and change every password Mia typed; this week we patch every PC, keep a backup unplugged and cut the old print-room PC off the network, and we do not pay the ransom.",
       checks: [
-        { id: "top", label: "Names the ransomware, the unpatched PCs or the plugged-in backup as the most serious problem", anyOf: ["ransomware", "backup", "patch", "monday"] },
-        { id: "first", label: "Says what to do first", anyOf: ["patch", "offline", "unplug", "backup", "update", "cut", "do not pay", "don't pay"] },
-        { id: "next", label: "Mentions another door: the print-room PC, attachments, sticks or downloads", anyOf: ["print-room", "print room", "attachment", "stick", "usb", "download", "approved", "font", "driver", "sandbox"] },
+        { id: "top", label: "Names the ransomware, the unpatched PCs or the plugged-in backup as the most serious problem", match: [/ransomware|back ?ups?|\bpatch\w*|un ?patched|\b(not|never|missed|months of)\b[^.]{0,20}\bupdat\w*|out of date|\b(scrambled|locked|encrypted)\b/] },
+        { id: "first", label: "Says what to do first", match: [/\bpatch(ed|ing)?\b|offline|unplug\w*|\bback ?ups?\b[^.]{0,40}\b(away|separate|somewhere|off)\b|\bupdat(e|es|ing)\b|\bcut\b[^.]{0,40}\boff\b|\b(do not|don't|won't|will not|not|never)\b[^.]{0,12}\bpay\b|disconnect|spare copy/] },
+        { id: "tell", label: "Says who is told: the customers whose artwork was taken, or the police", match: [/\b(tell|told|telling|warn\w*|inform\w*|notif\w*|let [^.]{0,40} know|contact(ing)?)\b[^.]{0,50}\b(customers?|clients?)\b|\b(customers?|clients?)\b[^.]{0,40}\b(told|warned|informed|know)\b|\breport(ing)?\b[^.]{0,40}\b(attack|crime|it|this)\b|\bpolice\b|\bico\b/] },
+        { id: "next", label: "Mentions another find or door: Mia's passwords, the print-room PC, attachments, sticks or downloads", match: [/print ?room|attachments?|\bsticks?\b|\busb\b|downloads?|approved|\bfonts?\b|\bdriver\b|sandbox|\bmia('s)?\b/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word worm. What stopped the presses, why was there nothing to restore, and what changes this week?",
-        hint: "Lead with how Monday's ransomware reached every PC, and why the backup was no help. Then say what changes this week, and that Inkwell does not pay.",
+        hint: "Lead with how Monday's ransomware reached every PC, and why the backup was no help. Then say who has to be told today, what changes this week, and that Inkwell does not pay.",
         why: "An owner reads the first two sentences and decides. The problem that stopped the business, and the first actions, belong in them, in plain words.",
         answer: [
           "The most serious problem is that Monday's ransomware spread to every office PC through a Windows flaw we had not patched, and scrambled the backup because it was plugged in.",
-          "This week we patch every PC, keep a backup unplugged and offline, and cut the old print-room PC off the network; we do not pay the ransom.",
+          "Today we tell the customers whose artwork was taken, report the attack, and change every password Mia typed; this week we patch every PC, keep a backup unplugged and cut the old print-room PC off the network, and we do not pay the ransom.",
         ],
       },
     },
@@ -563,7 +596,7 @@ const module08Extension: ExtensionManifest = {
       topic: { id: "m8t2", title: "Ransomware: held hostage" },
       question: "Even with an offline backup, why might Inkwell still feel pressed to pay?",
       options: [
-        { id: "a", label: "The note threatens to publish customers' artwork as well", reason: "Right. Double extortion: a backup gets the files back, but not the copy the attackers took. That is why preparation includes keeping them out, not only restoring." },
+        { id: "a", label: "The note threatens to publish customers' artwork as well", reason: "Right. Double extortion: a backup gets the files back, but not the copy the attackers took. That is why the customers are told and the attack is reported, and why preparation includes keeping attackers out, not only restoring." },
         { id: "b", label: "Restoring from a backup is against the law after ransomware", reason: "Nothing stops anyone restoring their own files. A backup is the real answer to the scrambling." },
         { id: "c", label: "An offline backup always holds files older than a year", reason: "A backup is as fresh as it is kept. Nothing says Inkwell's would be old." },
         { id: "d", label: "Paying is the only way to be sure the worm has gone", reason: "Paying removes nothing. Patching and rebuilding do." },
@@ -589,7 +622,7 @@ const module08Extension: ExtensionManifest = {
       options: [
         { id: "a", label: "Spyware that runs for six weeks turns into ransomware", reason: "Malware does not change kind over time. The danger is what it stole while nobody looked." },
         { id: "b", label: "After six weeks the font pack can no longer be removed", reason: "It can still be removed. What cannot be undone is what it has already sent out." },
-        { id: "c", label: "The longer it runs unseen, the more it steals: dwell time", reason: "Right. Six weeks of every password and message Mia typed. Shrinking dwell time, by watching behaviour, matters as much as keeping it out." },
+        { id: "c", label: "The longer it runs unseen, the more it steals: dwell time", reason: "Right. Six weeks of every password and message Mia typed, so every one of those passwords has to change. Shrinking dwell time, by watching behaviour, matters as much as keeping it out." },
         { id: "d", label: "Six weeks proves the font pack came from a nation-state", reason: "Nothing points to a nation-state. It is a trojan stealing quietly, as any criminal would." },
       ],
       answer: "c",
@@ -612,6 +645,16 @@ const module08Extension: ExtensionManifest = {
     subtitle: "For the owner \u00b7 practice exercise \u00b7 Cyber Pro Module 8 Extension",
     fileName: "inkwell-recovery-note",
     heading: "A one-page recovery note, written by you",
+    sections: [
+      {
+        heading: "Who we tell, and what we change today",
+        lines: [
+          "Customers: the attackers took their artwork and threaten to publish it, so tell them now.",
+          "The police: report the attack. Check whether the ICO must be told too, within 72 hours of finding out, if people's personal details were taken.",
+          "Mia: change every password typed on her PC in the last six weeks, from a clean PC.",
+        ],
+      },
+    ],
     tables: [
       { from: "family", heading: "What we found" },
       { from: "doors", heading: "The ways in, and the doors we close" },

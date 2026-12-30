@@ -133,6 +133,8 @@ export interface ChainTask {
   orderLabel?: string;
   /** The correct order. The player starts them in `start` order. */
   steps: { id: string; label: string }[];
+  /** Other orders that are just as right (step ids), where two steps do not depend on each other. */
+  also?: string[][];
   start: string[];
   pick: {
     question: string;
@@ -160,9 +162,20 @@ export interface WriteTask {
    *  with the line shown when it does not. */
   mention?: { anyOf: string[]; hint: string };
   model: string;
-  /** Self-check lines shown with the model answer; met when the learner's text
-   *  contains any of the words (lower case). */
-  checks: { id: string; label: string; anyOf: string[] }[];
+  /** Self-check lines shown with the model answer. */
+  checks: WriteCheck[];
+}
+
+/** One self-check line. Openings are asked for in plain English, so a point
+ *  is recognised by what it says, not by one set phrase: `match` holds one
+ *  pattern per idea the point needs, and every one of them must be found
+ *  (marking.ts tidies the text first: lower case, straight quotes, hyphens as
+ *  spaces). Without `match`, any of `anyOf` (lower case) meets it. */
+export interface WriteCheck {
+  id: string;
+  label: string;
+  anyOf?: string[];
+  match?: RegExp[];
 }
 
 /** Sort each item by one or more short choices (for example the service
@@ -233,6 +246,21 @@ export interface ReflectionQuestion {
   answer: string;
 }
 
+/* ---- the one-pager's short sections ---- */
+
+/** One line of a one-pager section. Lines built from a task carry only the
+ *  learner's own answers; a plain string is given to every learner. */
+export type SectionLine =
+  | string
+  /** A classify task: one line per item ("Item: choice"), or, with `group`,
+   *  one line per choice ("Choice: item; item"). `keep` limits it to these
+   *  choices, in this order; `lead` replaces the choice's own name. */
+  | { from: string; field: string; keep?: string[]; group?: boolean; lead?: string }
+  /** A chain task's steps, in the learner's order, each in its short wording. */
+  | { from: string; lead: string; steps: Record<string, string> }
+  /** What the learner picked in a chain task, in its one-pager wording. */
+  | { from: string; pick: Record<string, string> };
+
 /* ---- the extension ---- */
 
 export interface ExtensionManifest {
@@ -269,9 +297,20 @@ export interface ExtensionManifest {
     treat?: string;
     /** Tables built from classify tasks, in this order, each under its own
      *  heading: the item, then the learner's own choice for each field. */
-    tables?: { from: string; heading: string }[];
+    tables?: {
+      from: string;
+      heading: string;
+      /** Rows given to the learner, shown above their own: the item, then one cell per field. */
+      given?: string[][];
+    }[];
+    /** Short sections of lines, for what the tables do not carry: the answer
+     *  to an ordering task, or a list drawn from a classify task. Shown under
+     *  the tables, or above them when `top` is set. */
+    sections?: { heading: string; top?: boolean; lines: SectionLine[] }[];
     /** The write task whose text is the opening. */
     opening: string;
+    /** What the opening is called, on the page and beside the button. Default: "Opening". */
+    openingHead?: string;
     /** The write-task check that means "names the same top risk as the model". */
     topCheck?: string;
     /** The line about that check, met or not: shown to the learner beside the one-pager, never on it. */

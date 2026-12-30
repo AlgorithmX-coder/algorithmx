@@ -1,4 +1,4 @@
-import type { ChainTask, ClassifyTask, ControlKind, ExtensionManifest, ExtensionTask, RateTask, RegisterTask, TreatTask, WriteTask } from "./types";
+import type { ChainTask, ClassifyTask, ControlKind, ExtensionManifest, ExtensionTask, RateTask, RegisterTask, SectionLine, TreatTask, WriteCheck, WriteTask } from "./types";
 
 /* The marking rules for every Extension task kind, and the one-pager built
  * from a learner's answers. Pure functions (no React, no fetch), so each rule
@@ -45,7 +45,22 @@ export function parseExtensionSave(ext: ExtensionManifest, raw: unknown): Extens
   const open = typeof s.open === "number" && Number.isInteger(s.open) && s.open >= 0 && s.open < ext.tasks.length ? s.open : 0;
   const answers = s.answers && typeof s.answers === "object" ? Object.fromEntries(Object.entries(s.answers).filter(([k]) => ids.has(k))) : {};
   const passed = Array.isArray(s.passed) ? s.passed.filter((p): p is string => typeof p === "string" && ids.has(p)) : [];
-  return { v: 1, open, answers, passed: [...new Set(passed)], reflection: parseReflection(ext, s.reflection) };
+  return { v: 1, open, answers: fillAdded(ext, answers, passed), passed: [...new Set(passed)], reflection: parseReflection(ext, s.reflection) };
+}
+
+/** An item added to a classify task after a learner had passed it takes its
+ *  right answer, so their finished task and one-pager stay whole. A task not
+ *  yet passed is left alone: the new item is simply still to answer. */
+function fillAdded(ext: ExtensionManifest, answers: Record<string, unknown>, passed: readonly string[]): Record<string, unknown> {
+  const out = { ...answers };
+  for (const t of ext.tasks) {
+    if (t.kind !== "classify" || !passed.includes(t.id)) continue;
+    const had = out[t.id];
+    if (!had || typeof had !== "object") continue;
+    const added = t.items.filter((it) => !(it.id in had));
+    if (added.length) out[t.id] = { ...had, ...Object.fromEntries(added.map((it) => [it.id, Object.fromEntries(t.fields.map((f) => [f.id, it.accept[f.id][0]]))])) };
+  }
+  return out;
 }
 
 /** Stored reflection picks, kept only where they name a real question and option. */
@@ -366,6 +381,21 @@ export function notYetLine(task: ExtensionTask, ans: unknown): string {
   return NOT_YET_DEFAULT;
 }
 
+/** A title as the end of a sentence: a full stop, unless it already ends in one, or in "?" or "!". */
+export function endSentence(s: string): string {
+  return /[.?!]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`;
+}
+
+/** What the one-pager's opening is called: "Opening", unless the extension names it. */
+export function openingHead(ext: ExtensionManifest): string {
+  return ext.deliverable.openingHead ?? "Opening";
+}
+
+/** The note beside the last task's button: a whole instruction from the start. */
+export function writeNote(ext: ExtensionManifest, ready: boolean): string {
+  return ready ? "Now compare it with the model answer." : `Write the ${openingHead(ext).toLowerCase()}, then compare it with the model answer.`;
+}
+
 /** "Two", "Three" ... for a count in a sentence; figures past ten. */
 export function countWord(n: number): string {
   const w = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n];
@@ -534,7 +564,10 @@ export function chainWords(task: ChainTask): { orderLabel: string; noun: string;
 }
 
 export function markChain(task: ChainTask, ans: ChainAnswer): ChainResult {
-  const positions = task.steps.map((s, i) => ans.order[i] === s.id);
+  /* Marked against whichever right order the learner's is closest to. */
+  const compare = (order: string[]) => order.map((id, i) => ans.order[i] === id);
+  const hits = (p: boolean[]) => p.filter(Boolean).length;
+  const positions = [task.steps.map((s) => s.id), ...(task.also ?? [])].map(compare).reduce((best, p) => (hits(p) > hits(best) ? p : best));
   const orderOk = positions.every(Boolean) && ans.order.length === task.steps.length;
   const pickOk = ans.pick === task.pick.answer;
   return { complete: ans.pick !== null, ok: orderOk && pickOk, positions, orderOk, pickOk };
@@ -587,12 +620,27 @@ export function writeIssueLine(task: WriteTask, issue: WriteIssue): string {
   return task.mention?.hint ?? "say which risk you mean";
 }
 
+/** The learner's text as the check patterns read it: lower case, straight
+ *  quotes, hyphens as spaces, one space between words. */
+export function plainText(text: string): string {
+  return text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[-\u2010-\u2015]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** Whether an opening makes one of the model answer's points. */
+export function meetsCheck(check: WriteCheck, text: string): boolean {
+  if (check.match) {
+    const plain = plainText(text);
+    return check.match.every((m) => m.test(plain));
+  }
+  const lower = text.toLowerCase();
+  return (check.anyOf ?? []).some((w) => lower.includes(w));
+}
+
 export interface WriteResult { words: number; longEnough: boolean; paragraph: boolean; issue: WriteIssue | null; ready: boolean; checks: Record<string, boolean>; ok: boolean }
 
 export function markWrite(task: WriteTask, ans: WriteAnswer): WriteResult {
   const words = wordCount(ans.text);
-  const lower = ans.text.toLowerCase();
-  const checks = Object.fromEntries(task.checks.map((c) => [c.id, c.anyOf.some((w) => lower.includes(w))]));
+  const checks = Object.fromEntries(task.checks.map((c) => [c.id, meetsCheck(c, ans.text)]));
   const longEnough = words >= task.minWords;
   const paragraph = !looksLikeList(ans.text);
   const issue = writeIssue(task, ans.text);
@@ -624,6 +672,10 @@ export interface OnePager {
   rows: { code: string; risk: string; level: Level; score: number; action: string }[];
   /** Tables from classify tasks: the item, then the learner's own choice for each field. */
   tables: SheetTable[];
+  /** Short sections of lines, above (`top`) or below the tables. */
+  sections: SheetSection[];
+  /** The learner's opening, at the top of the page under `openingHead`. */
+  openingHead: string;
   opening: string;
   /** Points for the practice manager: these go on the page. */
   notes: string[];
@@ -633,6 +685,38 @@ export interface OnePager {
 }
 
 export interface SheetTable { heading: string; columns: string[]; rows: string[][] }
+export interface SheetSection { heading: string; top: boolean; lines: string[] }
+
+/** One section line of the one-pager, as text: nothing while its task is unanswered. */
+function sectionLine(ext: ExtensionManifest, answers: Record<string, unknown>, line: SectionLine): string[] {
+  if (typeof line === "string") return [line];
+  if ("field" in line) {
+    const t = taskById(ext, line.from, "classify");
+    const f = t?.fields.find((x) => x.id === line.field);
+    if (!t || !f) return [];
+    const ans = (answers[t.id] as ClassifyAnswer | undefined) ?? {};
+    const picks = t.items.map((it) => ({ name: it.sheet ?? it.label, pick: ans[it.id]?.[f.id] ?? null }));
+    const word = (id: string) => { const o = f.options.find((x) => x.id === id); return o?.short ?? o?.label ?? ""; };
+    const keep = line.keep ?? f.options.map((o) => o.id);
+    if (line.group) {
+      return keep.flatMap((id) => {
+        const names = picks.filter((p) => p.pick === id).map((p) => p.name);
+        return names.length ? [endSentence(`${line.lead ?? word(id)}: ${names.map(lowerFirst).join("; ")}`)] : [];
+      });
+    }
+    return picks.flatMap((p) => (p.pick && keep.includes(p.pick) ? [endSentence(`${p.name}: ${lowerFirst(word(p.pick))}`)] : []));
+  }
+  const t = taskById(ext, line.from, "chain");
+  const ans = t ? (answers[t.id] as ChainAnswer | undefined) : undefined;
+  if (!t || !ans) return [];
+  if ("pick" in line) return ans.pick && line.pick[ans.pick] ? [line.pick[ans.pick]] : [];
+  return [endSentence(`${line.lead}: ${ans.order.map((id, i) => `${i + 1}. ${line.steps[id] ?? ""}`).join("; ")}`)];
+}
+
+/** "Second factor" inside a line reads "second factor"; "PCs", "HTTPS" and file names stay as they are. */
+function lowerFirst(s: string): string {
+  return /^(A|[A-Z][a-z]+'?)( |$)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+}
 
 function taskById<K extends ExtensionTask["kind"]>(ext: ExtensionManifest, id: string, kind: K): Extract<ExtensionTask, { kind: K }> | null {
   const t = ext.tasks.find((x) => x.id === id);
@@ -671,17 +755,21 @@ export function buildOnePager(ext: ExtensionManifest, answers: Record<string, un
     return [{
       heading: spec.heading,
       columns: [t.itemHead, ...t.fields.map((f) => f.label)],
-      rows: t.items.map((it) => [it.sheet ?? it.label, ...t.fields.map((f) => {
+      rows: [...(spec.given ?? []), ...t.items.map((it) => [it.sheet ?? it.label, ...t.fields.map((f) => {
         const o = f.options.find((x) => x.id === ans[it.id]?.[f.id]);
         return o ? o.short ?? o.label : "";
-      })]),
+      })])],
     }];
   });
+
+  const sections: SheetSection[] = (d.sections ?? [])
+    .map((s) => ({ heading: s.heading, top: !!s.top, lines: s.lines.flatMap((l) => sectionLine(ext, answers, l)) }))
+    .filter((s) => s.lines.length > 0);
 
   const feedback: string[] = [];
   if (write && d.topCheck && d.topNote) {
     const met = markWrite(write, writeAns).checks[d.topCheck];
     feedback.push(met ? d.topNote.met : d.topNote.missed);
   }
-  return { title: d.title, subtitle: d.subtitle, rows, tables, opening: writeAns.text.trim(), notes: [...d.notes], feedback };
+  return { title: d.title, subtitle: d.subtitle, rows, tables, sections, openingHead: openingHead(ext), opening: writeAns.text.trim(), notes: [...d.notes], feedback };
 }

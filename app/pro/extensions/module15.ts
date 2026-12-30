@@ -441,9 +441,9 @@ const module15Extension: ExtensionManifest = {
       },
       model: "The fraud group in this month's advisory starts with phishing emails that lead to a fake sign-in page, and today we only block links already on a list, so a new one would get through unseen. This week we block the addresses and domains the advisory lists, add an alert for sign-ins from countries the practice never works in, and build an alert for any new MFA device added to an account.",
       checks: [
-        { id: "top", label: "Names the phishing emails and fake sign-in page as the biggest blind spot", anyOf: ["phishing", "fake sign-in", "sign-in page"] },
-        { id: "first", label: "Says what changes first", anyOf: ["this week", "block", "alert", "load", "today", "build"] },
-        { id: "next", label: "Mentions another gap: the MFA device or the colleague emails", anyOf: ["mfa", "device", "colleague"] },
+        { id: "top", label: "Names the phishing emails and fake sign-in page as the biggest blind spot", match: [/phish\w*|\b(fake|false|copycat)\b[^.]{0,20}\b(sign ?in|log ?in|page|site|website|e ?mails?)\b|\b(sign ?in|log ?in) page\b|\be ?mails?\b[^.]{0,40}\b(links?|fake)\b/] },
+        { id: "first", label: "Says what changes first", match: [/(?<!only )\bblock(ing)?\b(?! links already)|\balerts?\b|\bload\w*|\bbuild\w*|\badd(ing)?\b|\b(new|write|switch on|turn on|set up)\b[^.]{0,20}\b(rules?|warnings?)\b|\bwarn us\b|\bflag\b/] },
+        { id: "next", label: "Mentions another gap: the MFA device or the colleague emails", match: [/\bmfa\b|multi ?factor|\bdevices?\b|colleagues?|new phone|second (factor|step)|\be ?mails?\b[^.]{0,30}\b(between staff|from (inside|staff)|internal)\b/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard of ATT&CK. How would the group most likely get in unseen, and what changes this week?",

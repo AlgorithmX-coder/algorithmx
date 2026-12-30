@@ -24,7 +24,9 @@ import type { ExtensionManifest } from "./types";
  *   the online shop, viewed the page source of the tracking page for one
  *   Fernhill order and saw other customers' details: names and delivery
  *   addresses, mobile numbers, two delivery notes (a wheelchair; a side gate
- *   and a dog), and a line "Van 2: 23 drops today". She took one screenshot.
+ *   and a dog), and a line "Van 2: 23 drops today". Some are on other Fernhill
+ *   orders, so Fernhill checks its own duty to tell the ICO too. She took one
+ *   screenshot.
  *   Greenway's website has a security.txt file naming a security contact.
  * - Staff: Tom tried two guessed passwords on the old website company's staff
  *   login (neither worked). Sanjay scanned Fernhill's own office network after
@@ -55,7 +57,7 @@ const module05Extension: ExtensionManifest = {
       { lead: "The building", text: "is Fernhill's own, on Millbrook Retail Park. The retail park's night security patrol answers every alarm, and nobody has told it about the test." },
       { lead: "The tills", text: "run on Ledgerline's cloud system. Ledgerline, the till supplier, owns and runs it; Fernhill pays to use it." },
       { lead: "The office Wi-Fi", text: "is Fernhill's own. On a visit, the tester noticed its password is the garden centre's name." },
-      { lead: "The courier", text: ": Greenway Couriers delivers the online orders. On Thursday Priya, who runs the online shop, viewed the page source of the tracking page for one Fernhill order and saw other customers' details in it. She took one screenshot. Greenway's website has a security.txt file naming a security contact." },
+      { lead: "The courier", text: ": Greenway Couriers delivers the online orders. On Thursday Priya, who runs the online shop, viewed the page source of the tracking page for one Fernhill order and saw other customers' details in it, some of them on other Fernhill orders. She took one screenshot. Greenway's website has a security.txt file naming a security contact." },
     ],
   },
   tasks: [
@@ -482,7 +484,7 @@ const module05Extension: ExtensionManifest = {
         { id: "stop", label: "Stop at the one screenshot Priya took, and open no other tracking pages" },
         { id: "find", label: "Find Greenway's security contact in its security.txt file" },
         { id: "tell", label: "Report it privately: what was seen, where and when, with the screenshot" },
-        { id: "wait", label: "Give Greenway time to fix it, and say nothing in public meanwhile" },
+        { id: "wait", label: "Give Greenway time to fix it and say nothing in public; meanwhile, check whether Fernhill must tell the ICO itself" },
         { id: "check", label: "Once Greenway says it is fixed, check the tracking page for Fernhill's order again" },
       ],
       start: ["tell", "check", "stop", "wait", "find"],
@@ -494,20 +496,20 @@ const module05Extension: ExtensionManifest = {
         answer: "stop",
         options: [
           { id: "count", label: "Count them all first, so the report to Greenway is complete", reason: "That breaks the stop at one screenshot: opening more pages goes past the least proof and into other customers' details. Greenway can count from its own records." },
-          { id: "stop", label: "Keep to the one screenshot and report: Greenway can count them", reason: "Right. Fernhill stops at the least proof before anything else. Greenway holds the records, so it can count who was affected without anyone opening more pages." },
+          { id: "stop", label: "Keep to the one screenshot and report: Greenway can count them", reason: "Right. Fernhill stops at the least proof before anything else. Greenway holds the records, so it can count who was affected without anyone opening more pages. Some are Fernhill's customers, so Fernhill checks its own duty too: a leak that could put people at risk must reach the ICO within 72 hours of finding out." },
           { id: "post", label: "Post a warning on Fernhill's own social pages, then report it", reason: "Going public before the report and the fix tells anyone looking where the data is. The order keeps everything private until after the fix." },
           { id: "text", label: "Text the customers on the screenshot to warn them, then report", reason: "That uses their details from the leak, and warns them before any fix exists. The order puts the private report to Greenway first." },
         ],
       },
       stuck: {
         nudge: "Start with what Priya already has, and what she should not add to it. Nothing can be reported until Fernhill knows where to send it.",
-        hint: "Stop, then find the contact, then report privately, then wait while it is fixed, and only then check. For the question, ask whether counting needs anyone to open more pages.",
+        hint: "Stop, then find the contact, then report privately, then wait while it is fixed (and check Fernhill's own duty meanwhile), and only then look at the page again. For the question, ask whether counting needs anyone to open more pages.",
         why: "Responsible disclosure has an order: confirm with the least proof, report privately through the right channel, give time to fix, then check the fix. Each step keeps the customers safer than the one it replaces.",
         answer: [
           "Stop at the one screenshot, and open no other tracking pages",
           "Find Greenway's security contact in its security.txt file",
           "Report it privately, with the screenshot",
-          "Give Greenway time to fix it, and say nothing in public",
+          "Give Greenway time to fix it and say nothing in public; meanwhile, check whether Fernhill must tell the ICO itself",
           "Check the tracking page again once it is fixed",
           "The answer: keep to the one screenshot and report; Greenway can count them",
         ],
@@ -526,18 +528,19 @@ const module05Extension: ExtensionManifest = {
         anyOf: ["greenway", "courier", "tracking", "screenshot", "security.txt", "customer", "wheelchair", "tester", "scope", "letter", "stockroom", "door", "night", "patrol", "retail park", "ledgerline", "till", "wi-fi", "wifi", "tom", "gemma", "owen", "priya", "sanjay", "permission", "ico"],
         hint: "name the problem in Fernhill's own terms: such as Greenway's tracking page, the stockroom door test or the night patrol",
       },
-      model: "The most serious problem is our courier's tracking page: anyone can see our customers' names, addresses and delivery notes, one of them about a customer's wheelchair, so today we report it privately to Greenway's security contact and open no more pages. Before Tuesday we tell the night security patrol about the stockroom door test, and from now on nobody here tries any system without written permission.",
+      model: "The most serious problem is our courier's tracking page: anyone can see our customers' names, addresses and delivery notes, one of them about a customer's wheelchair, so today we report it privately to Greenway's security contact, open no more pages, and check whether we must tell the ICO ourselves within 72 hours. Before Tuesday we tell the night security patrol about the stockroom door test, and from now on nobody here tries any system without written permission.",
       checks: [
-        { id: "top", label: "Names Greenway's tracking page as the most serious problem", anyOf: ["greenway", "courier", "tracking"] },
-        { id: "first", label: "Says what to do first", anyOf: ["report", "security contact", "privately", "tell greenway"] },
-        { id: "next", label: "Mentions the test, the night patrol or staff permission", anyOf: ["night", "patrol", "stockroom", "door", "scope", "permission", "tester", "ledgerline", "till"] },
+        { id: "top", label: "Names Greenway's tracking page as the most serious problem", match: [/greenway|courier|tracking|delivery (company|page|site)/] },
+        { id: "first", label: "Says what to do first", match: [/\breport(s|ed|ing)?\b|security contact|privately|\b(tell|telling|warn|contact|e ?mail|ring|phone)\b[^.]{0,20}\b(greenway|courier|them|the delivery)\b|\blet\b[^.]{0,20}\bknow\b/] },
+        { id: "ico", label: "Says Fernhill checks whether it must tell the ICO itself", match: [/\bico\b|information commissioner|\b72 hours\b|data protection (regulator|office|authority)/] },
+        { id: "next", label: "Mentions the test, the night patrol or staff permission", match: [/\bnight\b|patrol|stock ?room|\bdoors?\b|\bscope\b|permission|\btesters?\b|ledgerline|\btills?\b|security (guard|team)/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard of the Computer Misuse Act. What could hurt Fernhill's customers most, and what would Fernhill do today?",
-        hint: "Lead with the problem that is exposing customers' details right now, and say how it gets reported. Then say what has to happen before the test on Tuesday.",
+        hint: "Lead with the problem that is exposing customers' details right now, and say how it gets reported, and to whom. Then say what has to happen before the test on Tuesday.",
         why: "An owner reads the first two sentences and decides. Lead with the most serious finding and the first action, in plain words, exactly as an audit write-up does.",
         answer: [
-          "The most serious problem is our courier's tracking page: anyone can see our customers' names, addresses and delivery notes, one of them about a customer's wheelchair, so today we report it privately to Greenway's security contact and open no more pages.",
+          "The most serious problem is our courier's tracking page: anyone can see our customers' names, addresses and delivery notes, one of them about a customer's wheelchair, so today we report it privately to Greenway's security contact, open no more pages, and check whether we must tell the ICO ourselves within 72 hours.",
           "Before Tuesday we tell the night security patrol about the stockroom door test, and from now on nobody here tries any system without written permission.",
         ],
       },
@@ -562,7 +565,7 @@ const module05Extension: ExtensionManifest = {
       topic: { id: "m5t2", title: "UK GDPR and data protection" },
       question: "Greenway replies that it will tell the ICO once the fix is finished, next month. Why is that not good enough?",
       options: [
-        { id: "a", label: "The clock runs from Greenway becoming aware, not from the fix", reason: "Right. Greenway became aware when the report reached it. With a note about a customer's health exposed, waiting for next month's fix misses the 72 hours." },
+        { id: "a", label: "The clock runs from Greenway becoming aware, not from the fix", reason: "Right. Greenway became aware when the report reached it. With a note about a customer's health exposed, waiting for next month's fix misses the 72 hours. Fernhill checks its own duty by the same clock." },
         { id: "b", label: "A breach only needs reporting when card details have been taken", reason: "Card details are not the test: a breach that puts people's rights at risk can need reporting. This page held a note about a customer's health." },
         { id: "c", label: "It should tell the police instead, because the ICO only fines", reason: "The ICO is the data protection regulator the law says to tell, not the police." },
         { id: "d", label: "The ICO must be told within 24 hours of the breach, not 72", reason: "The usual clock is 72 hours. The trouble is when Greenway starts counting: from becoming aware, not from the fix." },
@@ -611,6 +614,27 @@ const module05Extension: ExtensionManifest = {
     subtitle: "For the owner \u00b7 practice exercise \u00b7 Cyber Pro Module 5 Extension",
     fileName: "fernhill-test-and-legal-check",
     heading: "A one-page test and legal check, written by you",
+    sections: [
+      {
+        heading: "The courier's tracking page: what it shows, and what we do",
+        top: true,
+        lines: [
+          { from: "data", field: "kind", keep: ["special", "personal"], group: true },
+          {
+            from: "report",
+            lead: "Our steps, in order",
+            steps: {
+              stop: "stop at the one screenshot",
+              find: "find Greenway's security contact in its security.txt file",
+              tell: "report it privately, with what was seen, where and when",
+              wait: "give Greenway time to fix it, say nothing in public, and check whether we must tell the ICO ourselves within 72 hours",
+              check: "check our own order's page again once it is fixed",
+            },
+          },
+          { from: "report", pick: { stop: "Nobody here opens more pages to count customers: Greenway can count them from its own records." } },
+        ],
+      },
+    ],
     tables: [
       { from: "scope", heading: "What the tester may touch" },
       { from: "staff", heading: "What staff did, and what happens now" },

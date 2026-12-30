@@ -393,9 +393,9 @@ const module22Extension: ExtensionManifest = {
       },
       model: "Overnight, someone guessed the password of web01's old backup account after 208 tries from one address, and a hidden program is now running from /tmp under that account, using almost all the processor. We have written down its details and are stopping it, and we are switching SSH to keys only, closing Telnet, installing the waiting SSH security update and tightening three files that were too open.",
       checks: [
-        { id: "top", label: "Names the break-in: a guessed password on the backup account", anyOf: ["backup", "guess", "password"] },
-        { id: "prog", label: "Names the hidden program in /tmp", anyOf: ["tmp", "hidden program", "kworkerds", "processor", "cpu"] },
-        { id: "door", label: "Says how the door is being shut", anyOf: ["keys", "password login", "telnet", "update"] },
+        { id: "top", label: "Names the break-in: a guessed password on the backup account", match: [/\b(guess\w*|tries|tried|trying|brute|crack\w*|broke in|got in(to)?|worked out|found out)\b/, /\bback ?up\b|old account|password/] },
+        { id: "prog", label: "Names the hidden program in /tmp", match: [/\btmp\b|kworkerds|\bprocessor\b|\bcpu\b|\bmin(er|ing)\b|\b(hidden|own|strange|unknown|unwanted|secret|rogue)\b[^.]{0,15}\b(program|software|process|file|code)\b|\b(program|software|malware|process)\b[^.]{0,40}\b(running|hid(den|ing)?|left|planted|installed|started)\b|\b(running|hid|left|planted|installed|started)\b[^.]{0,40}\b(program|software|malware)\b/] },
+        { id: "door", label: "Says how the door is being shut", match: [/\bkeys?\b|telnet|\b(security )?updat(e|es|ing)\b|\b(lock|clos|disabl|remov|delet|block|shut|stop|switch|turn)\w*\b[^.]{0,40}\b(account|address|passwords?|doors?|ports?|log ?ins?|sign ?ins?|ssh)\b/] },
       ],
       stuck: {
         nudge: "Write it for someone who cannot read the printouts. What happened, in plain words, and what changes today?",

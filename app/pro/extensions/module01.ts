@@ -248,9 +248,9 @@ const module01Extension: ExtensionManifest = {
       },
       model: "The biggest risk is one shared login to patient records with no second check: one convincing email could expose every record. Fix that this month by giving everyone their own login with MFA, then make sure ransomware cannot reach your backups.",
       checks: [
-        { id: "top", label: "Names the shared login as the biggest risk", anyOf: ["login", "password", "account", "sign-in", "sign in", "log in", "logon"] },
-        { id: "first", label: "Says what to do first", anyOf: ["mfa", "multi-factor", "two-step", "two-factor", "2fa", "second check", "own login", "named", "own account", "separate login"] },
-        { id: "next", label: "Mentions the backup or ransomware as the next step", anyOf: ["backup", "back up", "back-up", "ransomware"] },
+        { id: "top", label: "Names the shared login as the biggest risk", match: [/\b(shared?|sharing|same|single|everyone|everybody|one)\b[^.]{0,30}\b(log ?ins?|log ?on|passwords?|accounts?|sign ?ins?|log in)\b|\b(log ?ins?|log ?on|passwords?|accounts?|sign ?ins?|log in)\b[^.]{0,60}\b(shared?|same|everyone|everybody)\b/] },
+        { id: "first", label: "Says what to do first", match: [/\b(mfa|2fa|multi ?factor|two (step|factor)|second (check|step|factor)|(their|his|her|its|your|an?) own (log ?in|log in|account|password|sign ?in|user ?name)|(separate|named|individual|personal) (log ?in|account|password|sign ?in)s?|codes? (from|on|sent to) (their|a|the) phones?|app code)\b/] },
+        { id: "next", label: "Mentions the backup or ransomware as the next step", match: [/\bback(ed|ing)? ?ups?\b|ransomware|\b(spare|second|offline) cop(y|ies)\b/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word vulnerability. What would worry them, and what would they do on Monday?",
