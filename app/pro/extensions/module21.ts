@@ -504,6 +504,7 @@ const module21Extension: ExtensionManifest = {
       { from: "cv", heading: "CV lines, reviewed" },
     ],
     opening: "write",
+    openingHead: "Cover summary",
     topCheck: "role",
     topNote: {
       met: "Your cover summary names the same role as the model answer: an entry-level SOC analyst.",

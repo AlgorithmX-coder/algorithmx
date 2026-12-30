@@ -36,6 +36,8 @@ const OPTS = (n: number) => ({
   preparedOn: "29 December 2026",
 });
 
+const blank = () => new jsPDF({ unit: "mm", format: "a4" });
+
 async function pdfFor(ext: typeof module01, answers = rightAnswers(ext)) {
   made.length = 0;
   await downloadOnePagerPdf(buildOnePager(ext, answers), OPTS(ext.module));
@@ -63,7 +65,7 @@ describe("the one-pager PDF", () => {
     expect(name).toBe("module-1.pdf");
     const out = doc.output();
     expect(doc.getNumberOfPages()).toBe(1);
-    // Pinned on 2026-12-29, before the drawing code was generalised.
+    // Pinned again on 2026-12-30, when the opening moved to the top of the page.
     expect(createHash("sha256").update(out).digest("hex")).toMatchSnapshot();
   });
 
@@ -73,7 +75,7 @@ describe("the one-pager PDF", () => {
       expect(doc.getNumberOfPages()).toBe(1);
       // The content ends clear of the footer at 284 mm, even with the longest choices and a full opening.
       const long = longestAnswers(ext);
-      const y = drawOnePager(new jsPDF({ unit: "mm", format: "a4" }), buildOnePager(ext, long), OPTS(ext.module));
+      const y = drawOnePager(new jsPDF({ unit: "mm", format: "a4" }), buildOnePager(ext, long), OPTS(ext.module), blank);
       expect(y).toBeLessThan(276);
     });
   }
@@ -90,9 +92,10 @@ describe("the one-pager PDF", () => {
         for (const line of Array.isArray(t) ? t : [t]) drawn.push({ x, width: doc.getTextWidth(line) + space * line.length, size: doc.getFontSize(), line });
         return text(t, x, y, o);
       }) as typeof doc.text;
-      drawOnePager(doc, buildOnePager(ext, longestAnswers(ext)), OPTS(ext.module));
-      // Table cells are 9.5pt: a cell starting at a column's left edge ends before the next column starts.
-      const cells = drawn.filter((d) => d.size === 9.5);
+      drawOnePager(doc, buildOnePager(ext, longestAnswers(ext)), OPTS(ext.module), blank);
+      // Table cells are 9.5pt, or that scaled with the page (the opening, drawn at x = 24, is 10.5pt at full size): a cell starting at a column's left edge ends before the next column starts.
+      const k = drawn.find((d) => d.x === 24 && d.size !== 7.5)!.size / 10.5;
+      const cells = drawn.filter((d) => Math.abs(d.size - 9.5 * k) < 0.001);
       expect(cells.length).toBeGreaterThan(0);
       const starts = [...new Set(cells.map((c) => c.x))].sort((a, b) => a - b);
       for (const c of cells) {
@@ -109,6 +112,36 @@ describe("the one-pager PDF", () => {
       }
     });
   }
+
+  it("puts the opening first, under its heading, above everything it opens, on the page and in the PDF", () => {
+    for (const ext of EXTENSIONS.values()) {
+      const doc = blank();
+      const at: { y: number; line: string }[] = [];
+      const text = doc.text.bind(doc);
+      (doc as unknown as { text: typeof doc.text }).text = ((t: string | string[], x: number, y: number, o?: object) => {
+        for (const line of Array.isArray(t) ? t : [t]) at.push({ y, line });
+        return text(t, x, y, o);
+      }) as typeof doc.text;
+      const sheet = buildOnePager(ext, rightAnswers(ext, "The opening the learner wrote."));
+      expect(sheet.openingHead).toBe(ext.module === 21 ? "Cover summary" : "Opening");
+      drawOnePager(doc, sheet, OPTS(ext.module), blank);
+      const y = (line: string) => at.find((a) => a.line === line)?.y ?? -1;
+      const opening = y("The opening the learner wrote.");
+      expect(y(sheet.openingHead.toUpperCase())).toBeLessThan(opening);
+      const below = [...sheet.tables.map((t) => t.heading), ...sheet.sections.map((s) => s.heading)].map((h) => pdfSafe(h));
+      for (const h of [...below, "POINTS TO REMEMBER"]) expect(y(h), `Module ${ext.module}: ${h}`).toBeGreaterThan(opening);
+    }
+  });
+
+  it("stays on one page, clear of the footer, with the longest opening the box takes", () => {
+    const opening = "The biggest problem is one that everybody in the building can see every single day. ".repeat(15).slice(0, 1200);
+    for (const ext of EXTENSIONS.values()) {
+      const doc = blank();
+      const y = drawOnePager(doc, buildOnePager(ext, { ...longestAnswers(ext), [ext.deliverable.opening]: { text: opening, compared: true } }), OPTS(ext.module), blank);
+      expect(y, `Module ${ext.module}`).toBeLessThan(276);
+      expect(doc.getNumberOfPages()).toBe(1);
+    }
+  });
 
   it("folds typed text onto the built-in font", () => {
     expect(pdfSafe("\u201cHi\u201d \u2013 it\u2019s\u2026")).toBe("\"Hi\" - it's...");

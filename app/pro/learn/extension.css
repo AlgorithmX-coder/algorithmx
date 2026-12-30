@@ -346,11 +346,20 @@ button.pxt-task-h { cursor: pointer; }
 .pxt-lvl[data-lvl="Low"] { background: #ddf6e8; color: #1d7a4a; }
 .pxt-ex { font-size: 13px; line-height: 1.55; color: #2c2850; background: #ece8ff; border-radius: 8px; padding: 10px 12px; margin-top: 4px; white-space: pre-wrap; }
 .pxt-ex b { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #6b56d6; margin-bottom: 3px; }
+/* the top of the page: its title, then the learner's opening, across the full width */
+.pxt-sheet-top { grid-column: 1 / -1; }
+.pxt-sheet-top .pxt-sheet-s { margin-bottom: 8px; }
+.pxt-ex[data-empty] { background: none; border: 1px dashed #b3a9e6; color: #6b6790; }
+/* the last task: the page being opened, under the writing box */
+.pxt-draft { margin-top: 22px; }
+.pxt-draft .pxt-lk { margin-bottom: 0; }
+.pxt-draft .pxt-sheet { margin-top: 8px; box-shadow: none; grid-template-columns: 1fr; gap: 14px; }
 /* a one-pager of classify tables: one column, each table under its own heading */
 .pxt-sheet[data-layout="stack"] { grid-template-columns: 1fr; gap: 14px; }
 .pxt-sheet-t { margin-top: 12px; }
 .pxt-sheet-t h4 { font-family: var(--display); font-size: 13.5px; color: #1d1a33; margin: 0 0 4px; }
 .pxt-sheet-t td:first-child { font-weight: 600; }
+.pxt-sheet-t ul { list-style: disc; margin: 0 0 0 16px; padding: 0; font-size: 12.2px; line-height: 1.45; color: #1d1a33; display: grid; gap: 3px; }
 .pxt-sheet ol { list-style: decimal; margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; line-height: 1.5; color: #1d1a33; }
 .pxt-done-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
 .pxt-small { font-size: 12.5px; color: var(--faint); }

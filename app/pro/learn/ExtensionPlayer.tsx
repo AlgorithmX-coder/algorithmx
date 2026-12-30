@@ -18,6 +18,7 @@ import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { extensionFor, moduleHref } from "../extensions";
 import { layersNeeded, topRisks } from "../extensions/marking";
 import type { ControlKind, ExtensionManifest, ExtensionTask } from "../extensions/types";
+import type { OnePager } from "../extensions/marking";
 
 type Of<K extends ExtensionTask["kind"]> = Extract<ExtensionTask, { kind: K }>;
 type RateTask = Of<"rate">;
@@ -52,7 +53,7 @@ import {
   type TreatAnswer,
   type WriteAnswer,
 } from "../extensions/marking";
-import { chainWords, classifyLine, countWord, notYetLine, rateLine, rateWords, registerLine, registerWords, writeIssueLine } from "../extensions/marking";
+import { chainWords, classifyLine, countWord, endSentence, notYetLine, rateLine, rateWords, registerLine, registerWords, writeIssueLine, writeNote } from "../extensions/marking";
 
 /* A Cyber Pro module Extension: the brief, the site notes beside the tasks,
  * five tasks opened in order (each checked by extensions/marking.ts, each
@@ -405,12 +406,12 @@ function ChainBody({ task, ans, set, locked, checked }: { task: ChainTask; ans: 
   );
 }
 
-function WriteBody({ task, ans, set, passed }: { task: WriteTask; ans: WriteAnswer; set: (a: WriteAnswer) => void; passed: boolean }) {
+function WriteBody({ task, ans, set, passed, head, pageBelow }: { task: WriteTask; ans: WriteAnswer; set: (a: WriteAnswer) => void; passed: boolean; /** What the piece is called ("opening"). */ head: string; /** The page it opens is shown under the box. */ pageBelow: boolean }) {
   const res = markWrite(task, ans);
   return (
     <div className="pxt-lab pxt-write">
-      <p style={{ fontSize: 15.5, color: "var(--body)", lineHeight: 1.6, margin: "0 0 10px" }}>{task.prompt}</p>
-      <label htmlFor={`pxt-w-${task.id}`} className="sr-only">Your opening</label>
+      <p style={{ fontSize: 15.5, color: "var(--body)", lineHeight: 1.6, margin: "0 0 10px" }}>{task.prompt}{pageBelow && ` Look over the page below first: your ${head} goes at the top of it.`}</p>
+      <label htmlFor={`pxt-w-${task.id}`} className="sr-only">Your {head}</label>
       <textarea id={`pxt-w-${task.id}`} value={ans.text} rows={4} maxLength={1200} placeholder={task.placeholder}
         onChange={(e) => set({ ...ans, text: e.target.value })} />
       <div className="pxt-count" data-ok={res.ready ? "" : undefined}>
@@ -429,6 +430,57 @@ function WriteBody({ task, ans, set, passed }: { task: WriteTask; ans: WriteAnsw
           </ul>
         </>
       )}
+    </div>
+  );
+}
+
+/** The one-pager as a sheet of paper: the learner's opening at the top, then
+ *  what it opens. The finished page and the last task show the same one: with
+ *  `draft`, an opening not yet written is an empty space in its place. */
+function OnePagerSheet({ sheet, draft }: { sheet: OnePager; draft?: boolean }) {
+  const section = (s: OnePager["sections"][number]) => (
+    <section key={s.heading} className="pxt-sheet-t" aria-label={s.heading}>
+      <h4>{s.heading}</h4>
+      <ul>{s.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+    </section>
+  );
+  return (
+    <div className="pxt-sheet" data-sheet={draft ? "draft" : ""} data-layout={sheet.rows.length ? undefined : "stack"}>
+      <div className="pxt-sheet-top">
+        <h3>{sheet.title}</h3>
+        <div className="pxt-sheet-s">{sheet.subtitle}</div>
+        <div className="pxt-ex" data-opening="" data-empty={draft && !sheet.opening ? "" : undefined}><b>{sheet.openingHead}</b>{sheet.opening || (draft ? `Your ${sheet.openingHead.toLowerCase()} goes here.` : "")}</div>
+      </div>
+      <div>
+        {sheet.sections.filter((s) => s.top).map(section)}
+        {sheet.rows.length > 0 && (
+          <table>
+            <thead><tr><th scope="col">Risk</th><th scope="col">Level</th><th scope="col">First action</th></tr></thead>
+            <tbody>
+              {sheet.rows.map((r) => (
+                <tr key={r.code}><td>{r.risk}</td><td><span className="pxt-lvl" data-lvl={r.level}>{r.level}</span></td><td>{r.action}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {sheet.tables.map((t) => (
+          <section key={t.heading} className="pxt-sheet-t" aria-label={t.heading}>
+            <h4>{t.heading}</h4>
+            <table>
+              <thead><tr>{t.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+              <tbody>
+                {t.rows.map((r) => (
+                  <tr key={r[0]}>{r.map((c, ci) => <td key={ci} data-col={ci > 0 ? t.columns[ci] : undefined}>{c}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ))}
+        {sheet.sections.filter((s) => !s.top).map(section)}
+      </div>
+      <div>
+        <ol>{sheet.notes.map((n) => <li key={n}>{n}</li>)}</ol>
+      </div>
     </div>
   );
 }
@@ -758,7 +810,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                         {t.kind === "treat" && <TreatBody task={t} reg={reg} regAns={reg ? answerFor<RegisterAnswer>(reg) : null} ans={answerFor<TreatAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "chain" && <ChainBody task={t} ans={answerFor<ChainAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
                         {t.kind === "classify" && <ClassifyBody task={t} ans={answerFor<ClassifyAnswer>(t)} set={(a) => setAnswer(t, a)} locked={locked} checked={isChecked} />}
-                        {t.kind === "write" && <WriteBody task={t} ans={answerFor<WriteAnswer>(t)} set={(a) => setAnswer(t, a)} passed={passed} />}
+                        {t.kind === "write" && <WriteBody task={t} ans={answerFor<WriteAnswer>(t)} set={(a) => setAnswer(t, a)} passed={passed} head={sheet.openingHead.toLowerCase()} pageBelow={!finished} />}
 
                         {res === false && (
                           <div className="pxt-result" role="status">
@@ -769,7 +821,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                         {passed && !allTasks && i < ext.tasks.length - 1 && (
                           <div className="pxt-result" data-ok="" role="status">
                             <div className="pxt-result-k">Task {i + 1} done</div>
-                            {i + 1 < ext.tasks.length && <>Next: {ext.tasks[i + 1].title}.</>}
+                            {i + 1 < ext.tasks.length && <>Next: {endSentence(ext.tasks[i + 1].title)}</>}
                           </div>
                         )}
 
@@ -781,7 +833,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                                 onClick={() => check(t, i)}>
                                 {t.kind === "write" ? "Compare with the model answer" : t.kind === "register" ? "Check my register" : t.kind === "rate" ? "Check my ratings" : t.kind === "treat" ? "Check my treatments" : t.kind === "classify" ? "Check my answers" : "Check my answer"} <ArrowR />
                               </button>
-                              <span className="pxt-row-n">{progressLine(t, save.answers[t.id], t.kind === "treat" ? codesOf(regOf(t), treatTop(t)) : [])}</span>
+                              <span className="pxt-row-n">{t.kind === "write" ? writeNote(ext, markWrite(t, answerFor<WriteAnswer>(t)).ready) : progressLine(t, save.answers[t.id], t.kind === "treat" ? codesOf(regOf(t), treatTop(t)) : [])}</span>
                             </>
                           ) : !allTasks && i < ext.tasks.length - 1 ? (
                             <button type="button" className="pxt-btn" data-next="" onClick={() => openTask(i + 1)}>On to task {i + 2} <ArrowR /></button>
@@ -807,6 +859,13 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                                   </details>
                                 } />
                             </div>
+                          </div>
+                        )}
+
+                        {t.kind === "write" && !finished && (
+                          <div className="pxt-draft">
+                            <p className="pxt-lk">The page it opens, from your own answers</p>
+                            <OnePagerSheet sheet={sheet} draft />
                           </div>
                         )}
                       </div>
@@ -934,39 +993,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                 )}
               </div>
             </div>
-            <div className="pxt-sheet" data-sheet="" data-layout={sheet.rows.length ? undefined : "stack"}>
-              <div>
-                <h3>{sheet.title}</h3>
-                <div className="pxt-sheet-s">{sheet.subtitle}</div>
-                {sheet.rows.length > 0 && (
-                  <table>
-                    <thead><tr><th scope="col">Risk</th><th scope="col">Level</th><th scope="col">First action</th></tr></thead>
-                    <tbody>
-                      {sheet.rows.map((r) => (
-                        <tr key={r.code}><td>{r.risk}</td><td><span className="pxt-lvl" data-lvl={r.level}>{r.level}</span></td><td>{r.action}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-                {sheet.tables.map((t) => (
-                  <section key={t.heading} className="pxt-sheet-t" aria-label={t.heading}>
-                    <h4>{t.heading}</h4>
-                    <table>
-                      <thead><tr>{t.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-                      <tbody>
-                        {t.rows.map((r) => (
-                          <tr key={r[0]}>{r.map((c, ci) => <td key={ci} data-col={ci > 0 ? t.columns[ci] : undefined}>{c}</td>)}</tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </section>
-                ))}
-              </div>
-              <div>
-                <div className="pxt-ex"><b>Summary</b>{sheet.opening}</div>
-                <ol>{sheet.notes.map((n) => <li key={n}>{n}</li>)}</ol>
-              </div>
-            </div>
+            <OnePagerSheet sheet={sheet} />
             <div className="pxt-done-row">
               <button type="button" className="pxt-btn" data-download="" disabled={pdfBusy}
                 onClick={async () => {
@@ -1028,6 +1055,5 @@ function progressLine(task: ExtensionTask, raw: unknown, topCodes: string[] = []
     const chosen = task.items.reduce((n, i) => n + task.fields.filter((f) => ans[i.id]?.[f.id]).length, 0);
     return `${chosen} of ${task.items.length * task.fields.length} chosen.`;
   }
-  if (task.kind === "chain") return `Order the steps, then pick the ${chainWords(task).noun}.`;
-  return "Then compare it with the model answer.";
+  return task.kind === "chain" ? `Order the steps, then pick the ${chainWords(task).noun}.` : "";
 }
