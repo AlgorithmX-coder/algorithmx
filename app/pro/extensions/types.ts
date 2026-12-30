@@ -77,6 +77,10 @@ export interface RegisterTask {
     misfit?: string;
   }[];
   grid: { x: string[]; y: string[]; xAxis: string; yAxis: string };
+  /** The items that must come first on the learner's own grid (rankRisks), in
+   *  this order. A "near" square that changes that does not count, and shows
+   *  `line`. Left out: any near square counts. */
+  first?: { ids: string[]; line: string };
   /** The register's own words, for items that are not threat + weakness +
    *  asset (a vulnerability, say). Each one left out is Module 1's wording. */
   words?: {
