@@ -38,7 +38,7 @@ import {
 import FadeIn from "./FadeIn";
 import BuyForm from "./BuyForm";
 import AwaitPayment from "./AwaitPayment";
-import { startCheckoutAction } from "./actions";
+import { startCheckoutAction, staffRetestAction } from "./actions";
 import PlausibleGoal from "@/app/components/PlausibleGoal";
 
 const C = CYBER_PALETTE;
@@ -47,14 +47,14 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ status?: string; error?: string; session_id?: string }>;
+  searchParams: Promise<{ status?: string; error?: string; session_id?: string; retest?: string }>;
 }
 
 type ProductView = { slug: string; name: string; emoji: string; ageRange: string; duration: string };
 
 export default async function PurchasePage({ params, searchParams }: PageProps) {
   const { slug: rawSlug } = await params;
-  const { status, error, session_id: sessionId } = await searchParams;
+  const { status, error, session_id: sessionId, retest } = await searchParams;
   const slug = decodeURIComponent(rawSlug);
 
   /* Only the owner's price list is for sale here. The firm licence itself
@@ -91,6 +91,10 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
     if (sessionId && !(await consumerPurchaseRecorded(sessionId, userId))) return <Processing course={course} />;
     redirect(here);
   }
+
+  /* Staff trying the checkout on an account that already holds the course:
+     offer to take their own tester access off first. Staff only. */
+  if (owned && retest === "1" && (await isStaffUser(userId))) return <StaffRetest course={course} />;
 
   // Already theirs: nothing to sell, straight inside the course.
   if (owned) redirect(course.home);
@@ -226,6 +230,31 @@ function OpensSoon({ course, product }: { course: ConsumerCourse; product: Produ
             See all courses
           </Link>
         </article>
+      </FadeIn>
+    </PurchaseFrame>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   STAFF ONLY: try the checkout on your own account
+   ──────────────────────────────────────────────────────────────────── */
+
+function StaffRetest({ course }: { course: ConsumerCourse }) {
+  return (
+    <PurchaseFrame>
+      <FadeIn>
+        <section data-purchase-state="staff-retest" style={{ ...cardStyle(C.cyan), textAlign: "center" }}>
+          <h1 style={headline}>Test buying {course.name}</h1>
+          <p style={bodyText}>
+            Staff only. Your account already holds {course.name}. Press the button to take your own tester access off, then you
+            will see the buy page as a new customer does. A course you have paid for is never removed.
+          </p>
+          <form action={staffRetestAction.bind(null, course.slug)}>
+            <button type="submit" style={{ ...primaryButton, border: "none", cursor: "pointer" }}>
+              Remove my tester access and show the buy page
+            </button>
+          </form>
+        </section>
       </FadeIn>
     </PurchaseFrame>
   );

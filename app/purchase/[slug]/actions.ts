@@ -74,3 +74,22 @@ export async function startCheckoutAction(slug: string, formData?: FormData): Pr
   if (!url) redirect(`${here}?error=unavailable`);
   redirect(url);
 }
+
+/**
+ * Staff only, and only ever their own account: take off the tester (MANUAL)
+ * access to one course so the buy page can be tried end to end. A course
+ * that was paid for (PURCHASE) or came with an organisation (BUNDLE) is
+ * never touched. Anyone who is not staff is sent back to the buy page with
+ * nothing changed.
+ */
+export async function staffRetestAction(slug: string): Promise<void> {
+  const course = consumerCourse(slug);
+  if (!course) redirect(CATALOGUE);
+  const here = purchasePath(course.slug);
+  const session = await auth();
+  if (!session?.user?.id) redirect(`${course.signIn}?callbackUrl=${encodeURIComponent(here)}`);
+  const userId = session.user.id;
+  if (!(await isStaffUser(userId))) redirect(here);
+  await prisma.entitlement.deleteMany({ where: { userId, product: { slug: course.slug }, source: "MANUAL" } });
+  redirect(here);
+}
