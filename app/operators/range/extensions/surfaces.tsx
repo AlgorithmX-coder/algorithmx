@@ -11,6 +11,7 @@
 
 import { useMemo, useRef, type ReactNode } from "react";
 import { useFollowNewest } from "./follow";
+import { checkLineLabel } from "./wording";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
 import type { BucketKey, EvidenceDoc, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
@@ -391,7 +392,7 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
         </span>
         {!solved && (
           <button type="button" className="oxt-btn" onClick={check} disabled={m.flagged === 0}>
-            CHECK THE LOG →
+            {checkLineLabel(part.terms?.source)}
           </button>
         )}
       </div>

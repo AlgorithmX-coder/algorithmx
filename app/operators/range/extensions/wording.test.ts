@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXTENSION_MODULES, extensionFor } from "./index";
 import type { ExtensionDef } from "./types";
-import { nextPartLine } from "./wording";
+import { checkLineLabel, nextPartLine } from "./wording";
 
 /* The player's own lines, checked on every module (UAT sheet 14). */
 
@@ -15,5 +15,18 @@ describe("the line naming the next part", () => {
   });
   it("reads cleanly for every part of every extension", () => {
     for (const ext of all) for (const p of ext.stages.flatMap((s) => s.parts)) expect(nextPartLine(p.title), `Ops ${ext.moduleNo}`).not.toMatch(/[?!.][?!.]/);
+  });
+});
+
+describe("the check button on a line-by-line part", () => {
+  it("names what is being checked, and a log by default", () => {
+    expect(checkLineLabel(undefined)).toBe("CHECK THE LOG →");
+    expect(checkLineLabel("the code")).toBe("CHECK THE CODE →");
+  });
+  it("says log only where the learner is reading a log", () => {
+    const said = Object.fromEntries(all.flatMap((ext) => ext.stages.flatMap((s) => s.parts.flatMap((p) => (p.kind === "log" ? [[ext.moduleNo, checkLineLabel(p.terms?.source)]] : [])))));
+    const logs = Object.keys(said).filter((n) => said[n] === "CHECK THE LOG →").map(Number);
+    expect(logs).toEqual([1, 4, 11, 15]);
+    expect(said).toMatchObject({ 3: "CHECK THE RESPONSE →", 5: "CHECK THE CODE →", 6: "CHECK THE PAGE →", 8: "CHECK THE FILE →", 10: "CHECK THE SCAN →", 13: "CHECK THE EMAIL →" });
   });
 });

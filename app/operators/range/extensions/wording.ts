@@ -7,3 +7,9 @@ export function nextPartLine(title: string): string {
   const t = title.trim();
   return `Next: ${t}${/[?!.]$/.test(t) ? "" : "."} It opens when this one is done.`;
 }
+
+/** The check button on a line-by-line part, naming what is being read
+ *  ("CHECK THE CODE"). `source` is the part's own LogTerms word for it. */
+export function checkLineLabel(source: string | undefined): string {
+  return `CHECK ${(source ?? "the log").toUpperCase()} →`;
+}

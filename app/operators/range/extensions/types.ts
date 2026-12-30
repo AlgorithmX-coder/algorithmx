@@ -69,7 +69,8 @@ export interface LogTerms {
   ruleLabel?: string;
   /** What there is more of while some are still missed ("slips"; "leaks"). */
   slips?: string;
-  /** What is being read ("the log"; "the response"). */
+  /** What is being read ("the log"; "the response"). The check button names it
+   *  too ("CHECK THE RESPONSE"), so set it on every part that is not a log. */
   source?: string;
 }
 
