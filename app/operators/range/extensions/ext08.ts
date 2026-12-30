@@ -138,7 +138,7 @@ export const EXT08: ExtensionDef = {
           lines: LOG,
           hints: [
             "Read each value's shape before its label. Which characters does it use, and how does it end? Then ask what it is for: a secret the shop needs back, a one-way hash, a public checksum, or a key.",
-            "Five lines are not really protected: the courier token (base64) and the SMS gateway key (hex) are only encoded; the staff note (ROT13) and the gift messages (a letter shift) use weak ciphers; and line 9 is a key kept beside what it locks.",
+            "Five lines are not really protected. Two are ordinary text in another alphabet, so nothing is needed to read them back. In two more, letters have only been moved along the alphabet. The last one unlocks something: check where that something is kept.",
           ],
           solved: "Five values that only look locked, and four that are fine: the shop name, the bcrypt password hash, the public checksum and the card vault, whose key lives in the key manager.",
         },

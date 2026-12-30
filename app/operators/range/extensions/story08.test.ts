@@ -88,6 +88,9 @@ describe("the settings file", () => {
     expect(line(8).text).toMatch(/key held in the key manager/);
     expect(line(9).text).toMatch(/same folder/);
   });
+  it("leaves the reveal something to show: no hint names a line that is not protected", () => {
+    for (const h of settings.hints) expect(h).not.toMatch(/courier|SMS|staff note|gift|loyalty|line \d|base64|hex|ROT13|only encoded|weak cipher|key stored/i);
+  });
   it("names each recovered credential only where it was read", () => {
     for (const secret of ["Petal-Route-47", "Fern-Lamp-22", "Tilly-Stars-19"]) {
       const where = copy.filter((t) => t.includes(secret));
