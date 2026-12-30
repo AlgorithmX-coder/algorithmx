@@ -1,7 +1,7 @@
 /**
  * The one letterhead every school email is written on: the Cyber School
- * lockup, a white card on the light ground, one button, the address in full
- * underneath it.
+ * lockup on a dark band across the top of a white card, one button, the
+ * address in full underneath it.
  *
  * Tables and inline styles only, because that is what a mail client can be
  * relied on to draw. The lockup is an image with its own width and height
@@ -12,7 +12,13 @@ import { ADMISSIONS_EMAIL, ADMISSIONS_FROM } from "./mailSenders";
 
 const SITE = "https://algorithmx.io";
 /* Email clients load the logo from the live site, whichever host sent it. */
-const LOGO = `${SITE}/schools/email-lockup.png`;
+const LOGO = `${SITE}/schools/email-lockup-dark.png`;
+/* The logo stands on its own dark band, because mail apps in dark mode repaint
+   light grounds and leave pictures alone: a logo made for a light ground ends
+   up in a pale box. The picture is transparent. The flat gradient repeats the
+   colour for apps that repaint a plain background colour. email-lockup.png
+   stays in public/ for emails already sent. */
+const BAND = "#0b1020";
 
 const FONT = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
 
@@ -67,8 +73,8 @@ export function schoolMail(m: {
 <body style="margin:0;padding:0;background:#eef2f8">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2f8"><tr><td align="center" style="padding:34px 16px 40px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
-    <tr><td style="padding:0 4px 18px"><a href="${SITE}/schools" style="text-decoration:none;color:#14243a;font:700 15px/1.3 ${MONO};letter-spacing:2px"><img src="${LOGO}" width="212" height="52" alt="CYBER SCHOOL by AlgorithmX" style="display:block;border:0;width:212px;height:52px"></a></td></tr>
-    <tr><td style="height:5px;line-height:5px;font-size:0;border-radius:24px 24px 0 0;background:#0a9cc0;background-image:linear-gradient(90deg,#0a9cc0 0%,#7c5cff 52%,#e01fb8 100%)">&nbsp;</td></tr>
+    <tr><td bgcolor="${BAND}" style="background:${BAND};background-image:linear-gradient(${BAND},${BAND});border-radius:24px 24px 0 0;padding:25px 38px 19px 32px"><a href="${SITE}/schools" style="text-decoration:none;color:#eaf1ff;font:700 15px/1.3 ${MONO};letter-spacing:2px"><img src="${LOGO}" width="212" height="52" alt="CYBER SCHOOL by AlgorithmX" style="display:block;border:0;width:212px;height:52px"></a></td></tr>
+    <tr><td style="height:5px;line-height:5px;font-size:0;background:#0a9cc0;background-image:linear-gradient(90deg,#0a9cc0 0%,#7c5cff 52%,#e01fb8 100%)">&nbsp;</td></tr>
     <tr><td style="background:#ffffff;border:1px solid #c9d2e0;border-top:0;border-radius:0 0 24px 24px;padding:38px 38px 32px">
       <p style="margin:0 0 14px;font:700 11px/1.4 ${MONO};letter-spacing:2px;color:#0a7085;text-transform:uppercase">// ${m.eyebrow}</p>
       <h1 style="margin:0 0 18px;font:700 31px/1.12 'Space Grotesk',${FONT};letter-spacing:-.6px;color:#0b1020">${m.headline}</h1>
