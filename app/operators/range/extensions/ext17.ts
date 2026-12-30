@@ -395,7 +395,7 @@ export const EXT17: ExtensionDef = {
             {
               label: "Where it came from",
               options: [
-                { text: "A customer typed the instruction into Sprig while asking about lavender on the live site, so it cannot be traced to anybody, and there is nothing on the product pages, live or practice, for you to check or remove.", reason: "Nobody typed it. It was in a review Sprig read." },
+                { text: "A customer typed the instruction into Sprig while asking about lavender on the live site, so it cannot be traced to anybody, and there is nothing on the product pages, live or practice, for you or the web team to check or remove.", reason: "Nobody typed it. It was in a review Sprig read." },
                 { text: "(Leave it out: the review is only on the practice copy.)", leaveOut: true, reason: "We only looked at the practice copy. Odile can check whether the same review is on the live site too." },
                 {
                   text: "The planted line is in the 11 May review by \"tulip_hunter\" on /plants/lavender-munstead, on the practice copy. We have not looked at the live site: please check whether the review is there too, and remove it if so.",

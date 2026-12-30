@@ -70,7 +70,8 @@ describe("the proof", () => {
   it("counts the 401 whichever test owner's record was asked for (UAT sheet 14)", () => {
     const refused = bola.replies.findIndex((r) => r.needed && r.status === 401);
     for (const path of ["/api/owners/5001", "/api/owners/5002"]) expect(probeAnswer(bola, { ...probeStart(bola), as: "nobody", path }), path).toBe(refused);
-    const both = [{ as: "nobody", path: "/api/owners/5001" }, { path: "/api/owners/5002" }].map((v) => probeAnswer(bola, { ...probeStart(bola), ...v }));
+    const asked: Record<string, string>[] = [{ as: "nobody", path: "/api/owners/5001" }, { path: "/api/owners/5002" }];
+    const both = asked.map((v) => probeAnswer(bola, { ...probeStart(bola), ...v }));
     expect(probeProof(bola, both).solved).toBe(true);
   });
   it("never sends the real customer's number, whoever is signed in", () => {
