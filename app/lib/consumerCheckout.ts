@@ -12,11 +12,11 @@
  */
 import type Stripe from "stripe";
 import { prisma } from "@/app/lib/prisma";
+import { opsAlert } from "@/app/lib/opsAlert";
 import { stripe, vatInclusiveTaxRateId, vatMode } from "@/app/lib/stripe";
 import { consumerCourse, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { INDIVIDUAL_LEARNERS_ORG_NAME, INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
-import { opsAlert } from "@/app/lib/opsAlert";
 import { newEnrolmentEdition } from "@/app/lib/fluentLibrary";
 
 /* The edition column only when it is not the default, so a course without
