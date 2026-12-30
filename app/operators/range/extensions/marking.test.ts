@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, reflectionScore } from "./marking";
+import { dealSeats, seatRight, markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, reflectionScore } from "./marking";
 import type { BucketItem, ComposeSlot, LogLine, OrderCard, PickOption } from "./types";
 
 /* The extension surfaces mark the module's way: wrong picks are marked,
@@ -139,5 +139,27 @@ describe("reflectionScore", () => {
   });
   it("ignores junk in the saved tries", () => {
     expect(reflectionScore(qs, { "0": "x" as unknown as number[], "5": [0] }).answered).toBe(0);
+  });
+});
+
+describe("where the right line sits in a note", () => {
+  // A small repeatable random source, so a failure can be read.
+  const seeded = (n: number) => () => ((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648);
+  it("uses every place about equally, and never the same one three slots running", () => {
+    for (let run = 1; run <= 300; run++) {
+      for (const slots of [5, 6]) {
+        const seats = dealSeats(Array(slots).fill(3), seeded(run));
+        expect(seats).toHaveLength(slots);
+        for (const s of [0, 1, 2]) expect(seats.filter((x) => x === s).length, seats.join("")).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+  it("does not settle into one pattern", () => {
+    expect(new Set(Array.from({ length: 50 }, (_, i) => dealSeats([3, 3, 3, 3, 3, 3], seeded(i * 7919 + 1)).join(""))).size).toBeGreaterThan(10);
+  });
+  it("moves the right option there and keeps every option once", () => {
+    expect(seatRight([2, 0, 1], 0, 2)).toEqual([2, 1, 0]);
+    expect(seatRight([2, 0, 1], 0, 1)).toEqual([2, 0, 1]);
+    expect(seatRight([2, 0, 1], 5, 1)).toEqual([2, 0, 1]);
   });
 });

@@ -43,11 +43,18 @@ export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
   const wrongFlags: number[] = []; // a line that was fine, flagged
   const wrongRules: number[] = []; // a broken line, flagged with the wrong rule (or none yet)
   let missed = 0; // broken lines not flagged at all
+  // Groups of lines (LogLine.together) with at least one line flagged: the rest may be left.
+  const found = new Set(lines.flatMap((ln, i) => (ln.together && flags[String(i)] !== undefined ? [ln.together] : [])));
+  const counted = new Set<string>();
   lines.forEach((ln, i) => {
     const f = flags[String(i)];
     if (!ln.rule) {
       if (f !== undefined) wrongFlags.push(i);
-    } else if (f === undefined) missed += 1;
+    } else if (f === undefined) {
+      if (ln.together && (found.has(ln.together) || counted.has(ln.together))) return;
+      if (ln.together) counted.add(ln.together);
+      missed += 1;
+    }
     else if (f !== ln.rule) wrongRules.push(i);
   });
   const unnamed = lines.filter((_, i) => flags[String(i)] === "").length;
@@ -94,6 +101,34 @@ export function scrambledOrder(n: number, random: () => number = Math.random): n
   }
   // A stubborn random source: reverse is never in order for n >= 2.
   return idx.reverse();
+}
+
+/** Which place (A, B, C...) the right line takes in each slot of a note, dealt
+ *  so every place is used about equally and never follows a pattern. Shuffling
+ *  each slot on its own could land the right line on A four slots running
+ *  (UAT sheet 14). `sizes` is how many options each slot has. */
+export function dealSeats(sizes: readonly number[], random: () => number = Math.random): number[] {
+  const mix = <T,>(a: readonly T[]): T[] => {
+    const r = [...a];
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [r[i], r[j]] = [r[j], r[i]];
+    }
+    return r;
+  };
+  const most = Math.max(1, ...sizes);
+  const seats: number[] = [];
+  while (seats.length < sizes.length) seats.push(...mix(Array.from({ length: most }, (_, i) => i)));
+  return mix(seats.slice(0, sizes.length)).map((s, i) => s % Math.max(1, sizes[i]));
+}
+
+/** The same option order with option `right` moved to place `seat`. */
+export function seatRight(order: readonly number[], right: number, seat: number): number[] {
+  const at = order.indexOf(right);
+  if (at < 0 || !Number.isInteger(seat) || seat < 0 || seat >= order.length) return [...order];
+  const r = [...order];
+  [r[at], r[seat]] = [r[seat], r[at]];
+  return r;
 }
 
 /** Move one card up (-1) or down (+1) in the order. Out-of-range moves change nothing. */
@@ -206,6 +241,14 @@ export const PROBE_MANY = -2;
 /** The values a probe starts on: each field's first option. */
 export function probeStart(part: Pick<ProbePart, "fields">): Record<string, string> {
   return Object.fromEntries(part.fields.map((f) => [f.key, f.options[0] ?? ""]));
+}
+
+/** The options of a field the learner can see: all of them, less any still to be
+ *  found (ProbeField.found). `sent` is every request sent so far. */
+export function probeOptions(field: Pick<ProbeField, "key" | "options" | "found">, sent: readonly Record<string, string>[]): string[] {
+  const hide = field.found;
+  if (!hide || sent.some((v) => Object.entries(hide.when).every(([k, want]) => v[k] === want))) return field.options;
+  return field.options.filter((o) => !hide.options.includes(o) || sent.some((v) => v[field.key] === o));
 }
 
 /** The fields whose value differs from where it started. */

@@ -28,7 +28,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     test post is a live <img onerror> tag; 09 the search for <b>rain</b>
  *     came back bold; 12 the comment says posts are only cleaned of
  *     <script> tags.
- *   Jonah's notes: run 1 tester01 opened the wall, report() got
+ *   Jonah's notes (all posts as tester01; run 2 is Femi, signed in as
+ *     admin): run 1 tester01 opened the wall, report() got
  *     "tester01"; run 2 Femi opened the wall as admin, report() got
  *     "tester01" in Femi's browser; run 3 a search link for <b>rain</b>
  *     opened by tester01 showed rain in bold; nothing left the range and
@@ -50,14 +51,14 @@ const PAGE: LogLine[] = [
   {
     time: "06",
     text: "<p class=\"req\">Any Bowie? <span class=\"from\">from: &lt;i&gt;tester01&lt;/i&gt;</span></p>",
-    note: "tester01 put a tag in the name, and it arrived encoded: &lt; and &gt; make the browser print <i> as text. The name field is already handled safely.",
+    note: "tester01 put a tag in the name too, but this line is fine. Jonah asks why next, so look at how its tag is written, beside the one on line 07.",
   },
   {
     time: "07",
     text: "<p class=\"req\"><img src=x onerror=report('tester01')> <span class=\"from\">from: tester01</span></p>",
     rule: "Post shown as HTML",
     note: "tester01's test post went into the page as a live tag, so the browser runs its onerror for everyone who opens the wall.",
-    clue: "Is this tag printed as text, like the name on line 06, or left as a live tag?",
+    clue: "Look at how this tag is written, beside the one in the name on line 06. Which would the browser act on?",
   },
   { time: "08", text: "<form action=\"/search\"><input name=\"q\"></form>", note: "The show search box. A form on its own is fine." },
   {
@@ -88,7 +89,7 @@ const PAGE_DOC: EvidenceDoc = {
 const NOTES: EvidenceDoc = {
   tag: "RUN NOTES",
   via: "Jonah's notes · staging.saltmarshradio.range",
-  title: "Test runs, tester01 only",
+  title: "Test runs: tester01 in runs 1 and 3, Femi as admin in run 2",
   lines: [
     "Run 1 · tester01 posted the test post on line 07, then opened the wall: report() received \"tester01\"",
     "Run 2 · Femi opened the wall from the staff laptop, signed in as admin, as agreed: report() received \"tester01\" again, from Femi's browser",
@@ -120,8 +121,8 @@ export const EXT06: ExtensionDef = {
     {
       title: "Read the page",
       minutes: 9,
-      summary: "Read the request wall exactly as the server sent it, flag every problem and name it, and settle Jonah's question about the name.",
-      goal: "Stage 1 · Read the page. This is the request wall exactly as the server sent it, after tester01's test posts and search. Flag every line with a problem and name it, then answer Jonah.",
+      summary: "Read the request wall exactly as the server sent it, flag every problem and name it, and answer Jonah's question about the name.",
+      goal: "Stage 1 · Read the page. This is the request wall exactly as the server sent it, after tester01's test posts, and after tester01 typed <b>rain</b>, tags and all, into the show search. Flag every line with a problem and name it, then answer Jonah.",
       parts: [
         {
           kind: "log",
@@ -136,18 +137,18 @@ export const EXT06: ExtensionDef = {
             "For each line ask: is what a listener typed printed as text, or left as live HTML the browser will act on? Compare the name on line 06 with the post on line 07, and read the cookie's flags.",
             "Four lines have a problem: the cookie on 02 (no HttpOnly), the live post on 07, the bold search words on 09, and the comment on 12 (a filter for <script> only).",
           ],
-          solved: "Four problems, and one field already done right: the name on line 06 shows the fix works on this very page.",
+          solved: "Four problems, and one line that only looks like another: the name on line 06 is fine.",
         },
         {
           kind: "pick",
           id: "name",
           title: "Jonah's question",
-          prompt: "Jonah says: \"Line 06 has a tag in it too, the <i> in tester01's name. Flag it with the others.\" What do you tell him?",
+          prompt: "Jonah says: \"Line 06 has a tag in it too, the <i> in tester01's name. Why is that one fine, when the tag on line 07 is a problem?\" What do you tell him?",
           options: [
-            { text: "Agree: any tag a listener typed is a problem", reason: "A tag is only a problem when the browser acts on it. This one is printed as text." },
-            { text: "Agree, but mark it as less serious", reason: "It is not a problem at all. The name was encoded, which is exactly the fix." },
+            { text: "An <i> tag only makes words slanted, so it can do no harm. An <img> tag can load things, so that is the kind Nell has to keep off the page", reason: "The <b> on line 09 only makes words bold, and it is still a problem. What matters is whether the browser acts on a listener's tag, not which tag it is." },
+            { text: "stripScripts() cleaned the name before it was saved, and it missed the post", reason: "The comment on line 12 says it cleans posts, and it only removes <script> tags. The tag in the name is still there, written another way." },
             {
-              text: "Line 06 is safe: the name arrived encoded as &lt;i&gt;, so the browser prints it as text. Point Nell at it: the posts need the same",
+              text: "The name arrived encoded as &lt;i&gt;, so the browser prints it as text. Point Nell at it: the posts need the same",
               correct: true,
               reason: "The fix already works on the name field. The posts and the search need what the name already has.",
             },
@@ -264,7 +265,7 @@ export const EXT06: ExtensionDef = {
           kind: "compose",
           id: "finding",
           title: "The finding",
-          prompt: "Pick one sentence for each slot. The finding builds as you go. Femi's scope, from the email: staging only, tester01 only, harmless test posts that call report() and nothing else. Jonah deleted the test post after run 2.",
+          prompt: "Pick one sentence for each slot. The finding builds as you go. Femi's scope, from the email: staging only, posts only from tester01, harmless test posts that call report() and nothing else, and Femi opens the wall once as admin. Jonah deleted the test post after run 2.",
           to: "Femi Adeyemi, Station Manager, Saltmarsh Radio",
           subject: "Finding: request wall on staging.saltmarshradio.range",
           greeting: "Hi Femi,",
@@ -324,7 +325,7 @@ export const EXT06: ExtensionDef = {
                 { text: "(Leave it out: Femi was there for run 2.)", leaveOut: true, reason: "Femi saw one run. The finding should say how all of it was done and that the test post is gone." },
                 { text: "We sent the admin cookie to our own server to prove it.", reason: "That never happened, and Femi's scope forbids sending anything off the range." },
                 {
-                  text: "Every test ran on staging as tester01. The test post only called the range's report() collector with a word: nothing left the range, no session was collected, and the post was deleted after run 2.",
+                  text: "Every test ran on staging. Every post came from tester01, and you opened the wall once as admin, as agreed. The test post only called the range's report() collector with a word: nothing left the range, no session was collected, and the post was deleted after run 2.",
                   correct: true,
                   reason: "What was done, inside Femi's scope, and the clean-up.",
                 },

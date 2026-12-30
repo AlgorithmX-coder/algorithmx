@@ -139,6 +139,9 @@ export const EXT02: ExtensionDef = {
           placeholder: "name@kestrelferries.range",
           accept: ["j.pryce@kestrelferries.range"],
           near: [
+            { answer: "j.pryce", note: "Right name, right pattern. Now add the rest of the address: what comes after the name in Sara Mensah's?" },
+            { answer: "j.pryce@", note: "Right so far. Now add the rest of the address: what comes after the @ in Sara Mensah's?" },
+            { answer: "j.pryce@kestrelferries", note: "Nearly the whole address. Look at how Sara Mensah's ends, and add the last piece." },
             { answer: "joel.pryce@kestrelferries.range", note: "Right person, wrong pattern. Look at how Sara Mensah's address is written on the crew page." },
             { answer: "jpryce@kestrelferries.range", note: "Nearly. Look at Sara Mensah's address again: there is a full stop between the initial and the surname." },
             { answer: "pryce@kestrelferries.range", note: "Right surname. Sara Mensah's address shows what comes before it." },
@@ -303,15 +306,15 @@ export const EXT02: ExtensionDef = {
                   correct: true,
                   reason: "The whole picture, with the facts that make it up. No single piece is secret; together they are a way in.",
                 },
-                { text: "A stranger can log in to your rota site.", reason: "Nobody logged in, and the scope did not allow it. Say what can be pieced together, not more." },
-                { text: "Nothing serious: everything we found was already public.", reason: "Being public is the problem. Put together, those pieces give a stranger a name, a username and a site to try them on." },
+                { text: "A stranger can log in to your rota site today. The address of its test copy, the username r.avery and a working password are all public, so anyone who finds the paste can walk in and change what the crew sees.", reason: "Nobody tried to log in, and the scope did not allow it, so you cannot say the password works. Say what can be pieced together, not more." },
+                { text: "Nothing serious: everything we found was already public, so a stranger learns nothing from it that Kestrel had not chosen to publish.", reason: "Being public is the problem. Put together, those pieces give a stranger a name, a username and a site to try them on." },
               ],
             },
             {
               label: "The pasted password",
               options: [
                 { text: "(Leave it out: you already know from my call.)", leaveOut: true, reason: "The report is the record Kestrel keeps. Without it, nobody can later see what leaked, or check that it was changed." },
-                { text: "A password for rota-test was in a public paste. We have not tried it, and your team should keep passwords out of shared notes.", reason: "It leaves out the one thing that matters most: the password must be changed now, and treated as already stolen." },
+                { text: "A password for rota-test, with the username r.avery, was in a public paste at paste.range/k7r2. We have not tried it. From now on, your team should keep passwords out of shared notes, and look after settings files more carefully.", reason: "It leaves out the one thing that matters most: the password must be changed now, and treated as already stolen." },
                 {
                   text: "A password for rota-test, with the username r.avery, was in a public paste at paste.range/k7r2. I rang you about it today: please confirm it has been changed, and treat it as already stolen.",
                   correct: true,
@@ -322,13 +325,13 @@ export const EXT02: ExtensionDef = {
             {
               label: "The certificate log",
               options: [
-                { text: "Your unlinked sites are safe, because nothing on the website points to them.", reason: "The certificate log already lists them for anyone. Unlinked is not hidden." },
+                { text: "Your unlinked sites (rota, rota-test, mail and intranet-2019) are safe, because nothing on the website points to them. Keep it that way: never add a link to them, and a stranger has no way to learn that they exist.", reason: "The certificate log already lists them for anyone. Unlinked is not hidden." },
                 {
                   text: "The public certificate log lists rota, rota-test, mail and intranet-2019, though nothing on your website links to them. Unlinked is not hidden: keep test copies off the open internet, and close intranet-2019 if nobody uses it.",
                   correct: true,
                   reason: "Exact about what is listed, and clear about what to do.",
                 },
-                { text: "Ask the certificate log to delete your entries.", reason: "Certificate logs are public records that are only ever added to, and copies exist elsewhere. Plan on them staying public." },
+                { text: "The public certificate log lists rota, rota-test, mail and intranet-2019. Ask the log to delete those entries, so that nobody can look the names up again.", reason: "Certificate logs are public records that are only ever added to, and copies exist elsewhere. Plan on them staying public." },
               ],
             },
             {
@@ -339,14 +342,14 @@ export const EXT02: ExtensionDef = {
                   correct: true,
                   reason: "That removes the email pattern and the username a stranger used.",
                 },
-                { text: "Ask your staff to make their personal social media private.", reason: "That would not touch what was used here: Kestrel's own crew page, its company post and the PDF's properties." },
-                { text: "Stop publishing the timetable.", reason: "Passengers need the timetable. Clear its properties instead: the risk was the hidden author, not the sailing times." },
+                { text: "Ask your staff to make their personal social media private, and to take Kestrel's name and their job titles off any profile a stranger could read.", reason: "That would not touch what was used here: Kestrel's own crew page, its company post and the PDF's properties." },
+                { text: "Stop publishing the timetable, and take the old copies of it off the website.", reason: "Passengers need the timetable. Clear its properties instead: the risk was the hidden author, not the sailing times." },
               ],
             },
             {
               label: "How the job was done",
               options: [
-                { text: "We tested your login page to check the email addresses were real.", reason: "That did not happen, and it would have broken the scope. A report says only what was done." },
+                { text: "We tested your login page to check the email addresses were real, but we did not sign in to anything, scan your systems or contact your staff.", reason: "That did not happen, and it would have broken the scope. A report says only what was done." },
                 { text: "(Leave it out: Nadia knows what the scope was.)", leaveOut: true, reason: "Saying what was done, and what was not, is what lets Kestrel trust the report. It belongs in every one." },
                 {
                   text: "Everything here came from public sources. We did not log in to anything, scan your systems or contact your staff.",
@@ -358,13 +361,13 @@ export const EXT02: ExtensionDef = {
             {
               label: "What no fix can undo",
               options: [
-                { text: "Once these changes are made, the leaks are gone for good.", reason: "Copies, caches and archives keep what was public. The changes stop new leaks; they cannot recall old ones." },
+                { text: "Once these changes are made, the leaks are gone for good, because nothing on your website or the paste site will show them any more.", reason: "Copies, caches and archives keep what was public. The changes stop new leaks; they cannot recall old ones." },
                 {
                   text: "These changes stop new leaks, but copies of what was public stay out there. That is why the password has to be changed, not just removed from the paste site.",
                   correct: true,
                   reason: "You cannot un-publish the internet, so you change what leaked.",
                 },
-                { text: "Delete the old company post and the job advert, and nobody can find them again.", reason: "Search caches and archives keep their own copies. Deleting helps from now on; it cannot recall what was copied." },
+                { text: "Delete the old company post and the job advert, and nobody can find Joel's name or his job again.", reason: "Search caches and archives keep their own copies. Deleting helps from now on; it cannot recall what was copied." },
               ],
             },
           ],

@@ -52,6 +52,10 @@ describe("the page", () => {
     expect(new Set(slips.map((l) => l.rule)).size).toBe(4);
     for (const l of slips) expect(l.clue, l.time).toBeTruthy();
   });
+  it("is introduced with the search tester01 typed, so line 09 can be judged before it is flagged", () => {
+    expect(ext.stages[0].goal).toContain("typed <b>rain</b>");
+    expect(line("09")?.text).toContain("<b>rain</b>");
+  });
   it("encodes the name on 06 and leaves the post on 07 live", () => {
     expect(line("06")?.text).toContain("&lt;i&gt;tester01&lt;/i&gt;");
     expect(line("06")?.rule).toBeUndefined();
@@ -71,6 +75,17 @@ describe("the page", () => {
   });
   it("names every line the copy points at", () => {
     for (const t of copy) for (const m of t.matchAll(/\blines? (\d\d)\b/g)) expect(line(m[1]), `"${t.slice(0, 50)}" names line ${m[1]}`).toBeTruthy();
+  });
+});
+
+describe("Jonah's question about line 06", () => {
+  it("is not answered by anything the learner has just been shown", () => {
+    const shown = [page.solved, line("06")?.note ?? "", ...page.lines.map((l) => l.clue ?? "")].join("\n");
+    expect(shown).not.toMatch(/encoded|&lt;|as text|already handled|already done right/);
+    expect(part("pick", "name").options.find((o) => o.correct)?.text).toMatch(/encoded as &lt;i&gt;/);
+  });
+  it("asks why, since the page has already marked the line fine", () => {
+    expect(part("pick", "name").prompt).toMatch(/Why is that one fine/);
   });
 });
 
@@ -108,6 +123,11 @@ describe("the fixes", () => {
 describe("the finding", () => {
   it("never claims a theft", () => {
     for (const s of finding.slots) for (const o of s.options) if (o.correct) expect(o.text).not.toMatch(/stolen|sent the admin cookie/i);
+  });
+  it("says who ran what: posts from tester01, and Femi's run as admin", () => {
+    expect(allStrings(ext).join("\n")).not.toMatch(/tester01 only[,.:]|ran on staging as tester01/);
+    expect(reach.docs?.find((d) => d.tag === "RUN NOTES")?.title).toMatch(/Femi as admin in run 2/);
+    expect(right(4)).toMatch(/Every post came from tester01, and you opened the wall once as admin/);
   });
   it("names the fix already working on the name field, and the clean-up", () => {
     expect(right(2)).toMatch(/listener name already is/);

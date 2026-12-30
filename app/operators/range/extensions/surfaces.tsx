@@ -11,19 +11,21 @@
 
 import { useMemo, useRef, type ReactNode } from "react";
 import { useFollowNewest } from "./follow";
+import { checkLineLabel, notAnsweredLine } from "./wording";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
 import type { BucketKey, EvidenceDoc, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
-import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
+import { dealSeats, markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, seatRight, type IndexPicks } from "./marking";
 
 const BUCKETS: BucketKey[] = ["in", "out", "ask"];
 const LETTER = (i: number) => String.fromCharCode(65 + i);
 
 /** Option indexes in a kept shuffled order (see Engagement useShuffled: drawn on
- *  first render in the saved player, which never renders on the server). */
-function useOrder(n: number, key: string): number[] {
+ *  first render in the saved player, which never renders on the server).
+ *  `arrange` may adjust a fresh order before it is kept. */
+function useOrder(n: number, key: string, arrange: (order: number[]) => number[] = (o) => o): number[] {
   const live = useKeepActive();
-  const [order] = useKeep<number[]>(key, () => (live ? shuffle(Array.from({ length: n }, (_, i) => i)) : Array.from({ length: n }, (_, i) => i)));
+  const [order] = useKeep<number[]>(key, () => (live ? arrange(shuffle(Array.from({ length: n }, (_, i) => i))) : Array.from({ length: n }, (_, i) => i)));
   return useMemo(() => {
     const fits = order.length === n && new Set(order).size === n && order.every((i) => Number.isInteger(i) && i >= 0 && i < n);
     return fits ? order : Array.from({ length: n }, (_, i) => i);
@@ -115,7 +117,6 @@ function BucketSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { k
                     key={b}
                     type="button"
                     className="oxt-tog"
-                    data-b={b}
                     data-on={p === b ? "" : undefined}
                     aria-pressed={p === b}
                     disabled={solved}
@@ -291,7 +292,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
 /* ---------- the log audit ---------- */
 import { logFeedback } from "./marking";
 
-function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; onSolved: () => void }) {
+function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; n: string; onSolved: () => void }) {
   const [flags, setFlags] = useKeep<IndexPicks<string>>("flags", {});
   const [checked, setChecked] = useKeep("checked", false);
   const [solved, setSolved] = useKeep("solved", false);
@@ -339,6 +340,10 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
         <span>{part.file}</span>
         <em>{part.window}</em>
       </div>
+      <div className="oxt-ph" data-in="log">
+        <span className="n">{solved ? `✓ ${n}` : n}</span>
+        <h3>{part.title}</h3>
+      </div>
       <div className="oxt-log">
         {part.lines.map((ln, i) => {
           const f = flags[String(i)];
@@ -349,15 +354,16 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
           return (
             <div key={i} className="oxt-ln" data-flag={state} data-mark={wrong ? "wrong" : undefined}>
               <span className="ts">{ln.time}</span>
-              <span className="tx">{ln.text}</span>
+              {/* A line of code keeps its indent, and so does the part of it that wraps. */}
+              <span className="tx" style={/^ +/.test(ln.text) ? { paddingLeft: `${ln.text.search(/\S/)}ch` } : undefined}>{ln.text}</span>
               <button type="button" className="fl" aria-pressed={on} disabled={solved} onClick={() => toggle(i)} aria-label={/^\d+$/.test(ln.time) ? `${on ? "Unflag" : "Flag"} line ${ln.time}` : `${on ? "Unflag" : "Flag"} the ${ln.time} line`}>
-                {solved ? (ln.rule ? "⚑ caught" : "✓ fine") : on ? "⚑ flagged" : "flag"}
+                {solved ? (ln.rule ? (on ? "⚑ caught" : "⚑ shows it too") : "✓ fine") : on ? "⚑ flagged" : "flag"}
               </button>
               {(on || (solved && ln.rule)) && (
                 <div className="oxt-rules" role="group" aria-label={part.terms?.ruleLabel ? `${t.ruleLabel.replace(/:$/, "")}, line ${ln.time}` : `Rule broken at ${ln.time}`}>
                   <em>{t.ruleLabel}</em>
                   {part.rules.map((r) => (
-                    <button key={r} type="button" data-on={f === r ? "" : undefined} aria-pressed={f === r} disabled={solved} onClick={() => rule(i, r)}>
+                    <button key={r} type="button" data-on={(solved ? ln.rule : f) === r ? "" : undefined} aria-pressed={(solved ? ln.rule : f) === r} disabled={solved} onClick={() => rule(i, r)}>
                       {r}
                     </button>
                   ))}
@@ -392,7 +398,7 @@ function LogSurface({ part, onSolved }: { part: Extract<ExtensionPart, { kind: "
         </span>
         {!solved && (
           <button type="button" className="oxt-btn" onClick={check} disabled={m.flagged === 0}>
-            CHECK THE LOG →
+            {checkLineLabel(part.terms?.source)}
           </button>
         )}
       </div>
@@ -497,6 +503,8 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
   const [picks, setPicks] = useKeep<IndexPicks<number>>("picks", {});
   const [checked, setChecked] = useKeep("checked", false);
   const [solved, setSolved] = useKeep("solved", false);
+  // Where the right line sits in each slot: dealt once for the whole note, so no letter runs.
+  const [seats] = useKeep<number[]>("seats", () => dealSeats(part.slots.map((s) => s.options.length)));
   const m = markCompose(part.slots, picks);
   function check() {
     setChecked(true);
@@ -514,6 +522,7 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
             index={si}
             label={s.label}
             options={s.options}
+            seat={seats[si]}
             picked={picks[String(si)]}
             mark={solved ? "right" : checked && m.wrong.includes(si) ? "wrong" : undefined}
             locked={solved}
@@ -577,8 +586,9 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
   );
 }
 
-function SlotPicker({ index, label, options, picked, mark, locked, onPick }: { index: number; label: string; options: PickOption[]; picked: number | undefined; mark?: "right" | "wrong"; locked: boolean; onPick: (i: number) => void }) {
-  const order = useOrder(options.length, `slot${index}-order`);
+function SlotPicker({ index, label, options, seat, picked, mark, locked, onPick }: { index: number; label: string; options: PickOption[]; seat: number; picked: number | undefined; mark?: "right" | "wrong"; locked: boolean; onPick: (i: number) => void }) {
+  const right = options.findIndex((o) => o.correct);
+  const order = useOrder(options.length, `slot${index}-order`, (o) => seatRight(o, right, seat));
   const o = Number.isInteger(picked) ? options[picked as number] : undefined;
   return (
     <div className="oxt-slot" data-mark={mark}>
@@ -615,7 +625,7 @@ function SlotPicker({ index, label, options, picked, mark, locked, onPick }: { i
 }
 
 /* ---------- work it out from the documents and type it ---------- */
-import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probePath, probeProof, probeReveal, probeSent, probeStart, PROBE_MANY, type AnswerMark } from "./marking";
+import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probeOptions, probePath, probeProof, probeReveal, probeSent, probeStart, PROBE_MANY, type AnswerMark } from "./marking";
 
 /** The documents a part is worked out from, one open at a time, with a tick on
  *  each one read. Every line is shown: nothing a question needs is hidden. */
@@ -626,9 +636,12 @@ function DocViewer({ docs }: { docs: EvidenceDoc[] }) {
   const doc = docs[at];
   return (
     <div className="oxt-docs">
-      <div className="oxt-docs-k">
-        {seen.filter((i) => i < docs.length).length} of {docs.length} sources read · open each one
-      </div>
+      {/* One source is already open: nothing to count, and nothing else to open. */}
+      {docs.length > 1 && (
+        <div className="oxt-docs-k">
+          {seen.filter((i) => i < docs.length).length} of {docs.length} sources read · open each one
+        </div>
+      )}
       <div className="oxt-doctabs" role="tablist" aria-label="Sources">
         {docs.map((d, i) => (
           <button
@@ -668,8 +681,6 @@ function DocViewer({ docs }: { docs: EvidenceDoc[] }) {
     </div>
   );
 }
-
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 function AnswerSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "answer" }>; n: string; onSolved: () => void }) {
   const [value, setValue] = useKeep("value", "");
@@ -717,7 +728,7 @@ function AnswerSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { k
         </div>
         {!solved && blank && (
           <p className="oxt-msg" data-tone="warn">
-            {part.label ? `Not answered yet: type ${lowerFirst(part.label)}, then check it.` : ANSWER_BLANK}
+            {part.label ? notAnsweredLine(part.label) : ANSWER_BLANK}
           </p>
         )}
         {!solved && mark && mark.state !== "right" && mark.state !== "blank" && (
@@ -837,7 +848,7 @@ function ProbeSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
           <div key={f.key} className="fd">
             <div className="lb">{f.label}</div>
             <div className="ch" role="radiogroup" aria-label={f.label}>
-              {f.options.map((o) => (
+              {probeOptions(f, sent.map((s) => s.v)).map((o) => (
                 <button
                   key={o}
                   type="button"
@@ -851,6 +862,7 @@ function ProbeSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
                 </button>
               ))}
             </div>
+            {f.found && probeOptions(f, sent.map((s) => s.v)).length < f.options.length && <div className="enc">{f.found.note}</div>}
             {f.encode && (
               <div className="enc">
                 sent as: <span>{probeSent(f, v[f.key])}</span>
@@ -929,7 +941,7 @@ export function ExtensionPartView({ part, n, callsign, onSolved }: { part: Exten
     case "pickAll":
       return <PickAllSurface part={part} n={n} onSolved={onSolved} />;
     case "log":
-      return <LogSurface part={part} onSolved={onSolved} />;
+      return <LogSurface part={part} n={n} onSolved={onSolved} />;
     case "order":
       return <OrderSurface part={part} n={n} onSolved={onSolved} />;
     case "compose":

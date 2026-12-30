@@ -37,6 +37,9 @@ export interface LogLine {
   text: string;
   rule?: string;
   note: string;
+  /** Lines that show one weakness between them (two codes that run in order)
+   *  share a word here: flagging any one of them, or all, finds it. */
+  together?: string;
   /** A slip only: the nudge shown when it is flagged with the wrong rule. It
    *  points at what to look at, never names the rule itself. */
   clue?: string;
@@ -69,7 +72,8 @@ export interface LogTerms {
   ruleLabel?: string;
   /** What there is more of while some are still missed ("slips"; "leaks"). */
   slips?: string;
-  /** What is being read ("the log"; "the response"). */
+  /** What is being read ("the log"; "the response"). The check button names it
+   *  too ("CHECK THE RESPONSE"), so set it on every part that is not a log. */
   source?: string;
 }
 
@@ -98,6 +102,9 @@ export interface ProbeField {
   label: string;
   /** The values the learner can send, as buttons. The first is the starting value. */
   options: string[];
+  /** Options the learner has to find first: they join the buttons once this
+   *  reply has come back (a path robots.txt names), or once they were sent. */
+  found?: { options: string[]; when: Record<string, string>; note: string };
   /** "base64": each option is shown as written and sent base64-encoded, as an
    *  unsigned session cookie is. The request shows both. */
   encode?: "base64";

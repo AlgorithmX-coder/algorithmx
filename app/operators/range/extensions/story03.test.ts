@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXTENSIONS } from "./index";
-import { probeAnswer, probeStart } from "./marking";
+import { probeAnswer, probeOptions, probeStart } from "./marking";
 import { stageRecap } from "./recap";
 import type { ExtensionPart } from "./types";
 
@@ -64,6 +64,16 @@ describe("the paths robots.txt names", () => {
   const named = (robots?.lines ?? []).filter((l) => l.startsWith("Disallow: ")).map((l) => l.slice("Disallow: ".length));
   it("are exactly the paths on offer, besides the home page and robots.txt itself", () => {
     expect(named).toEqual(paths.fields[0].options.filter((o) => o !== "/" && o !== "/robots.txt"));
+  });
+  it("are not on offer until robots.txt has been read", () => {
+    const field = paths.fields[0];
+    expect(probeOptions(field, [])).toEqual(["/", "/robots.txt"]);
+    expect(probeOptions(field, [{ path: "/" }])).toEqual(["/", "/robots.txt"]);
+    expect(probeOptions(field, [{ path: "/" }, { path: "/robots.txt" }])).toEqual(field.options);
+    // A place saved before this change keeps the paths already sent.
+    expect(probeOptions(field, [{ path: "/internal" }])).toEqual(["/", "/robots.txt", "/internal"]);
+    expect(field.found?.note).not.toMatch(/stock-admin|internal|old-checkout/);
+    expect(field.found?.options).toEqual(named);
   });
   it("answer open, refused and gone, and each one is needed", () => {
     expect(named.map((p) => replyTo(paths, { path: p })?.status)).toEqual([200, 403, 404]);

@@ -148,9 +148,10 @@
 .oxt-tog { padding: 6px 11px; min-height: 32px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--soft); font-family: var(--mono); font-size: 11.5px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
 .oxt-tog:not(:disabled):hover { border-color: var(--indigo); }
 .oxt-tog:disabled { cursor: default; }
-.oxt-tog[data-on][data-b="in"] { border-color: var(--green); color: var(--green); background: rgba(85, 217, 140, 0.1); }
-.oxt-tog[data-on][data-b="out"] { border-color: var(--red); color: var(--red); background: rgba(242, 109, 114, 0.08); }
-.oxt-tog[data-on][data-b="ask"] { border-color: var(--amber); color: var(--amber2); background: rgba(232, 163, 61, 0.1); }
+/* A pick is indigo whichever bucket it is; green and red come only from the check (UAT sheet 14). */
+.oxt-tog[data-on] { border-color: var(--indigo); color: var(--indigo2); background: rgba(139, 123, 255, 0.12); }
+.oxt-bk-row[data-mark="right"] .oxt-tog[data-on] { border-color: var(--green); color: var(--green); background: rgba(85, 217, 140, 0.1); }
+.oxt-bk-row[data-mark="wrong"] .oxt-tog[data-on] { border-color: var(--red); color: var(--red); background: rgba(242, 109, 114, 0.08); }
 
 /* pick one / pick all */
 .oxt-opts { display: grid; gap: 8px; }
@@ -172,6 +173,7 @@
 .oxt-all { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 8px; }
 
 /* the log audit */
+.oxt-ph[data-in="log"] { margin: 0; padding: 14px 14px 0; }
 .oxt-log { padding: 12px 14px; display: grid; gap: 6px; }
 .oxt-ln { display: grid; grid-template-columns: minmax(52px, max-content) minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 8px 11px; border-radius: 9px; background: var(--carbon); border: 1px solid var(--lineSoft); font-family: var(--mono); font-size: 12.2px; color: #9fb0d8; }
 .oxt-ln .ts { color: var(--mute); }
