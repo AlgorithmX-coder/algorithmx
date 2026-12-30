@@ -1277,7 +1277,7 @@ export const WEEK_12: WeekContent = {
     0: { adam: { mood: "excited", message: "Mission 12 - fresh snow ahead!" }, layla: null }, // intro video
     1: { adam: { mood: "worried", message: "He's been READING kids' trails..." }, layla: null }, // alert
     2: { adam: null, layla: { mood: "curious", message: "Ranger kit ready? Here's the plan." } }, // ATLAS briefing
-    3: { adam: null, layla: { mood: "curious", message: "Three powers to pack. Let's go." } }, // mission brief
+    3: { adam: null, layla: { mood: "curious", message: "Five powers to pack. Let's go." } }, // mission brief
     4: { adam: { mood: "thinking", message: "Every tap presses a print." }, layla: null }, // learn: tracks
     5: { adam: { mood: "curious", message: "Shine the lamp along the trail!" }, layla: null }, // game: trackBack
     6: { adam: null, layla: { mood: "thumbsup", message: "Careful, it's a sneaky one!" } }, // prove: recall
