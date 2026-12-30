@@ -2985,6 +2985,9 @@ export type ScreenDef = (
       skin?: "profile" | "photo";
       /** Row question per fixed id (Week 8 asks photo questions instead of profile ones). */
       rowLabels?: Partial<Record<"when" | "who" | "how" | "what", string>>;
+      /** Row icon (PixIcon emoji) per fixed id, when the skin's icons do not fit the
+       *  week's row questions. A row with no entry keeps the skin's icon. Never spoken. */
+      rowIcons?: Partial<Record<"when" | "who" | "how" | "what", string>>;
     }
   | {
       /**
@@ -3169,6 +3172,10 @@ export type ScreenDef = (
         readAloud?: string;
         /** "speaker" skin: the short chip a safe pick puts on the shelf. Never spoken. */
         keptLabel?: string;
+        /** "speaker" skin: this moment's own strip words after the right pick
+         *  (`kept`) and after a wrong one (`retry`), for a moment whose right
+         *  move is to say it out loud. Left out = the default strip. Never spoken. */
+        strip?: { kept?: string; retry?: string };
         /** 3-4 reply cards; exactly one has isSafe: true. */
         replies: {
           text: string;

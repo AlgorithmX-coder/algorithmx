@@ -716,6 +716,12 @@ export const WEEK_14: WeekContent = {
           message: "Gran asks: 'Which class are you in this year, love?'",
           readAloud: "Gran is on the speakerphone. Love, which class are you in this year?",
           keptLabel: "School and class",
+          // The right move here is to say it out loud, so the strip must not
+          // read "Kept off the air" (Heroes UAT 12-29). Not spoken.
+          strip: {
+            kept: "Said out loud, and that is fine. Nice work, Cyber Hero",
+            retry: "Have another think. Does this one need moving at all?",
+          },
           replies: [
             { text: "Tell her, and let it be", isSafe: true,
               why: "This one is fine. Gran knows your school, the speaker is already on for the call, and not every answer needs moving.",

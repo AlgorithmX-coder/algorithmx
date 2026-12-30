@@ -582,7 +582,12 @@ export default function RequestInspector({
 
             {/* Decision buttons — unlocked only after full inspection (and
                 after Sarah has finished the last clue / the Think nudge) */}
-            <div style={{ display: "flex", gap: 10, justifyContent: "center", opacity: allInspected ? 1 : 0.5 }}>
+            <div className="ri-decide" style={{ display: "flex", gap: 10, justifyContent: "center", opacity: allInspected ? 1 : 0.5 }}>
+              {/* Phone width (Heroes UAT 12-29): two big buttons with 36px side
+                  padding each did not fit 390px, so short labels such as
+                  FAIR ASK and TOO NOSY wrapped onto two lines. Under 480px only:
+                  slimmer side padding, so a short label keeps one line. */}
+              <style>{`@media (max-width: 480px) { .ri-decide > button { padding-left: 16px !important; padding-right: 16px !important; } }`}</style>
               <GameButton
                 variant="success"
                 size="lg"

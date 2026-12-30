@@ -249,7 +249,16 @@ function Player({ week, ext, finishedBefore, staleSave }: { week: number; ext: H
         <div className="hxt-name">
           <PixIcon emoji="⚡" size={26} />
           <span className="t">
-            <b>{ext.shortTitle}</b>
+            {/* One span per word, so a phone wraps the title between words
+                ("Week 13" / "Power-Up"), never inside "Power-Up". */}
+            <b>
+              {ext.shortTitle.split(" ").map((w, i) => [
+                i > 0 ? " " : null,
+                <span key={i} className="w">
+                  {w}
+                </span>,
+              ])}
+            </b>
             <small>Bonus</small>
           </span>
         </div>
@@ -479,6 +488,7 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
         <ClueStamper
           skin={screen.skin}
           rowLabels={screen.rowLabels}
+          rowIcons={screen.rowIcons}
           cases={screen.cases}
           hints={screen.hints}
           introTitle={screen.introTitle}
