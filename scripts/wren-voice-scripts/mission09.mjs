@@ -9,7 +9,7 @@
  *
  * Re-scripted 2026-11-08 to the WREN script standard (see mission01.mjs):
  * one tag per line by role, complete sentences, no quote marks, no capitals
- * for stress. SIREN is "he". The skill-7 rewording only splits sentences and
+ * for stress. SIREN is "she". The skill-7 rewording only splits sentences and
  * adds joining words; every rule (never pay, never comply, tell a trusted
  * adult, not in trouble, never your fault) is kept as it was.
  */
@@ -19,7 +19,7 @@ export const mission09VoiceScripts = {
   "/audio/wren/m09p-open-1.mp3":
     "[serious] This is our toughest case yet, Agent. SIREN is back, and this time there's no rush and no quick trick. This is the long con.",
   "/audio/wren/m09p-open-2.mp3":
-    "[serious] SIREN doesn't want your password today. He spends weeks being your best friend, so that one day, when the ask finally comes, saying no feels impossible.",
+    "[serious] SIREN doesn't want your password today. She spends weeks being your best friend, so that one day, when the ask finally comes, saying no feels impossible.",
   "/audio/wren/m09p-open-3.mp3":
     "[serious] You'll learn seven skills to see a con that plays out over weeks, then face a boss and a test. Learn these, and no amount of patience can trap you.",
 

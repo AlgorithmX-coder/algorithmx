@@ -86,15 +86,15 @@ export const mission06VoiceScripts = {
   "/audio/wren/m06p-s3-ask.mp3":
     "[warm] Exactly. Every lever was just there to get you to that one link and hand over your login. Find the real ask and the whole con falls apart.",
   "/audio/wren/m06p-s3-askbad.mp3":
-    "[warm] That's the wrapper, not the goal. No real prize ever needs you to log in through a stranger's link. Look again at what he wants you to do.",
+    "[warm] That's the wrapper, not the goal. No real prize ever needs you to log in through a stranger's link. Look again at what she wants you to do.",
   "/audio/wren/m06p-s3-askbad2.mp3":
-    "[warm] He doesn't care about that. Follow the pressure to the thing he wants you to do. That's the real ask.",
+    "[warm] She doesn't care about that. Follow the pressure to the thing she wants you to do. That's the real ask.",
   "/audio/wren/m06p-t3-bad.mp3":
     "[warm] Stop. That login is the whole prize, but it's a prize for them. You don't owe a stranger a thing. Try that again.",
   "/audio/wren/m06p-s3-q2ok.mp3":
     "[warm] That's the real ask. The gift was only there to walk you to that login box. Find the ask and it falls apart.",
   "/audio/wren/m06p-s3-q2bad.mp3":
-    "[warm] No real bonus makes you log in through a stranger's link. Follow what he wants you to do. Try again.",
+    "[warm] No real bonus makes you log in through a stranger's link. Follow what she wants you to do. Try again.",
   "/audio/wren/m06p-s3-q3ok.mp3":
     "[warm] Exactly. A gift with a string was never a gift. You don't owe a stranger anything.",
   "/audio/wren/m06p-s3-q3bad.mp3":
@@ -196,7 +196,7 @@ export const mission06VoiceScripts = {
   "/audio/wren/m06p-boss-intro.mp3":
     "[determined] This is it, Agent. Here's one last con, and this time you're on your own, with no hints from me. Name every lever, find the ask, and get out clean. Show me you've got it.",
   "/audio/wren/m06p-boss-win.mp3":
-    "[proud] That's it. He stacked up authority, fear and hurry, and threw them at you fast. You named every one, found the ask, and refused, with me saying nothing at all. You're not just safe now, Agent. You're sharp.",
+    "[proud] That's it. She stacked up authority, fear and hurry, and threw them at you fast. You named every one, found the ask, and refused, with me saying nothing at all. You're not just safe now, Agent. You're sharp.",
 
   // test — "Prove it"
   "/audio/wren/m06p-test-intro.mp3":

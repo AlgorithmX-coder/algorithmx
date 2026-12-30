@@ -29,7 +29,7 @@ export const case09Phone: PhoneCase = {
   },
   open: [
     "This is our toughest case yet, Agent. SIREN is back, and this time there's no rush and no quick trick. This is the long con.",
-    "SIREN doesn't want your password today. He spends weeks being your best friend, so that one day, when the ask finally comes, saying no feels impossible.",
+    "SIREN doesn't want your password today. She spends weeks being your best friend, so that one day, when the ask finally comes, saying no feels impossible.",
     "You'll learn seven skills to see a con that plays out over weeks, then face a boss and a test. Learn these, and no amount of patience can trap you.",
   ],
   openVoice: [

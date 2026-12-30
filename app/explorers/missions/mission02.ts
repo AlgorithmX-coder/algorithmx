@@ -297,9 +297,9 @@ export const mission02: MissionManifest = {
       intel: {
         beats: [
           "Every funnel SIREN builds ends in the same place, which is a form. It asks you to fill it in to claim your prize. That form isn't the last little step. It's the whole point.",
-          "So read a claim form like a price tag. Every box is asking you to PAY with something. The prize is the bait. Your details are what he's really shopping for.",
+          "So read a claim form like a price tag. Every box is asking you to PAY with something. The prize is the bait. Your details are what she's really shopping for.",
           "Some boxes are cheap, like your first name or your favourite colour. They're a bit annoying to give, but harmless on their own.",
-          "But some are worth real money to him. Your password is the key to your whole account. Your card number is money. Your home address tells a stranger where you sleep. Those aren't just boxes. They're the catch. Black them out. If a prize can't live without them, it was never a prize.",
+          "But some are worth real money to her. Your password is the key to your whole account. Your card number is money. Your home address tells a stranger where you sleep. Those aren't just boxes. They're the catch. Black them out. If a prize can't live without them, it was never a prize.",
         ],
         beatAudio: [
           "/audio/wren/m02-c5-b1.mp3",
@@ -316,11 +316,11 @@ export const mission02: MissionManifest = {
           spans: [
             { id: "lead", text: "To send your prize we just need", risky: false, why: "Just the setup line. Nothing to give away here." },
             { id: "name", text: "your first name,", risky: false, why: "A first name on its own is pretty harmless. Fine to leave." },
-            { id: "pw", text: "your game password,", risky: true, why: "NEVER. A prize can't need your password. That's the key to your whole account. This is what he's really after." },
+            { id: "pw", text: "your game password,", risky: true, why: "NEVER. A prize can't need your password. That's the key to your whole account. This is what she's really after." },
             { id: "colour", text: "your favourite colour,", risky: false, why: "Silly and harmless. It's only there to make the form feel normal." },
             { id: "card", text: "your card number,", risky: true, why: "No free prize needs your card. Your card number IS money. Black it out." },
             { id: "address", text: "your home address,", risky: true, why: "Your home address tells a stranger exactly where you live. Never, for a 'prize'. Black it out." },
-            { id: "game", text: "and your favourite game.", risky: false, why: "Harmless, and honestly he's already guessed it. Fine to leave." },
+            { id: "game", text: "and your favourite game.", risky: false, why: "Harmless, and honestly she's already guessed it. Fine to leave." },
           ],
           doneLine: "That's the net, disarmed. A name and a favourite colour are harmless. But a password, a card number, or a home address? No prize is worth those. When a form asks for the expensive boxes, the form was the trick.",
           doneLabel: "DONE",
@@ -337,18 +337,18 @@ export const mission02: MissionManifest = {
       concept: "Every SIREN scam is an irresistible offer, a funnel, and a switch",
       checkpoint: {
         questions: [
-          { id: "m02-c6-chk1", question: "A public post leads you to a DM, the DM leads to a look-alike page, and the page asks for your password. Name that pattern in SIREN's words.", options: ["Just three unlucky coincidences", "A sign-up, and you should finish it", "An offer, a funnel, and a switch"], answer: 2, ok: "Those are exactly his three moves. The offer pulls you in, the funnel walks you along, and the switch swaps your prize for your password.", okVoice: "/audio/wren/m02-c6-chk1-ok.mp3" },
+          { id: "m02-c6-chk1", question: "A public post leads you to a DM, the DM leads to a look-alike page, and the page asks for your password. Name that pattern in SIREN's words.", options: ["Just three unlucky coincidences", "A sign-up, and you should finish it", "An offer, a funnel, and a switch"], answer: 2, ok: "Those are exactly her three moves. The offer pulls you in, the funnel walks you along, and the switch swaps your prize for your password.", okVoice: "/audio/wren/m02-c6-chk1-ok.mp3" },
           { id: "m02-c6-chk2", question: "A giveaway you never entered comes looking for YOU. What's the one move that beats it every time?", options: ["Go to the brand's real page yourself", "Reply and politely ask if it's genuine", "Tap it, but type in a made-up password"], answer: 0, ok: "That's the move. Never chase the offer that finds you. Go to the real page yourself. If it's not there, it was never real.", okVoice: "/audio/wren/m02-c6-chk2-ok.mp3" },
         ],
       },
       promise: "You'll learn the pattern behind every giveaway scam, and the move that beats it.",
       instruction: "Tap the 3 moves that are really hers.",
-      practiceIntro: "Now let's put it to work, Agent. Time to build his file properly. From the evidence on the next screen, tap the three moves that are really SIREN's, no more, no less.",
+      practiceIntro: "Now let's put it to work, Agent. Time to build her file properly. From the evidence on the next screen, tap the three moves that are really SIREN's, no more, no less.",
       practiceIntroVoice: "/audio/wren/m02-c6-practice.mp3",
       intel: {
         beats: [
           "Here's SIREN's whole game, in three moves. First comes an offer you can't resist, like a prize, a freebie, or being told you're the special one.",
-          "Second comes a funnel. He reels you from a post, to a DM, to a page, one small step at a time, so you never stop to think.",
+          "Second comes a funnel. She reels you from a post, to a DM, to a page, one small step at a time, so you never stop to think.",
           "Third comes the switch. At the end, the free prize wants your password, your money, or your data. You give, and you get nothing back.",
           "And what's the move that beats all of it? Never chase the offer that finds you. Go to the real brand's own page and look. If it's not there, it was never real.",
         ],
@@ -362,7 +362,7 @@ export const mission02: MissionManifest = {
       fieldwork: {
         verb: "PROFILE",
         payload: {
-          intro: "Now build his file. Tap the 3 moves that are really SIREN's.",
+          intro: "Now build her file. Tap the 3 moves that are really SIREN's.",
           evidence: [
             "Promised 500 free skins to 'specially chosen' kids",
             "Reeled them from a chat post, to a DM, to a claim page",
@@ -377,7 +377,7 @@ export const mission02: MissionManifest = {
             { id: "spy", label: "Watches your screen through your camera", matches: false },
           ],
           picks: 3,
-          doneLine: "That's his pattern: the offer, the funnel, the switch. Next time he'll dangle a different prize, but the three moves never change.",
+          doneLine: "That's her pattern: the offer, the funnel, the switch. Next time she'll dangle a different prize, but the three moves never change.",
         },
       },
       playAudio: "/audio/wren/m02-c6-play.mp3",

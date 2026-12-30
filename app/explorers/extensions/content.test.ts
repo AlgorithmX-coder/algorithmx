@@ -350,3 +350,23 @@ describe("Case 001 extension (The Copycat)", () => {
     expect(rightAt(/trusted adult/i)).toBe(st.steps.length - 1);
   });
 });
+
+describe("SIREN is she, to match her picture (UAT sheet 14)", () => {
+  const FILES = import.meta.glob(["../**/*.ts", "../**/*.tsx", "../../../scripts/wren-voice-scripts/*.mjs", "!./*.test.ts"], { eager: true, query: "?raw", import: "default" }) as Record<string, string>;
+  it("on every screen and in every spoken line of the course", () => {
+    const wrong = [
+      /SIREN[^".\n]*\bhe('s|'ll)?\b/, // SIREN ... he
+      /SIREN[^".\n]*\. He\b/, // SIREN ... . He
+      /\bhis (fingerprints|funnel|own claim form|claim form|midnight clock|three moves|pattern)\b/i,
+      /\bbuild his file\b|\bto do with him\b/i,
+    ];
+    let seen = 0;
+    for (const [file, src] of Object.entries(FILES)) {
+      if (src.includes("SIREN")) seen++;
+      // her own case, where every villain line is about her
+      const hers = /(mission02|case02|mission02ext)\.(ts|mjs)$/.test(file);
+      for (const w of hers ? wrong : wrong.slice(0, 2)) expect(src.match(w)?.[0] ?? null, file).toBeNull();
+    }
+    expect(seen).toBeGreaterThan(15);
+  });
+});

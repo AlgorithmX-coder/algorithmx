@@ -12,7 +12,7 @@
  */
 export const mission07VoiceScripts = {
   "/audio/wren/m07p-recap.mp3":
-    "[warm] Previously on Cyber Explorers, SIREN tried to rush you, scare you, and guilt you into clicking. He stacked one feeling on another until you weren't thinking straight. You learned to name every lever as it's pulled, and to walk away clean. Today, a friend's account messages you. But is it really them?",
+    "[warm] Previously on Cyber Explorers, SIREN tried to rush you, scare you, and guilt you into clicking. She stacked one feeling on another until you weren't thinking straight. You learned to name every lever as it's pulled, and to walk away clean. Today, a friend's account messages you. But is it really them?",
   "/audio/wren/m07p-open-1.mp3":
     "[serious] Here's the next case, Agent, and a new kind of enemy. His name is MIMIC, and MIMIC doesn't send you a dodgy link.",
   "/audio/wren/m07p-open-2.mp3":

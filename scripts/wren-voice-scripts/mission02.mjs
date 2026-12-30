@@ -98,11 +98,11 @@ export const mission02VoiceScripts = {
   "/audio/wren/m02-c5-b1.mp3":
     "[warm] Every funnel SIREN builds ends in the same place, which is a form. It asks you to fill it in to claim your prize. That form isn't the last little step. It's the whole point.",
   "/audio/wren/m02-c5-b2.mp3":
-    "[warm] So read a claim form like a price tag. Every box is asking you to pay with something. The prize is the bait. Your details are what he's really shopping for.",
+    "[warm] So read a claim form like a price tag. Every box is asking you to pay with something. The prize is the bait. Your details are what she's really shopping for.",
   "/audio/wren/m02-c5-b3.mp3":
     "[warm] Some boxes are cheap, like your first name or your favourite colour. They're a bit annoying to give, but harmless on their own.",
   "/audio/wren/m02-c5-b4.mp3":
-    "[warm] But some are worth real money to him. Your password is the key to your whole account. Your card number is money. Your home address tells a stranger where you sleep. Those aren't just boxes. They're the catch. Black them out. If a prize can't live without them, it was never a prize.",
+    "[warm] But some are worth real money to her. Your password is the key to your whole account. Your card number is money. Your home address tells a stranger where you sleep. Those aren't just boxes. They're the catch. Black them out. If a prize can't live without them, it was never a prize.",
   "/audio/wren/m02-c5-chk1-ok.mp3":
     "[warm] Yes. A name or a colour is harmless. Your password is the key to your whole account, and no prize ever needs it.",
   "/audio/wren/m02-c5-chk2-ok.mp3":
@@ -118,19 +118,19 @@ export const mission02VoiceScripts = {
   "/audio/wren/m02-c6-b1.mp3":
     "[warm] Here's SIREN's whole game, in three moves. First comes an offer you can't resist, like a prize, a freebie, or being told you're the special one.",
   "/audio/wren/m02-c6-b2.mp3":
-    "[warm] Second comes a funnel. He reels you from a post, to a DM, to a page, one small step at a time, so you never stop to think.",
+    "[warm] Second comes a funnel. She reels you from a post, to a DM, to a page, one small step at a time, so you never stop to think.",
   "/audio/wren/m02-c6-b3.mp3":
     "[warm] Third comes the switch. At the end, the free prize wants your password, your money, or your data. You give, and you get nothing back.",
   "/audio/wren/m02-c6-b4.mp3":
     "[warm] And what's the move that beats all of it? Never chase the offer that finds you. Go to the real brand's own page and look. If it's not there, it was never real.",
   "/audio/wren/m02-c6-chk1-ok.mp3":
-    "[warm] Those are exactly his three moves. The offer pulls you in, the funnel walks you along, and the switch swaps your prize for your password.",
+    "[warm] Those are exactly her three moves. The offer pulls you in, the funnel walks you along, and the switch swaps your prize for your password.",
   "/audio/wren/m02-c6-chk2-ok.mp3":
     "[warm] That's the move. Never chase the offer that finds you. Go to the real page yourself. If it's not there, it was never real.",
   "/audio/wren/m02-c6-practice.mp3":
-    "[warm] Now let's put it to work, Agent. Time to build his file properly. From the evidence on the next screen, tap the three moves that are really SIREN's, no more, no less.",
+    "[warm] Now let's put it to work, Agent. Time to build her file properly. From the evidence on the next screen, tap the three moves that are really SIREN's, no more, no less.",
   "/audio/wren/m02-c6-play.mp3":
-    "[warm] Now build his file. Tap the three moves that are really SIREN's.",
+    "[warm] Now build her file. Tap the three moves that are really SIREN's.",
 
   // cycle 7 — if you got reeled in
   "/audio/wren/m02-c7-b1.mp3":
