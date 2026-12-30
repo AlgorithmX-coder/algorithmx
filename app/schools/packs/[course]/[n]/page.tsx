@@ -19,7 +19,7 @@ import "../../packs.css";
 /**
  * One teacher pack: the lesson plan for a Cyber Heroes week or a Cyber
  * Explorers case, read on screen and printed from here. A pack with a
- * resource pack (worksheet, group game, answers) shows two tabs, one per
+ * resource pack (worksheet, group activity, answers) shows two tabs, one per
  * document; ?doc=resources opens the second.
  *
  * Gated exactly as the class page is (signed in, staff of a school, school
@@ -101,7 +101,7 @@ export default async function PackPage({
           </Link>
           <Link href={`${packHref(pack)}?doc=resources`} className="spk-tab" aria-current={which === "resources" ? "page" : undefined} scroll={false}>
             <b>Resource pack</b>
-            <small>Worksheet, group game, answers · {pack.resources.pages} pages</small>
+            <small>Worksheet, group activity, answers · {pack.resources.pages} pages</small>
           </Link>
         </nav>
       )}
