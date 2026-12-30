@@ -33,7 +33,8 @@ import type { ExtensionManifest } from "./types";
  *   contact. The IT contractor checked Nadia's PC: she opened the attachment;
  *   a new program now starts with her PC; her PC contacts the advisory's
  *   address every hour; drawing files have gone to it each night for twelve
- *   days. */
+ *   days. They are Arden's drawings, so Arden is told, and so is the NCSC.
+ * - Windows 10 stopped getting free security updates in October 2025. */
 
 const module06Extension: ExtensionManifest = {
   module: 6,
@@ -290,6 +291,12 @@ const module06Extension: ExtensionManifest = {
               recon: "The research came before this: the email is how the attack reaches her.",
               exploit: "Nothing has run yet. Arriving in an inbox is delivery.",
             },
+            defence: {
+              startup: "Nothing has been installed yet: the email has only just arrived.",
+              leaving: "Nothing is leaving yet. At this moment the attack is still on its way in.",
+              nocode: "That helps once someone opens the attachment. Here nobody has opened it yet.",
+              block: "The advisory's address is the one infected PCs contact later on. This is an email coming in.",
+            },
           },
         },
         {
@@ -303,6 +310,12 @@ const module06Extension: ExtensionManifest = {
             stage: {
               delivery: "Delivery was the email arriving. Opening it and code running is the next stage.",
               install: "Installation is setting up a way to stay. This is the moment the foothold is gained.",
+            },
+            defence: {
+              flag: "Too late for that here: the email is already in her inbox and open.",
+              startup: "Nothing has set itself to start with her PC yet. That comes after this moment.",
+              leaving: "No drawings are moving yet. The attachment has only just been opened.",
+              block: "Her PC is not contacting anyone yet. What matters now is what the attachment is able to do.",
             },
           },
         },
@@ -318,6 +331,12 @@ const module06Extension: ExtensionManifest = {
               exploit: "The foothold was gained when the attachment ran. Starting with the PC every time is how it stays.",
               c2: "Command and control is the PC contacting the attacker. This is the program making sure it survives a restart.",
             },
+            defence: {
+              flag: "The email got in some time ago. Holding attachments does nothing about a program already on her PC.",
+              leaving: "Nothing is being sent out at this step. The program is only making itself at home.",
+              nocode: "The attachment's code has already run. This is a separate program making sure it comes back.",
+              block: "This happens entirely on her PC, so there is no outside address to block yet.",
+            },
           },
         },
         {
@@ -332,6 +351,12 @@ const module06Extension: ExtensionManifest = {
               install: "The program is already installed. Contacting an outside address every hour is it being steered.",
               goal: "The goal is the drawings. The hourly contact is the PC asking for instructions.",
             },
+            defence: {
+              startup: "The program already starts with her PC. What is happening now is the call it makes each hour.",
+              flag: "This is not an email coming in. It is her PC reaching out.",
+              leaving: "These are short check-ins, far too small to look like unusual amounts of data.",
+              nocode: "The attachment finished its work earlier. A program is doing the talking now.",
+            },
           },
         },
         {
@@ -340,11 +365,17 @@ const module06Extension: ExtensionManifest = {
           short: "the drawings leaving",
           sheet: "Drawings leave each night for twelve days",
           accept: { stage: ["goal"], defence: ["leaving"] },
-          why: "Taking the drawings is what the whole campaign was for: actions on objectives. An alert on unusual data leaving at night catches it, but this is the latest and costliest place to break the chain.",
+          why: "Taking the drawings is what the whole campaign was for: actions on objectives. An alert on unusual data leaving at night catches it, but this is the latest and costliest place to break the chain. They are Arden's drawings, so tell Arden today, and report the attack to the NCSC.",
           notes: {
             stage: {
               c2: "The hourly contact is command and control. Sending the drawings out is the goal itself.",
               recon: "Reconnaissance is the research at the very start. This is the very end: the drawings leaving.",
+            },
+            defence: {
+              startup: "That alert would have gone off days ago. Now it is the files that are moving.",
+              flag: "The email came in twelve days ago. Holding attachments cannot stop files going out.",
+              nocode: "The attachment did its part long ago. This is files being copied out, night after night.",
+              block: "Blocking one address helps with the hourly contact, but the attackers can switch to another. Which defence notices the drawings themselves?",
             },
           },
         },
@@ -394,7 +425,7 @@ const module06Extension: ExtensionManifest = {
             { id: "press", label: "Take project and people's names out of public news", short: "Names out of public news" },
             { id: "factor", label: "Put a second factor on it, or take it off the open internet", short: "Second factor, or off the internet" },
             { id: "reset", label: "Change those passwords, and turn on a second factor", short: "Change passwords, add a second factor" },
-            { id: "versions", label: "Leave software versions out of job adverts", short: "Versions out of adverts" },
+            { id: "versions", label: "Leave versions out of adverts, and move the PCs off Windows 10", short: "Leave out the versions, and move the PCs off Windows 10" },
           ],
         },
       ],
@@ -484,9 +515,9 @@ const module06Extension: ExtensionManifest = {
           label: "A job advert for a design engineer",
           short: "the job advert",
           sheet: "The job advert naming software versions",
-          detail: "It names the exact version of the design software, and \"Windows 10 PCs\".",
+          detail: "It names the exact version of the design software, and \"Windows 10 PCs\". Windows 10 stopped getting free security updates in October 2025.",
           accept: { gives: ["break"], shrink: ["versions"] },
-          why: "Exact versions tell an attacker which known flaws to look up before touching anything. An advert can ask for the skills without naming the versions.",
+          why: "Exact versions tell an attacker which known flaws to look up before touching anything. An advert can ask for the skills without naming the versions. But hiding Windows 10 does not fix it: with no free security updates since October 2025, those PCs need upgrading or replacing.",
           notes: {
             gives: {
               who: "It names no staff. It names the software Brindley runs: something to aim at.",
@@ -494,7 +525,7 @@ const module06Extension: ExtensionManifest = {
               try: "It holds no passwords. It names software to aim at.",
             },
             shrink: {
-              public: "Brindley writes its own adverts. The next one can leave the versions out.",
+              public: "Brindley writes its own adverts. It owns its PCs too, so both can change.",
               factor: "There is no login here. The advert itself says too much.",
             },
           },
@@ -509,7 +540,7 @@ const module06Extension: ExtensionManifest = {
           "The press release: details that make a lure believable. Take project and people's names out of public news",
           "The login page: a system to aim at. Put a second factor on it, or take it off the open internet",
           "The breach list: passwords to try. Change those passwords, and turn on a second factor",
-          "The job advert: software to aim at. Leave software versions out of job adverts",
+          "The job advert: software to aim at. Leave versions out of adverts, and move the PCs off Windows 10",
         ],
       },
     },
@@ -526,19 +557,20 @@ const module06Extension: ExtensionManifest = {
         anyOf: ["talon", "nadia", "drawing", "arden", "advisory", "ncsc", "nation", "spy", "espionage", "email", "attachment", "ransomware", "remote", "login", "second factor", "lewis", "leaver", "banner", "website", "press release", "profile", "breach", "contractor"],
         hint: "name the threat in Brindley's own terms: such as the Talon drawings, Nadia's PC or the remote-access login",
       },
-      model: "The most serious threat is a patient campaign, most likely by a nation-state, that is copying our Talon drawings from Nadia's PC every night after she opened a tailored email. Today we take her PC off the network and block the address in the NCSC advisory; then we add a second factor to remote access and stop naming Talon in public.",
+      model: "The most serious threat is a patient campaign, most likely by a nation-state, that is copying our Talon drawings from Nadia's PC every night after she opened a tailored email. Today we take her PC off the network, block the address in the NCSC advisory, and tell Arden and the NCSC what has been taken; then we add a second factor to remote access and stop naming Talon in public.",
       checks: [
-        { id: "top", label: "Names the Talon campaign or the drawings leaving as the most serious threat", anyOf: ["talon", "drawing", "nadia", "nation", "espionage", "spy"] },
-        { id: "first", label: "Says what to do first", anyOf: ["block", "off the network", "disconnect", "isolate", "unplug", "cut off", "take her pc"] },
-        { id: "next", label: "Mentions the remote-access login, leavers or what is public", anyOf: ["second factor", "remote", "mfa", "leaver", "lewis", "profile", "press", "public", "advert"] },
+        { id: "top", label: "Names the Talon campaign or the drawings leaving as the most serious threat", match: [/talon|drawings?|\bnadia('s)?\b|nation state|foreign|espionage|\bsp(y|ies|ying)\b|\b(steal|copy|tak)ing\b[^.]{0,40}\b(designs?|files|plans)\b|\b(designs?|files|plans)\b[^.]{0,40}\b(stolen|copied|taken|leaving)\b/] },
+        { id: "first", label: "Says what to do first", match: [/\bblock(ed|ing)?\b|\b(off|from) the (office )?(network|internet)\b|disconnect|isolat|unplug|\bcut\b[^.]{0,25}\boff\b|\b(switch|turn)\b[^.]{0,20}\bpc\b[^.]{0,10}\boff\b|\b(switch|turn) off\b[^.]{0,20}\bpc\b/] },
+        { id: "tell", label: "Says who is told today: Arden, or the NCSC", match: [/\b(tell|told|telling|warn\w*|inform\w*|notif\w*|let [^.]{0,40} know|report(ing)?|contact(ing)?|ring|phone)\b[^.]{0,50}\b(arden|ncsc|our customer|the customer)\b|\barden\b[^.]{0,30}\b(told|warned|informed|know|hears?)\b/] },
+        { id: "next", label: "Mentions the remote-access login, leavers or what is public", match: [/second (factor|step|check|lock)|\bremote\b|\b(mfa|2fa)\b|two (factor|step)|\bleavers?\b|\blewis\b|profiles?|\bpress\b|in public|publicly|adverts?|windows 10/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard of a kill chain. What is being lost right now, and what would Brindley do today?",
-        hint: "Lead with the campaign that is still taking drawings every night, and who is likely behind it. Then say how to stop it today, and what comes next.",
+        hint: "Lead with the campaign that is still taking drawings every night, and who is likely behind it. Then say how to stop it today, who has to be told, and what comes next.",
         why: "A managing director reads the first two sentences and decides. The threat that is live right now, and the first action, belong in them, in plain words.",
         answer: [
           "The most serious threat is a patient campaign, most likely by a nation-state, that is copying our Talon drawings from Nadia's PC every night after she opened a tailored email.",
-          "Today we take her PC off the network and block the address in the NCSC advisory; then we add a second factor to remote access and stop naming Talon in public.",
+          "Today we take her PC off the network, block the address in the NCSC advisory, and tell Arden and the NCSC what has been taken; then we add a second factor to remote access and stop naming Talon in public.",
         ],
       },
     },
@@ -611,6 +643,22 @@ const module06Extension: ExtensionManifest = {
     subtitle: "For the managing director \u00b7 practice exercise \u00b7 Cyber Pro Module 6 Extension",
     fileName: "brindley-threat-assessment",
     heading: "A one-page threat assessment, written by you",
+    sections: [
+      {
+        heading: "How we make ourselves a harder target",
+        lines: [
+          { from: "economy", pick: { mfa: "First change: a second factor on the remote-access login, so a stolen password alone is no use." } },
+          { from: "osint", field: "shrink" },
+        ],
+      },
+      {
+        heading: "Who we tell today",
+        lines: [
+          "Arden Defence: its Talon drawings have been copied for twelve nights.",
+          "The NCSC: report the attack, so other suppliers can look for the same signs.",
+        ],
+      },
+    ],
     tables: [
       { from: "actors", heading: "Who is behind what we saw" },
       { from: "chain", heading: "Where we break the Talon campaign" },
