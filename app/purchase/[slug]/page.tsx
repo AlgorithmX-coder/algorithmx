@@ -25,7 +25,7 @@ import { prisma } from "@/app/lib/prisma";
 import { hasEntitlement } from "@/app/lib/entitlements";
 import { FIRM_BUY_PATH, isFirmProduct } from "@/app/lib/cyberSecured";
 import { consumerCourse, formatPence, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
-import { consumerPurchaseRecorded } from "@/app/lib/consumerCheckout";
+import { consumerPurchaseRecorded, fulfilIfWebhookIsLate } from "@/app/lib/consumerCheckout";
 import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
 import { neverAskedToPay } from "@/app/lib/courseAccess";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
@@ -89,7 +89,12 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
     if (owned) return <SuccessView course={course} product={product} />;
     /* Back from Stripe, webhook not landed yet: wait for it. Anything else
        (a typed URL, a cancelled payment) goes back to the buy page. */
-    if (sessionId && !(await consumerPurchaseRecorded(sessionId, userId))) return <Processing course={course} />;
+    if (sessionId && !(await consumerPurchaseRecorded(sessionId, userId))) {
+      /* The page asks again every few seconds; once the payment is old
+         enough for the webhook to be late, this asks Stripe itself. */
+      if ((await fulfilIfWebhookIsLate(sessionId, userId)) && (await hasEntitlement(userId, course.slug))) return <SuccessView course={course} product={product} />;
+      return <Processing course={course} />;
+    }
     redirect(here);
   }
 

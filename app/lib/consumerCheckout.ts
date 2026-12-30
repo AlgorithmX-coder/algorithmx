@@ -16,6 +16,7 @@ import { stripe, vatInclusiveTaxRateId, vatMode } from "@/app/lib/stripe";
 import { consumerCourse, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { INDIVIDUAL_LEARNERS_ORG_NAME, INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
+import { opsAlert } from "@/app/lib/opsAlert";
 import { newEnrolmentEdition } from "@/app/lib/fluentLibrary";
 
 /* The edition column only when it is not the default, so a course without
@@ -274,6 +275,43 @@ export async function fulfilConsumerSession(session: Stripe.Checkout.Session): P
     throw err;
   }
   return { granted: true, slug: course.slug, userId };
+}
+
+/* How long Stripe's own message gets before the page asks Stripe itself. */
+const WEBHOOK_GRACE_SEC = 20;
+
+/**
+ * A buyer is back from Stripe and the webhook has still not told us. Ask
+ * Stripe directly whether this checkout was paid, and if it was, give them
+ * the course the same way the webhook does. The normal path stays the
+ * webhook: this waits until the payment is WEBHOOK_GRACE_SEC old, and it
+ * tells support, because a webhook that never arrives also leaves behind
+ * every buyer who closed the page.
+ *
+ * Only for the account the checkout was made for, never for a payment that
+ * has been refunded, and safe to repeat (fulfilConsumerSession). Never
+ * throws: on any trouble the buyer keeps the waiting page.
+ */
+export async function fulfilIfWebhookIsLate(sessionId: string, userId: string, now: Date = new Date()): Promise<boolean> {
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId) || !userId || !process.env.STRIPE_SECRET_KEY) return false;
+  try {
+    const session = await stripe().checkout.sessions.retrieve(sessionId, { expand: ["payment_intent.latest_charge"] }, { timeout: 5000, maxNetworkRetries: 0 });
+    if (session.metadata?.product !== CONSUMER_PRODUCT || session.metadata?.userId !== userId || session.payment_status !== "paid") return false;
+    const pi = session.payment_intent;
+    const charge = pi && typeof pi !== "string" && pi.latest_charge && typeof pi.latest_charge !== "string" ? pi.latest_charge : null;
+    if (!charge || charge.amount_refunded > 0 || now.getTime() / 1000 - charge.created < WEBHOOK_GRACE_SEC) return false;
+    const result = await fulfilConsumerSession(session);
+    if ("granted" in result) {
+      await opsAlert({
+        what: "A paid course was opened without Stripe's webhook",
+        detail: { sessionId, slug: result.slug, userId, check: "Stripe dashboard, Webhooks: is the endpoint delivering checkout.session.completed?" },
+      });
+    }
+    return "granted" in result || "already" in result;
+  } catch (err) {
+    console.error("[consumerCheckout] could not ask Stripe about a checkout", err instanceof Error ? err.message : err);
+    return false;
+  }
 }
 
 /** True when this checkout has been recorded for this account. */
