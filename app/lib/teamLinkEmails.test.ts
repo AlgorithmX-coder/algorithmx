@@ -43,7 +43,7 @@ describe("who the company emails come from", () => {
     await sendAdminWelcome({ to: "amara@kestrel.example", token: "kestre-abc", firmName: "Kestrel Mutual", seats: 50, origin: "https://algorithmx.io", staffName: "Sam", staffEmail: "sam@algorithmx.example", teamLink: TEAM });
     const mail = h.sendEmail.mock.calls[0][0];
     expect(mail.from).toBe(ADMISSIONS_FROM);
-    expect(ADMISSIONS_FROM).toBe("AlgorithmX <admissions@algorithmx.co.uk>");
+    expect(ADMISSIONS_FROM).toBe("AlgorithmX <admissions@algorithmx.io>");
     expect(mail.replyTo).toBe("sam@algorithmx.example");
   });
 

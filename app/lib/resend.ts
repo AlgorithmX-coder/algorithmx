@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { mailboxFor, SUPPORT_FROM } from "./mailSenders";
 import { schoolMail } from "./schoolMail";
 
 /**
@@ -28,7 +29,7 @@ function getResend(): Resend | null {
 
 /** Verified sender - must match a domain you've added + verified in Resend. */
 export const FROM_ADDRESS =
-  process.env.RESEND_FROM ?? "AlgorithmX <support@algorithmx.co.uk>";
+  process.env.RESEND_FROM ?? SUPPORT_FROM;
 
 /* ─── Templated emails ──────────────────────────────────────────────── */
 
@@ -37,7 +38,8 @@ export interface SendOptions {
   subject: string;
   html: string;
   text?: string;
-  /** Reply-to override (defaults to FROM_ADDRESS). */
+  /** Reply-to override. Defaults to the mailbox that goes with the sender
+   *  (mailSenders.ts), because the sender itself is not an inbox. */
   replyTo?: string;
   /** Files to attach, such as an invoice PDF. */
   attachments?: { filename: string; content: Buffer }[];
@@ -56,6 +58,8 @@ export interface SendOptions {
  */
 export async function sendEmail(opts: SendOptions): Promise<{ id: string | null }> {
   const client = getResend();
+  const from = opts.from ?? FROM_ADDRESS;
+  const replyTo = opts.replyTo ?? mailboxFor(from);
 
   if (!client) {
     if (process.env.NODE_ENV === "production") {
@@ -69,7 +73,9 @@ export async function sendEmail(opts: SendOptions): Promise<{ id: string | null 
     // eslint-disable-next-line no-console
     console.log(`  To:      ${opts.to}`);
     // eslint-disable-next-line no-console
-    console.log(`  From:    ${opts.from ?? FROM_ADDRESS}`);
+    console.log(`  From:    ${from}`);
+    // eslint-disable-next-line no-console
+    console.log(`  Reply:   ${replyTo}`);
     // eslint-disable-next-line no-console
     console.log(`  Subject: ${opts.subject}`);
     // eslint-disable-next-line no-console
@@ -78,12 +84,12 @@ export async function sendEmail(opts: SendOptions): Promise<{ id: string | null 
   }
 
   const { data, error } = await client.emails.send({
-    from: opts.from ?? FROM_ADDRESS,
+    from,
     to: opts.to,
     subject: opts.subject,
     html: opts.html,
     text: opts.text,
-    replyTo: opts.replyTo,
+    replyTo,
     ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
   });
 

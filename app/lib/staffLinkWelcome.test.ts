@@ -46,7 +46,7 @@ describe("joining by the teacher link", () => {
     expect(h.sent[0].to).toBe("new.teacher@oakfield.test");
     expect(h.sent[0].subject).toContain("Welcome to AlgorithmX at Oakfield Primary");
     expect(h.sent[0].html).toContain("https://algorithmx.io/schools/classes");
-    expect(h.sent[0].from).toBe("AlgorithmX <admissions@algorithmx.co.uk>");
+    expect(h.sent[0].from).toBe("AlgorithmX <admissions@algorithmx.io>");
     expect(h.sent[0].replyTo).toBe("admissions@algorithmx.co.uk");
   });
 

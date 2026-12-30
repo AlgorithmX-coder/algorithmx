@@ -36,7 +36,7 @@ the only active product right now.
 - **Payments**: Stripe SDK v22 server-side + `@stripe/stripe-js`
   client. Inline `price_data` Checkout Session (no Stripe Product /
   Price objects yet).
-- **Email**: Resend SDK. Verified sender `support@algorithmx.co.uk`.
+- **Email**: Resend SDK. Sender `support@algorithmx.io`, replies to `support@algorithmx.co.uk` (`app/lib/mailSenders.ts`).
 - **Observability**: Sentry (`@sentry/nextjs`) wired via
   `instrumentation.ts` + the three `sentry.*.config.ts` files.
   Plausible Analytics via `<PlausibleScript />`.
