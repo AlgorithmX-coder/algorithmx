@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EXTENSIONS } from "./index";
 import { stageRecap } from "./recap";
@@ -50,6 +52,15 @@ describe("the scope in Ruth's email", () => {
 describe("Leo's code", () => {
   it("numbers its lines in order", () => {
     expect(code.lines.map((l) => l.time)).toEqual(code.lines.map((_, i) => String(i + 1).padStart(2, "0")));
+  });
+  it("indents the lines inside each function, and the player keeps the indent", () => {
+    let inside = false;
+    for (const l of code.lines) {
+      if (l.text === "}") inside = false;
+      expect(l.text.startsWith("  "), l.text).toBe(inside);
+      if (l.text.startsWith("function")) inside = true;
+    }
+    expect(readFileSync(join(__dirname, "extension.css"), "utf8")).toMatch(/\.oxt-ln \.tx \{[^}]*white-space: pre-wrap/);
   });
   it("has five problems, each with a clue, and joins input into SQL in exactly two places", () => {
     const slips = code.lines.filter((l) => l.rule);
