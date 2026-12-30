@@ -6,6 +6,7 @@ import { EnquiriesIcon } from "../../icons";
 import EnquiryThread from "../EnquiryThread";
 import InvoicePanel from "../InvoicePanel";
 import { invoicesReady, londonToday, paidViaLabel, syncOpenInvoices } from "@/app/lib/enquiryInvoices";
+import { orgsByIds } from "@/app/lib/enquiryOnboard";
 
 /* /admin/enquiries/[id]: one enquiry. Who they are, what they asked, and
  * the conversation with them: staff reply from here, and paste the
@@ -24,6 +25,7 @@ export default async function AdminEnquiryPage({ params }: { params: Promise<{ i
   await syncOpenInvoices(id);
   const e = await getEnquiry(id);
   if (!e) notFound();
+  const orgs = await orgsByIds(e.invoices.map((i) => i.orgId));
 
   const when = (d: Date) =>
     new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
@@ -78,6 +80,9 @@ export default async function AdminEnquiryPage({ params }: { params: Promise<{ i
           due: i.dueAt ? day(i.dueAt) : "",
           paid: i.paidAt ? day(i.paidAt) : "",
           paidVia: paidViaLabel(i.paidVia),
+          onboarded: i.onboardedAt ? day(i.onboardedAt) : "",
+          orgSlug: orgs.get(i.orgId)?.slug ?? "",
+          orgName: orgs.get(i.orgId)?.name ?? "",
         }))}
       />
     </div>

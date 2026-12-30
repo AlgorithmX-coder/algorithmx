@@ -1236,7 +1236,7 @@ model SchoolEnquiry {
   createdAt DateTime  @default(now())
   /// Where the conversation has got to: "new" (nobody has replied yet) or
   /// "talking" (staff have written back from /admin), "invoiced" (an
-  /// invoice is out), "paid" (one is paid); onboarding will add its own. Ticking "Done" (handledAt)
+  /// invoice is out), "paid" (one is paid), "onboarded" (the company is set up). Ticking "Done" (handledAt)
   /// closes it whatever the stage.
   stage     String    @default("new")
   messages  EnquiryMessage[]
@@ -1314,6 +1314,10 @@ model EnquiryInvoice {
   /// How it was paid: "stripe" (online, by card or bank transfer through
   /// Stripe's page), or what staff ticked: "bank transfer", "cash", "cheque".
   paidVia         String?
+  /// The company this invoice set up or topped up, once staff pressed
+  /// Onboard; onboardedAt is set first, so a double press adds nothing twice.
+  orgId           String?
+  onboardedAt     DateTime?
   staffId         String?
   createdAt       DateTime      @default(now())
 

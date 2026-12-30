@@ -32,6 +32,10 @@ export interface InvoiceListItem {
   /** When it was paid, and how ("Paid by cash"), or "" while unpaid. */
   paid: string;
   paidVia: string;
+  /** When Onboard set the company up from it, and which company, or "". */
+  onboarded: string;
+  orgSlug: string;
+  orgName: string;
 }
 
 /* One line as staff edit it: the figures as typed, plus how many seats or
@@ -64,6 +68,9 @@ function fromPreset(p: LinePreset): DraftLine {
  * when this page opens). Paid another way (a bank transfer straight to us,
  * cash, a cheque), staff press Mark paid, say how and when, and confirm:
  * Stripe is told it was paid outside Stripe, which cannot be undone.
+ *
+ * Once a company invoice is paid, Onboard sets the company up with the
+ * seats it paid for and emails its lead (enquiryOnboard.ts). Once only.
  * No VAT is added: AlgorithmX is not VAT registered (owner, 2026-12-29).
  */
 export default function InvoicePanel({
@@ -109,6 +116,9 @@ export default function InvoicePanel({
   const [payWay, setPayWay] = useState<PaidWay>("bank transfer");
   const [payOn, setPayOn] = useState(today);
   const [rowDone, setRowDone] = useState<string | null>(null);
+  const [onboarding, setOnboarding] = useState<string | null>(null);
+  const [firmName, setFirmName] = useState(org);
+  const [leadEmail, setLeadEmail] = useState(email);
 
   const parsed = useMemo(
     () => lines.map((l) => ({ description: l.description, quantity: Number(l.quantity), unitPence: poundsToPence(l.price) ?? NaN })),
@@ -141,12 +151,12 @@ export default function InvoicePanel({
     if (!p) setChecking(true);
   }
 
-  async function post(body: object): Promise<{ invoice?: { paidVia?: string } } | null> {
+  async function post(body: object): Promise<{ invoice?: { paidVia?: string }; created?: boolean; name?: string; seats?: number; total?: number; emailed?: boolean } | null> {
     setBusy(true);
     setErr(null);
     try {
       const res = await fetch("/api/admin/enquiries/invoices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const j = (await res.json().catch(() => ({}))) as { error?: string; invoice?: { paidVia?: string } };
+      const j = (await res.json().catch(() => ({}))) as { error?: string; invoice?: { paidVia?: string }; created?: boolean; name?: string; seats?: number; total?: number; emailed?: boolean };
       if (!res.ok) throw new Error(j.error ?? "Something went wrong.");
       router.refresh();
       return j;
@@ -209,10 +219,32 @@ export default function InvoicePanel({
     if (await post({ action: "cancel", invoiceId: id })) setCancelling(null);
   }
 
+  function startOnboarding(id: string) {
+    setErr(null);
+    setRowDone(null);
+    setPaying(null);
+    setCancelling(null);
+    setFirmName(org);
+    setLeadEmail(email);
+    setOnboarding(id);
+  }
+
+  async function onboard(i: InvoiceListItem) {
+    const j = await post({ action: "onboard", invoiceId: i.id, firmName: firmName.trim(), adminEmail: leadEmail.trim() });
+    if (!j) return;
+    setOnboarding(null);
+    const seats = `${j.seats} ${j.seats === 1 ? "seat" : "seats"}`;
+    setRowDone(
+      (j.created ? `${j.name} is set up with ${seats}.` : `${seats} added to ${j.name}, ${j.total} in all.`) +
+        (j.emailed ? ` ${leadEmail.trim()} has been emailed.` : " The email did not send; open the company page to copy their link."),
+    );
+  }
+
   function startPaying(id: string) {
     setErr(null);
     setRowDone(null);
     setCancelling(null);
+    setOnboarding(null);
     setPayWay("bank transfer");
     setPayOn(today);
     setPaying(id);
@@ -254,9 +286,30 @@ export default function InvoicePanel({
                   <td>
                     <span className={`ad-chip ${STATUS_CHIP[i.status]}`}>{STATUS_WORD[i.status]}</span>
                     {i.status === "paid" && (i.paidVia || i.paid) && <small>{[i.paidVia, i.paid].filter(Boolean).join(", ")}</small>}
+                    {i.onboarded && <small>Set up {i.onboarded}{i.orgName ? `, ${i.orgName}` : ""}</small>}
                   </td>
                   <td>
-                    {paying === i.id ? (
+                    {onboarding === i.id ? (
+                      <div className="ad-inv-confirm paid">
+                        <span>Set up the company for {i.number || "this invoice"}?</span>
+                        <div className="ad-inv-paid-fields">
+                          <label>
+                            Company name
+                            <input value={firmName} maxLength={120} onChange={(e) => setFirmName(e.target.value)} />
+                          </label>
+                          <label>
+                            Who runs it
+                            <input type="email" value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} />
+                          </label>
+                        </div>
+                        <span>It gets {i.units} Cyber Secured {i.units === 1 ? "seat" : "seats"} and is ticked paid. The person who runs it is emailed their sign-in link and the team link for their staff. If they already run a company here, the seats are added to it instead.</span>
+                        {err && <span className="ad-err">{err}</span>}
+                        <div className="ad-enq-actions">
+                          <button type="button" className="ad-btn ad-btn-pri" disabled={busy || !firmName.trim() || !leadEmail.trim()} onClick={() => onboard(i)}>{busy ? "Setting up…" : "Yes, set them up"}</button>
+                          <button type="button" className="ad-btn" disabled={busy} onClick={() => setOnboarding(null)}>Go back</button>
+                        </div>
+                      </div>
+                    ) : paying === i.id ? (
                       <div className="ad-inv-confirm paid">
                         <span>Mark {i.number || "this invoice"} for {gbp(i.totalPence)} paid?</span>
                         <div className="ad-inv-paid-fields">
@@ -290,6 +343,8 @@ export default function InvoicePanel({
                       <div className="ad-enq-actions">
                         <a className="ad-btn" href={`/api/admin/enquiries/invoices/pdf?id=${encodeURIComponent(i.id)}`} target="_blank" rel="noreferrer">PDF</a>
                         {i.hostedUrl && i.status === "open" && <a className="ad-btn" href={i.hostedUrl} target="_blank" rel="noreferrer">Pay page</a>}
+                        {kind === "company" && i.status === "paid" && !i.onboarded && <button type="button" className="ad-btn ad-btn-pri" onClick={() => startOnboarding(i.id)}>Onboard</button>}
+                        {i.orgSlug && <a className="ad-btn" href={`/ai-cleared/ops/${encodeURIComponent(i.orgSlug)}`}>Company page</a>}
                         {i.status === "open" && ready && <button type="button" className="ad-btn" onClick={() => startPaying(i.id)}>Mark paid</button>}
                         {i.status === "open" && ready && <button type="button" className="ad-btn ad-btn-danger" onClick={() => { setErr(null); setPaying(null); setCancelling(i.id); }}>Cancel</button>}
                       </div>
@@ -383,7 +438,7 @@ export default function InvoicePanel({
             {done && <span className="ad-ok" role="status">{done}</span>}
           </div>
         )}
-        {err && !paying && <div className="ad-err">{err}</div>}
+        {err && !paying && !onboarding && <div className="ad-err">{err}</div>}
       </div>
     </section>
   );
