@@ -39,6 +39,19 @@
 .sp-pk-row .t b { display: block; font: 700 17px/1.25 var(--disp); color: var(--ink); }
 .sp-pk-row .t small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
 .sp-pk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-pk-list { list-style: none; margin: 0; padding: 0; }
+/* A whole course of packs: compact rows, two across on a wide screen. */
+.sp-pk-list[data-many] { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 8px; margin-top: 10px; }
+.sp-pk-list[data-many] .sp-pk-row { margin-top: 0; padding: 10px 14px; border-radius: 14px; gap: 8px 14px; }
+.sp-pk-list[data-many] .sp-pk-row .t { flex-basis: 100%; }
+.sp-pk-list[data-many] .sp-pk-row .t b { font-size: 15px; }
+.sp-pk-fold { margin-top: 12px; }
+.sp-pk-fold > summary { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: 700 14px/1.2 var(--disp); color: var(--ink); }
+.sp-pk-fold > summary::-webkit-details-marker { display: none; }
+.sp-pk-fold > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+.sp-pk-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.sp-pk-fold > summary:hover { border-color: var(--amber-c); }
+.sp-pk-fold > summary:focus-visible { outline: 2px solid var(--amber-c); outline-offset: 2px; }
 
 /* ── Class page: the extensions note (Cyber Ops, Cyber Pro) ── */
 .sp-xn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 10px 0 4px; padding: 10px 14px; border: 1px dashed rgba(166, 83, 27, 0.45); border-radius: 14px; background: #fffaf2; font-size: 13.5px; line-height: 1.5; color: var(--body); }
@@ -48,6 +61,9 @@
 
 @media (max-width: 720px) {
   .sp-pk-row { padding: 12px 14px; }
+  .sp-pk-list[data-many] { grid-template-columns: 1fr; }
+  .sp-pk-list[data-many] .sp-pk-acts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sp-pk-list[data-many] .sp-btn { min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 13.5px; }
   .sp-pk-acts { width: 100%; display: grid; grid-template-columns: 1fr; }
   .sp-pk-row .sp-btn { width: 100%; }
 }

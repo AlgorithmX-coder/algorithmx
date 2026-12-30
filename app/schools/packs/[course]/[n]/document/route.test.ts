@@ -67,7 +67,7 @@ describe("GET /schools/packs/[course]/[n]/document", () => {
   });
 
   it("refuses a pack that does not exist", async () => {
-    expect((await get("heroes", "2")).status).toBe(404);
+    expect((await get("heroes", "21")).status).toBe(404);
     expect((await get("ops", "1")).status).toBe(404);
     expect((await get("heroes", "01")).status).toBe(404);
   });

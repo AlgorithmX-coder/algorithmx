@@ -18,7 +18,12 @@ describe("class page: teacher packs and extensions", () => {
     expect(heroes).toContain("Week 1: Passwords, The Secret Code");
     expect(heroes).toContain("A 1-hour lesson plan, plus a resource pack of worksheets and a group game for extra time.");
     expect(heroes).toContain('href="/schools/packs/heroes/1"');
-    expect(heroes).toContain("Open the pack");
+    // A whole course of packs folds behind one line, with each row a short way in.
+    expect(heroes).toContain("Show all 20 packs, one for every week");
+    expect(heroes).toContain("Week 20: Graduation Day, The Final Mission");
+    expect(heroes).toContain('href="/schools/packs/heroes/20?doc=resources"');
+    // The shared summary is said once, not on all 20 rows.
+    expect(heroes.split("plus a resource pack of worksheets").length - 1).toBe(1);
     // Week 1 also has a resource pack, so it gets a second way in.
     expect(heroes).toContain('href="/schools/packs/heroes/1?doc=resources"');
     expect(heroes).toContain("Resource pack");
@@ -27,6 +32,8 @@ describe("class page: teacher packs and extensions", () => {
     const explorers = renderToStaticMarkup(<TeacherPackPanel courseSlug="cyberexplorers" />);
     expect(explorers).toContain("Case 001: Phishing");
     expect(explorers).toContain('href="/schools/packs/explorers/1"');
+    expect(explorers).toContain("Open the pack");
+    expect(explorers).not.toContain("Show all");
     // Case 001 has no resource pack yet, so no button promises one.
     expect(explorers).not.toContain("?doc=resources");
   });
