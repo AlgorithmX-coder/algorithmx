@@ -311,8 +311,7 @@ export default function LessonHUD({
                     "hudCaseChipIn 360ms cubic-bezier(0.16,1,0.3,1) both",
                 }}
               >
-                <span style={{ opacity: 0.7 }}>{caseMeta.label}</span>
-                <span aria-hidden style={{ opacity: 0.5 }}>·</span>
+                <span style={{ opacity: 0.7 }}>{caseMeta.label}:</span>
                 <span style={{ color: "#fff7e6" }}>{caseMeta.title}</span>
               </span>
           )}

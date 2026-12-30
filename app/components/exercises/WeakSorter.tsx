@@ -288,7 +288,7 @@ export default function WeakSorter({
               reasons.
             </p>
             <p style={{ color: "#94a3b8", margin: "0 0 18px" }}>
-              {accuracy}% · {Array.from({ length: stars }, (_, i) => (<PixIcon key={i} emoji="⭐" size={16} />))}
+              {accuracy}% {Array.from({ length: stars }, (_, i) => (<PixIcon key={i} emoji="⭐" size={16} />))}
             </p>
           </>
         )}

@@ -607,7 +607,7 @@ export default function RequestInspector({
             </div>
             {!allInspected && (
               <div style={{ textAlign: "center", fontSize: 12, fontWeight: 700, color: "#7d8cc9" }}>
-                Inspect all {req.zones.length} clues to unlock your decision · Form{" "}
+                Inspect all {req.zones.length} clues to unlock your decision. Form{" "}
                 {Math.min(idx + 1, total)} of {total}
               </div>
             )}

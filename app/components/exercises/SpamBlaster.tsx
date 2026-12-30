@@ -1588,7 +1588,7 @@ export default function SpamBlaster({
         <PixarFinishOverlay
           title={cp.finishTitle}
           accuracy={accuracy}
-          subline={`Zapped ${s.zapped}/${s.totalPhishing} · ${cp.deliveredWord} ${s.inbox}/${s.totalSafe} · ${missLabelText} ${s.viruses}`}
+          subline={`Zapped ${s.zapped}/${s.totalPhishing}, ${cp.deliveredWord} ${s.inbox}/${s.totalSafe}, ${missLabelText} ${s.viruses}`}
           stars={stars}
           onContinue={() => {
             audio.tap();

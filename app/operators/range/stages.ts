@@ -80,6 +80,6 @@ export function stageBar(beats: readonly OpsPhase[], phase: OpsPhase): StageBarM
 /** The one-line summary a phone shows instead of nine names: "Stage 3 of 8 · Lesson · Learn". */
 export function stageSummary(m: StageBarModel): string {
   if (!m.current) return `${m.total} stages`;
-  const kind = m.current.kind === "wrap-up" ? "" : ` · ${KIND_LABEL[m.current.kind]}`;
-  return `Stage ${m.position} of ${m.total} · ${m.current.label}${kind}`;
+  const kind = m.current.kind === "wrap-up" ? "" : `, ${KIND_LABEL[m.current.kind]}`;
+  return `Stage ${m.position} of ${m.total}: ${m.current.label}${kind}`;
 }

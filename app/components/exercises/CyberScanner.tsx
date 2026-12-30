@@ -117,7 +117,7 @@ const DEFAULT_LABELS: CyberScannerLabels = {
     "STRONG = long AND mixed AND not a word you'd find in a book. WEAK = short, common, or about you.",
   hint2Example: "STRONG: Tr0pic4l$un!   WEAK: football",
   hint3:
-    "Quick rule card: 8+ characters · mix UPPER + lower + numbers + symbols · no real words · no your-name.",
+    "Quick rule card: 8+ characters, mix UPPER + lower + numbers + symbols, no real words, no your-name.",
   hint3Example: "Tr0pic4l$un!  ✅    password123  ❌",
 };
 
@@ -563,7 +563,7 @@ export default function CyberScanner({
           // constructed "It was X - ..." string can't match a recording and
           // fell back to robotic TTS — owner 2026-09-09).
           setFeedback({
-            title: `Ran out of time. It was ${c.isStrong ? L.positive : L.negative}.`,
+            title: `Ran out of time, it was ${c.isStrong ? L.positive : L.negative}`,
             explanation: c.explanation,
             tip: `It's OK to take your time. Tap ${L.positive} or ${L.negative} before the card crosses the beam.`,
           });
@@ -1133,7 +1133,7 @@ function FinishOverlay({
       <div
         style={{
           display: "flex",
-          gap: 14,
+          gap: 32,
           fontSize: 14,
           opacity: 0.9,
           marginBottom: 18,
@@ -1142,7 +1142,6 @@ function FinishOverlay({
         <span>
           Accuracy <strong style={{ color: "#a0ffb0" }}>{accuracy}%</strong>
         </span>
-        <span>·</span>
         <span>
           Speed bonuses <strong style={{ color: "#00e5ff" }}>{speedBonuses}</strong>
         </span>

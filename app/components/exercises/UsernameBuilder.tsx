@@ -359,7 +359,7 @@ export default function UsernameBuilder({
             YOUR HERO NAME
           </span>
           <div style={{ fontSize: 22, fontWeight: 900, color: allFilled ? "#00e5ff" : "#4d578a", minHeight: 30 }}>
-            {forgedName || "· · ·"}
+            {forgedName || "…"}
           </div>
         </div>
 

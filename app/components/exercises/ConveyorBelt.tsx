@@ -910,7 +910,7 @@ export default function ConveyorBelt({
             textTransform: "uppercase",
           }}
         >
-          ⚡ FRENZY {Math.min(frenzyIdx + (card ? 1 : 0), FRENZY_CARDS)}/{FRENZY_CARDS} · 2× POINTS
+          ⚡ FRENZY {Math.min(frenzyIdx + (card ? 1 : 0), FRENZY_CARDS)}/{FRENZY_CARDS}, 2× POINTS
         </div>
       )}
 
@@ -947,7 +947,7 @@ export default function ConveyorBelt({
         <PixarFinishOverlay
           badge={frenzyHits >= FRENZY_CARDS ? "Frenzy Champion" : "Shift Complete"}
           title={frenzyHits >= FRENZY_CARDS ? "PERFECT SHIFT!" : "WELL SORTED!"}
-          subline={`${correctCount}/${total + FRENZY_CARDS} correct · ${frenzyHits}/${FRENZY_CARDS} frenzy · best streak ${bestStreak}`}
+          subline={`${correctCount}/${total + FRENZY_CARDS} correct, ${frenzyHits}/${FRENZY_CARDS} frenzy, best streak ${bestStreak}`}
           stars={stars}
           onContinue={() => {
             playSound("click");

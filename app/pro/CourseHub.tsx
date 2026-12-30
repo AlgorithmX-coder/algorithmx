@@ -86,7 +86,7 @@ const MILESTONES: { at: number; label: string }[] = [
   { at: 20, label: "Building your foundations" },
   { at: 45, label: "Starting to think like an analyst" },
   { at: 70, label: "Nearly job-ready" },
-  { at: 100, label: "Job-ready. Every module done." },
+  { at: 100, label: "Job-ready, every module done" },
 ];
 function milestoneFor(pct: number): string {
   let m = MILESTONES[0].label;
@@ -193,7 +193,7 @@ export default function CourseHub({ streak = null, saved = null, extensionsDone 
             <span className="hb6-trail">The course</span>
           </div>
           <div className="hb6-chrome-r">
-            <span className="hb6-tag">0 to hired &middot; 18+</span>
+            <span className="hb6-tag">0 to hired, 18+</span>
             <CourseSignOut course="cyberstart-pro" className="hb6-pillbtn">Sign out</CourseSignOut>
             <NightHomePause />
           </div>
@@ -203,7 +203,7 @@ export default function CourseHub({ streak = null, saved = null, extensionsDone 
       <main className="hb6-main" id="main">
         <section className="hb6-hero" aria-labelledby="hb6-h1">
           <div className="hb6-hero-l">
-            <p className="hb6-kicker hb6-rise" style={{ "--i": 0 } as React.CSSProperties}>The course{nextAct > 0 && started ? <> &middot; Act {nextAct} of 4</> : null}</p>
+            <p className="hb6-kicker hb6-rise" style={{ "--i": 0 } as React.CSSProperties}>The course{nextAct > 0 && started ? <>, Act {nextAct} of 4</> : null}</p>
             <h1 id="hb6-h1" className="hb6-h1 hb6-rise" style={{ "--i": 1 } as React.CSSProperties}>Cyber security, from zero to hired<span className="hb6-caret" aria-hidden="true" /></h1>
             <p className="hb6-lede hb6-rise" style={{ "--i": 2 } as React.CSSProperties}>Real certificate content, taught for a curious adult with no technical background. Every module is <b>plain-English theory, a real breach, and a hands-on lab</b> in your browser. Work through them in order, or dip into any that is open.</p>
             <ul className="hb6-chips hb6-rise" style={{ "--i": 3 } as React.CSSProperties} aria-label="Course facts">
@@ -211,7 +211,7 @@ export default function CourseHub({ streak = null, saved = null, extensionsDone 
               <li><b>4</b> acts</li>
               <li><b>{built}</b> open now</li>
               {doneMods.size > 0 && <li className="ok"><b>{doneMods.size}</b> done</li>}
-              <li>aligned to <b>Security+</b> &middot; ISC² CC</li>
+              <li>aligned to <b>Security+</b> and ISC² CC</li>
             </ul>
             <div className="hb6-row hb6-rise" style={{ "--i": 4 } as React.CSSProperties}>
               <a className="hb6-sec" href="/pro/testme"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10.5 14.2 12.7 12 19l-2.2-6.3L3.5 10.5 9.8 8.3z" /></svg>Test me</a>
@@ -234,7 +234,7 @@ export default function CourseHub({ streak = null, saved = null, extensionsDone 
             <div className="hb6-next">
               {nextMod ? (
                 <>
-                  <span className="hb6-con-kicker">Up next &middot; Act {nextAct} &middot; Module {nextMod.n}</span>
+                  <span className="hb6-con-kicker">Up next: Act {nextAct}, Module {nextMod.n}</span>
                   <h2 className="hb6-con-title">{nextMod.title}</h2>
                   {nextIds.length > 1 && firstOpen >= 0 && <p className="hb6-con-sub">Topic {firstOpen + 1} of {nextIds.length}</p>}
                   {nextIds.length > 1 && (
@@ -249,7 +249,7 @@ export default function CourseHub({ streak = null, saved = null, extensionsDone 
               ) : courseDone ? (
                 <>
                   <span className="hb6-con-kicker">Course complete</span>
-                  <h2 className="hb6-con-title">Every module done. Your certificate is ready.</h2>
+                  <h2 className="hb6-con-title">Every module done, and your certificate is ready</h2>
                   <p className="hb6-con-sub">It carries your name, the day you finished and its own serial number.</p>
                 </>
               ) : null}
@@ -283,7 +283,7 @@ export default function CourseHub({ streak = null, saved = null, extensionsDone 
             <div className="hb6-act-head">
               <span className="hb6-act-num" aria-hidden="true">{String(ai + 1).padStart(2, "0")}</span>
               <div className="hb6-act-meta">
-                <div className="hb6-act-kicker">Act {ai + 1} &middot; {a.modules.length} modules</div>
+                <div className="hb6-act-kicker">Act {ai + 1}, {a.modules.length} modules</div>
                 <h2 id={`act-${ai + 1}-name`} className="hb6-act-name">{a.name}</h2>
                 <p className="hb6-act-focus">{a.focus}</p>
               </div>
@@ -338,8 +338,8 @@ export default function CourseHub({ streak = null, saved = null, extensionsDone 
                         <a className="hb6-ext" data-ext={extState} href={extensionHref(m.n)}>
                           <span className="k">Extension</span>
                           {extState === "done"
-                            ? <span className="d"><span className="ok"><Tick /> Extension done</span> &middot; {ext.title}</span>
-                            : <span className="d"><b>{ext.title}</b> &middot; optional &middot; ~{ext.minutes} min</span>}
+                            ? <span className="d"><span className="ok"><Tick /> Extension done</span>: {ext.title}</span>
+                            : <span className="d"><b>{ext.title}</b>, optional, ~{ext.minutes} min</span>}
                           <span className="go">{extState === "done" ? "Review" : "Open"} <Arrow s={13} /></span>
                         </a>
                       )}

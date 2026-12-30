@@ -369,7 +369,7 @@ function EvaluatePanel({
               marginBottom: 4,
             }}
           >
-            {isCorrect ? "Correct!" : "Not quite."}
+            {isCorrect ? "Correct!" : "Not quite"}
           </div>
           {current.explanation && (
             <div style={{ fontSize: 14, color: "#cbd5e1", lineHeight: 1.55 }}>
@@ -524,7 +524,7 @@ function CreatePanel({
     picked
       .map((i) => components[i]?.text || "")
       .filter(Boolean)
-      .join(" · ") || " ";
+      .join(" + ") || " ";
 
   return (
     <>

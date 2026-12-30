@@ -363,7 +363,7 @@ export default function SignBingo({
       {vault && (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", maxWidth: 760, margin: "0 auto 12px", gap: 10 }}>
           <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: "0.16em", color: "#e3b341", padding: "5px 10px", borderRadius: 999, border: "1px solid rgba(227,179,65,0.45)", background: "rgba(0,0,0,0.25)" }}>
-            {(cardTitle ?? "HERO POWER BINGO").toUpperCase()} · FINAL DRILL
+            {(cardTitle ?? "HERO POWER BINGO").toUpperCase()}: FINAL DRILL
           </span>
           <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: "0.16em", color: "#cfd6e6", padding: "5px 10px", borderRadius: 999, border: "1px solid rgba(207,214,230,0.25)", background: "rgba(0,0,0,0.25)" }}>
             {stamped.size} OF {signs.length} BOLTS HOME
@@ -860,7 +860,7 @@ export default function SignBingo({
         }}
       >
         <div style={{ textAlign: "center", fontSize: 12, fontWeight: 900, letterSpacing: "0.14em", color: "#7eff97", marginBottom: 10 }}>
-          {cardTitle ?? "BREAK-SIGN BINGO"} · {stamped.size}/{signs.length}
+          {cardTitle ?? "BREAK-SIGN BINGO"}: {stamped.size}/{signs.length}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: 10 }}>
           {shownSigns.map((s, i) => {

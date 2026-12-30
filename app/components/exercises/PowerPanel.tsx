@@ -603,7 +603,7 @@ export default function PowerPanel({
                   pointerEvents: "none",
                 }}
               >
-                ✅ {stepLabels[0]} · {stepLabels[1]} · {stepLabels[2]}
+                ✅ {stepLabels[0]}, {stepLabels[1]}, {stepLabels[2]}
               </motion.div>
             )}
           </AnimatePresence>

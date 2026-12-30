@@ -50,8 +50,8 @@ export default function BlockIntro({ data, onBegin }: { data: BlockIntroData; on
 
   useEffect(() => {
     const a = audioRef.current; if (!a) return;
-    const onMeta = () => setLabel(`Briefing · ${fmt(a.duration)}`);
-    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`${data.commander.name} · ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
+    const onMeta = () => setLabel(`Briefing, ${fmt(a.duration)}`);
+    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`${data.commander.name} ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
     const onEnd = () => { setPlaying(false); setLabel("Replay briefing"); };
     a.addEventListener("loadedmetadata", onMeta); a.addEventListener("timeupdate", onTime); a.addEventListener("ended", onEnd);
     return () => { a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("timeupdate", onTime); a.removeEventListener("ended", onEnd); a.pause(); };
@@ -109,7 +109,7 @@ export default function BlockIntro({ data, onBegin }: { data: BlockIntroData; on
 
         {/* top strip */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontFamily: MONO, fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase", color: "#9BA6B2" }}>
-          <span style={{ color: acc, display: "inline-flex", alignItems: "center", gap: 7 }}><span style={{ width: 7, height: 7, background: acc, borderRadius: "50%", boxShadow: `0 0 8px ${acc}`, display: "block" }} />{t.classification} · Clearance Upgrade</span>
+          <span style={{ color: acc, display: "inline-flex", alignItems: "center", gap: 7 }}><span style={{ width: 7, height: 7, background: acc, borderRadius: "50%", boxShadow: `0 0 8px ${acc}`, display: "block" }} />{t.classification} Clearance Upgrade</span>
           <span style={{ color: "#6f7b89" }}>{data.commander.org}</span>
         </div>
 

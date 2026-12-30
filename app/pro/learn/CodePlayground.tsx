@@ -114,7 +114,7 @@ export default function CodePlayground({ starter = "", onResult, minRows = 8 }: 
           <span style={{ width: 11, height: 11, borderRadius: "50%", background: "#28c840" }} />
           <span style={{ fontFamily: T.mono, fontSize: 11, color: T.faint, marginLeft: 8 }}>script.js</span>
         </div>
-        <span style={{ fontFamily: T.mono, fontSize: 10.5, color: T.faint }}>JavaScript &middot; runs in your browser</span>
+        <span style={{ fontFamily: T.mono, fontSize: 10.5, color: T.faint }}>JavaScript, runs in your browser</span>
       </div>
       <textarea
         value={code}

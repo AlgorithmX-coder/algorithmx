@@ -11,7 +11,7 @@ import ExtensionPlayClient from "@/app/operators/range/extensions/ExtensionPlayC
 import "@/app/operators/range/extensions/extension.css";
 
 export const metadata: Metadata = {
-  title: "Cyber Ops · Extension",
+  title: "Cyber Ops | Extension",
   robots: { index: false, follow: false },
 };
 

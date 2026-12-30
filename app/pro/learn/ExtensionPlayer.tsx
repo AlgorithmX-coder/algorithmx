@@ -214,7 +214,7 @@ function RegisterBody({ task, ans, set, locked, checked }: { task: RegisterTask;
       </div>
 
       <div className="pxt-lab" data-locked={locked ? "" : undefined}>
-        <p className="pxt-lk">Risk grid &middot; drag each risk into a square, or tap a risk then a square</p>
+        <p className="pxt-lk">Risk grid: drag each risk into a square, or tap a risk then a square</p>
         <div className="pxt-rg">
           {[2, 1, 0].map((y) => (
             <Fragment key={y}>
@@ -334,7 +334,7 @@ function TreatBody({ task, reg, regAns, ans, set, locked, checked }: { task: Tre
               })}
             </ul>
             <div className="pxt-layers" data-ok={layers >= need ? "" : undefined}>
-              {layers} {layers === 1 ? "layer" : "layers"} chosen &middot; {rank >= 0 ? `at least ${need} needed: one of your top ${topWord}, so defence in depth` : need === 1 ? "at least 1 needed" : `at least ${need} needed: defence in depth`}
+              {layers} {layers === 1 ? "layer" : "layers"} chosen, {rank >= 0 ? `at least ${need} needed: one of your top ${topWord}, so defence in depth` : need === 1 ? "at least 1 needed" : `at least ${need} needed: defence in depth`}
             </div>
             {r && (
               <div style={{ marginTop: 8 }}>
@@ -415,7 +415,7 @@ function WriteBody({ task, ans, set, passed, head, pageBelow }: { task: WriteTas
       <textarea id={`pxt-w-${task.id}`} value={ans.text} rows={4} maxLength={1200} placeholder={task.placeholder}
         onChange={(e) => set({ ...ans, text: e.target.value })} />
       <div className="pxt-count" data-ok={res.ready ? "" : undefined}>
-        {res.words} {res.words === 1 ? "word" : "words"} &middot; {!res.paragraph ? "write it as sentences, not a list" : !res.longEnough ? `at least ${task.minWords} to compare` : res.issue ? writeIssueLine(task, res.issue) : "ready to compare"}
+        {res.words} {res.words === 1 ? "word" : "words"}, {!res.paragraph ? "write it as sentences, not a list" : !res.longEnough ? `at least ${task.minWords} to compare` : res.issue ? writeIssueLine(task, res.issue) : "ready to compare"}
       </div>
       {(ans.compared || passed) && (
         <>
@@ -730,7 +730,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
 
   const header = (
     <header className="pxt-head">
-      <div className="pxt-brand"><b>CYBER PRO</b><span>Module {moduleN} &middot; Extension</span></div>
+      <div className="pxt-brand"><b>CYBER PRO</b><span>Module {moduleN}, Extension</span></div>
       <div className="pxt-head-r">
         <ReportProblem course="pro" look="pro" accent="#8b6dff" place={reportPlace} />
         <a className="pxt-back" href={back}><ArrowL />Back to Module {moduleN}</a>
@@ -746,7 +746,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
         <div className="pxt-shell">
           {header}
           <div className="pxt-lock" data-ext="locked">
-            <div className="pxt-eyebrow" style={{ margin: 0 }}><i />Extension &middot; optional</div>
+            <div className="pxt-eyebrow" style={{ margin: 0 }}><i />Extension, optional</div>
             <h1>{ext.title}</h1>
             <p>This opens when you finish {oneTopic ? `every task in Module ${moduleN}` : `all ${moduleTopicIds(moduleN).length} topics of Module ${moduleN}`}. It puts everything from the module to work on one real-feeling job, and it is yours to keep.</p>
             <a className="pxt-btn" href={back}>Go to Module {moduleN} <ArrowR /></a>
@@ -761,7 +761,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
       <div className="pxt-shell">
         {header}
 
-        <div className="pxt-eyebrow"><i />Extension &middot; optional &middot; after Module {moduleN}</div>
+        <div className="pxt-eyebrow"><i />Extension, optional, after Module {moduleN}</div>
         <h1 className="pxt-h1">{ext.title}</h1>
         <p className="pxt-intro">{ext.intro}</p>
         <div className="pxt-meta">
@@ -776,7 +776,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
             <div className="pxt-brief">
               <span className="pxt-av" aria-hidden="true">{ext.brief.initials}</span>
               <div>
-                <div className="pxt-brief-k">The brief &middot; {ext.brief.from.toLowerCase()}</div>
+                <div className="pxt-brief-k">The brief, {ext.brief.from.toLowerCase()}</div>
                 <p>{ext.brief.quote}</p>
                 <p className="s">{ext.brief.note}</p>
               </div>
@@ -795,7 +795,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                   <>
                     <span className="pxt-dot">{passed ? <Tick /> : i + 1}</span>
                     <span className="pxt-task-t"><span className="sr-only">Task {i + 1}: </span>{t.title}</span>
-                    <span className="pxt-task-mn">~{t.minutes} min{passed ? " \u00b7 done" : ""}</span>
+                    <span className="pxt-task-mn">~{t.minutes} min{passed ? ", done" : ""}</span>
                   </>
                 );
                 const res = isOpen && checked[t.id] && !passed ? false : null;
@@ -877,7 +877,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
 
             {allTasks && (
               <section className="pxt-reflect" ref={reflectRef} aria-labelledby="pxt-reflect-h" data-reflect="" data-state={refl.done ? "done" : "open"}>
-                <div className="pxt-reflect-k">Reflection &middot; {refl.total} questions &middot; ~{ext.reflectionMinutes} min</div>
+                <div className="pxt-reflect-k">Reflection: {refl.total} questions, ~{ext.reflectionMinutes} min</div>
                 <h2 id="pxt-reflect-h">Look back at the calls you made</h2>
                 <p className="pxt-reflect-p">{oneTopic ? `${countWord(refl.total)} questions on what Module ${moduleN} taught` : `One question for each Module ${moduleN} topic`}, about why your answers worked. Pick an answer to see the reason; if it is not the best one, try another. Answer all {refl.total} to finish.</p>
                 <ol className="pxt-qs">
@@ -886,7 +886,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
                     const last = q.options.find((o) => o.id === st.picks[st.picks.length - 1]);
                     return (
                       <li key={q.id} className="pxt-q" data-q={q.id} data-state={st.right ? "right" : st.picks.length ? "wrong" : "open"}>
-                        <div className="pxt-q-k">Question {qi + 1} &middot; {oneTopic ? q.topic.title : `Topic ${topicNo(q.topic.id)}: ${q.topic.title}`}</div>
+                        <div className="pxt-q-k">Question {qi + 1}: {oneTopic ? q.topic.title : `Topic ${topicNo(q.topic.id)}: ${q.topic.title}`}</div>
                         <p className="pxt-q-t" id={`pxt-q-${q.id}`}>{q.question}</p>
                         <div className="pxt-opts" role="group" aria-labelledby={`pxt-q-${q.id}`}>
                           {q.options.map((o, oi) => {
@@ -955,7 +955,7 @@ export default function ExtensionPlayer({ moduleN, doneOnAccount }: { moduleN: n
             <div className="pxt-rsum" data-reflect-sum="">
               <div className="pxt-rsum-n"><b>{refl.firstTry}</b>/{refl.total}</div>
               <div className="pxt-rsum-b">
-                <div className="pxt-rsum-k">Reflection &middot; right first time</div>
+                <div className="pxt-rsum-k">Reflection: right first time</div>
                 <ol className="pxt-rsum-dots" aria-label="Each reflection question">
                   {ext.reflection.map((q, qi) => (
                     <li key={q.id} data-first={refl.questions[q.id].firstTry ? "" : undefined}>

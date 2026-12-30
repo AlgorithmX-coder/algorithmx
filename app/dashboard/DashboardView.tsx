@@ -82,7 +82,7 @@ function Tile({ w, here }: { w: WeekItem; here: boolean }) {
         {done ? <span className="st" aria-hidden="true"><Icon name="tick" /></span> : here ? <span className="here" aria-hidden="true">You are here</span> : null}
         <span className="body">
           <span className="k">
-            <span>Week {w.week}{w.state === "inProgress" && w.screen != null ? ` · screen ${w.screen}` : ""}</span>
+            <span>Week {w.week}{w.state === "inProgress" && w.screen != null ? `, screen ${w.screen}` : ""}</span>
             {done && w.stars > 0 ? <Stars n={w.stars} /> : null}
           </span>
           <h4>{w.title}</h4>
@@ -153,10 +153,10 @@ export default function DashboardView({
   const upKicker = !upWeek
     ? ""
     : allDone
-      ? `Every week done · Week ${upWeek.week}`
+      ? `Every week done, Week ${upWeek.week}`
       : upWeek.state === "inProgress" && upWeek.screen != null
-        ? `Up next · Week ${upWeek.week} · screen ${upWeek.screen}`
-        : `Up next · Week ${upWeek.week}`;
+        ? `Up next: Week ${upWeek.week}, screen ${upWeek.screen}`
+        : `Up next: Week ${upWeek.week}`;
 
   const pct = Math.round(progressPct);
   const ringLen = ((2 * Math.PI * 27 * progressPct) / 100).toFixed(1);

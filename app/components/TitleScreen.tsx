@@ -317,7 +317,7 @@ function SlotsPhase({
           <span style={quickResumeKickerStyle}>QUICK RESUME</span>
           <span style={quickResumeNameStyle}>{recent.name}</span>
           <span style={quickResumeMetaStyle}>
-            Week {recent.weekUnlocked} · {recent.totalXP} XP
+            Week {recent.weekUnlocked}, {recent.totalXP} XP
           </span>
           <span style={quickResumeArrowStyle}>→</span>
         </button>
@@ -435,11 +435,10 @@ function SlotCard({
           <RankChip totalXP={slot.totalXP} slotId={slot.id} />
           <div style={slotMetaStyle}>
             <span>★ {slot.totalStars}</span>
-            <span style={dotStyle}>•</span>
             <span>{slot.totalXP} XP</span>
           </div>
           <div style={slotPlayStyle}>
-            Week {slot.weekUnlocked} · {formatPlayTime(slot.playSeconds)} played
+            Week {slot.weekUnlocked}, {formatPlayTime(slot.playSeconds)} played
           </div>
           <WeekProgressBar weekUnlocked={slot.weekUnlocked} tint={tint} />
           <WeekStarsGrid slotId={slot.id} tint={tint} />
@@ -500,19 +499,19 @@ function WeekStarsGrid({
         let title: string;
         if (stars >= 3) {
           bg = "#ffd158";
-          title = `Week ${week} · ★★★`;
+          title = `Week ${week}: ★★★`;
         } else if (stars === 2) {
           bg = `${tint}cc`;
-          title = `Week ${week} · ★★`;
+          title = `Week ${week}: ★★`;
         } else if (stars === 1) {
           bg = `${tint}88`;
-          title = `Week ${week} · ★`;
+          title = `Week ${week}: ★`;
         } else if (completed) {
           bg = `${tint}55`;
-          title = `Week ${week} · complete`;
+          title = `Week ${week}: complete`;
         } else {
           bg = "rgba(255,255,255,0.08)";
-          title = `Week ${week} · locked`;
+          title = `Week ${week}: locked`;
         }
         return (
           <div
@@ -1078,11 +1077,7 @@ const slotMetaStyle: CSSProperties = {
   letterSpacing: 1,
   display: "flex",
   alignItems: "center",
-  gap: 6,
-};
-
-const dotStyle: CSSProperties = {
-  opacity: 0.5,
+  gap: 18,
 };
 
 const slotPlayStyle: CSSProperties = {

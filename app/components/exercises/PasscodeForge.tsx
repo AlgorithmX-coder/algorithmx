@@ -345,7 +345,7 @@ export default function PasscodeForge({
                 boxShadow: done ? "0 0 20px -6px rgba(255,209,88,0.8)" : "none",
               }}
             >
-              {done ? (slotIcon ? <PixIcon emoji={slotIcon} size={22} /> : f.text) : "· ·"}
+              {done ? (slotIcon ? <PixIcon emoji={slotIcon} size={22} /> : f.text) : "…"}
             </motion.div>
           );
         })}
@@ -411,7 +411,7 @@ export default function PasscodeForge({
                 marginBottom: 12,
               }}
             >
-              {promptIcon} {round.prompt} · {Math.min(idx + 1, rounds.length)} of {rounds.length}
+              {promptIcon} {round.prompt}, {Math.min(idx + 1, rounds.length)} of {rounds.length}
             </div>
             <div
               style={{
@@ -495,8 +495,8 @@ export default function PasscodeForge({
           stars={stars}
           statLines={[
             stones
-              ? `${builtLabel}: ${forgedText.join(" · ")}`
-              : `Code forged: ${forgedText.join(" · ")}. ${firstTryCount}/${rounds.length} clean strikes`,
+              ? `${builtLabel}: ${forgedText.join(", ")}`
+              : `Code forged: ${forgedText.join(", ")}. ${firstTryCount}/${rounds.length} clean strikes`,
             completeLine ?? "A device with a front door - and a code nobody can stumble into.",
           ]}
           narration={completeNarration}

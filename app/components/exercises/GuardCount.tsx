@@ -449,7 +449,7 @@ export default function GuardCount({
         )}
         {done && !allChecked && !isInstall && (
           <div aria-hidden style={{ textAlign: "center", fontFamily: "'Space Grotesk', sans-serif", fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#c9b8ff", marginTop: 4 }}>
-            Guards counted · check the other room
+            Guards counted, now check the other room
           </div>
         )}
 

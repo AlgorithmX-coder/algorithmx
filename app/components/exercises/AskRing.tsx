@@ -139,7 +139,7 @@ export default function AskRing({
   leftOutChip = "Left out",
   keptChip = "Kept private",
   postToast = "POSTED, EVERY YES!",
-  keptToast = "KEPT. THEIR CALL.",
+  keptToast = "KEPT, THEIR CALL",
   wrongTitle = "Their face, their call",
   completeTitle = "Every face asked!",
   completeLine = "A yes from every face, or it does not fly.",

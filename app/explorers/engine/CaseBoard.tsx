@@ -129,7 +129,7 @@ export function CaseBoard({
           </div>
           <div style={{ height: 24, display: "flex", alignItems: "flex-end", paddingBottom: 6, borderBottom: "1px solid rgba(255,255,255,0.12)" }}>
             <span style={{ fontFamily: MONO, fontSize: 10, color: "#b8a98f" }}>
-              vs {actor} · {clearedCount} / {leads.length} leads pinned
+              vs {actor}, {clearedCount} / {leads.length} leads pinned
             </span>
           </div>
         </div>

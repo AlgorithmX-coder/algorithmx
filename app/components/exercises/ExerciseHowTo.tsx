@@ -89,7 +89,7 @@ export default function ExerciseHowTo({
             boxShadow: `0 0 10px ${accent}, 0 0 20px ${accent}55`,
           }}
         />
-        How to play · {title}
+        How to play: {title}
       </div>
       <div
         style={{

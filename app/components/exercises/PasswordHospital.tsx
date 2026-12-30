@@ -873,7 +873,7 @@ function PatientCard({
           minHeight: 36,
         }}
       >
-        {currentPassword || "·"}
+        {currentPassword || "\u00a0"}
       </div>
 
       {/* HEALED stamp */}

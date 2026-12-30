@@ -805,7 +805,7 @@ export default function HookSort({
                   letterSpacing: "0.1em",
                 }}
               >
-                {progressNoun ?? "CATCH"} {Math.min(idx + 1, shownItems.length)} OF {shownItems.length} ·{" "}
+                {progressNoun ?? "CATCH"} {Math.min(idx + 1, shownItems.length)} OF {shownItems.length},{" "}
                 {correctCount} sorted right
               </div>
 

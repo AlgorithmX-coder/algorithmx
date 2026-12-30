@@ -868,7 +868,7 @@ function FinishOverlay({
           letterSpacing: 1,
         }}
       >
-        Blocked {blocked}/{totalPrivate} private &nbsp;·&nbsp; Let {safe}/{totalSafe} safe through
+        Blocked {blocked}/{totalPrivate} private, let {safe}/{totalSafe} safe through
       </div>
       <div style={{ display: "flex", gap: 4, margin: "12px 0" }}>
         {[0, 1, 2].map((i) => (

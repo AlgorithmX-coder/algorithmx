@@ -209,7 +209,7 @@ const LONG_STAMP_CHARS = 8;
 const LONG_STAMP_COL = 96;
 
 const DEFAULT_TIER3 = "Let me help. I fixed that one clue for you. Now close the case.";
-const DEFAULT_BOARD_PROMPT = "Read all four · tap a sneaky clue to stamp it · tap again to lift it · then close the case";
+const DEFAULT_BOARD_PROMPT = "Read all four, tap a sneaky clue to stamp it, tap again to lift it, then close the case";
 const DEFAULT_CAUGHT = { one: "fake unmasked", many: "fakes unmasked" };
 
 export default function ClueStamper({

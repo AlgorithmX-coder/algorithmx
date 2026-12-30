@@ -141,11 +141,11 @@ export default function CaseResumeGate<S>({
           <span className="xres-tdot" style={{ background: "#ff5f56" }} />
           <span className="xres-tdot" style={{ background: "#ffbd2e" }} />
           <span className="xres-tdot" style={{ background: "#27c93f" }} />
-          <span className="xres-tname">ARC · CASE FILE</span>
+          <span className="xres-tname">ARC CASE FILE</span>
           <span className="xres-tstat">{loading ? "OPENING" : "SAVED"}</span>
         </div>
         <div className="xres-body">
-          <div className="xres-eyebrow">{caseNumber} · {loading ? "Opening the case file" : "Welcome back, Agent"}</div>
+          <div className="xres-eyebrow">{caseNumber}: {loading ? "Opening the case file" : "Welcome back, Agent"}</div>
           <h1 className="xres-title" id="xres-title">{title}</h1>
           <p className="xres-where" id="xres-where">
             Last time you were on <b>{point?.label ?? "this case"}</b>.

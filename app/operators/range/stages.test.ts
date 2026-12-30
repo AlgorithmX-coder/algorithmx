@@ -33,7 +33,7 @@ describe("stageBar", () => {
     const m = stageBar(moduleBeats(BARE), "act");
     expect(m.position).toBe(4);
     expect(m.total).toBe(6);
-    expect(stageSummary(m)).toBe("Stage 4 of 6 · Capture · Hands-on");
+    expect(stageSummary(m)).toBe("Stage 4 of 6: Capture, Hands-on");
   });
 
   it("groups the stages into learn, hands-on and the wrap-up", () => {
@@ -50,8 +50,8 @@ describe("stageBar", () => {
   });
 
   it("says the report is the last stage, with no kind", () => {
-    expect(stageSummary(stageBar(moduleBeats(FULL), "report"))).toBe("Stage 9 of 9 · Report");
-    expect(stageSummary(stageBar(moduleBeats(FULL), "intro"))).toBe("Stage 1 of 9 · Industry · Learn");
+    expect(stageSummary(stageBar(moduleBeats(FULL), "report"))).toBe("Stage 9 of 9: Report");
+    expect(stageSummary(stageBar(moduleBeats(FULL), "intro"))).toBe("Stage 1 of 9: Industry, Learn");
   });
 
   it("marks nothing current for a phase the module does not run", () => {
@@ -88,6 +88,6 @@ describe("<StageBar>", () => {
     expect(html).toContain(">Learn</span>");
     expect(html).toContain(">Hands-on</span>");
     expect(html).not.toContain(">Wrap-up</span>");
-    expect(html).toContain("Stage 4 of 9 · Scope · Learn");
+    expect(html).toContain("Stage 4 of 9: Scope, Learn");
   });
 });

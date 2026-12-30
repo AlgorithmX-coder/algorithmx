@@ -30,6 +30,7 @@ import { CaseBoard } from "../engine/CaseBoard";
 import { CaseBoardFileExplorer } from "../engine/CaseBoardFileExplorer";
 import { ZeroFile } from "../engine/ZeroFilePanel";
 import { addZeroClue, loadZeroFile, ZERO_CLUES, type ZeroClue } from "../engine/zeroFile";
+import { plainLabel } from "@/app/lib/labelText";
 import type { WarCase, WarStep, WarTest } from "./case16";
 
 const C = {
@@ -312,7 +313,7 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
     setDock(null); setItems([]); setBoard(b.board); await wait(400);
     push({ id: nextId(), kind: "divider", kicker: "The Boss", title: "The Board", sub: "No coaching. Work it.", boss: true }); await wait(600);
     push({ id: nextId(), kind: "wren", text: b.intro }); await speak(b.intro, b.introVoice);
-    for (let i = 0; i < b.phases.length; i++) { cur.at(`the boss, phase ${i + 1}`); push({ id: nextId(), kind: "phase", label: `Phase ${i + 1} · ${b.phases[i].name}` }); await wait(320); await runSteps(b.phases[i].steps); }
+    for (let i = 0; i < b.phases.length; i++) { cur.at(`the boss, phase ${i + 1}`); push({ id: nextId(), kind: "phase", label: `Phase ${i + 1}: ${b.phases[i].name}` }); await wait(320); await runSteps(b.phases[i].steps); }
     cur.at("the end of the boss");
     push({ id: nextId(), kind: "wren", text: b.win }); await speak(b.win, b.winVoice);
     setDock({ type: "clear", text: "Case cracked ✓" }); await awaitUser(isGo);
@@ -468,7 +469,7 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
           }}
         >
           <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".12em", color: "#FF8080", fontWeight: 700, marginBottom: 4 }}>
-            🔴 NEW ZERO FILE CLUE · {clueToast.caseNumber}
+            🔴 NEW ZERO FILE CLUE: {clueToast.caseNumber}
           </div>
           <div style={{ fontSize: 12.5, lineHeight: 1.4, color: C.ink }}>{clueToast.text}</div>
         </button>
@@ -484,8 +485,8 @@ export default function WarRoomRuntime({ warCase, save, onExit, onNextCase, auto
       <div style={{ width: "100%", maxWidth: 660, height: 760, maxHeight: "calc(100dvh - 30px)", background: "rgba(19,15,34,0.58)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", borderRadius: 14, border: `1px solid ${acc}55`, boxShadow: `0 0 0 1px #000, 0 24px 70px rgba(0,0,0,.6), inset 0 0 60px ${acc}08`, position: "relative", zIndex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
         <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", gap: 10, padding: "10px 15px", borderBottom: `1px solid ${C.edge}`, background: "linear-gradient(180deg,rgba(27,21,51,0.75),rgba(19,15,34,0.55))", fontFamily: MONO }}>
           <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: acc, boxShadow: `0 0 8px ${acc}`, animation: reduce ? "none" : "wr-led 1.6s infinite", display: "block" }} />
-          <span style={{ fontSize: 11.5, letterSpacing: ".16em", color: acc, fontWeight: 600 }}>ARC · WAR ROOM</span>
-          <span style={{ marginLeft: "auto", fontSize: 10.5, letterSpacing: ".12em", color: C.faint }}>{warCase.caseNumber} · {board}</span>
+          <span style={{ fontSize: 11.5, letterSpacing: ".16em", color: acc, fontWeight: 600 }}>ARC WAR ROOM</span>
+          <span style={{ marginLeft: "auto", fontSize: 10.5, letterSpacing: ".12em", color: C.faint }}>{warCase.caseNumber}: {plainLabel(board)}</span>
         </div>
         {/* persistent case identity — shown through every phase of play so a
             case reads as itself, not just a recolour of the last one (owner:
@@ -540,7 +541,7 @@ function ItemView({ it, acc, wrenDot }: { it: Item; acc: string; wrenDot: React.
   if (it.kind === "roadmap") {
     return (
       <div className="wr-row" style={{ margin: "8px 0 4px", background: "linear-gradient(180deg, rgba(185,139,255,.10), rgba(185,139,255,.03))", border: `1px solid rgba(185,139,255,.45)`, borderRadius: 10, padding: "14px 15px" }}>
-        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", color: C.violetHi, fontWeight: 700, marginBottom: 2 }}>Case board · vs {it.actor}</div>
+        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", color: C.violetHi, fontWeight: 700, marginBottom: 2 }}>Case board vs {it.actor}</div>
         <div style={{ fontSize: 18, fontWeight: 800, color: C.ink, marginBottom: 11 }}>{it.skills.length} leads to work</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
           {it.skills.map((s) => (
@@ -560,7 +561,7 @@ function ItemView({ it, acc, wrenDot }: { it: Item; acc: string; wrenDot: React.
     <div className="wr-row" style={{ margin: "8px 2px 3px", background: C.wrenbg, border: `1px solid rgba(43,212,180,.5)`, borderRadius: 12, padding: "10px 12px", display: "flex", gap: 10, alignItems: "flex-start" }}>
       <span style={{ flex: "0 0 auto", width: 28, height: 28, borderRadius: "50%", background: "radial-gradient(circle at 40% 35%,#1c5248,#0c2f29)", border: `1.5px solid ${C.wren}`, display: "grid", placeItems: "center" }}>{wrenDot}</span>
       <div style={{ fontSize: 13.5, lineHeight: 1.42 }}>
-        <b style={{ color: C.wren, fontWeight: 700, display: "block", fontSize: 10, letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 2 }}>WREN · in your ear</b>
+        <b style={{ color: C.wren, fontWeight: 700, display: "block", fontSize: 10, letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 2 }}>WREN in your ear</b>
         {it.text}
       </div>
     </div>
@@ -684,7 +685,7 @@ function DockView({ dock, nudge, acc, onResolve, onBad, onOpenWatchlist }: { doc
               <button key={pos} className="wr-opt" disabled={!filled} onClick={() => tapPlaced(pos)}
                 style={{ flex: "1 1 0", minWidth: 0, fontFamily: UI, fontSize: 12, fontWeight: 700, textAlign: "center", color: filled ? C.page : C.faint, background: filled ? acc : C.chip, border: `1px solid ${filled ? acc : C.chipedge}`, borderRadius: 8, padding: "9px 4px", cursor: filled ? "pointer" : "default" }}>
                 <span style={{ display: "block", fontSize: 9, opacity: 0.75, marginBottom: 2 }}>{pos + 1}</span>
-                {filled ? dock.cards[idx].label : "·"}
+                {filled ? dock.cards[idx].label : "\u00a0"}
               </button>
             );
           })}
@@ -851,7 +852,7 @@ function TestView({ test, voiceOn, acc, onPass, initial, onProgress }: { test: W
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflowY: "auto", padding: "18px 20px 20px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, fontFamily: MONO }}>
-        <span style={{ fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: acc, fontWeight: 700 }}>The Test · Prove it</span>
+        <span style={{ fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: acc, fontWeight: 700 }}>The Test: Prove it</span>
         <span style={{ fontSize: 12, color: C.dim, fontWeight: 600 }}>{qi + 1} / {test.questions.length}</span>
       </div>
       <div style={{ height: 4, background: C.chip, borderRadius: 4, marginBottom: 18, overflow: "hidden" }}><div style={{ height: "100%", width: `${(qi / test.questions.length) * 100}%`, background: acc, transition: "width .3s" }} /></div>

@@ -53,8 +53,8 @@ export default function ConsoleMissionIntro({ data, onBegin }: { data: MissionIn
 
   useEffect(() => {
     const a = audioRef.current; if (!a) return;
-    const onMeta = () => setLabel(`Briefing · ${fmt(a.duration)}`);
-    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS · ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
+    const onMeta = () => setLabel(`Briefing, ${fmt(a.duration)}`);
+    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
     const onEnd = () => { setPlaying(false); setLabel("Replay briefing"); };
     a.addEventListener("loadedmetadata", onMeta); a.addEventListener("timeupdate", onTime); a.addEventListener("ended", onEnd);
     return () => { a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("timeupdate", onTime); a.removeEventListener("ended", onEnd); a.pause(); };
@@ -98,14 +98,14 @@ export default function ConsoleMissionIntro({ data, onBegin }: { data: MissionIn
             <i style={{ width: 7, height: 7, borderRadius: "50%", background: "#4FD98A99", display: "block" }} />
           </span>
           <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: acc, boxShadow: `0 0 8px ${acc}`, animation: reduce ? "none" : "cmi-led 1.6s infinite", display: "block" }} />
-          <span style={{ fontSize: 11.5, letterSpacing: ".16em", color: acc, fontWeight: 600 }}>ARC · MISSION BRIEFING<span className="cmi-cursor" aria-hidden /></span>
-          <span style={{ marginLeft: "auto", fontSize: 10.5, letterSpacing: ".12em", color: C.faint }}>{data.caseNumber} · {data.codename}</span>
+          <span style={{ fontSize: 11.5, letterSpacing: ".16em", color: acc, fontWeight: 600 }}>ARC MISSION BRIEFING<span className="cmi-cursor" aria-hidden /></span>
+          <span style={{ marginLeft: "auto", fontSize: 10.5, letterSpacing: ".12em", color: C.faint }}>{data.caseNumber}: {data.codename}</span>
         </div>
 
         <div style={{ padding: "20px 22px 22px", overflowY: "auto" }}>
           <div style={{ display: "flex", gap: 18, alignItems: "flex-start", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".28em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 8 }}>[ {data.caseNumber} · {data.codename} ]</div>
+              <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".28em", textTransform: "uppercase", color: acc, fontWeight: 700, marginBottom: 8 }}>[ {data.caseNumber}: {data.codename} ]</div>
               <div style={{ fontSize: "clamp(28px,5vw,40px)", fontWeight: 800, letterSpacing: "-.01em", color: C.ink, textShadow: `0 2px 20px ${acc}40`, marginBottom: 10, lineHeight: 1.02 }}>{data.title}</div>
               <p style={{ fontSize: 14.5, color: C.dim, lineHeight: 1.5, margin: 0, maxWidth: "52ch" }}>{data.thesis}</p>
             </div>
@@ -142,7 +142,7 @@ export default function ConsoleMissionIntro({ data, onBegin }: { data: MissionIn
           </div>
 
           {/* skills checklist — sharp chips */}
-          <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: acc, marginBottom: 8 }}>// by the end, you'll be able to</div>
+          <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".18em", textTransform: "uppercase", color: acc, marginBottom: 8 }}>by the end, you'll be able to</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 20 }}>
             {data.skills.map((s) => (
               <span key={s} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.ink, background: C.chip, border: `1px solid ${C.chipedge}`, borderRadius: R.card, padding: "6px 11px" }}>
@@ -152,7 +152,7 @@ export default function ConsoleMissionIntro({ data, onBegin }: { data: MissionIn
           </div>
 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: C.faint, textTransform: "uppercase" }}>ATLAS · ARC COMMAND</div>
+            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: C.faint, textTransform: "uppercase" }}>ATLAS, ARC COMMAND</div>
             <button className="cmi-cta" onClick={onBegin} style={{ fontFamily: MONO, fontWeight: 700, fontSize: 15, letterSpacing: ".04em", color: "#14110a", background: acc, border: 0, borderRadius: R.btn, padding: "13px 24px", cursor: "pointer" }}>
               [ {data.beginLabel} ]
             </button>

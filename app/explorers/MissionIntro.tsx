@@ -50,8 +50,8 @@ export default function MissionIntro({ data, onBegin }: { data: MissionIntroData
 
   useEffect(() => {
     const a = audioRef.current; if (!a) return;
-    const onMeta = () => setLabel(`Briefing · ${fmt(a.duration)}`);
-    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS · ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
+    const onMeta = () => setLabel(`Briefing, ${fmt(a.duration)}`);
+    const onTime = () => { setTick((n) => n + 1); if (a.duration) setLabel(`ATLAS ${fmt(a.currentTime)} / ${fmt(a.duration)}`); };
     const onEnd = () => { setPlaying(false); setLabel("Replay briefing"); };
     a.addEventListener("loadedmetadata", onMeta); a.addEventListener("timeupdate", onTime); a.addEventListener("ended", onEnd);
     return () => { a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("timeupdate", onTime); a.removeEventListener("ended", onEnd); a.pause(); };
@@ -104,14 +104,14 @@ export default function MissionIntro({ data, onBegin }: { data: MissionIntroData
 
         {/* top strip */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontFamily: MONO, fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase", color: "#9BA6B2" }}>
-          <span style={{ color: acc, display: "inline-flex", alignItems: "center", gap: 7 }}><span style={{ width: 7, height: 7, background: acc, borderRadius: "50%", boxShadow: `0 0 8px ${acc}`, display: "block" }} />{t.classification} · Mission Briefing</span>
-          <span style={{ color: "#6f7b89" }}>{data.caseNumber} · {data.codename}</span>
+          <span style={{ color: acc, display: "inline-flex", alignItems: "center", gap: 7 }}><span style={{ width: 7, height: 7, background: acc, borderRadius: "50%", boxShadow: `0 0 8px ${acc}`, display: "block" }} />{t.classification} Mission Briefing</span>
+          <span style={{ color: "#6f7b89" }}>{data.caseNumber}: {data.codename}</span>
         </div>
 
         {/* title + thesis + player */}
         <div style={{ display: "flex", gap: 22, alignItems: "flex-end", flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-            <div className="disp" style={{ fontWeight: 700, fontSize: 13, letterSpacing: ".3em", color: "#9BA6B2" }}>{data.caseNumber} · {data.codename}</div>
+            <div className="disp" style={{ fontWeight: 700, fontSize: 13, letterSpacing: ".3em", color: "#9BA6B2" }}>{data.caseNumber}: {data.codename}</div>
             <h1 className="mi-title disp" style={{ fontWeight: 700, fontSize: "clamp(34px, 5.6vw, 56px)", lineHeight: 0.95, margin: "4px 0 8px", background: "linear-gradient(180deg,#fff 0%, #cdd4dc 62%, #97a1ac 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
               {data.title}
             </h1>
@@ -182,7 +182,7 @@ export default function MissionIntro({ data, onBegin }: { data: MissionIntroData
           </div>
           <div style={{ flex: "0 0 auto", textAlign: "right" }}>
             <button className="cta" onClick={onBegin} style={{ fontFamily: DISP, fontWeight: 600, fontSize: 17, letterSpacing: ".05em", textTransform: "uppercase", color: "#14110a", background: `linear-gradient(180deg,${accHi},${acc})`, border: 0, borderRadius: 9, padding: "14px 30px", cursor: "pointer" }}>{data.beginLabel}</button>
-            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".12em", color: "#6f7b89", marginTop: 8, textTransform: "uppercase" }}>ATLAS · ARC COMMAND</div>
+            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".12em", color: "#6f7b89", marginTop: 8, textTransform: "uppercase" }}>ATLAS, ARC COMMAND</div>
           </div>
         </div>
 

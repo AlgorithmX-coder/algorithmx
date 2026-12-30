@@ -677,10 +677,10 @@ export default function PlaquePeek({
                 }}
               >
                 <span style={{ padding: "6px 12px", borderRadius: 999, border: `1.5px solid ${!peeked ? sk.accent : "rgba(125,140,201,0.35)"}`, background: !peeked ? "rgba(245,166,35,0.14)" : "transparent", color: !peeked ? "#ffd58a" : "rgba(125,140,201,0.8)" }}>
-                  1 · Peek behind the mask
+                  1. Peek behind the mask
                 </span>
                 <span style={{ padding: "6px 12px", borderRadius: 999, border: `1.5px solid ${peeked ? sk.accent : "rgba(125,140,201,0.35)"}`, background: peeked ? "rgba(245,166,35,0.14)" : "transparent", color: peeked ? "#ffd58a" : "rgba(125,140,201,0.8)" }}>
-                  2 · Real proof, or proves nothing?
+                  2. Real proof, or proves nothing?
                 </span>
               </div>
             )}
@@ -704,10 +704,10 @@ export default function PlaquePeek({
                 }}
               >
                 <span style={{ padding: "6px 12px", borderRadius: 999, border: `1.5px solid ${!peeked ? sk.accent : "rgba(125,140,201,0.35)"}`, background: !peeked ? "rgba(255,215,106,0.14)" : "transparent", color: !peeked ? "#ffe6a8" : "rgba(125,140,201,0.8)" }}>
-                  1 · {peekPrompt ?? sk.peekPrompt}
+                  1. {peekPrompt ?? sk.peekPrompt}
                 </span>
                 <span style={{ padding: "6px 12px", borderRadius: 999, border: `1.5px solid ${peeked ? sk.accent : "rgba(125,140,201,0.35)"}`, background: peeked ? "rgba(255,215,106,0.14)" : "transparent", color: peeked ? "#ffe6a8" : "rgba(125,140,201,0.8)" }}>
-                  2 · {matchLabel ?? sk.matchLabel}, or {sneakyLabel ?? sk.sneakyLabel}?
+                  2. {matchLabel ?? sk.matchLabel}, or {sneakyLabel ?? sk.sneakyLabel}?
                 </span>
               </div>
             )}

@@ -20,6 +20,7 @@ import StageBar from "./StageBar";
 import ReportProblem from "@/app/components/reportProblem/ReportProblem";
 import { moduleBeats, stageBar } from "./stages";
 import { ModuleTourOverlay, ModuleTourReplay, useModuleTour } from "./ModuleTour";
+import { plainLabel } from "@/app/lib/labelText";
 import { moduleTourEligible } from "./moduleTourRules";
 
 export type LessonBlock = { h: string; body: string };
@@ -60,7 +61,7 @@ export type ModuleDef = {
      *  modules (forensics, IR, disclosure, recon) override them so the copy fits. */
     readLine?: string;      // eyebrow, default "a 2 minute read before you break in"
     enginesTitle?: string;  // engine section, default "The engines you'll be breaking (safely)"
-    whyPunch?: string;      // punch line under "why it matters", default "Cheap to fix. Devastating to miss."
+    whyPunch?: string;      // punch line under "why it matters", default "Cheap to fix, devastating to miss"
     /** Editorial extras for the flagship intro (owner: make it vibrant, a magazine
      *  feature, not a card stack): the database engines as a colourful showcase, a
      *  real past breach as a newspaper clipping, a recent at-scale case, careers. */
@@ -257,7 +258,7 @@ const WORLDS: Record<string, World> = {
   foundations: { bar: "Case File", accent: "#8B7BFF", soft: "rgba(139,123,255,0.07)" },
   web: { bar: "root@range", accent: "#55D98C", soft: "rgba(85,217,140,0.07)" },
   data: { bar: "Analysis Bench", accent: "#5FE6FF", soft: "rgba(95,230,255,0.07)" },
-  roleflip: { bar: "SOC · Live", accent: "#FF7BD5", soft: "rgba(255,123,213,0.08)" },
+  roleflip: { bar: "SOC Live", accent: "#FF7BD5", soft: "rgba(255,123,213,0.08)" },
   capstone: { bar: "Mission Control", accent: "#E8A33D", soft: "rgba(232,163,61,0.08)" },
   aifrontier: { bar: "AI Frontier", accent: "#B15BFF", soft: "rgba(177,91,255,0.08)" },
 };
@@ -374,11 +375,11 @@ export default function Engagement({
             <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", background: world.accent, boxShadow: `0 0 8px ${world.accent}`, animation: "cn-led 1.6s infinite", display: "inline-block" }} />
               <span style={{ color: world.accent }}>SOC Watch-Floor</span>
-              <span style={{ color: C.mute }}>· M{String(mod.moduleNo).padStart(2, "0")} · <span style={{ color: C.soft }}>{mod.title}</span></span>
+              <span style={{ color: C.mute }}>M{String(mod.moduleNo).padStart(2, "0")}: <span style={{ color: C.soft }}>{mod.title}</span></span>
             </span>
             <span style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, rowGap: 6, color: C.mute }}>
               <span style={{ color: world.accent, display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden style={{ width: 6, height: 6, borderRadius: "50%", background: world.accent, animation: "cn-led 1.6s infinite", display: "inline-block" }} />Monitoring</span>
-              <span>· {callsign || "-"}</span>
+              <span>{callsign || "-"}</span>
               {tourLive && <ModuleTourReplay onClick={tour.replay} accent={world.accent} />}
               {onExit && <ReportProblem course="ops" look="ops" accent={world.accent} compact="word" place={() => `Module ${mod.moduleNo}: ${mod.title}, ${frameLabel}`} />}
               {onExit && <PortfolioLink accent={world.accent} />}
@@ -388,7 +389,7 @@ export default function Engagement({
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 8 }}>
             <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase", fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ color: world.accent }}>{world.bar}</span>
-              <span style={{ color: C.mute }}>· M{String(mod.moduleNo).padStart(2, "0")} · <span style={{ color: C.soft }}>{mod.title}</span></span>
+              <span style={{ color: C.mute }}>M{String(mod.moduleNo).padStart(2, "0")}: <span style={{ color: C.soft }}>{mod.title}</span></span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: 11, color: C.mute }}>operator <span style={{ color: world.accent }}>{callsign || "-"}</span></div>
@@ -413,7 +414,7 @@ export default function Engagement({
         {phase === "lesson" && (
           <KeepScope id="lesson">
           <div style={{ display: "grid", gap: 14 }}>
-            <Eyebrow>◆ Lesson · learn the ground</Eyebrow>
+            <Eyebrow>◆ Lesson: learn the ground</Eyebrow>
             {mod.lesson.blocks.map((b, i) => <LessonBlock key={i} h={b.h} body={b.body} i={i} glossary={mod.glossary} keyPrefix={`lb${i}`} bodyColor={bodyBright} accent={world.accent} />)}
             {mod.lesson.example && (
               <div>
@@ -503,7 +504,7 @@ export default function Engagement({
             </div>
             <div style={{ display: "grid", gap: 14 }}>
               {mod.takeaway && <TakeawayStrip text={mod.takeaway} />}
-              <Eyebrow>◆ Debrief · now defend it</Eyebrow>
+              <Eyebrow>◆ Debrief: now defend it</Eyebrow>
               {mod.defend.blocks.map((b, i) => <LessonBlock key={i} h={b.h} body={b.body} i={i} glossary={mod.glossary} keyPrefix={`db${i}`} bodyColor={bodyBright} accent={world.accent} />)}
               {mod.defend.Interactive && (
                 <div style={{ borderRadius: 14, padding: 6, background: "rgba(139,123,255,0.05)", border: `1.5px dashed ${C.indigo}`, boxShadow: `0 0 30px -16px ${C.indigo}` }}>
@@ -674,7 +675,7 @@ export function SpotTheFlawLab({ prompt, lines, onDone }: { prompt?: ReactNode; 
                 onClick={() => { if (spent) return; if (ln.flaw) { setSolved(true); onDone(); } else { setWrong((w) => [...w, i]); } }}
                 disabled={spent} className="co-opt"
                 style={{ width: "100%", textAlign: "left", padding: "9px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: C.ink, fontFamily: MONO, fontSize: 12.5, cursor: spent ? "default" : "pointer", lineHeight: 1.5, display: "flex", gap: 11 }}>
-                <span style={{ color: markFlaw ? C.red : isWrong ? C.amber : C.mute, userSelect: "none", minWidth: 14 }}>{markFlaw ? "✗" : isWrong ? "·" : i + 1}</span>
+                <span style={{ color: markFlaw ? C.red : isWrong ? C.amber : C.mute, userSelect: "none", minWidth: 14 }}>{markFlaw ? "✗" : i + 1}</span>
                 <span style={{ whiteSpace: "pre-wrap" }}>{ln.code}</span>
               </button>
               {showNote && (
@@ -713,7 +714,7 @@ export function MultiSelectLab({ prompt, options, onDone }: { prompt?: ReactNode
   return (
     <div>
       {prompt && <div style={{ fontSize: 14, color: C.ink, lineHeight: 1.55, marginBottom: 10, fontFamily: DISP, fontWeight: 600 }}>{prompt}</div>}
-      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".06em", color: C.mute, marginBottom: 8 }}>{"//"} pick ALL that apply</div>
+      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".06em", color: C.mute, marginBottom: 8 }}>pick ALL that apply</div>
       <div style={{ display: "grid", gap: 8 }}>
         {opts.map((o, i) => {
           const picked = sel.has(i);
@@ -786,7 +787,7 @@ function Report({ mod, callsign, onExit, liveRank, filing, finishChoice }: { mod
   const barWidth = liveRank ? `${Math.round(liveRank.fraction * 100)}%` : undefined;
 
   function shareCapture() {
-    const text = `🎯 ${callsign} cleared Cyber Ops Module ${String(mod.moduleNo).padStart(2, "0")}: ${mod.title}\nFinding: ${f.title} (${f.severity} · CVSS ${f.cvss})\n+${mod.rep} rep · ${mod.flag}\nReal, ethical hacking at AlgorithmX.`;
+    const text = `🎯 ${callsign} cleared Cyber Ops Module ${String(mod.moduleNo).padStart(2, "0")}: ${mod.title}\nFinding: ${f.title} (${f.severity}, CVSS ${f.cvss})\n+${mod.rep} rep, ${mod.flag}\nReal, ethical hacking at AlgorithmX.`;
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
     } catch {
@@ -808,20 +809,20 @@ function Report({ mod, callsign, onExit, liveRank, filing, finishChoice }: { mod
         </div>
       </Panel>
       <Panel>
-        <Eyebrow>{filing === "failed" ? "◆ Finding written · not saved to your portfolio yet" : "◆ Finding filed · added to your portfolio"}</Eyebrow>
+        <Eyebrow>{filing === "failed" ? "◆ Finding written, not saved to your portfolio yet" : "◆ Finding filed and added to your portfolio"}</Eyebrow>
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontFamily: DISP, fontWeight: 700, fontSize: 17 }}>{f.title}</span>
-          <span style={{ fontFamily: MONO, fontSize: 11, color: C.red, border: `1px solid ${C.red}55`, padding: "2px 8px", borderRadius: 6 }}>{f.severity} · CVSS {f.cvss}</span>
+          <span style={{ fontFamily: MONO, fontSize: 11, color: C.red, border: `1px solid ${C.red}55`, padding: "2px 8px", borderRadius: 6 }}>{f.severity}, CVSS {f.cvss}</span>
         </div>
-        <div style={{ fontFamily: MONO, fontSize: 12.5, color: C.mute, marginTop: 6 }}>{f.where}</div>
-        <p style={{ fontSize: 14, color: C.soft, marginTop: 10, lineHeight: 1.55 }}><b style={{ color: C.ink }}>Impact.</b> {f.impact}</p>
-        <p style={{ fontSize: 14, color: C.soft, marginTop: 6, lineHeight: 1.55 }}><b style={{ color: C.ink }}>Fix.</b> {f.fix}</p>
+        <div style={{ fontFamily: MONO, fontSize: 12.5, color: C.mute, marginTop: 6 }}>{plainLabel(f.where)}</div>
+        <p style={{ fontSize: 14, color: C.soft, marginTop: 10, lineHeight: 1.55 }}><b style={{ color: C.ink }}>Impact:</b> {f.impact}</p>
+        <p style={{ fontSize: 14, color: C.soft, marginTop: 6, lineHeight: 1.55 }}><b style={{ color: C.ink }}>Fix:</b> {f.fix}</p>
       </Panel>
       {mod.briefing?.outroAudio && <BriefingAudio src={mod.briefing.outroAudio} kind="debrief" blurb={mod.briefing.outroBlurb} accent={C.green} />}
       {mod.outcome && mod.outcome.length > 0 && (
         <div style={{ padding: "18px 18px 16px", borderRadius: 16, background: "rgba(85,217,140,0.05)", border: `1px solid ${C.green}3a` }}>
           <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".16em", textTransform: "uppercase", color: C.green, fontWeight: 700, display: "flex", alignItems: "center", gap: 9 }}>
-            <span style={{ width: 16, height: 2, background: C.green, borderRadius: 2 }} />Module outcome · what you can now do
+            <span style={{ width: 16, height: 2, background: C.green, borderRadius: 2 }} />Module outcome: what you can now do
           </div>
           <div style={{ display: "grid", gap: 8, marginTop: 13 }}>
             {mod.outcome.map((o, i) => (
@@ -839,14 +840,14 @@ function Report({ mod, callsign, onExit, liveRank, filing, finishChoice }: { mod
           <div style={{ fontFamily: DISP, fontSize: 12, fontWeight: 700, color: C.indigo2, letterSpacing: ".08em" }}>CYBER OPS</div>
         </div>
         <div style={{ fontFamily: DISP, fontSize: 30, fontWeight: 700, margin: "14px 0 2px", letterSpacing: ".04em" }}>{callsign}</div>
-        <div style={{ fontFamily: MONO, fontSize: 12.5, color: C.soft }}>cleared <span style={{ color: C.green }}>{mod.title}</span> · module {String(mod.moduleNo).padStart(2, "0")}</div>
+        <div style={{ fontFamily: MONO, fontSize: 12.5, color: C.soft }}>cleared <span style={{ color: C.green }}>{mod.title}</span>, module {String(mod.moduleNo).padStart(2, "0")}</div>
         <div style={{ display: "flex", gap: 20, marginTop: 18, flexWrap: "wrap" }}>
-          <Stat n="✓" l={`module ${String(mod.moduleNo).padStart(2, "0")}`} /><Stat n={`+${mod.rep}`} l="reputation" /><Stat n={f.cvss} l={`CVSS · ${f.severity.toLowerCase()}`} />
+          <Stat n="✓" l={`module ${String(mod.moduleNo).padStart(2, "0")}`} /><Stat n={`+${mod.rep}`} l="reputation" /><Stat n={f.cvss} l={`CVSS ${f.severity.toLowerCase()}`} />
         </div>
         <Btn tone="i" onClick={shareCapture} style={{ marginTop: 20, fontSize: 12.5 }}>{share ? "✓ copied - go flex" : "SHARE CAPTURE →"}</Btn>
       </div>
       <EthicsNote />
-      {finishChoice ?? <Btn tone="ghost" onClick={onExit}>{mod.next}</Btn>}
+      {finishChoice ?? <Btn tone="ghost" onClick={onExit}>{plainLabel(mod.next)}</Btn>}
     </div>
   );
 }
@@ -926,7 +927,7 @@ function EthicsNote() {
     <div style={{ display: "flex", gap: 15, alignItems: "flex-start", padding: "18px 20px", borderRadius: 14, background: "rgba(232,163,61,0.09)", border: `1.5px solid ${C.amber}66`, borderLeft: `4px solid ${C.amber}`, boxShadow: `0 0 26px -14px ${C.amber}` }}>
       <span aria-hidden style={{ fontSize: 26, lineHeight: 1.1, color: C.amber, flexShrink: 0 }}>⚖</span>
       <div>
-        <div style={{ fontFamily: MONO, fontSize: 11.5, letterSpacing: ".16em", textTransform: "uppercase", color: C.amber, fontWeight: 700, marginBottom: 7 }}>For the record · stay legal</div>
+        <div style={{ fontFamily: MONO, fontSize: 11.5, letterSpacing: ".16em", textTransform: "uppercase", color: C.amber, fontWeight: 700, marginBottom: 7 }}>For the record: stay legal</div>
         <p style={{ fontSize: 15.5, color: C.ink, lineHeight: 1.6, margin: 0, fontWeight: 600 }}>{ETHICS_NOTE}</p>
       </div>
     </div>
@@ -948,7 +949,7 @@ function BriefCard({ mod, world, onStart }: { mod: ModuleDef; world: World; onSt
           <span style={{ color: world.accent, display: "flex", alignItems: "center", gap: 8 }}>
             <span aria-hidden style={{ width: 7, height: 7, borderRadius: 2, background: world.accent, boxShadow: `0 0 8px ${world.accent}` }} />Engagement brief
           </span>
-          <span style={{ color: C.mute }}>M{String(mod.moduleNo).padStart(2, "0")} · {mod.title}</span>
+          <span style={{ color: C.mute }}>M{String(mod.moduleNo).padStart(2, "0")}: {mod.title}</span>
         </div>
         <h2 style={{ fontFamily: DISP, fontSize: "clamp(24px,5.2vw,33px)", fontWeight: 700, margin: "16px 0 0", letterSpacing: ".01em" }}>{mod.client}</h2>
         <div aria-hidden style={{ width: 54, height: 3, borderRadius: 2, background: world.accent, margin: "11px 0 0", boxShadow: `0 0 10px ${world.accent}` }} />
@@ -1019,7 +1020,7 @@ function BriefingAudio({ src, kind, blurb, accent }: { src: string; kind: "brief
       <button ref={btn} onClick={toggle} aria-label={playing ? "Pause briefing" : ended ? "Replay briefing" : "Play briefing"} style={{ flexShrink: 0, width: 46, height: 46, borderRadius: "50%", border: "none", background: accent, color: "#0b0820", fontSize: 16, fontWeight: 700, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: `0 0 18px -4px ${accent}`, boxSizing: "border-box", paddingLeft: playing ? 0 : 3 }}>{playing ? "❚❚" : ended ? "↻" : "▶"}</button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label} · {status}</span>
+          <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: accent }}>{label}: {status}</span>
           <span style={{ fontFamily: MONO, fontSize: 10.5, color: C.mute }}>{fmt(cur)} / {fmt(dur)}</span>
         </div>
         {blurb && <div style={{ fontSize: 12.5, color: C.soft, lineHeight: 1.45, marginTop: 3 }}>{blurb}</div>}
@@ -1041,8 +1042,8 @@ function IntroPage({ mod, world, onContinue }: { mod: ModuleDef; world: World; o
         <div aria-hidden style={{ position: "absolute", inset: 0, opacity: 0.4, backgroundImage: `repeating-linear-gradient(90deg, ${A}12 0 1px, transparent 1px 44px)` }} />
         <div style={{ position: "relative", padding: "26px 26px 28px" }}>
           <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".22em", textTransform: "uppercase", fontWeight: 700, color: A, display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
-            <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: A, boxShadow: `0 0 10px ${A}`, animation: "cn-led 1.6s infinite", display: "inline-block" }} />Field feature · Module {String(mod.moduleNo).padStart(2, "0")}
-            <span style={{ color: C.mute }}>· {ind.readLine ?? "a 2 minute read before you break in"}</span>
+            <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: A, boxShadow: `0 0 10px ${A}`, animation: "cn-led 1.6s infinite", display: "inline-block" }} />Field feature, Module {String(mod.moduleNo).padStart(2, "0")}
+            <span style={{ color: C.mute }}>{ind.readLine ?? "a 2 minute read before you break in"}</span>
           </div>
           <h1 style={{ fontFamily: DISP, fontSize: "clamp(42px,11vw,78px)", fontWeight: 700, margin: "8px 0 0", lineHeight: 1.06, paddingBottom: "0.12em", letterSpacing: "-.01em", background: `linear-gradient(100deg, #ffffff, ${A})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{mod.title}</h1>
           <p style={{ color: "#EAF0FB", fontSize: "clamp(16px,2.6vw,20px)", lineHeight: 1.45, margin: "14px 0 0", fontWeight: 600, maxWidth: 560 }}>{ind.tag}</p>
@@ -1103,7 +1104,7 @@ function IntroPage({ mod, world, onContinue }: { mod: ModuleDef; world: World; o
         <div style={{ flex: "1 1 280px", minWidth: 258 }}>
           <SectionLabel color={A}>Why it matters</SectionLabel>
           <p style={{ margin: 0, fontSize: 15, color: "#E2E8F4", lineHeight: 1.7 }}>{ind.realWorld}</p>
-          <div style={{ marginTop: 16, paddingLeft: 16, borderLeft: `3px solid ${A}`, fontFamily: DISP, fontWeight: 700, fontSize: 19, color: "#fff", lineHeight: 1.3 }}>{ind.whyPunch ?? "Cheap to fix. Devastating to miss."}</div>
+          <div style={{ marginTop: 16, paddingLeft: 16, borderLeft: `3px solid ${A}`, fontFamily: DISP, fontWeight: 700, fontSize: 19, color: "#fff", lineHeight: 1.3 }}>{ind.whyPunch ?? "Cheap to fix, devastating to miss"}</div>
         </div>
         {ind.headline && <div style={{ flex: "1 1 280px", minWidth: 258 }}><Newspaper h={ind.headline} /></div>}
       </div>
@@ -1129,7 +1130,7 @@ function IntroPage({ mod, world, onContinue }: { mod: ModuleDef; world: World; o
 
       {/* FUTURE / AI twist - vibrant */}
       <div style={{ position: "relative", overflow: "hidden", borderRadius: 18, padding: "22px 24px", background: `radial-gradient(130% 150% at 100% 0%, ${C.amber}26, transparent 55%), linear-gradient(150deg, #1b1630, #0d0b18)`, border: `1px solid ${C.amber}55` }}>
-        <SectionLabel color={C.amber}>Where it&apos;s heading · the AI twist</SectionLabel>
+        <SectionLabel color={C.amber}>Where it&apos;s heading: the AI twist</SectionLabel>
         <p style={{ margin: 0, fontSize: 15, color: "#EAF0FB", lineHeight: 1.7, maxWidth: 620 }}>{ind.ahead}</p>
       </div>
 
@@ -1285,7 +1286,7 @@ function Newspaper({ h }: { h: { masthead: string; dateline: string; title: stri
       <div style={{ padding: "13px 16px 15px" }}>
         <div style={{ textAlign: "center", borderBottom: "2px solid #20201c", paddingBottom: 7 }}>
           <div style={{ fontWeight: 700, fontSize: 20, letterSpacing: ".02em" }}>{h.masthead}</div>
-          <div style={{ fontFamily: MONO, fontSize: 8, letterSpacing: ".1em", textTransform: "uppercase", color: "#5a5445", marginTop: 3 }}>{h.dateline}</div>
+          <div style={{ fontFamily: MONO, fontSize: 8, letterSpacing: ".1em", textTransform: "uppercase", color: "#5a5445", marginTop: 3 }}>{plainLabel(h.dateline)}</div>
         </div>
         <div style={{ fontFamily: MONO, fontSize: 8.5, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#9a2b23", marginTop: 8 }}>★ This really happened</div>
         <div style={{ fontWeight: 700, fontSize: 20, lineHeight: 1.15, margin: "5px 0 8px" }}>{h.title}</div>
@@ -1352,7 +1353,7 @@ function StuckHelp({ accent, open, onToggle, plan, bodyColor }: { accent: string
       <div data-ops-tour="stuck" style={{ padding: "14px 16px", borderRadius: 14, background: `${accent}0d`, border: `1px dashed ${accent}59` }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
           <div style={{ minWidth: 220, flex: 1 }}>
-            <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: "#fff", display: "flex", alignItems: "center", gap: 8 }}><span aria-hidden style={{ color: accent }}>✦</span>Not clicking yet? We&rsquo;ve got you.</div>
+            <div style={{ fontFamily: DISP, fontWeight: 700, fontSize: 15.5, color: "#fff", display: "flex", alignItems: "center", gap: 8 }}><span aria-hidden style={{ color: accent }}>✦</span>Not clicking yet? We&rsquo;ve got you</div>
             <div style={{ fontSize: 13.5, color: bodyColor, lineHeight: 1.55, marginTop: 5 }}>This is proper tradecraft and everyone finds it fiddly at first, so no stress. Here&rsquo;s the whole mission a different way, one simple step at a time.</div>
           </div>
           <button onClick={onToggle} className="co-btn" style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 7, background: accent, color: "#0f0c26", border: "none", fontFamily: MONO, fontSize: 12, fontWeight: 700, letterSpacing: ".03em", padding: "10px 16px", borderRadius: 9, cursor: "pointer" }}>{open ? "Hide it" : "Show me a simpler way →"}</button>
@@ -1372,7 +1373,7 @@ function StuckHelp({ accent, open, onToggle, plan, bodyColor }: { accent: string
 function PlanMap({ plan, accent, bodyColor }: { plan: { label: string; goal: string }[]; accent: string; bodyColor: string }) {
   return (
     <div style={{ borderRadius: 14, padding: "17px 19px", background: "rgba(12,14,21,0.72)", border: `1px solid ${accent}44` }}>
-      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".14em", textTransform: "uppercase", color: accent, fontWeight: 700, marginBottom: 15, display: "flex", alignItems: "center", gap: 8 }}><span aria-hidden>▦</span>The mission, as a map · {plan.length} stages</div>
+      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".14em", textTransform: "uppercase", color: accent, fontWeight: 700, marginBottom: 15, display: "flex", alignItems: "center", gap: 8 }}><span aria-hidden>▦</span>The mission, as a map: {plan.length} stages</div>
       <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {plan.map((s, i) => (
           <li key={i} style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, paddingBottom: i < plan.length - 1 ? 15 : 0 }}>
@@ -1418,7 +1419,7 @@ function CheatSheet({ cs, world, moduleNo, onClose }: { cs: NonNullable<ModuleDe
       <div onClick={(e) => e.stopPropagation()} style={{ position: "sticky", top: 0, zIndex: 2, background: `linear-gradient(180deg, rgba(10,12,19,0.98), rgba(10,12,19,0.88))`, borderBottom: `1px solid ${A}44`, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}>
         <div style={{ maxWidth: 880, margin: "0 auto", padding: "18px 22px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
           <div>
-            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".2em", textTransform: "uppercase", fontWeight: 700, color: A, display: "flex", alignItems: "center", gap: 8 }}><span aria-hidden>▦</span>Cheat sheet · M{String(moduleNo).padStart(2, "0")}</div>
+            <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".2em", textTransform: "uppercase", fontWeight: 700, color: A, display: "flex", alignItems: "center", gap: 8 }}><span aria-hidden>▦</span>Cheat sheet, M{String(moduleNo).padStart(2, "0")}</div>
             <div style={{ fontFamily: DISP, fontSize: "clamp(22px,4vw,30px)", fontWeight: 700, color: "#fff", marginTop: 4 }}>{cs.title}</div>
           </div>
           <button onClick={onClose} className="co-btn" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: A, color: "#0f0c26", border: "none", fontFamily: MONO, fontSize: 12.5, fontWeight: 700, letterSpacing: ".04em", padding: "11px 18px", borderRadius: 9, cursor: "pointer" }}>Minimise ✕</button>

@@ -172,7 +172,7 @@ export default async function CyberHQPage() {
               <b>{rank.current.name}</b>
               <div className="xp">
                 {totalXp.toLocaleString("en-GB")} XP
-                {rank.next ? ` · ${rank.xpNeededForNext.toLocaleString("en-GB")} to ${rank.next.name}` : " · max rank"}
+                {rank.next ? `, ${rank.xpNeededForNext.toLocaleString("en-GB")} to ${rank.next.name}` : ", max rank"}
               </div>
             </div>
           </div>
@@ -237,7 +237,7 @@ export default async function CyberHQPage() {
             {nextBadge ? (
               <li className="hq-medal" data-s="next" data-rise>
                 {nextBadge.art ? <img src={nextBadge.art} alt="" /> : <span className="q" aria-hidden="true">?</span>}
-                <span className="wk">Week {nextBadge.week} · up next</span>
+                <span className="wk">Week {nextBadge.week}, up next</span>
                 <b>{nextBadge.name}</b>
               </li>
             ) : null}

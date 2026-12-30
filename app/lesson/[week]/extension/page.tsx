@@ -12,7 +12,7 @@ import { saveIsFromBeforeFinish } from "./resumeState";
 import "./extension.css";
 
 export const metadata: Metadata = {
-  title: "Cyber Heroes · Power-Up",
+  title: "Cyber Heroes | Power-Up",
   robots: { index: false, follow: false },
 };
 

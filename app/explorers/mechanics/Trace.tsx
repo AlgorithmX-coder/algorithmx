@@ -109,7 +109,7 @@ export default function Trace({ payload, reduced, audio, onEvent }: MechanicProp
           </span>
         )}
         <div style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: "0.08em", color: "var(--sf-dim)", marginBottom: 4 }}>
-          {card.surface} · FROM: {card.from}
+          {card.surface}, FROM: {card.from}
         </div>
         <div style={{ fontSize: 13, lineHeight: 1.5 }}>{card.text}</div>
         {isPinned && card.clue && (
@@ -152,7 +152,7 @@ export default function Trace({ payload, reduced, audio, onEvent }: MechanicProp
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", margin: "10px 0 12px", flexWrap: "wrap", gap: 8 }}>
         <span style={{ fontFamily: MONO, fontSize: 11.5, color: T.textSecondary, letterSpacing: "0.05em" }}>
-          {stage === 1 ? `HINT: ${payload.fingerprintHint}` : "TAP THE EVIDENCE IN THE ORDER THE TRICK RUNS."}
+          {stage === 1 ? `HINT: ${payload.fingerprintHint}` : "TAP THE EVIDENCE IN THE ORDER THE TRICK RUNS"}
         </span>
         <span style={{ fontFamily: MONO, fontSize: 12, color: (stage === 1 ? allPinned : done) ? T.confirmedGreen : T.textSecondary }}>
           {stage === 1 ? `${pinned.length}/${campaign.length} PINNED` : `${sequence.length}/${funnel.length} ORDERED`}

@@ -88,7 +88,7 @@ export function VillainGallery({
       <div style={{ maxWidth: 920, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
           <div>
-            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: "0.26em", color: SYS }}>ARC · CLASSIFIED</div>
+            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: "0.26em", color: SYS }}>ARC CLASSIFIED</div>
             <h1 style={{ fontFamily: MONO, fontSize: "clamp(26px,5vw,38px)", fontWeight: 800, color: INK, margin: "4px 0 0" }}>THE WATCHLIST</h1>
           </div>
           <button
@@ -236,7 +236,7 @@ function AppearanceCard({ appearance: a, level, onOpenCase }: { appearance: Appe
     <div style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${a.closed ? GREEN + "33" : "rgba(255,255,255,0.08)"}`, borderRadius: 10, padding: "14px 16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
         <span style={{ fontFamily: MONO, fontSize: 10.5, fontWeight: 800, letterSpacing: "0.1em", color: a.closed ? GREEN : DIM }}>
-          ⚡ LEVEL {level} {a.closed ? "· CLOSED" : "· OPEN CASE"}
+          ⚡ LEVEL {level}{a.closed ? ", CLOSED" : ", OPEN CASE"}
         </span>
         <span style={{ fontFamily: MONO, fontSize: 10.5, color: DIM }}>{a.caseNumber}</span>
       </div>

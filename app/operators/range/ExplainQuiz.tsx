@@ -22,7 +22,7 @@ export default function ExplainQuiz({
 }) {
   return (
     <div style={{ borderTop: `1px solid ${C.green}33`, paddingTop: 12 }}>
-      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: C.cyan, fontWeight: 700, marginBottom: 8 }}>▶ EXPLAIN IT · before you move on</div>
+      <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: ".1em", color: C.cyan, fontWeight: 700, marginBottom: 8 }}>▶ EXPLAIN IT before you move on</div>
       <div style={{ fontSize: 13.5, color: C.ink, lineHeight: 1.5, marginBottom: 10 }}>{q}</div>
       <AnswerReveal
         options={options.map((o) => ({ text: o.text, correct: o.correct, reason: o.feedback }))}

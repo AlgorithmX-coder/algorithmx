@@ -78,7 +78,7 @@ export function ZeroFile({ clues, total }: { clues: ZeroClue[]; total: number })
         />
         <div style={{ position: "relative", padding: "0 16px" }}>
           <div style={{ height: 28, display: "flex", alignItems: "flex-end", paddingBottom: 3 }}>
-            <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: "0.22em", color: "#FF4D4D" }}>CLASSIFIED · THE ZERO FILE</span>
+            <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: "0.22em", color: "#FF4D4D" }}>CLASSIFIED: THE ZERO FILE</span>
           </div>
           <div style={{ height: 28, display: "flex", alignItems: "flex-end", paddingBottom: 3 }}>
             <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: "#F3F4F7" }}>Who is ZERO?</span>
@@ -100,7 +100,7 @@ export function ZeroFile({ clues, total }: { clues: ZeroClue[]; total: number })
               {clues.map((c) => (
                 <div key={c.caseId} style={{ borderLeft: "2px solid rgba(255,77,77,0.55)", paddingLeft: 10 }}>
                   <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: "0.08em", color: "#FF4D4D", lineHeight: "20px" }}>
-                    ENTRY {c.n} · CASE {c.caseNumber}
+                    ENTRY {c.n}, CASE {c.caseNumber}
                   </div>
                   <p style={{ margin: "2px 0 0", fontFamily: MONO, fontSize: 13, fontWeight: 600, lineHeight: 1.55, color: "#E4D4D4" }}>{c.text}</p>
                 </div>

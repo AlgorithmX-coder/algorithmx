@@ -222,7 +222,7 @@ const TAG_COPY = {
   realLabel: "The real sender",
   checkLabel: "The sender to check",
   itemLabel: "Tag",
-  boardPrompt: "Compare each piece with the one above · tap a piece that doesn't match · tap again to lift · then close the booth",
+  boardPrompt: "Compare each piece with the one above, tap a piece that doesn't match, tap again to lift, then close the booth",
   doneLabel: "tags checked",
   tier3: DEFAULT_TIER3,
 };
@@ -244,7 +244,7 @@ const APP_COPY: typeof TAG_COPY = {
   realLabel: "The real app",
   checkLabel: "The app to check",
   itemLabel: "App",
-  boardPrompt: "Compare each row with the real app · tap a piece that doesn't match · tap again to lift · then check the app",
+  boardPrompt: "Compare each row with the real app, tap a piece that doesn't match, tap again to lift, then check the app",
   doneLabel: "apps checked",
   tier3: "Let me help. I fixed that one piece for you. Now check the app.",
 };

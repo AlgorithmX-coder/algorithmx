@@ -839,7 +839,7 @@ export default function ReplyCards({
                     margin: "4px 0 10px",
                   }}
                 >
-                  ▼ {pickLabel ?? "Pick your reply"} · {roundNoun ?? "Message"} {Math.min(idx + 1, shownRounds.length)} of {shownRounds.length} ▼
+                  ▼ {pickLabel ?? "Pick your reply"}: {roundNoun ?? "Message"} {Math.min(idx + 1, shownRounds.length)} of {shownRounds.length} ▼
                 </div>
                 <div
                   style={{

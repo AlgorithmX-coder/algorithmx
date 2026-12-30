@@ -11,12 +11,12 @@ import ModuleBackdrop from "./ModuleBackdrop";
 
 type Tone = "indigo" | "green" | "amber" | "violet";
 const PHASES: { n: string; name: string; weeks: string; topics: string; tone: Tone; here?: boolean }[] = [
-  { n: "01", name: "Foundations", weeks: "Modules 1-3", topics: "Rules of Engagement · Recon & OSINT · The Web Surface", tone: "indigo", here: true },
-  { n: "02", name: "Web Exploitation", weeks: "Modules 4-7", topics: "Broken Auth · Injection · XSS · Access Control", tone: "indigo" },
-  { n: "03", name: "Data & Systems", weeks: "Modules 8-11", topics: "Cryptography · Passwords & Hashes · Network Recon · Forensics", tone: "indigo" },
-  { n: "04", name: "The Role Flip", weeks: "Modules 12-14", topics: "Incident Response · Phishing Defence · Disclosure & Reporting", tone: "green" },
-  { n: "05", name: "Capstone", weeks: "Modules 15-16", topics: "Full Engagement · Report & Debrief", tone: "amber" },
-  { n: "06", name: "AI Frontier", weeks: "Modules 17-20", topics: "Prompt Injection · Cloud & API Security · Agentic AI · Deepfakes", tone: "violet" },
+  { n: "01", name: "Foundations", weeks: "Modules 1-3", topics: "Rules of Engagement, Recon & OSINT, The Web Surface", tone: "indigo", here: true },
+  { n: "02", name: "Web Exploitation", weeks: "Modules 4-7", topics: "Broken Auth, Injection, XSS, Access Control", tone: "indigo" },
+  { n: "03", name: "Data & Systems", weeks: "Modules 8-11", topics: "Cryptography, Passwords & Hashes, Network Recon, Forensics", tone: "indigo" },
+  { n: "04", name: "The Role Flip", weeks: "Modules 12-14", topics: "Incident Response, Phishing Defence, Disclosure & Reporting", tone: "green" },
+  { n: "05", name: "Capstone", weeks: "Modules 15-16", topics: "Full Engagement, Report & Debrief", tone: "amber" },
+  { n: "06", name: "AI Frontier", weeks: "Modules 17-20", topics: "Prompt Injection, Cloud & API Security, Agentic AI, Deepfakes", tone: "violet" },
 ];
 const TONE: Record<Tone, string> = { indigo: C.indigo, green: C.green, amber: C.amber, violet: "#B15BFF" };
 
@@ -43,14 +43,14 @@ export default function CourseIntro({ onBegin }: { onBegin: () => void }) {
       <div style={{ width: "100%", maxWidth: 760, position: "relative", zIndex: 1 }}>
 
         {/* header - a welcome for someone on their first day */}
-        <div style={eyebrow}><span style={{ width: 7, height: 7, borderRadius: "50%", background: C.green, boxShadow: `0 0 9px ${C.green}` }} />Redoubt · Operator orientation · Day one</div>
-        <h1 style={{ fontFamily: DISP, fontWeight: 700, fontSize: "clamp(30px,6vw,46px)", lineHeight: 1.03, letterSpacing: "-.01em", margin: "16px 0 14px" }}>Welcome in. You&rsquo;ve been recruited.</h1>
+        <div style={eyebrow}><span style={{ width: 7, height: 7, borderRadius: "50%", background: C.green, boxShadow: `0 0 9px ${C.green}` }} />Redoubt: Operator orientation, Day one</div>
+        <h1 style={{ fontFamily: DISP, fontWeight: 700, fontSize: "clamp(30px,6vw,46px)", lineHeight: 1.03, letterSpacing: "-.01em", margin: "16px 0 14px" }}>Welcome in, you&rsquo;ve been recruited</h1>
         <p style={{ color: C.soft, fontSize: 16.5, lineHeight: 1.62, maxWidth: "60ch", margin: 0 }}>
           You&rsquo;re the newest junior operator at <b style={{ color: C.ink }}>Redoubt</b>, a security firm. Over <b style={{ color: C.ink }}>20 modules</b>{" "}you&rsquo;ll take on real client jobs: break in, then defend, one skill at a time, finishing on the AI frontier. No experience needed - module one starts from the ground up and the early jobs guide your every move. Take a minute to see the whole plan, then we&rsquo;ll get you started.
         </p>
 
         {/* 1 · learning scope */}
-        <SectionLabel>Your learning scope <span style={{ color: C.mute }}>· what you&rsquo;ll learn, in order</span></SectionLabel>
+        <SectionLabel>Your learning scope: <span style={{ color: C.mute }}>what you&rsquo;ll learn, in order</span></SectionLabel>
         <p style={{ color: C.soft, fontSize: 14, lineHeight: 1.55, margin: "0 0 14px", maxWidth: "60ch" }}>
           Six phases, twenty modules, taking you from attacker to defender and on to the AI frontier. You start at the top.
         </p>
@@ -75,7 +75,7 @@ export default function CourseIntro({ onBegin }: { onBegin: () => void }) {
         </div>
 
         {/* 2 · how an engagement runs - set apart in its own tinted block */}
-        <SectionLabel>How an engagement runs <span style={{ color: C.mute }}>· the same six beats, every time</span></SectionLabel>
+        <SectionLabel>How an engagement runs: <span style={{ color: C.mute }}>the same six beats, every time</span></SectionLabel>
         <div style={{ padding: "18px 18px 16px", borderRadius: 16, background: "rgba(139,123,255,0.05)", border: `1px solid ${C.line}` }}>
           <div className="ci-loop" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
             {LOOP.map((s, i) => (
@@ -94,7 +94,7 @@ export default function CourseIntro({ onBegin }: { onBegin: () => void }) {
         </div>
 
         {/* 3 · mission outcome */}
-        <SectionLabel>Mission outcome <span style={{ color: C.mute }}>· where you&rsquo;ll be at the end</span></SectionLabel>
+        <SectionLabel>Mission outcome: <span style={{ color: C.mute }}>where you&rsquo;ll be at the end</span></SectionLabel>
         <p style={{ color: C.soft, fontSize: 14, lineHeight: 1.55, margin: "0 0 14px", maxWidth: "60ch" }}>
           Finish the posting and you&rsquo;ll be able to:
         </p>
@@ -120,7 +120,7 @@ export default function CourseIntro({ onBegin }: { onBegin: () => void }) {
         {/* begin */}
         <div style={{ marginTop: 32, display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <Btn tone="i" onClick={onBegin} style={{ padding: "14px 26px", fontSize: 14 }}>Begin your first engagement →</Btn>
-          <span style={{ fontFamily: MONO, fontSize: 12, color: C.mute }}>Module 1 · Rules of Engagement</span>
+          <span style={{ fontFamily: MONO, fontSize: 12, color: C.mute }}>Module 1: Rules of Engagement</span>
         </div>
       </div>
     </div>

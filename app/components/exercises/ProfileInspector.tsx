@@ -593,7 +593,7 @@ export default function ProfileInspector({
             </div>
             {!allInspected && (
               <div style={{ textAlign: "center", fontSize: 12, fontWeight: 700, color: "#7d8cc9" }}>
-                Tap all {profile.zones.length} magnifying glasses to unlock your verdict · Profile{" "}
+                Tap all {profile.zones.length} magnifying glasses to unlock your verdict. Profile{" "}
                 {Math.min(idx + 1, shownProfiles.length)} of {shownProfiles.length}
               </div>
             )}

@@ -295,11 +295,11 @@ export default function WeekIntroScene({
               animation: reduce ? undefined : "wiBlink 1.4s ease-in-out infinite",
             }}
           />
-          Mission Briefing
+          {weekNumber > 0 ? "Mission Briefing," : "Mission Briefing"}
           {weekNumber > 0 && (
             <span style={{ color: "#9aa6c8", letterSpacing: 2 }}>
               {" "}
-              · WK {String(weekNumber).padStart(2, "0")}
+              WK {String(weekNumber).padStart(2, "0")}
             </span>
           )}
         </div>

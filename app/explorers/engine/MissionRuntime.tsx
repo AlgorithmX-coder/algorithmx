@@ -136,7 +136,7 @@ function prevPos(pos: BeatPos, hasCatch: boolean, hasCheckpointAt: (i: number) =
 function describePos(pos: BeatPos): string {
   if (pos.beat === "cycle") {
     const stage = pos.stage === "intel" ? "LEARN" : pos.stage === "fieldwork" ? "PRACTICE" : "SKILL CHECK";
-    return `SKILL ${pos.cycleIndex + 1} · ${stage}`;
+    return `SKILL ${pos.cycleIndex + 1}, ${stage}`;
   }
   if (pos.beat === "incident") return "BOSS";
   if (pos.beat === "catch") return "THE TEST";
@@ -197,7 +197,7 @@ function beatNarrates(pos: BeatPos, manifest: MissionManifest, voiceOn: boolean,
    scan sweep, tinted to the row's state. Dies under reduced-motion (see .sr-fx). */
 const FX_CODE = [
   "scan(msg)", "if(host!=real) flag()", "verify(sender)", "0xA1 3F 9C 22",
-  "trust = 0.00", "// too good?", "hash mismatch", "decode(url)",
+  "trust = 0.00", "too good?", "hash mismatch", "decode(url)",
   "await check()", "risk += 1", "pattern.match()", "trace(origin)",
   "shield.up()", "return SAFE", "0b1011 0110", "reply_to = null",
 ];
@@ -591,7 +591,7 @@ export default function MissionRuntime({ manifest, save, devStartBeat, onExit, o
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ffbd2e" }} />
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#27c93f" }} />
             </span>
-            <span style={{ color: T.textDisabled, whiteSpace: "nowrap" }}>ARC · {manifest.caseNumber} ·</span>{" "}
+            <span style={{ color: T.textDisabled, whiteSpace: "nowrap" }}>ARC {manifest.caseNumber}:</span>{" "}
             <span style={{ color: accent, fontWeight: 600 }}>{manifest.title}</span>
             <button
               onClick={toggleVoice}
@@ -610,7 +610,7 @@ export default function MissionRuntime({ manifest, save, devStartBeat, onExit, o
           </span>
           <span style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: T.textSecondary, position: "relative" }}>
             [ <span style={{ color: tone, transition: "color 500ms" }}>{mapGate !== null ? "MISSION MAP" : describePos(pos)}</span> ]
-            <span aria-hidden style={{ color: T.textDisabled }}> · </span>
+            <span aria-hidden style={{ display: "inline-block", width: 16 }} />
             XP{" "}
             <span key={xp} className="sr-xpnum" style={{ color: T.confirmedGreen, fontSize: 15, fontWeight: 600 }}>
               {xp}
@@ -737,7 +737,7 @@ function MissionStartScene({ manifest, reduced, onBegin }: { manifest: MissionMa
               </h1>
             </div>
             <span style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: "0.1em", color: T.textSecondary, textShadow: "0 1px 6px rgba(0,0,0,0.9)" }}>
-              ABOUT 1 HOUR · SAVES AS YOU GO
+              ABOUT 1 HOUR, SAVES AS YOU GO
             </span>
           </div>
         </div>
@@ -788,7 +788,7 @@ function MapMomentScene({ manifest, pos, stamped, xp, audio, quiet, onContinue }
   const n = manifest.cycles.length;
   const done = stepsDone(pos, n);
   const nextLabel =
-    done < n ? `NEXT: SKILL ${done + 1} · ${manifest.cycles[done].title}` : done === n ? `NEXT: BOSS · ${manifest.incident.title}` : "NEXT: MISSION REPORT";
+    done < n ? `NEXT: SKILL ${done + 1}, ${manifest.cycles[done].title}` : done === n ? `NEXT: BOSS, ${manifest.incident.title}` : "NEXT: MISSION REPORT";
   useEffect(() => {
     if (!quiet) audio.stamp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -797,7 +797,7 @@ function MapMomentScene({ manifest, pos, stamped, xp, audio, quiet, onContinue }
     <section style={{ maxWidth: 660, margin: "0 auto" }}>
       <Eyebrow text={stamped === n ? "Boss defeated" : `Skill ${stamped + 1} complete`} color={T.confirmedGreen} />
       <h1 style={{ fontFamily: BODY, fontSize: "clamp(26px, 4.6vw, 38px)", fontWeight: 800, margin: "12px 0 26px" }}>
-        {stamped === n ? "You beat the boss." : "Nice work. One box down."}
+        {stamped === n ? "You beat the boss" : "Nice work, one box down"}
       </h1>
       <div className="sr-panel sr-brackets" style={{ background: `${T.panelRaised}D9`, border: `1px solid ${T.confirmedGreen}44`, padding: "26px 20px 22px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 11, letterSpacing: "0.12em", color: T.textSecondary, marginBottom: 12 }}>
@@ -1416,7 +1416,7 @@ function QuizStage({ cycle, cycleIndex, reduced, audio, emit, onNext, voiceOn, i
   return (
     <section style={{ maxWidth: 680, margin: "0 auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-        <Eyebrow text={`Skill check · question ${idx + 1} of ${questions.length}`} color={T.confirmedGreen} />
+        <Eyebrow text={`Skill check, question ${idx + 1} of ${questions.length}`} color={T.confirmedGreen} />
         <span style={{ display: "flex", gap: 6 }} aria-label={`question ${idx + 1} of ${questions.length}`}>
           {questions.map((_, i) => {
             const done = i < idx || (i === idx && solved);
@@ -1602,7 +1602,7 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
   if (phase === "intro") {
     return (
       <section style={{ maxWidth: 620, margin: "0 auto", textAlign: "center" }}>
-        <Eyebrow text="Final step · the test" color={T.arcCyan} />
+        <Eyebrow text="Final step: the test" color={T.arcCyan} />
         <h1 style={{ fontFamily: BODY, fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 800, margin: "12px 0 18px" }}>
           Time for the Test
         </h1>
@@ -1708,7 +1708,7 @@ function CatchThemStage({ def, actor, reduced, audio, emit, onPass, onResit, voi
   return (
     <section style={{ maxWidth: 680, margin: "0 auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-        <Eyebrow text={`The test · question ${idx + 1} of ${scenarios.length}`} color={T.arcCyan} />
+        <Eyebrow text={`The test, question ${idx + 1} of ${scenarios.length}`} color={T.arcCyan} />
         <span style={{ display: "flex", gap: 6 }} aria-label={`question ${idx + 1} of ${scenarios.length}`}>
           {scenarios.map((_, i) => {
             const isAnswered = answers[i] != null || (i === idx && answered);
@@ -1862,7 +1862,7 @@ function ReportScene({ manifest, reduced, onNext }: { manifest: MissionManifest;
   return (
     <section style={{ maxWidth: 640, margin: "0 auto" }}>
       <Eyebrow text="Mission report" color={T.confirmedGreen} />
-      <h1 style={{ fontFamily: BODY, fontSize: "clamp(26px, 4.6vw, 38px)", fontWeight: 800, margin: "12px 0 18px" }}>You learned {manifest.cycles.length} skills today.</h1>
+      <h1 style={{ fontFamily: BODY, fontSize: "clamp(26px, 4.6vw, 38px)", fontWeight: 800, margin: "12px 0 18px" }}>You learned {manifest.cycles.length} skills today</h1>
       <div style={{ display: "grid", gap: 10, marginBottom: 18 }}>
         {manifest.cycles.map((c, i) => (
           <div key={c.id} style={{ display: "flex", gap: 14, alignItems: "center", background: `${T.confirmedGreen}0A`, border: `1px solid ${T.confirmedGreen}55`, borderRadius: 4, padding: "13px 16px" }}>
@@ -1948,7 +1948,7 @@ function RewardsScene({ manifest, reduced, audio, emit, xp, onExit, onNextCase, 
             <div style={{ width: 108, height: 128, background: T.fileInk, borderRadius: 2 }} />
           )}
           <div style={{ flex: 1, minWidth: 240 }}>
-            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: "0.08em", opacity: 0.6 }}>VILLAIN FILE · DOSSIER</div>
+            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: "0.08em", opacity: 0.6 }}>VILLAIN FILE DOSSIER</div>
             <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 600, margin: "6px 0 10px" }}>{manifest.actor.codename}</div>
             <p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}>
               <strong>Their trick:&nbsp;</strong>

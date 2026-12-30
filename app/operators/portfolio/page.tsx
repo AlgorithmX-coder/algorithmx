@@ -14,14 +14,15 @@ import { readWeeklyStreak } from "@/app/lib/learningDays";
 import { learnerOn } from "@/app/lib/courseCompletion";
 import { extensionsDoneFor } from "@/app/lib/opsExtensions";
 import { EXTENSION_MODULES, extensionCode, extensionFor, extensionHref } from "@/app/operators/range/extensions";
+import { plainLabel } from "@/app/lib/labelText";
 import { extensionState, latestReadyExtension } from "@/app/operators/range/extensions/lock";
 
 export const metadata: Metadata = {
-  title: "Cyber Ops · Portfolio",
+  title: "Cyber Ops | Portfolio",
   robots: { index: false, follow: false },
 };
 
-/* The Cyber Ops home (URL is legacy): "Redoubt · Operator file", landing lab
+/* The Cyber Ops home (URL is legacy): "Redoubt: Operator file", landing lab
  * round 6, homes-a ops v1 DARK (owner 2026-11-23). The first screen resumes:
  * where you are, what is next, one big Resume, your standing and your latest
  * finding; the full posting and every finding filed sit below. Every number,
@@ -51,7 +52,7 @@ function ExtensionOffer({ ext }: { ext: NonNullable<ReturnType<typeof extensionF
   return (
     <div className="ch6-next-ext">
       <span>
-        <span className="k">Extension ready · optional</span>
+        <span className="k">Extension ready, optional</span>
         <span className="d">{extensionCode(ext.moduleNo)} {ext.title}. {ext.pitch} About {ext.minutes} min.</span>
       </span>
       <Link href={extensionHref(ext.moduleNo)} aria-label={`Try the ${extensionCode(ext.moduleNo)} Extension, ${ext.title}`}>Try it</Link>
@@ -112,7 +113,7 @@ export default async function OperatorsPortfolioPage() {
       <header className="ch6-chrome wrap" data-rise style={{ "--i": 0 } as V}>
         <CourseHomeLockup mark={<OpsMark />} lead="CYBER" accent="OPS" label="Cyber Ops by AlgorithmX" />
         <div className="ch6-chrome-r">
-          {callsign ? <span className="ch6-who"><i className="dot" aria-hidden="true" /><b>{callsign}</b><span className="hide">&nbsp;· {rankName}</span></span> : <span className="ch6-who"><i className="dot" aria-hidden="true" /><b>{rankName}</b></span>}
+          {callsign ? <span className="ch6-who"><i className="dot" aria-hidden="true" /><b>{callsign}</b><span className="hide">{rankName}</span></span> : <span className="ch6-who"><i className="dot" aria-hidden="true" /><b>{rankName}</b></span>}
           <CourseSignOut course="cyberstart" className="ch6-link">Sign out</CourseSignOut>
           <CourseHomePause />
         </div>
@@ -121,7 +122,7 @@ export default async function OperatorsPortfolioPage() {
         <section className="ch6-now" aria-labelledby="ch6-h1">
           <div className="ch6-console" data-rise style={{ "--i": 1 } as V}>
             <i className="ch6-corner tl" aria-hidden="true" /><i className="ch6-corner tr" aria-hidden="true" /><i className="ch6-corner bl" aria-hidden="true" /><i className="ch6-corner br" aria-hidden="true" />
-            <div className="ch6-fbar"><span className="fname">Redoubt · Operator file</span>{callsign && <span>{callsign}</span>}{(findings.length > 0 || resumes.length > 0) && <span className="fstat" role="status"><i aria-hidden="true" />Saved to your account</span>}</div>
+            <div className="ch6-fbar"><span className="fname">Redoubt: Operator file</span>{callsign && <span>{callsign}</span>}{(findings.length > 0 || resumes.length > 0) && <span className="fstat" role="status"><i aria-hidden="true" />Saved to your account</span>}</div>
             <div className="ch6-grid">
               <div>
                 <h1 className="ch6-h1" id="ch6-h1" data-rise style={{ "--i": 2 } as V}>Your portfolio</h1>
@@ -136,7 +137,7 @@ export default async function OperatorsPortfolioPage() {
                       <span className="ch6-glyph" style={{ borderColor: PHASE_COLOR[focus.phase], color: PHASE_COLOR[focus.phase], boxShadow: `0 0 16px ${PHASE_COLOR[focus.phase]}55`, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 15 }}>M{pad(focus.no)}</span>
                       <div style={{ minWidth: 0 }}>
                         <div className="ch6-next-title">{focus.title}</div>
-                        <div className="ch6-next-sub">M{pad(focus.no)}{lead && <> · <b style={{ color: "var(--cyan)" }}>{BEAT_LABEL[lead.beat]}</b></>} · {done.size}/{CURRICULUM.length} modules cleared</div>
+                        <div className="ch6-next-sub">M{pad(focus.no)}{lead && <>, <b style={{ color: "var(--cyan)" }}>{BEAT_LABEL[lead.beat]}</b></>}, {done.size}/{CURRICULUM.length} modules cleared</div>
                       </div>
                     </div>
                     {lead && (
@@ -145,7 +146,7 @@ export default async function OperatorsPortfolioPage() {
                       </div>
                     )}
                     {others.length > 0 && (
-                      <div className="ch6-next-meta">{others.map((o) => <Link key={o.module} href={`/operators/play/${o.module}`}>Also in progress: <b>M{pad(o.module)} · {BEAT_LABEL[o.beat]}</b></Link>)}</div>
+                      <div className="ch6-next-meta">{others.map((o) => <Link key={o.module} href={`/operators/play/${o.module}`}>Also in progress: <b>M{pad(o.module)}, {BEAT_LABEL[o.beat]}</b></Link>)}</div>
                     )}
                     {readyExt && <ExtensionOffer ext={readyExt} />}
                   </div>
@@ -194,8 +195,8 @@ export default async function OperatorsPortfolioPage() {
                   <a className="ch6-latest" href="#findings" style={{ "--sv": SEV_COLOR[latest.severity] } as V} aria-label={`Latest finding filed, M-${pad(latest.module)}: ${latest.title}. Read it in your findings.`}>
                     <span className="ll">Latest finding filed <span className="m">M-{pad(latest.module)}</span></span>
                     <span className="lt">{latest.title}</span>
-                    <span className="lw">{latest.location}</span>
-                    <span className="lf"><span className="sev">{SEV_LABEL[latest.severity]} · CVSS {latest.cvss}</span><span className="flag">{latest.flag}</span></span>
+                    <span className="lw">{plainLabel(latest.location)}</span>
+                    <span className="lf"><span className="sev">{SEV_LABEL[latest.severity]}, CVSS {latest.cvss}</span><span className="flag">{latest.flag}</span></span>
                   </a>
                 )}
               </aside>
@@ -204,7 +205,7 @@ export default async function OperatorsPortfolioPage() {
         </section>
 
         <section className="ch6-board ch6-posting" id="posting" aria-label="The posting">
-          <div className="ch6-h2" data-reveal>The posting <span className="n">· {done.size}/{CURRICULUM.length} modules cleared</span></div>
+          <div className="ch6-h2" data-reveal>The posting <span className="n">{done.size}/{CURRICULUM.length} modules cleared</span></div>
           {PHASE_ORDER.map((ph, pi) => {
             const pc = PHASE_COLOR[ph];
             const ms = CURRICULUM.filter((m) => m.phase === ph);
@@ -229,7 +230,7 @@ export default async function OperatorsPortfolioPage() {
                     const ext = playable ? extensionState(m.no, EXTENSION_MODULES, done, extDone) : "none";
                     if (ext !== "none") {
                       const x = extensionFor(m.no);
-                      const clipText = ext === "done" ? "done · on your portfolio" : ext === "ready" ? `ready · about ${x?.minutes ?? 40} min` : `opens after M${pad(m.no)}`;
+                      const clipText = ext === "done" ? "done, on your portfolio" : ext === "ready" ? `ready, about ${x?.minutes ?? 40} min` : `opens after M${pad(m.no)}`;
                       const clip = <><span className="pl" aria-hidden="true">{ext === "done" ? <Tick /> : <Plus />}</span>Extension<span className="t">{clipText}</span></>;
                       return (
                         <div key={m.no} className={`${cls} ch6-hasext`} style={{ "--c": pc, "--i": i } as V}>
@@ -260,10 +261,10 @@ export default async function OperatorsPortfolioPage() {
             <div className="ch6-finds">
               {findings.map((f, i) => (
                 <article className="ch6-find" key={f.module} style={{ "--sv": SEV_COLOR[f.severity], "--i": i % 3 } as V} data-reveal aria-labelledby={`ch6-f${f.module}`}>
-                  <div className="fh"><span className="m">M-{pad(f.module)}</span><span className="t" id={`ch6-f${f.module}`}>{f.title}</span><span className="sev">{SEV_LABEL[f.severity]} · CVSS {f.cvss}</span></div>
-                  <div className="fw">{f.location}</div>
-                  <p><b>Impact.</b> {f.impact}</p>
-                  <p><b>Fix.</b> {f.fix}</p>
+                  <div className="fh"><span className="m">M-{pad(f.module)}</span><span className="t" id={`ch6-f${f.module}`}>{f.title}</span><span className="sev">{SEV_LABEL[f.severity]}, CVSS {f.cvss}</span></div>
+                  <div className="fw">{plainLabel(f.location)}</div>
+                  <p><b>Impact:</b> {f.impact}</p>
+                  <p><b>Fix:</b> {f.fix}</p>
                   <div className="ff">{f.flag}</div>
                 </article>
               ))}
