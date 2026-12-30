@@ -129,6 +129,9 @@ describe("the finding", () => {
     expect(right(3)).toMatch(/Argon2 or bcrypt/);
     expect(right(3)).toMatch(/rehash .* next signs in/);
     expect(right(3)).toMatch(/refuse breached passwords/);
+    // Members who never come back must not keep a weak hash for good (UAT sheet 14).
+    expect(right(3)).toMatch(/after 90 days delete any still left/);
+    expect(plan.lines[1].text).toMatch(/after 90 days, delete any old hash still left/);
     expect(right(4)).toMatch(/tried no password against any account/);
     expect(right(4)).toMatch(/delete tester01 and tester02/);
   });
