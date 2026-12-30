@@ -78,7 +78,7 @@ function signInRows(w: Words): string[] {
 function lessonRows(w: Words): string[] {
   return [
     `Each lesson is built to fit a one-hour slot. The ${w.people} work through it on their own screens, at their own pace.`,
-    `Where a lesson has a <b>teacher pack</b>, it is on the ${w.group} page: a lesson plan for the hour and, for Cyber Heroes, a <b>resource pack</b> of worksheets and a group game for extra time. Print them or open them on the board.`,
+    `Where a lesson has a <b>teacher pack</b>, it is on the ${w.group} page: a lesson plan for the hour and a <b>resource pack</b> of worksheets and a group activity for extra time. Print them or open them on the board.`,
     `${w.people.charAt(0).toUpperCase()}${w.people.slice(1)} who finish a week early are offered an optional extension. The ${w.group} page shows who has done one.`,
   ];
 }
