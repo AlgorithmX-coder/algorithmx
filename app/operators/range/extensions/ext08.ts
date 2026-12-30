@@ -43,7 +43,10 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *   What should protect each value (7): encrypt with the key in the key
  *     manager: courier token, SMS gateway key, gift messages; hash: admin
  *     password, shop tablet staff passwords; leave as it is: price list
- *     checksum, shop name. */
+ *     checksum, shop name.
+ *   Change now, because all were readable: courier token, SMS key, loyalty
+ *     key, staff wifi password; then lock the loyalty exports again with the
+ *     new loyalty key. */
 
 const LOG: LogLine[] = [
   { time: "1", text: "SHOP_NAME=Copperleaf Florists", note: "The shop's name, in plain text. It is on every page of the site: there is nothing here to protect." },
@@ -310,18 +313,18 @@ export const EXT08: ExtensionDef = {
                   correct: true,
                   reason: "The strong part, the weak part, and why it matters.",
                 },
-                { text: "The loyalty exports use a weak algorithm and must be re-encrypted.", reason: "AES-256 is strong. The problem is where the key is kept, not the algorithm." },
+                { text: "The loyalty exports use AES-256, a weak algorithm, so they should be moved to a newer one. Where their key is kept, in settings.env or in the key manager, makes no difference to them.", reason: "AES-256 is strong. The problem is where the key is kept, not the algorithm." },
               ],
             },
             {
               label: "The fix",
               options: [
-                { text: "Hash the courier token and the SMS key with SHA-256, so nobody can read them.", reason: "Copperleaf must send them with every delivery and text. A hash can never be read back, so deliveries and texts would stop." },
+                { text: "Hash the courier token, the SMS key and the loyalty key with SHA-256, so that nobody who copies the file can read them back, and leave them in settings.env where the order system expects them. Nothing needs changing at the courier or the SMS company, because a hash can never be turned back into the value it was made from.", reason: "Copperleaf must send them with every delivery and text. A hash can never be read back, so deliveries and texts would stop." },
                 { text: "Encode the values twice and pick a bigger shift for the gift messages.", reason: "Encoded twice is still encoded, and a bigger shift is still one of 25." },
                 {
-                  text: "Move the courier token, the SMS key and the loyalty key into the key manager, as the card vault already does; encrypt gift messages with AES-256-GCM instead of the letter shift; keep hashing passwords; and change the courier token, the SMS key and the staff wifi password now, because they have been readable.",
+                  text: "Change the courier token, SMS key, loyalty key and staff wifi password now: all four were readable. Keep the new token and keys in the key manager, as the card vault does. Lock the loyalty exports again with the new key, encrypt gift messages with AES-256-GCM, and keep hashing passwords.",
                   correct: true,
-                  reason: "The right tool for each value, a pattern Copperleaf already uses, and the clean-up the readable secrets need.",
+                  reason: "The right tool for each value, a pattern Copperleaf already uses, and every readable secret changed. Exports locked with the old loyalty key stay open to anyone who copied it, so they are locked again with the new one.",
                 },
               ],
             },
@@ -340,7 +343,7 @@ export const EXT08: ExtensionDef = {
           ],
           hints: [
             "Marisol needs each problem with what it really is, the fix that suits each value, and how the test ran. Never claim more than the copies showed, and never claim you tried a credential.",
-            "In each slot pick the line that names the values and says what they really are, then the fix that matches the tool to each one and changes what was readable, then say nothing was tried.",
+            "In each slot pick the line that names the values and says what they really are, then the fix that matches the tool to each one and changes every secret that was readable, then say nothing was tried.",
           ],
           solved: "That is a finding Bram can fix from, with the card vault already showing him how.",
         },

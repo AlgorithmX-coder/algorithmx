@@ -138,8 +138,9 @@ describe("the finding", () => {
     expect(right(2)).toMatch(/AES-256, a strong algorithm, but their key/);
   });
   it("asks for every readable secret to be changed, and says nothing was tried", () => {
-    expect(right(3)).toMatch(/change the courier token, the SMS key and the staff wifi password now/);
-    expect(right(3)).toMatch(/as the card vault already does/);
+    expect(right(3)).toMatch(/Change the courier token, SMS key, loyalty key and staff wifi password now/);
+    expect(right(3)).toMatch(/as the card vault does/);
+    expect(right(3)).toMatch(/Lock the loyalty exports again with the new key/);
     expect(right(4)).toMatch(/did not try any password, token or key/);
   });
   it("never claims a credential was used", () => {
