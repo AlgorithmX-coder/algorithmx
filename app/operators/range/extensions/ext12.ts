@@ -311,7 +311,7 @@ export const EXT12: ExtensionDef = {
             {
               label: "What happened",
               options: [
-                { text: "A criminal gang broke into the club's systems on Saturday and took everything they could find.", reason: "Nothing names anyone, and the evidence shows one address, one account and one export. Say exactly that." },
+                { text: "A criminal gang broke into the club's systems on Saturday and took everything they could find: the members list, the accounts and the club's own papers. They had planned it for weeks, and they chose a Saturday because they knew that everybody would be busy.", reason: "Nothing names anyone, and the evidence shows one address, one account and one export. Say exactly that." },
                 { text: "A volunteer gave the boatman password away, and that let the attacker straight into the portal.", reason: "Nothing shows anyone gave it away. The log shows 35 guesses before one worked." },
                 {
                   text: "On Saturday from 06:12, someone at 198.51.100.23 made 35 wrong guesses at the shared admin account boatman, got in at 06:38, made a new admin account, support2, at 06:40, and from 06:41 exported the members list.",
@@ -335,20 +335,20 @@ export const EXT12: ExtensionDef = {
             {
               label: "What we did first",
               options: [
-                { text: "We wiped the portal server straight away, so that nothing the attacker did could survive.", reason: "That never happened, and it would have destroyed the evidence." },
+                { text: "We wiped the portal server straight away, at 06:45, so that nothing the attacker did on it could survive.", reason: "That never happened, and it would have destroyed the evidence." },
                 {
                   text: "We contained it first: at 06:45 Rhys blocked 198.51.100.23, and at 06:46 he ended boatman's session.",
                   correct: true,
                   reason: "Contain first, with the times from Rhys's notes.",
                 },
-                { text: "We spent the first hour working out exactly how they had got the password.", reason: "That would have let the export run on. It is not what happened." },
+                { text: "We spent the first hour working out exactly how they had got the password, and then we blocked the address.", reason: "That would have let the export run on. It is not what happened." },
               ],
             },
             {
               label: "What went wrong on our side",
               options: [
                 { text: "(Leave it out: what matters is that it is fixed now.)", leaveOut: true, reason: "Harriet asked for every log to be kept. She needs to know some were lost, and why." },
-                { text: "Everything on our side went by the book, from the first alert to the last.", reason: "Rhys's notes show four slips. Say so." },
+                { text: "Everything on our side went by the book, from the first alert to the last: every log was copied before anything was deleted, nobody tried the boatman password anywhere else, and the portal stayed offline until the way in was closed.", reason: "Rhys's notes show four slips. Say so." },
                 {
                   text: "Our slips: the access log and the temp folder were deleted before they were copied, Rhys tried the boatman password on RegattaHub's site, and the portal went back online at 07:10 before the way in was closed, until 07:15.",
                   correct: true,
@@ -371,13 +371,13 @@ export const EXT12: ExtensionDef = {
             {
               label: "What to change",
               options: [
-                { text: "Buy cyber insurance, which will cover us properly the next time this happens to the club.", reason: "It pays part of a bill. It does not stop or handle a break-in." },
+                { text: "Buy cyber insurance, which will cover us properly the next time this happens to the club. It is less trouble than changing how the volunteers sign in, and nobody has to learn anything new.", reason: "It pays part of a bill. It does not stop or handle a break-in." },
                 {
                   text: "Give each volunteer their own admin account in place of boatman, turn on two-step sign-in, limit wrong guesses, and write and rehearse an incident plan.",
                   correct: true,
                   reason: "The lessons that close this way in and make the next response calm.",
                 },
-                { text: "Delete this morning's logs now that it is all over, so we hold nothing of the attacker's.", reason: "The logs are the evidence and the lessons. Keep them." },
+                { text: "Delete this morning's logs now that it is all over, so we hold nothing of the attacker's, and ask Rhys to clear his notes as well, so that the club can put the whole thing behind it.", reason: "The logs are the evidence and the lessons. Keep them." },
               ],
             },
           ],

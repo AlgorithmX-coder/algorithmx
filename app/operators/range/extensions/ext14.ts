@@ -308,13 +308,13 @@ export const EXT14: ExtensionDef = {
             {
               label: "The findings",
               options: [
-                { text: "Our test of trips.kilnworth.range found four issues, and we have scored all four of them Critical, so that the board funds the fixes quickly.", reason: "That is the inflation you turned down. Each score has to be honest." },
+                { text: "Our test of trips.kilnworth.range found four issues: the export page, other schools' bookings, the contact form and the version in the footer. We have scored all four of them Critical, so that the board funds every one of the fixes quickly.", reason: "That is the inflation you turned down. Each score has to be honest." },
                 {
                   text: "Our test of trips.kilnworth.range found four issues: the export page (Critical), other schools' bookings by changing the number (High), the contact form with no limit (Medium), and the version in the footer (Low).",
                   correct: true,
                   reason: "Every finding, honestly scored, in the order to fix them.",
                 },
-                { text: "Our test found one issue worth your time, the export page. The other three are too small to bother Pavel with.", reason: "All four are real findings. Low and Medium still get fixed, just later." },
+                { text: "Our test of trips.kilnworth.range found one issue worth your time, the export page. The other three are too small to bother Pavel with: we mention them only so that you know we looked, and none of them needs to go on his list, now or later on.", reason: "All four are real findings. Low and Medium still get fixed, just later." },
               ],
             },
             {
@@ -325,15 +325,15 @@ export const EXT14: ExtensionDef = {
                   correct: true,
                   reason: "What is fixed, when, and what is left, from Rowan's update.",
                 },
-                { text: "Everything is fixed now, so there is nothing left on the list for Pavel to do.", reason: "Only the export page and the booking check are done. The Medium and the Low are still open." },
+                { text: "Everything is fixed now, so there is nothing left on the list for Pavel to do: the export page, the booking check, the contact form limit and the footer were all finished by 10 March, and Kilnworth can tell its schools that the site is safe.", reason: "Only the export page and the booking check are done. The Medium and the Low are still open." },
                 { text: "(Leave it out: Rowan knows what Pavel has done.)", leaveOut: true, reason: "The update is the record of what is fixed and what is not. Say it." },
               ],
             },
             {
               label: "How we handled the data",
               options: [
-                { text: "We opened a few real schools' bookings as well, to show the board how serious it was.", reason: "You turned that down, and it never happened." },
-                { text: "We kept a copy of the full export, so you can see for yourself what anyone could get.", reason: "Freya kept nothing, and keeping it would be taking more data than the proof needs." },
+                { text: "We opened a few real schools' bookings as well, to show the board how serious it was. We picked three schools at random, read the names and dates in each booking, and closed them again without changing or saving anything.", reason: "You turned that down, and it never happened." },
+                { text: "We kept a copy of the full export, so you can see for yourself what anyone could get. It is on Freya's laptop, behind a password, and we can send it to you, to Pavel or to the board whenever it would be useful to have it.", reason: "Freya kept nothing, and keeping it would be taking more data than the proof needs." },
                 {
                   text: "We proved each issue with teacher01 and teacher02, and on the export page looked only at the column headings and the row count. We kept no bookings and opened no real school's records.",
                   correct: true,
@@ -349,14 +349,14 @@ export const EXT14: ExtensionDef = {
                   correct: true,
                   reason: "Private first, to the right contact, with the dates.",
                 },
-                { text: "We posted the flaw online on 3 March, so that the other companies could protect themselves.", reason: "That never happened, and it would have armed attackers before any fix." },
+                { text: "We posted the flaw in Tumblewick Bookings 4.2.1 online on 3 March, so that the other companies that run it could protect themselves. Tumblewick can read it there like everybody else, and a public post is the quickest way to get a fix.", reason: "That never happened, and it would have armed attackers before any fix." },
                 { text: "We emailed help@tumblewick.range on 3 March and left it with them.", reason: "The report went to the security contact, and leaving it is not the end of the job." },
               ],
             },
             {
               label: "What happens next",
               options: [
-                { text: "Next, we publish the full working details, since Tumblewick has had its chance and more.", reason: "That arms attackers against the companies still exposed." },
+                { text: "Next, we publish the full working details, since Tumblewick has had its chance and more. We will post the exact request that opens the export page, so that every company can test its own site.", reason: "That arms attackers against the companies still exposed." },
                 { text: "(Leave it out: Kilnworth is safe now, so the rest is not our problem.)", leaveOut: true, reason: "Other companies are still exposed. Rowan should know you are still on it, and how." },
                 {
                   text: "Next, we escalate to a CERT, a neutral coordinator, to press Tumblewick for a fix and agree when the details go public. We will not publish a working exploit.",

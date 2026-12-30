@@ -284,7 +284,7 @@ export const EXT11: ExtensionDef = {
             {
               label: "What happened",
               options: [
-                { text: "A hacker group broke in and took everything on the server.", reason: "The copies show one address, one account and one export. Say exactly that." },
+                { text: "On Tuesday a hacker group broke in and took everything on the server: the members list, the club's emails and every file it has ever stored. They were inside for a long time before anybody noticed, and they left a hidden program, /tmp/.qs, behind them.", reason: "The copies show one address, one account and one export. Say exactly that." },
                 { text: "Chidi Ndiaye let an attacker into the portal.", reason: "His account was used; nothing shows he did anything. The guesses came from outside the club." },
                 {
                   text: "On Tuesday between 02:11 and 02:16, someone at 198.51.100.77 guessed the password of the volunteer account c.ndiaye after 40 tries, signed in, opened the members list, exported it, and uploaded a plugin that started a hidden program, /tmp/.qs.",
@@ -301,8 +301,8 @@ export const EXT11: ExtensionDef = {
                   correct: true,
                   reason: "Careful attribution: the account, the address, and what the evidence cannot say.",
                 },
-                { text: "The attacker was Chidi, because his account did everything.", reason: "An account is only a name the attacker used. Follow all the evidence, not just the account." },
-                { text: "The attack came from a well-known criminal gang.", reason: "Nothing in the copies names anyone behind the address." },
+                { text: "The attacker was Chidi, because his account did everything: c.ndiaye signed in at night, opened the members list, exported it and uploaded the plugin. Nobody else's account was used, so nobody else needs looking at, and the club should speak to him today.", reason: "An account is only a name the attacker used. Follow all the evidence, not just the account." },
+                { text: "The attack came from a well-known criminal gang: 198.51.100.77 is outside the club, a hidden program was left behind, and the members list was taken to be sold. That is how these gangs work, so the police will already know who is behind that address.", reason: "Nothing in the copies names anyone behind the address." },
               ],
             },
             {
@@ -314,7 +314,7 @@ export const EXT11: ExtensionDef = {
                   correct: true,
                   reason: "Exactly what the export held, and what it could not have held.",
                 },
-                { text: "Members' card numbers were taken.", reason: "The portal never stores card numbers. Payments go through PayDock." },
+                { text: "Members' card numbers were taken, together with the names, emails and phone numbers of all 1,240 members. Each of them should ring their bank and cancel their card today, before it is used.", reason: "The portal never stores card numbers. Payments go through PayDock." },
               ],
             },
             {
@@ -325,8 +325,8 @@ export const EXT11: ExtensionDef = {
                   correct: true,
                   reason: "Indicators that point at this attack and nothing else.",
                 },
-                { text: "Declan should check every computer for any sign-in by c.ndiaye.", reason: "Chidi signs in every day. That would bury the real signs." },
-                { text: "Declan should check every file in /tmp on every computer.", reason: "/tmp is full of ordinary files. Look for the hidden name, .qs." },
+                { text: "Declan should check every computer in the club for any sign-in by c.ndiaye, at any time of day, and treat each one he finds as the attacker coming back, even on the studio desk.", reason: "Chidi signs in every day. That would bury the real signs." },
+                { text: "Declan should check every file in /tmp on every computer in the club, and delete anything that he does not know by name, because that is the folder the attacker's program was kept in.", reason: "/tmp is full of ordinary files. Look for the hidden name, .qs." },
               ],
             },
             {
@@ -344,7 +344,7 @@ export const EXT11: ExtensionDef = {
             {
               label: "How the work was done",
               options: [
-                { text: "We also scanned 198.51.100.77 to see who runs it.", reason: "Ottilie ruled that out, and it never happened." },
+                { text: "We worked on Declan's fingerprinted copies, and also scanned 198.51.100.77 to see who runs it and whether the attacker was still there. We changed nothing on the live portal, and it was only a quick scan.", reason: "Ottilie ruled that out, and it never happened." },
                 {
                   text: "We worked only on Declan's fingerprinted copies, checked the fingerprints matched before and after, changed nothing, and did not touch the live portal or contact any address.",
                   correct: true,

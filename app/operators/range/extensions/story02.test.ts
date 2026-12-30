@@ -100,16 +100,13 @@ describe("the report and the reflection", () => {
       expect(seen).toContain(fact);
     }
   });
-  it("cannot be guessed by length: the right line is the longest in a third of the slots at most, and the shortest in none", () => {
-    const longest = report.slots.filter((s) => {
+  it("cannot be guessed by length: the right line is never the longest in its slot, and the shortest in a third of the slots at most", () => {
+    const longer = report.slots.map((s) => {
       const r = s.options.find((o) => o.correct)?.text.length ?? 0;
-      return s.options.every((o) => o.correct || o.text.length < r);
+      return s.options.filter((o) => !o.correct && o.text.length > r).length;
     });
-    expect(longest.length).toBeLessThanOrEqual(2);
-    for (const s of report.slots) {
-      const r = s.options.find((o) => o.correct)?.text.length ?? 0;
-      expect(s.options.some((o) => !o.correct && o.text.length < r), s.label).toBe(true);
-    }
+    for (const [i, s] of report.slots.entries()) expect(longer[i], s.label).toBeGreaterThan(0);
+    expect(longer.filter((x, i) => x === report.slots[i].options.length - 1).length).toBeLessThanOrEqual(2);
   });
   it("recaps what stages 2 and 3 found before the report", () => {
     const groups = stageRecap(ext, 3).map((g) => g.items.join(" ")).join(" ");

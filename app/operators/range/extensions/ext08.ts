@@ -283,8 +283,8 @@ export const EXT08: ExtensionDef = {
             {
               label: "The encoded secrets",
               options: [
-                { text: "The settings file is encrypted, but with a weak algorithm.", reason: "The courier token and SMS key are not encrypted at all. Encoding has no key, so there is nothing to call weak." },
-                { text: "We used the courier token and the SMS key to sign in to both accounts, so they work.", reason: "That never happened, and Marisol ruled it out. Report what the file shows, not what you could do with it." },
+                { text: "The settings file is encrypted, but with a weak algorithm: the courier API token and the SMS gateway key could both be broken by anyone with enough time and a fast computer. Encrypt them again with a stronger one, and they can stay in the file.", reason: "The courier token and SMS key are not encrypted at all. Encoding has no key, so there is nothing to call weak." },
+                { text: "We used the courier token and the SMS key to sign in to both accounts, so they work. Anyone with the file could do the same, and then send parcels in Copperleaf's name or text every customer. Both accounts are open to strangers today.", reason: "That never happened, and Marisol ruled it out. Report what the file shows, not what you could do with it." },
                 {
                   text: "The courier API token and the SMS gateway key are marked encrypted, but they are only encoded, as base64 and hex. Anyone with the file reads both back in one step, with no key, to a login and password.",
                   correct: true,
@@ -301,13 +301,13 @@ export const EXT08: ExtensionDef = {
                   reason: "The shift you worked out, why a stranger could do it too, and the second weak cipher.",
                 },
                 { text: "(Leave it out: gift messages are not secret.)", leaveOut: true, reason: "Customers write private things on cards, and Bram scrambled them to keep them private. The weak cipher is a finding." },
-                { text: "The gift messages are safe while the shift stays secret.", reason: "There are only 25 shifts. Trying them all takes seconds." },
+                { text: "The gift messages are safe while the shift stays secret: nobody outside Copperleaf knows how far Bram's cipher moves each letter, and it is not written down where a customer could see it. The staff wifi note is safe for the same reason.", reason: "There are only 25 shifts. Trying them all takes seconds." },
               ],
             },
             {
               label: "The loyalty key",
               options: [
-                { text: "The loyalty exports use AES-256, so they are safe.", reason: "The algorithm is strong, but its key sits in the same folder. A key kept with what it locks protects nothing." },
+                { text: "The loyalty exports use AES-256, a strong algorithm, so they are safe: anyone who copied the folder would need longer than a lifetime to break into them, and nothing about them needs to change.", reason: "The algorithm is strong, but its key sits in the same folder. A key kept with what it locks protects nothing." },
                 {
                   text: "The loyalty exports use AES-256, a strong algorithm, but their key is in settings.env, in the same folder as the exports, so anyone with the folder can unlock them.",
                   correct: true,
@@ -331,7 +331,7 @@ export const EXT08: ExtensionDef = {
             {
               label: "How the testing was done",
               options: [
-                { text: "We checked the courier token still works on the courier's site.", reason: "That is trying a recovered credential, which Marisol ruled out." },
+                { text: "We worked on the two copies Bram sent, and then checked that the courier token still works on the courier's site, so that you know how urgent it is. We stayed off the live shop.", reason: "That is trying a recovered credential, which Marisol ruled out." },
                 {
                   text: "We worked only on the two copies Bram sent and read them in the browser. We did not try any password, token or key we found, and we stayed off the live shop.",
                   correct: true,

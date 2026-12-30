@@ -323,15 +323,15 @@ export const EXT13: ExtensionDef = {
                   correct: true,
                   reason: "Exactly which ones, so Jamal can delete them with confidence.",
                 },
-                { text: "All eight messages Jamal forwarded are dangerous, so the safest thing is to delete every one of them.", reason: "Three are genuine, and two need a check, not deleting." },
-                { text: "Only the \"IT\" mailbox warning is a con; the other seven messages are all safe to act on.", reason: "The gift-card \"Esme\" and the redelivery fee are cons too, and two need checking first." },
+                { text: "All eight messages Jamal forwarded are dangerous, so the safest thing is to delete every one of them now, block all eight senders, and wait for anybody with a real question to ring the bakery.", reason: "Three are genuine, and two need a check, not deleting." },
+                { text: "Only the \"IT\" mailbox warning is a con; the other seven messages are all safe to act on, the gift-card request and the redelivery fee included, so Jamal can work through them in the order they came in.", reason: "The gift-card \"Esme\" and the redelivery fee are cons too, and two need checking first." },
               ],
             },
             {
               label: "How we know",
               options: [
                 { text: "(Leave it out: you only need to know which ones to delete.)", leaveOut: true, reason: "Knowing the tells is what lets the staff spot next week's con themselves." },
-                { text: "We could tell because they were badly written and full of spelling mistakes.", reason: "They were not, and good cons never are. The tells are the sender, the pressure, the link and the request." },
+                { text: "We could tell because they were badly written and full of spelling mistakes. A real company checks its emails before it sends them, so the staff can trust any message that is well written and has a proper logo at the top.", reason: "They were not, and good cons never are. The tells are the sender, the pressure, the link and the request." },
                 {
                   text: "Each shows the tells: a lookalike or personal sender, pressure to act fast, a link that goes somewhere other than it says, or a request for a password, money or codes.",
                   correct: true,
@@ -347,14 +347,14 @@ export const EXT13: ExtensionDef = {
                   correct: true,
                   reason: "Out-of-band verification for the two risky requests.",
                 },
-                { text: "Gwen's bank change is from Quernhollow's real address, so Jamal can pay the new account today.", reason: "A real address can be taken over. Check first." },
-                { text: "Reply to Gwen and to Lena and ask each of them to confirm their request in writing.", reason: "If either mailbox has been taken over, the attacker writes the confirmation." },
+                { text: "Gwen's bank change is from Quernhollow's real address, so Jamal can pay the new account today. Lena's request for the alarm code is from her real address as well, so he can send her the code when he has a moment.", reason: "A real address can be taken over. Check first." },
+                { text: "Reply to Gwen and to Lena and ask each of them to confirm their request in writing. Once each of them has answered from the same address as before, Jamal has it on record, and he can safely go ahead with both.", reason: "If either mailbox has been taken over, the attacker writes the confirmation." },
               ],
             },
             {
               label: "The phone call",
               options: [
-                { text: "Jamal should read the code out if the bank's fraud team rings him again about the payment.", reason: "Nobody genuine needs that code. Never read it out." },
+                { text: "Jamal should read the code out if the bank's fraud team rings him again about the payment, because they will need it to stop the money leaving the bakery's account.", reason: "Nobody genuine needs that code. Never read it out." },
                 {
                   text: "Jamal was right to hang up on Wednesday's caller and read out nothing. Ring the bank only on the number on the back of the bakery's card.",
                   correct: true,
@@ -366,7 +366,7 @@ export const EXT13: ExtensionDef = {
             {
               label: "How we worked",
               options: [
-                { text: "We replied to the fake \"Esme\" to find out who was behind it.", reason: "That never happened, and Esme ruled it out." },
+                { text: "We replied to the fake \"Esme\" to find out who was behind it, and kept the conversation going for a day so that they would give more away. We clicked no links, and we did not send them any gift cards.", reason: "That never happened, and Esme ruled it out." },
                 { text: "We wrote a test gift-card email and sent it to the staff, as you asked.", reason: "You turned that down: this job is analysis only." },
                 {
                   text: "We only read the copies Jamal forwarded: we replied to nothing, clicked no links and contacted no senders. We did not write a test email: this job was analysis only.",

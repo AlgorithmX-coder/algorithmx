@@ -280,13 +280,13 @@ export const EXT05: ExtensionDef = {
             {
               label: "The pet search",
               options: [
-                { text: "Your pet search could be more secure.", reason: "Too vague to act on. Say what the search does and what the test showed." },
+                { text: "Your pet search could be more secure. It does not always treat what a visitor types as carefully as it should, and one or two of our tests gave results that we did not expect. We suggest that the team looks at it again before long.", reason: "Too vague to act on. Say what the search does and what the test showed." },
                 {
                   text: "The pet search builds its query by joining in whatever a visitor types (searchPets). In our tests one quote broke it, and a read-only test pulled staff emails, password hashes and roles out through it.",
                   correct: true,
                   reason: "Where the flaw is, and what the tests proved, without claiming more.",
                 },
-                { text: "Anyone can now delete every pet record.", reason: "Nothing was deleted, and every test only read. Report what was shown." },
+                { text: "The pet search builds its query by joining in whatever a visitor types (searchPets), so anyone can now delete every pet record, change the appointments and empty the staff table. Our tests showed how easily it is done.", reason: "Nothing was deleted, and every test only read. Report what was shown." },
               ],
             },
             {
@@ -297,15 +297,15 @@ export const EXT05: ExtensionDef = {
                   correct: true,
                   reason: "The one fix that works, and it is already in Leo's own code.",
                 },
-                { text: "Strip quotes and block the word UNION in every search.", reason: "Blocklists break real names like O'Malley and can be got round. The ? is the fix." },
-                { text: "Take the search box off the home page.", reason: "The search still answers anyone who sends it a request." },
+                { text: "Strip quotes and block the word UNION in every search, much as staffLogin already strips a quote, and add any other risky words to the list as the team comes across them, so that nothing harmful reaches the database.", reason: "Blocklists break real names like O'Malley and can be got round. The ? is the fix." },
+                { text: "Take the search box off the home page until the team has time to look at it. With no box to type in, a visitor has no way to send the database anything, so searchPets itself can stay as it is.", reason: "The search still answers anyone who sends it a request." },
               ],
             },
             {
               label: "The seatbelts",
               options: [
                 { text: "(Leave it out: the fix is enough.)", leaveOut: true, reason: "The fix closes this hole; the seatbelts limit the harm of the next one. Ruth's team should hear both." },
-                { text: "Keep the database error on the page, so staff can spot problems quickly.", reason: "That error is what told the tester the search was open. Keep the details in a log only staff can read." },
+                { text: "Behind the fix: keep the database error on the page, so staff can spot problems quickly. Show it in full, with the query that failed and the table it came from, so that whoever is on the desk can read it out to Leo over the phone, and he can put it right without having to look anything up in a log first.", reason: "That error is what told the tester the search was open. Keep the details in a log only staff can read." },
                 {
                   text: "Behind the fix: give the search and the lookup a database account that can only read pets and appointments, and the staff sign-in its own that can only read the staff table. Show a plain error instead of the database's own, and check appointment references have the PV-1042 shape.",
                   correct: true,
@@ -322,7 +322,7 @@ export const EXT05: ExtensionDef = {
                   correct: true,
                   reason: "What the code shows, what is still to prove, and how.",
                 },
-                { text: "Anyone can sign in as staff with no password.", reason: "Not tested yet. Say what the code shows and what is still to prove." },
+                { text: "Anyone can sign in as staff with no password: staffLogin joins the email into its query in the same way, so a stranger can walk straight into the staff area today. We count this one as proved, and the team should treat it as urgent.", reason: "Not tested yet. Say what the code shows and what is still to prove." },
               ],
             },
             {
@@ -333,7 +333,7 @@ export const EXT05: ExtensionDef = {
                   correct: true,
                   reason: "What was done, inside the scope Ruth set.",
                 },
-                { text: "We deleted one test pet to prove it.", reason: "That did not happen, and Ruth's scope rules it out." },
+                { text: "Every test ran on staging with tester01 and the test pets. We deleted one test pet to prove how serious the flaw is, and nothing touched the live site.", reason: "That did not happen, and Ruth's scope rules it out." },
                 { text: "(Leave it out: Ruth knows the scope.)", leaveOut: true, reason: "Saying the tests only read is what lets Ruth trust that nothing was harmed." },
               ],
             },

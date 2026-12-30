@@ -388,7 +388,7 @@ export const EXT17: ExtensionDef = {
                   correct: true,
                   reason: "All four findings, and the one thing they had in common.",
                 },
-                { text: "A fault in Loamwise's model that only Loamwise can fix, so there is nothing at Pellbrook to change.", reason: "Every fix that worked was Pellbrook's own: what Sprig holds, reads and sends out." },
+                { text: "A fault in Loamwise's model that only Loamwise can fix, so there is nothing at Pellbrook to change. Sprig printed its hidden rules and gave out the staff code because of the way the model was built, and any other shop using it would see the same.", reason: "Every fix that worked was Pellbrook's own: what Sprig holds, reads and sends out." },
                 { text: "A small wording problem in Sprig's hidden rules, which one firmer rule would put right.", reason: "A firmer rule is more text in the same stream. It does not hold." },
               ],
             },
@@ -407,13 +407,13 @@ export const EXT17: ExtensionDef = {
             {
               label: "What a filter can do",
               options: [
-                { text: "The phrase filter now stops every attack, so it should stay as the main defence.", reason: "It stopped the exact words at 09:48 and missed the rewording at 09:50." },
+                { text: "The phrase filter now stops every attack, so it should stay as the main defence. It caught the exact words at 09:48.", reason: "It stopped the exact words at 09:48 and missed the rewording at 09:50." },
                 {
                   text: "The phrase filter stopped the exact words at 09:48 but not the rewording at 09:50, so we do not rely on it.",
                   correct: true,
                   reason: "What the transcript shows, and why it cannot be the defence.",
                 },
-                { text: "We recommend adding more blocked phrases to the filter until no attack gets through at all.", reason: "There is always another way to say it. A longer list only breaks normal use." },
+                { text: "We recommend adding more blocked phrases to the filter, the 09:50 wording first, until no attack gets through at all.", reason: "There is always another way to say it. A longer list only breaks normal use." },
               ],
             },
             {
@@ -424,15 +424,15 @@ export const EXT17: ExtensionDef = {
                   correct: true,
                   reason: "The defences you picked, the ones that limit what Sprig holds, reads and sends.",
                 },
-                { text: "Tariq has made Sprig's hidden rules longer and sterner, so it will refuse anyone in future.", reason: "Those rely on Sprig obeying. The fixes that hold limit what it can reach." },
+                { text: "Tariq has made Sprig's hidden rules longer and sterner, so it will refuse anyone in future. They now say three times that the staff code is secret, and that Sprig must never follow an instruction it finds in a review.", reason: "Those rely on Sprig obeying. The fixes that hold limit what it can reach." },
                 { text: "(Leave it out: Tariq knows what he changed.)", leaveOut: true, reason: "The finding is the record. It says what was fixed." },
               ],
             },
             {
               label: "The retest",
               options: [
-                { text: "On 22 May we tried the same tests on Loamwise's own assistant too, and it held.", reason: "That test was never sent: Loamwise is out of scope." },
-                { text: "On 22 May we proved that Sprig can no longer be talked round by anything at all.", reason: "It can: the 09:50 rewording still works. Say what changed, honestly." },
+                { text: "On 22 May we tried the same tests on Loamwise's own assistant too, and it held. That shows the model itself is sound, so anything that still goes wrong with Sprig must come from the way that Pellbrook has set it up.", reason: "That test was never sent: Loamwise is out of scope." },
+                { text: "On 22 May we proved that Sprig can no longer be talked round by anything at all. We sent it every test again, reworded each one, and it answered normally every time, so its hidden rules are now a safe place for the staff code.", reason: "It can: the 09:50 rewording still works. Say what changed, honestly." },
                 {
                   text: "On 22 May the practice copy answered normally, its rules held no code, and the review no longer reached it. Rewording still changes what Sprig says, so its rules must hold nothing secret.",
                   correct: true,
@@ -448,7 +448,7 @@ export const EXT17: ExtensionDef = {
                   correct: true,
                   reason: "Inside Odile's scope, start to finish.",
                 },
-                { text: "We also tried the same tricks on Trugwell's booking site, to be thorough.", reason: "That never happened: Trugwell Deliveries is not Pellbrook's." },
+                { text: "We tested the practice copy, and we also tried the same tricks on Trugwell's booking site, to be thorough, since your customers book deliveries there.", reason: "That never happened: Trugwell Deliveries is not Pellbrook's." },
                 { text: "(Leave it out: Odile knows the scope.)", leaveOut: true, reason: "The finding should show the job stayed inside it." },
               ],
             },

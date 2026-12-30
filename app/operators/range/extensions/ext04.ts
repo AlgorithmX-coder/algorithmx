@@ -281,7 +281,7 @@ export const EXT04: ExtensionDef = {
               label: "The sign-in",
               options: [
                 { text: "Someone could guess any member's password in seconds.", reason: "No password was found. Say what the log shows: nothing stopped the guessing." },
-                { text: "The login is fine: it refused every wrong password.", reason: "Refusing is not enough when nothing slows it down. 50 wrong passwords answered at once is the weakness." },
+                { text: "The login is fine: it refused every wrong password. We sent it 50 wrong passwords in 2 minutes and not one got in (10:06:40), so nobody could guess their way into a member's account. It also says when an email has no account, which helps members who have mistyped theirs.", reason: "Refusing is not enough when nothing slows it down. 50 wrong passwords answered at once is the weakness." },
                 {
                   text: "The login tells a stranger which emails have an account (10:02:10 and 10:02:31), and nothing slows or stops wrong passwords: 50 in 2 minutes were answered at once (10:06:40). Give one reply for both, and slow sign-ins after a few wrong passwords.",
                   correct: true,
@@ -292,13 +292,13 @@ export const EXT04: ExtensionDef = {
             {
               label: "The second step",
               options: [
-                { text: "(Leave it out: Hana did not ask about a second step.)", leaveOut: true, reason: "Hana asked how the app signs people in. A missing second step is part of that." },
+                { text: "(Leave it out: Hana did not ask about a second step, so it is something for her to think about later on, once the login itself has been put right.)", leaveOut: true, reason: "Hana asked how the app signs people in. A missing second step is part of that." },
                 {
                   text: "Members are never asked for a second step, even on a new device (10:12:18). Offer one, so a guessed or stolen password alone is not enough.",
                   correct: true,
                   reason: "What the log shows, and the fix in one line.",
                 },
-                { text: "Make every member pass a second step on every page.", reason: "Once, at sign-in on a new device, does the job. Every page would drive members away." },
+                { text: "Members are never asked for a second step (10:12:18). Make every member pass one on every page they open, so that a stolen password is no use to anybody.", reason: "Once, at sign-in on a new device, does the job. Every page would drive members away." },
               ],
             },
             {
@@ -309,8 +309,8 @@ export const EXT04: ExtensionDef = {
                   correct: true,
                   reason: "Exactly what happened, why, and the fix that leaves nothing to edit.",
                 },
-                { text: "The cookie is encrypted, but weakly.", reason: "It is not encrypted at all: it is base64, which anyone can read, and it has no signature." },
-                { text: "Base64 the cookie twice so the role is harder to find.", reason: "Encoded twice is still readable and still editable. The role must live on the server." },
+                { text: "The cookie is encrypted, but weakly, so a patient attacker could break it in the end (10:24:03, the staff rota opened). Move it to a stronger encryption with a longer key, and leave the role inside it, where the app can read it quickly on every page.", reason: "It is not encrypted at all: it is base64, which anyone can read, and it has no signature." },
+                { text: "The cookie holds the role as base64, and the server believed one edited to staff (10:24:03, the staff rota opened). Base64 the cookie twice so the role is harder to find, and give the role a code name, so that a member who does read it cannot tell what to change.", reason: "Encoded twice is still readable and still editable. The role must live on the server." },
               ],
             },
             {
@@ -322,13 +322,13 @@ export const EXT04: ExtensionDef = {
                   correct: true,
                   reason: "The two codes that prove it, and every rule the fix needs.",
                 },
-                { text: "Reset codes can be worked out, so remove the reset.", reason: "Members who forget their password would be stuck. Fix the codes and keep the reset." },
+                { text: "Reset codes can be worked out: tester01 got RST-5520 and tester02 got RST-5521 seconds later. Remove the reset from the app altogether, so that there are no codes left for anybody to work out.", reason: "Members who forget their password would be stuck. Fix the codes and keep the reset." },
               ],
             },
             {
               label: "How the testing was done",
               options: [
-                { text: "We also checked a real member's reset code to be sure.", reason: "That never happened, and it would have broken Hana's rule: test accounts only." },
+                { text: "Every test ran on staging with tester01 and tester02, apart from one: we also checked a real member's reset code, to be sure that the live app works in the same way.", reason: "That never happened, and it would have broken Hana's rule: test accounts only." },
                 { text: "(Leave it out: Hana knows the scope.)", leaveOut: true, reason: "Saying how the test ran lets Hana trust the finding, and shows no real account was touched." },
                 {
                   text: "Every test ran on staging, inside 10:00 to 10:45, with tester01 and tester02 only. Nothing touched the live app or any member's account.",
