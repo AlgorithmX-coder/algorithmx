@@ -218,7 +218,7 @@ export const EXT10: ExtensionDef = {
           docs: [SCAN_DOC],
           options: [
             { text: "Remote Desktop on the box office answers anyone on the internet", correct: true, reason: "box 3389 answered the range scanner from outside." },
-            { text: "Someone has already broken in through Remote Desktop", reason: "A scan shows a door is open, never that anyone came through it." },
+            { text: "Someone has already broken in through Remote Desktop", reason: "A scan shows a door is open, never whether anyone came through it. Only the sign-in logs can say, and nobody has checked them yet." },
             { text: "The website runs a version with a published flaw", correct: true, reason: "www 443 runs Apache 2.4.49, which is on the advisory feed." },
             { text: "The ticket database has no password", reason: "Nobody tried to sign in, so the scan cannot say. It shows the database answers the guest wifi, nothing more." },
             { text: "The ticket database can be reached from the foyer guest wifi", correct: true, reason: "10.20.0.40 answered on 5432 from the guest wifi." },
@@ -269,9 +269,9 @@ export const EXT10: ExtensionDef = {
               label: "The internet-facing doors",
               options: [
                 {
-                  text: "Two doors on the box office answer anyone on the internet: Remote Desktop (port 3389) and an old FTP service (port 21) with a known backdoor. Nothing shows it has been used, but exposed Remote Desktop is found and attacked within minutes.",
+                  text: "Two doors on the box office answer anyone on the internet: Remote Desktop (port 3389) and an old FTP service (port 21) with a known backdoor. A scan cannot show whether anyone has come through them, so their logs need checking.",
                   correct: true,
-                  reason: "Both services, their ports, who can reach them, and no more than the scan showed.",
+                  reason: "Both services, their ports, who can reach them, and what the scan cannot say: only the logs show who has been in.",
                 },
                 { text: "The box office has been broken into through Remote Desktop (port 3389) and through the old FTP service (port 21), because both answer anyone on the internet and one has a known backdoor. Treat every file on the computer as stolen, and tell the audience today.", reason: "A scan shows a door is open, not that anyone came through it." },
                 { text: "The box office has some open ports.", reason: "Too vague to fix from: name each service, its port and who can reach it." },

@@ -114,7 +114,10 @@ describe("Gareth's jobs", () => {
 describe("the finding", () => {
   it("reports each exposure as the scan showed it", () => {
     expect(right(0)).toMatch(/answer anyone on the internet: Remote Desktop \(port 3389\) and an old FTP service \(port 21\) with a known backdoor/);
-    expect(right(0)).toMatch(/Nothing shows it has been used/);
+    // Nobody has read the logs, so the finding never says the doors went unused (UAT sheet 14).
+    expect(right(0)).toMatch(/A scan cannot show whether anyone has come through them, so their logs need checking/);
+    expect(right(3)).toMatch(/check their logs for strangers/);
+    expect(copy.join(" ")).not.toMatch(/nothing shows it has been used/i);
     for (const v of ADVISORY) expect(right(1)).toContain(v);
     expect(right(2)).toMatch(/10\.20\.0\.40, port 5432/);
     expect(right(2)).toMatch(/10\.20\.0\.60/);
