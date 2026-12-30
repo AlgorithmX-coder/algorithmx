@@ -25,6 +25,11 @@ export const QUANTITY_MAX = 10_000;
 export const UNIT_MAX_PENCE = 10_000_000;
 export const PAY_WITHIN_DAYS = [14, 30] as const;
 
+/** Ways staff can tick an invoice paid when it was not paid on Stripe's
+    page (owner, 2026-12-29: "What if they pay cash?"). */
+export const PAID_WAYS = ["bank transfer", "cash", "cheque"] as const;
+export type PaidWay = (typeof PAID_WAYS)[number];
+
 /** The footer Stripe prints on every invoice. */
 export const INVOICE_FOOTER = "AlgorithmX is not VAT registered, so no VAT is charged on this invoice.";
 

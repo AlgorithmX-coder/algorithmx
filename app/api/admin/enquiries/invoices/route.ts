@@ -2,14 +2,16 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
-import { cancelInvoice, createAndSendInvoice, previewInvoicePdf } from "@/app/lib/enquiryInvoices";
+import { cancelInvoice, createAndSendInvoice, markInvoicePaid, previewInvoicePdf } from "@/app/lib/enquiryInvoices";
 
 /**
  * POST /api/admin/enquiries/invoices: invoices on one enquiry.
  *
  * action "preview" answers with the PDF as it will look, marked Preview,
  * without touching Stripe. action "send" makes the invoice in Stripe and
- * emails our PDF to the enquirer. action "cancel" voids an unpaid one. Staff only, like
+ * emails our PDF to the enquirer. action "cancel" voids an unpaid one.
+ * action "paid" ticks one paid when the money came another way (bank
+ * transfer straight to us, cash, cheque). Staff only, like
  * everything else under /api/admin. The checks on the figures live in
  * enquiryInvoices.ts; this only makes sure the shapes are right.
  */
@@ -35,6 +37,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("send"), ...Fields }),
   z.object({ action: z.literal("preview"), ...Fields }),
   z.object({ action: z.literal("cancel"), invoiceId: z.string().min(1) }),
+  z.object({ action: z.literal("paid"), invoiceId: z.string().min(1), way: z.string().max(40), receivedOn: z.string().max(10) }),
 ]);
 
 export async function POST(req: NextRequest) {
@@ -66,7 +69,9 @@ export async function POST(req: NextRequest) {
           memo: b.memo,
           staffId: session.user.id,
         })
-      : await cancelInvoice({ invoiceId: b.invoiceId, staffId: session.user.id });
+      : b.action === "paid"
+        ? await markInvoicePaid({ invoiceId: b.invoiceId, way: b.way, receivedOn: b.receivedOn, staffId: session.user.id })
+        : await cancelInvoice({ invoiceId: b.invoiceId, staffId: session.user.id });
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
   return Response.json({ ok: true, invoice: result.invoice });
 }

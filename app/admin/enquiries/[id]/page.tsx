@@ -5,7 +5,7 @@ import { defaultSubject, getEnquiry, stageLabel } from "@/app/lib/enquiryThread"
 import { EnquiriesIcon } from "../../icons";
 import EnquiryThread from "../EnquiryThread";
 import InvoicePanel from "../InvoicePanel";
-import { invoicesReady } from "@/app/lib/enquiryInvoices";
+import { invoicesReady, londonToday, paidViaLabel, syncOpenInvoices } from "@/app/lib/enquiryInvoices";
 
 /* /admin/enquiries/[id]: one enquiry. Who they are, what they asked, and
  * the conversation with them: staff reply from here, and paste the
@@ -19,6 +19,9 @@ const KIND_WORD = { school: "School", company: "Company" } as const;
 export default async function AdminEnquiryPage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await staffPage())) return null;
   const { id } = await params;
+  /* Catch up on any invoice paid or cancelled in Stripe since this page
+     last opened, in case a webhook went missing. */
+  await syncOpenInvoices(id);
   const e = await getEnquiry(id);
   if (!e) notFound();
 
@@ -61,6 +64,7 @@ export default async function AdminEnquiryPage({ params }: { params: Promise<{ i
         org={e.org}
         email={e.email}
         ready={invoicesReady()}
+        today={londonToday()}
         invoices={e.invoices.map((i) => ({
           id: i.id,
           number: i.number,
@@ -72,6 +76,8 @@ export default async function AdminEnquiryPage({ params }: { params: Promise<{ i
           pdfUrl: i.pdfUrl,
           sent: day(i.createdAt),
           due: i.dueAt ? day(i.dueAt) : "",
+          paid: i.paidAt ? day(i.paidAt) : "",
+          paidVia: paidViaLabel(i.paidVia),
         }))}
       />
     </div>

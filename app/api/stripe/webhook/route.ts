@@ -5,13 +5,19 @@ import { fulfilPlacesSession } from "@/app/lib/learnerPlaces";
 import { CONSUMER_PRODUCT, fulfilConsumerSession } from "@/app/lib/consumerCheckout";
 import { stripe } from "@/app/lib/stripe";
 import { opsAlert } from "@/app/lib/opsAlert";
+import { invoicePaidInStripe, invoiceVoidedInStripe } from "@/app/lib/enquiryInvoices";
 
 /* POST /api/stripe/webhook: Stripe tells us a checkout completed. The
  * signature is checked against STRIPE_WEBHOOK_SECRET on the raw body;
  * anything unsigned is refused. Fulfilment is idempotent, so a repeated
  * delivery creates nothing twice. Always answers 200 once verified so
  * Stripe stops retrying; failures are logged for the ops console's
- * Vercel logs. */
+ * Vercel logs.
+ *
+ * It also hears about invoices sent from /admin/enquiries: invoice.paid
+ * ticks one Paid, invoice.voided marks one Cancelled. Both events must be
+ * switched on for this endpoint in the Stripe dashboard; the enquiry page
+ * also asks Stripe when it opens, so a missed event only delays the tick. */
 
 export const runtime = "nodejs";
 
@@ -56,6 +62,17 @@ export async function POST(req: NextRequest) {
       console.error("[stripe/webhook] fulfilment failed", err instanceof Error ? err.message : err);
       await opsAlert({ what: "Stripe fulfilment threw; Stripe will retry", detail: { eventType: event.type, sessionId: session.id, email: session.customer_details?.email ?? "", firm: session.metadata?.firmName ?? "" }, error: err });
       return Response.json({ error: "Fulfilment failed; will retry." }, { status: 500 });
+    }
+  }
+  if (event.type === "invoice.paid" || event.type === "invoice.voided") {
+    const inv = event.data.object as Stripe.Invoice;
+    try {
+      const result = event.type === "invoice.paid" ? await invoicePaidInStripe(inv) : await invoiceVoidedInStripe(inv);
+      console.log("[stripe/webhook]", event.type, inv.id, JSON.stringify(result));
+    } catch (err) {
+      console.error("[stripe/webhook] invoice update failed", err instanceof Error ? err.message : err);
+      await opsAlert({ what: "An invoice payment was not recorded; Stripe will retry", detail: { eventType: event.type, invoiceId: inv.id ?? "", number: inv.number ?? "" }, error: err });
+      return Response.json({ error: "Invoice update failed; will retry." }, { status: 500 });
     }
   }
   return Response.json({ received: true });

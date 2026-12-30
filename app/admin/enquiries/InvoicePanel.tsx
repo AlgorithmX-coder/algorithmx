@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  PAID_WAYS,
   PAY_WITHIN_DAYS,
   checkLines,
   defaultMemo,
@@ -13,6 +14,7 @@ import {
   poundsToPence,
   presetsFor,
   type LinePreset,
+  type PaidWay,
 } from "@/app/lib/invoiceLines";
 
 export interface InvoiceListItem {
@@ -27,6 +29,9 @@ export interface InvoiceListItem {
   /** Pre-formatted on the server. */
   sent: string;
   due: string;
+  /** When it was paid, and how ("Paid by cash"), or "" while unpaid. */
+  paid: string;
+  paidVia: string;
 }
 
 /* One line as staff edit it: the figures as typed, plus how many seats or
@@ -52,8 +57,13 @@ function fromPreset(p: LinePreset): DraftLine {
  *
  * Staff build the lines from ready-made prices (Cyber Secured seats, or
  * the school licence blocks), change anything, then check the invoice and
- * send it. Stripe emails it to the enquirer with a page to pay on. Sending
+ * send it. We email it to the enquirer with a button to pay on Stripe. Sending
  * is a two-step press, because it is real money going out to a customer.
+ *
+ * Paid online, it turns Paid by itself (the Stripe webhook, or the check
+ * when this page opens). Paid another way (a bank transfer straight to us,
+ * cash, a cheque), staff press Mark paid, say how and when, and confirm:
+ * Stripe is told it was paid outside Stripe, which cannot be undone.
  * No VAT is added: AlgorithmX is not VAT registered (owner, 2026-12-29).
  */
 export default function InvoicePanel({
@@ -62,6 +72,7 @@ export default function InvoicePanel({
   org,
   email,
   ready,
+  today,
   invoices,
 }: {
   enquiryId: string;
@@ -70,6 +81,8 @@ export default function InvoicePanel({
   email: string;
   /** False where Stripe is not connected (local dev, previews). */
   ready: boolean;
+  /** Today in London, "2026-12-30": the latest day money can have arrived. */
+  today: string;
   invoices: InvoiceListItem[];
 }) {
   const router = useRouter();
@@ -92,6 +105,10 @@ export default function InvoicePanel({
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [paying, setPaying] = useState<string | null>(null);
+  const [payWay, setPayWay] = useState<PaidWay>("bank transfer");
+  const [payOn, setPayOn] = useState(today);
+  const [rowDone, setRowDone] = useState<string | null>(null);
 
   const parsed = useMemo(
     () => lines.map((l) => ({ description: l.description, quantity: Number(l.quantity), unitPence: poundsToPence(l.price) ?? NaN })),
@@ -124,18 +141,18 @@ export default function InvoicePanel({
     if (!p) setChecking(true);
   }
 
-  async function post(body: object): Promise<boolean> {
+  async function post(body: object): Promise<{ invoice?: { paidVia?: string } } | null> {
     setBusy(true);
     setErr(null);
     try {
       const res = await fetch("/api/admin/enquiries/invoices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      const j = (await res.json().catch(() => ({}))) as { error?: string; invoice?: { paidVia?: string } };
       if (!res.ok) throw new Error(j.error ?? "Something went wrong.");
       router.refresh();
-      return true;
+      return j;
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Something went wrong.");
-      return false;
+      return null;
     } finally {
       setBusy(false);
     }
@@ -192,12 +209,32 @@ export default function InvoicePanel({
     if (await post({ action: "cancel", invoiceId: id })) setCancelling(null);
   }
 
+  function startPaying(id: string) {
+    setErr(null);
+    setRowDone(null);
+    setCancelling(null);
+    setPayWay("bank transfer");
+    setPayOn(today);
+    setPaying(id);
+  }
+
+  async function markPaid(i: InvoiceListItem) {
+    const j = await post({ action: "paid", invoiceId: i.id, way: payWay, receivedOn: payOn });
+    if (!j) return;
+    setPaying(null);
+    setRowDone(
+      j.invoice?.paidVia === "stripe"
+        ? `Stripe says ${i.number || "it"} was already paid online, so it is marked paid through Stripe.`
+        : `${i.number || "The invoice"} is marked paid by ${payWay}. Stripe now shows it as paid outside Stripe.`,
+    );
+  }
+
   return (
     <section className="ad-card ad-invoices">
       <div className="ad-panel-head">
         <div>
           <h2 className="ad-h2">Invoices</h2>
-          <p className="ad-note">We email the invoice as a PDF, with a button to pay it through Stripe by card or bank transfer. No VAT is added, because AlgorithmX is not VAT registered.</p>
+          <p className="ad-note">We email the invoice as a PDF, with a button to pay it through Stripe by card or bank transfer. Paid that way, it turns Paid by itself. If they pay another way, press Mark paid. No VAT is added, because AlgorithmX is not VAT registered.</p>
         </div>
       </div>
 
@@ -214,9 +251,34 @@ export default function InvoicePanel({
                   <td>{i.sent}{i.status === "open" && i.due && <small>Due {i.due}</small>}</td>
                   <td>{i.units} {kind === "company" ? (i.units === 1 ? "seat" : "seats") : "places"}</td>
                   <td className="num"><b>{gbp(i.totalPence)}</b></td>
-                  <td><span className={`ad-chip ${STATUS_CHIP[i.status]}`}>{STATUS_WORD[i.status]}</span></td>
                   <td>
-                    {cancelling === i.id ? (
+                    <span className={`ad-chip ${STATUS_CHIP[i.status]}`}>{STATUS_WORD[i.status]}</span>
+                    {i.status === "paid" && (i.paidVia || i.paid) && <small>{[i.paidVia, i.paid].filter(Boolean).join(", ")}</small>}
+                  </td>
+                  <td>
+                    {paying === i.id ? (
+                      <div className="ad-inv-confirm paid">
+                        <span>Mark {i.number || "this invoice"} for {gbp(i.totalPence)} paid?</span>
+                        <div className="ad-inv-paid-fields">
+                          <label>
+                            How they paid
+                            <select value={payWay} onChange={(e) => setPayWay(e.target.value as PaidWay)}>
+                              {PAID_WAYS.map((w) => <option key={w} value={w}>{w.charAt(0).toUpperCase() + w.slice(1)}</option>)}
+                            </select>
+                          </label>
+                          <label>
+                            Money arrived on
+                            <input type="date" value={payOn} max={today} onChange={(e) => setPayOn(e.target.value)} />
+                          </label>
+                        </div>
+                        <span>Only once the money is in the bank. Stripe is told it was paid outside Stripe, so the pay page stops taking money. This cannot be undone.</span>
+                        {err && <span className="ad-err">{err}</span>}
+                        <div className="ad-enq-actions">
+                          <button type="button" className="ad-btn ad-btn-pri" disabled={busy || !payOn} onClick={() => markPaid(i)}>{busy ? "Marking…" : "Yes, mark it paid"}</button>
+                          <button type="button" className="ad-btn" disabled={busy} onClick={() => setPaying(null)}>Go back</button>
+                        </div>
+                      </div>
+                    ) : cancelling === i.id ? (
                       <div className="ad-inv-confirm">
                         <span>Cancel {i.number || "this invoice"}? They will not be able to pay it.</span>
                         <div className="ad-enq-actions">
@@ -228,7 +290,8 @@ export default function InvoicePanel({
                       <div className="ad-enq-actions">
                         <a className="ad-btn" href={`/api/admin/enquiries/invoices/pdf?id=${encodeURIComponent(i.id)}`} target="_blank" rel="noreferrer">PDF</a>
                         {i.hostedUrl && i.status === "open" && <a className="ad-btn" href={i.hostedUrl} target="_blank" rel="noreferrer">Pay page</a>}
-                        {i.status === "open" && ready && <button type="button" className="ad-btn ad-btn-danger" onClick={() => { setErr(null); setCancelling(i.id); }}>Cancel</button>}
+                        {i.status === "open" && ready && <button type="button" className="ad-btn" onClick={() => startPaying(i.id)}>Mark paid</button>}
+                        {i.status === "open" && ready && <button type="button" className="ad-btn ad-btn-danger" onClick={() => { setErr(null); setPaying(null); setCancelling(i.id); }}>Cancel</button>}
                       </div>
                     )}
                   </td>
@@ -236,6 +299,7 @@ export default function InvoicePanel({
               ))}
             </tbody>
           </table>
+          {rowDone && <p className="ad-ok" role="status">{rowDone}</p>}
         </div>
       )}
 
@@ -319,7 +383,7 @@ export default function InvoicePanel({
             {done && <span className="ad-ok" role="status">{done}</span>}
           </div>
         )}
-        {err && <div className="ad-err">{err}</div>}
+        {err && !paying && <div className="ad-err">{err}</div>}
       </div>
     </section>
   );
