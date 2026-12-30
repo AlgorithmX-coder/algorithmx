@@ -52,6 +52,10 @@ describe("the page", () => {
     expect(new Set(slips.map((l) => l.rule)).size).toBe(4);
     for (const l of slips) expect(l.clue, l.time).toBeTruthy();
   });
+  it("is introduced with the search tester01 typed, so line 09 can be judged before it is flagged", () => {
+    expect(ext.stages[0].goal).toContain("typed <b>rain</b>");
+    expect(line("09")?.text).toContain("<b>rain</b>");
+  });
   it("encodes the name on 06 and leaves the post on 07 live", () => {
     expect(line("06")?.text).toContain("&lt;i&gt;tester01&lt;/i&gt;");
     expect(line("06")?.rule).toBeUndefined();

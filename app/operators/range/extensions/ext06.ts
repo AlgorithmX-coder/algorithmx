@@ -121,7 +121,7 @@ export const EXT06: ExtensionDef = {
       title: "Read the page",
       minutes: 9,
       summary: "Read the request wall exactly as the server sent it, flag every problem and name it, and settle Jonah's question about the name.",
-      goal: "Stage 1 · Read the page. This is the request wall exactly as the server sent it, after tester01's test posts and search. Flag every line with a problem and name it, then answer Jonah.",
+      goal: "Stage 1 · Read the page. This is the request wall exactly as the server sent it, after tester01's test posts, and after tester01 typed <b>rain</b>, tags and all, into the show search. Flag every line with a problem and name it, then answer Jonah.",
       parts: [
         {
           kind: "log",
