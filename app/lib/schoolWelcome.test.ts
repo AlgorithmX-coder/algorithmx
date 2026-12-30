@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SHOTS, leadWelcome, teacherWelcome } from "./schoolWelcome";
@@ -13,6 +13,28 @@ describe("every picture the emails use", () => {
     for (const s of Object.values(SHOTS)) {
       expect(existsSync(join(process.cwd(), "public", "schools", "email", `${s.file}.png`)), s.file).toBe(true);
     }
+  });
+});
+
+describe("the logo on the letterhead", () => {
+  const html = lead().html;
+
+  it("is the transparent dark-ground picture, a real file at twice its shown size", () => {
+    expect(html).toContain('<img src="https://algorithmx.io/schools/email-lockup-dark.png" width="212" height="52" alt="CYBER SCHOOL by AlgorithmX"');
+    expect(html).not.toContain("email-lockup.png");
+    const png = readFileSync(join(process.cwd(), "public", "schools", "email-lockup-dark.png"));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([424, 104]);
+    expect(png[25], "PNG colour type 6 = has transparency").toBe(6);
+  });
+
+  it("stands on the dark band, with light text if pictures are blocked", () => {
+    const band = html.match(/<td bgcolor="#0b1020" style="([^"]*)"><a href="https:[/][/]algorithmx[.]io[/]schools" style="([^"]*)"><img /);
+    expect(band?.[1]).toContain("background:#0b1020");
+    expect(band?.[2]).toContain("color:#eaf1ff");
+  });
+
+  it("keeps the old picture for emails already sent", () => {
+    expect(existsSync(join(process.cwd(), "public", "schools", "email-lockup.png"))).toBe(true);
   });
 });
 
