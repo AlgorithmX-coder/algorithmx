@@ -12,7 +12,7 @@ import type { ExtensionManifest } from "./types";
  * on these, all of which are on screen):
  * - Tidewell Opticians: three shops and a head office, 18 people. An outside
  *   IT company looks after the computers and installs updates at a visit
- *   once a quarter.
+ *   once a quarter; the plan moves that to every month.
  * - Remote-access box: staff use it from home all day to reach the booking
  *   system and patient records. The whole internet can reach it. Version
  *   7.1. Updating restarts it and cuts every connection for about ten
@@ -212,7 +212,7 @@ const module11Extension: ExtensionManifest = {
       kind: "register",
       title: "Rank what to fix first",
       minutes: 10,
-      summary: "Write each of four flaws as how exposed it is and what it could give an attacker, then place it on the grid. Your top-right flaw is the first thing Tidewell fixes.",
+      summary: "Write each of four flaws as how exposed it is and what it could give an attacker, then place it on the grid. Your top-right flaw is the first thing Tidewell fixes. One square out still counts, unless it changes which two flaws come first.",
       words: {
         compose: "Write each flaw \u00b7 how exposed it is + what it could give",
         lead: "Flaw",
@@ -281,6 +281,7 @@ const module11Extension: ExtensionManifest = {
           why: "Possible: its flaws are known and will never be fixed, and it has internet for support. Medium: eye images, and a foothold in one shop.",
         },
       ],
+      first: { ids: ["r1", "r2"], line: "Only one square out, but it changes which two flaws are fixed first. Compare the flaws again: who can reach each system, and is anyone using the flaw, or is the code for it public?" },
       grid: { x: ["Unlikely", "Possible", "Likely"], y: ["Low", "Medium", "High"], xAxis: "how likely it is to be used against Tidewell", yAxis: "how much it would hurt" },
       stuck: {
         nudge: "For each flaw, find its system in the site notes. Who can reach it, is anyone using the flaw, and what would an attacker get?",
@@ -306,7 +307,7 @@ const module11Extension: ExtensionManifest = {
       treatments: [
         { id: "now", label: "Patch tonight", note: "The fix is out and the danger is now: it goes on at the first safe moment, not at the next visit." },
         { id: "limit", label: "Limit now, patch after testing", note: "When a patch must be tested first, you cut exposure today and patch as soon as it is safe." },
-        { id: "cycle", label: "Patch in the monthly cycle", note: "Fixes that are not pressing go in a regular monthly cycle, after the urgent ones." },
+        { id: "cycle", label: "Patch in the monthly cycle", note: "Fixes that are not pressing go in a regular monthly cycle, after the urgent ones. That means updates every month, not once a quarter." },
         { id: "contain", label: "Contain, and plan to replace", note: "No patch will ever come, so you cut it off, watch it, and plan its replacement." },
       ],
       items: [
@@ -379,10 +380,10 @@ const module11Extension: ExtensionManifest = {
         hint: "The box is patched tonight. The plug-in is updated now, or switched off until it is. The file server is fixed after testing. The camera PCs will never get a patch. Waiting, skipping and Windows 7 updates fit nothing. Your top two need two layers.",
         why: "Patching wins the race. When you cannot patch at once, you cut exposure and watch. For a system that can never be patched, containment buys time while you replace it.",
         answer: [
-          "R1: patch tonight. Install 7.2.1 tonight (preventive); if it is in your top two, add checking its logs (detective)",
-          "R2: patch tonight, or limit now. Update to 3.4 (preventive) or switch the plug-in off (preventive); if it is in your top two, add watching the logs (detective)",
-          "R3: limit now and patch after testing, or the monthly cycle. Test, then apply (preventive); if it is in your top two, add office-only access (preventive) or alerts (detective)",
-          "R4: contain, and plan to replace. Off the internet, on its own network (preventive); if it is in your top two, add support by arrangement (preventive) or watching it (detective)",
+          "R1: patch tonight. Install 7.2.1 tonight (preventive), and check its logs (detective)",
+          "R2: patch tonight, or limit now. Update to 3.4 (preventive) or switch the plug-in off (preventive), and watch the logs (detective)",
+          "R3: limit now and patch after testing, or the monthly cycle. Test, then apply (preventive); office-only access (preventive) and alerts (detective) fit too",
+          "R4: contain, and plan to replace. Off the internet, on its own network (preventive); support by arrangement (preventive) and watching it (detective) fit too",
         ],
       },
     },
@@ -395,7 +396,7 @@ const module11Extension: ExtensionManifest = {
       orderLabel: "After advisory A \u00b7 first step at the top",
       steps: [
         { id: "publish", label: "The maker publishes advisory A, with the fixed version" },
-        { id: "study", label: "Attackers study the fix to learn how the flaw works" },
+        { id: "study", label: "More attackers study the fix, and learn a flaw that only a few were using" },
         { id: "scan", label: "They scan the internet for boxes still on an affected version" },
         { id: "find", label: "Their scan finds Tidewell's box, still on 7.1" },
         { id: "inside", label: "They use the flaw to get into the office network" },
@@ -420,7 +421,7 @@ const module11Extension: ExtensionManifest = {
         why: "A published patch is a starting gun for both sides. When you cannot patch at once, you reduce exposure and watch, then patch at the first safe moment.",
         answer: [
           "The maker publishes advisory A, with the fix",
-          "Attackers study the fix",
+          "More attackers study the fix, and learn the flaw",
           "They scan the internet for unpatched boxes",
           "The scan finds Tidewell's box on 7.1",
           "They use the flaw to get into the office network",
@@ -441,19 +442,20 @@ const module11Extension: ExtensionManifest = {
         anyOf: ["remote", "box", "vpn", "advisory", "plug-in", "plugin", "booking", "file server", "server", "camera", "retinal", "windows", "patch", "update", "flaw", "record", "tidewell", "shop", "exploit"],
         hint: "name the problem in Tidewell's own terms: such as the remote-access box, the booking plug-in or the camera PCs",
       },
-      model: "The most urgent problem is the remote-access box: attackers are using a flaw in it right now, and the whole internet can reach it. Tonight we install the fix and limit who can reach it until then; the booking plug-in is updated this week, the file server after testing, and the camera PCs come off the internet until they are replaced.",
+      model: "The most urgent problem is the remote-access box: attackers are using a flaw in it right now, and the whole internet can reach it. Tonight we install the fix and limit who can reach it until then; the booking plug-in is updated this week, the file server after testing, the camera PCs come off the internet until they are replaced, and from now on updates go on every month, not once a quarter.",
       checks: [
         { id: "top", label: "Names the remote-access box as the most urgent problem", anyOf: ["remote-access", "remote access", "box", "vpn", "advisory a"] },
         { id: "first", label: "Says what to do first", anyOf: ["tonight", "today", "patch", "install", "update", "7.2.1"] },
+        { id: "often", label: "Says updates go on more often than once a quarter", match: [/\b(every|each|once a|per) (week|month|fortnight)\b|\b(monthly|weekly|fortnightly)\b|\bmore often\b|\bmore regular\w*|\b(not|never|instead of|rather than|no longer|stop|without)\b[^.]{0,40}\b(quarter(ly)?|three months)\b/] },
         { id: "next", label: "Mentions another fix: the plug-in, the file server or the camera PCs", anyOf: ["plug-in", "plugin", "booking", "file server", "camera", "windows 7", "retinal"] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word CVSS. What could get an attacker in today, and what happens tonight?",
-        hint: "Lead with the remote-access box: being exploited now, and open to the whole internet. Then say what happens tonight, and what comes next for the others.",
+        hint: "Lead with the remote-access box: being exploited now, and open to the whole internet. Then say what happens tonight, what comes next for the others, and how often updates go on from now on.",
         why: "An owner reads the first two sentences and decides. The flaw that could let an attacker in today, and the first actions, belong in them, in plain words.",
         answer: [
           "The most urgent problem is the remote-access box: attackers are using a flaw in it right now, and the whole internet can reach it.",
-          "Tonight we install the fix and limit who can reach it until then; the booking plug-in is updated this week, the file server after testing, and the camera PCs come off the internet until they are replaced.",
+          "Tonight we install the fix and limit who can reach it until then; the booking plug-in is updated this week, the file server after testing, the camera PCs come off the internet until they are replaced, and from now on updates go on every month, not once a quarter.",
         ],
       },
     },
@@ -477,7 +479,7 @@ const module11Extension: ExtensionManifest = {
       topic: { id: "m11t2", title: "The patch race" },
       question: "Advisory A's fix came out this week. Why does that make the box more urgent, not less?",
       options: [
-        { id: "a", label: "The advisory tells attackers too, and they race to unpatched boxes", reason: "Right. A released fix is a starting gun: attackers study it and scan for every box still on an affected version." },
+        { id: "a", label: "The advisory tells attackers too, and they race to unpatched boxes", reason: "Right. A released fix is a starting gun: more attackers study it, and scan for every box still on an affected version." },
         { id: "b", label: "New fixes are often faulty, so the box needs watching more closely", reason: "Some fixes are tested first, but the urgency comes from attackers now knowing about the flaw." },
         { id: "c", label: "The box stops working properly until the fix is installed on it", reason: "Nothing says the box stops. It works perfectly, flaw and all, until someone uses the flaw." },
         { id: "d", label: "A fix only counts once the IT company signs it off at a visit", reason: "Waiting for a quarterly visit is how the race is lost. The fix counts the moment it is installed." },
@@ -529,6 +531,15 @@ const module11Extension: ExtensionManifest = {
     register: "rank",
     treat: "fix",
     tables: [{ from: "advisories", heading: "This week's advisories, read" }],
+    sections: [
+      {
+        heading: "Until tonight, and from now on",
+        lines: [
+          { from: "race", pick: { limit: "Until the fix goes on tonight: only staff's home connections can reach the remote-access box, and its logs are watched." } },
+          "From now on: the IT company installs updates every month, not once a quarter. Urgent ones go on within days, without waiting for a visit.",
+        ],
+      },
+    ],
     opening: "write",
     topCheck: "top",
     topNote: {

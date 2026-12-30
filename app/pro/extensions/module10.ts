@@ -107,7 +107,7 @@ const module10Extension: ExtensionManifest = {
           sheet: "Two Kingsmere-Guest networks at a venue",
           detail: "Leah's laptop showed two networks called Kingsmere-Guest. She joined the stronger one, and a page asked for her work email password before it would connect. She typed it in. The next day, someone signed in to her email from another country.",
           accept: { attack: ["twin"], pillar: ["c"] },
-          why: "A fake hotspot wore the venue's own name, and its page took her password. What was lost was a secret: her email account.",
+          why: "A fake hotspot wore the venue's own name, and its page took her password. What was lost was a secret: her email account. That password has to change, everywhere she used it.",
           notes: {
             attack: {
               eaves: "More than listening happened: a fake network wearing the venue's name took her password. That is an evil twin.",
@@ -127,7 +127,7 @@ const module10Extension: ExtensionManifest = {
           sheet: "Plain web traffic on a train's open Wi-Fi",
           detail: "On the train's open Wi-Fi, Owen signed in to an old supplier booking site that has no padlock: its pages are plain HTTP, not HTTPS. Anyone nearby on the same Wi-Fi could read what he sent, his password included.",
           accept: { attack: ["eaves"], pillar: ["c"] },
-          why: "On an open network, plain traffic is a postcard anyone nearby can read. Nothing had to be faked or changed.",
+          why: "On an open network, plain traffic is a postcard anyone nearby can read. Nothing had to be faked or changed. His password for that site has to change, everywhere he used it.",
           notes: {
             attack: {
               twin: "There was only the train's own Wi-Fi. The danger is that it is open, and the site has no padlock.",
@@ -186,7 +186,7 @@ const module10Extension: ExtensionManifest = {
           sheet: "A second-hand laptop with a rogue certificate",
           detail: "A laptop bought second-hand for a new starter came with a \"shopping helper\" program. It had added its own trusted certificate authority, so it could read and change the laptop's secure web traffic with no warning.",
           accept: { attack: ["mitm"], pillar: ["c", "i"] },
-          why: "Trusted by the laptop, it could pose as any site and sit between the laptop and every site, reading and changing what passed. HTTPS raised no warning.",
+          why: "Trusted by the laptop, it could pose as any site and sit between the laptop and every site, reading and changing what passed. HTTPS raised no warning. The laptop is wiped and set up again before anyone uses it.",
           notes: {
             attack: {
               eaves: "It did more than listen: trusted by the laptop, it could pose as any site and change what passed.",
@@ -222,10 +222,11 @@ const module10Extension: ExtensionManifest = {
       steps: [
         { id: "broadcast", label: "A laptop near the venue broadcasts Kingsmere-Guest, the venue's own network name" },
         { id: "join", label: "Leah's laptop shows two Kingsmere-Guest networks, and she joins the stronger one" },
-        { id: "through", label: "All her traffic now flows through the attacker's laptop" },
         { id: "page", label: "A page asks for her work email password before it will connect, and she types it in" },
+        { id: "through", label: "All her traffic now flows through the attacker's laptop" },
         { id: "email", label: "The next day, someone signs in to her work email from another country" },
       ],
+      also: [["broadcast", "join", "through", "page", "email"]],
       start: ["through", "email", "broadcast", "page", "join"],
       pick: {
         question: "Using the order above: which single habit would have stopped it?",
@@ -242,13 +243,13 @@ const module10Extension: ExtensionManifest = {
       },
       stuck: {
         nudge: "Start with the attacker, before Leah arrives: what had to exist first for her laptop to show two networks?",
-        hint: "Broadcast, joined, traffic through the attacker, the password page, then the sign-in from abroad. For the habit, look at the step where she handed something over.",
+        hint: "Broadcast, joined, the password page, traffic through the attacker, then the sign-in from abroad. The middle two can go either way round. For the habit, look at the step where she handed something over.",
         why: "An evil twin preys on trust in a name. The habits that defeat it do not rely on the name: never hand a password to a Wi-Fi page, and treat names as claims.",
         answer: [
           "A laptop near the venue broadcasts the venue's own network name",
           "Leah joins the stronger of the two",
-          "All her traffic flows through the attacker's laptop",
           "A page asks for her work email password, and she types it in",
+          "All her traffic flows through the attacker's laptop (this step and the one before it can go either way round)",
           "Someone signs in to her email from another country",
           "The habit: never type a password into a page the Wi-Fi shows",
         ],
@@ -435,7 +436,7 @@ const module10Extension: ExtensionManifest = {
         answer: "segment",
         options: [
           { id: "edge", label: "A stronger firewall where the office meets the internet", reason: "The attacker was already inside, on reception. A firewall at the edge does nothing about movement inside the walls." },
-          { id: "segment", label: "Reception in its own zone, cut off from the file server", reason: "Right. With segmentation there is no route from reception to the file server, so even the saved password reaches nothing." },
+          { id: "segment", label: "Reception in its own zone, cut off from the file server", reason: "Right. With segmentation there is no route from reception to the file server, so even the saved password reaches nothing. That password is changed as well: the attacker has it." },
           { id: "backup", label: "A nightly backup of the file server, kept offline", reason: "A backup brings files back after they are lost. These were copied, not lost, so it changes nothing." },
           { id: "antivirus", label: "Antivirus on the file server, to catch the attacker", reason: "Signing in with a real admin password looks like normal work, so there is nothing for it to catch." },
         ],
@@ -467,19 +468,20 @@ const module10Extension: ExtensionManifest = {
         anyOf: ["network", "reception", "file server", "guest list", "client", "wi-fi", "wifi", "venue", "kingsmere", "hotspot", "train", "vpn", "call", "bank", "ticket", "flood", "laptop", "certificate", "leah", "owen", "grace", "spring", "email", "password"],
         hint: "name the problem in Quillfield's own terms: such as the flat office network, the venue Wi-Fi or the ticket site",
       },
-      model: "The most serious problem is that our office network is flat: last spring one infected reception PC reached the file server, and every client's guest lists were copied. This month we split the network so reception cannot reach the file server and watch for odd movement inside it, and every laptop uses the VPN on venue and train Wi-Fi.",
+      model: "The most serious problem is that our office network is flat: last spring one infected reception PC reached the file server, and every client's guest lists were copied. This week we tell every client, check whether the ICO must be told, and change every exposed password; this month we split the network so reception cannot reach the file server, watch for odd movement inside it, and use the VPN on venue and train Wi-Fi.",
       checks: [
         { id: "top", label: "Names the flat office network, or last spring's break-in, as the most serious problem", anyOf: ["flat", "reception", "file server", "guest list", "spring", "sideways"] },
         { id: "first", label: "Says what to do first", anyOf: ["split", "segment", "zone", "cut off", "separate", "this month", "this week"] },
+        { id: "tell", label: "Says who is told: the clients whose guest lists were copied, or the ICO", match: [/\bico\b|information commissioner|\b(tell|told|telling|warn\w*|inform\w*|notif\w*|contact(ing)?)\b[^.]{0,50}\b(clients?|customers?|guests?)\b|\b(clients?|customers?|guests?)\b[^.]{0,40}\b(told|warned|informed)\b|\blet\b[^.]{0,40}\b(clients?|customers?|guests?)\b[^.]{0,20}\bknow\b/] },
         { id: "next", label: "Mentions another door: venue Wi-Fi, the VPN, spoofed calls or the ticket site", anyOf: ["vpn", "wi-fi", "wifi", "venue", "train", "call", "bank", "ticket", "flood", "ddos"] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the words lateral movement. What did last spring cost, why could it happen, and what changes this month?",
-        hint: "Lead with the flat office network and what one infected PC reached. Then say what changes this month, and one habit for staff on the road.",
+        hint: "Lead with the flat office network and what one infected PC reached. Then say who has to be told this week, what changes this month, and one habit for staff on the road.",
         why: "A managing director reads the first two sentences and decides. The problem that cost every client's files, and the first actions, belong in them, in plain words.",
         answer: [
           "The most serious problem is that our office network is flat: last spring one infected reception PC reached the file server, and every client's guest lists were copied.",
-          "This month we split the network so reception cannot reach the file server and watch for odd movement inside it, and every laptop uses the VPN on venue and train Wi-Fi.",
+          "This week we tell every client, check whether the ICO must be told, and change every exposed password; this month we split the network so reception cannot reach the file server, watch for odd movement inside it, and use the VPN on venue and train Wi-Fi.",
         ],
       },
     },
@@ -555,6 +557,22 @@ const module10Extension: ExtensionManifest = {
     tables: [
       { from: "name", heading: "What happened this season" },
       { from: "defences", heading: "The office manager's proposals, checked" },
+    ],
+    sections: [
+      {
+        heading: "Put right this week",
+        lines: [
+          "Change every password that was exposed: Leah's email, Owen's supplier booking site and the IT company's admin password. Change it anywhere else it was used too.",
+          "The second-hand laptop: wipe it and set it up again before the new starter uses it.",
+        ],
+      },
+      {
+        heading: "Who we tell about last spring",
+        lines: [
+          "Every client: their guest lists were copied, and one was found for sale. Tell them now, so their guests can be warned.",
+          "The ICO: check whether it must be told, and whether anyone has. The limit is 72 hours from finding out, so a late report goes in now, with the reason.",
+        ],
+      },
     ],
     opening: "write",
     topCheck: "top",

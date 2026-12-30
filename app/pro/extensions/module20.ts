@@ -529,6 +529,18 @@ const module20Extension: ExtensionManifest = {
       { from: "work", heading: "The security work, and who does it" },
       { from: "claims", heading: "What we were told, sorted" },
     ],
+    sections: [
+      {
+        heading: "The shortlist, and who we hire first",
+        top: true,
+        lines: [
+          "Applicant A, the former ward nurse: hire first. A steady queue, calm when it is real and careful notes are the security analyst's day.",
+          "Applicant C, from the IT helpdesk: a part fit for the analyst's day, and a better one for IT security, which the IT company covers.",
+          "Applicant D, the shift manager: a part fit for the analyst's day, and a better one for the risk side (GRC).",
+          "Applicant B, the paralegal: a strong fit for the risk side, and little of the analyst's day.",
+        ],
+      },
+    ],
     opening: "write",
     topCheck: "top",
     topNote: {

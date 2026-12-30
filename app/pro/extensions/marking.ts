@@ -261,8 +261,9 @@ export function rateLine(task: RateTask, res: RateResult, ans: RateAnswer, rowId
 export interface RegisterResult {
   complete: boolean;
   ok: boolean;
-  /** `blank`: the slots (weakness, asset) still to choose for that item. */
-  items: Record<string, { slots: Record<string, boolean>; blank: string[]; composed: boolean; place: Mark | "none"; topExact: boolean }>;
+  /** `blank`: the slots (weakness, asset) still to choose for that item.
+   *  `reorders`: one square out, but it changes which items come first (the task's `first`), so its place is "off". */
+  items: Record<string, { slots: Record<string, boolean>; blank: string[]; composed: boolean; place: Mark | "none"; topExact: boolean; reorders: boolean }>;
 }
 
 export function markRegister(task: RegisterTask, ans: RegisterAnswer): RegisterResult {
@@ -281,7 +282,15 @@ export function markRegister(task: RegisterTask, ans: RegisterAnswer): RegisterR
     const dist = p ? Math.max(Math.abs(p.x - it.place.x), Math.abs(p.y - it.place.y)) : Infinity;
     const place: Mark | "none" = !p ? "none" : dist === 0 ? "right" : dist === 1 ? "near" : "off";
     const topExact = !it.top || dist === 0;
-    items[it.id] = { slots, blank, composed: Object.values(slots).every(Boolean), place, topExact };
+    items[it.id] = { slots, blank, composed: Object.values(slots).every(Boolean), place, topExact, reorders: false };
+  }
+  const first = task.first?.ids ?? [];
+  if (first.length && Object.values(items).every((i) => (i.place === "right" || i.place === "near") && i.topExact)) {
+    const ranked = rankRisks(task, ans);
+    if (first.some((id, i) => ranked[i] !== id)) {
+      const last = Math.max(...first.map((id) => ranked.indexOf(id)));
+      for (const id of ranked.slice(0, last + 1)) if (items[id].place === "near") items[id] = { ...items[id], place: "off", reorders: true };
+    }
   }
   const ok = complete && Object.values(items).every((i) => i.composed && (i.place === "right" || i.place === "near") && i.topExact);
   return { complete, ok, items };
@@ -318,6 +327,7 @@ export function registerLine(task: RegisterTask, res: RegisterResult, itemId: st
   }
   if (!r.composed) return { mark: "off", text: task.items.find((i) => i.id === itemId)?.misfit ?? registerWords(task).misfit, why: false };
   if (r.place === "none") return { mark: "off", text: "Not on the grid yet: drag it into a square, or tap it and then a square.", why: false };
+  if (r.reorders && task.first) return { mark: "off", text: task.first.line, why: false };
   if (r.place === "off") return { mark: "off", text: "More than one square out. Ask how easy it is to reach, and what it reaches.", why: false };
   if (!r.topExact) return { mark: "off", text: "This is your top risk, so it needs its exact square: the easiest to reach and the worst if it happens.", why: false };
   return r.place === "right" ? { mark: "right", text: "Spot on. ", why: true } : { mark: "near", text: "Near: one square out, which counts. ", why: true };
