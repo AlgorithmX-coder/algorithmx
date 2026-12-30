@@ -120,6 +120,9 @@ describe("the defences and the retest", () => {
 describe("the finding", () => {
   it("names the review, the filter's limit and the scope kept", () => {
     expect(right("Where it came from")).toMatch(/11 May review by "tulip_hunter" on \/plants\/lavender-munstead/);
+    // The job was the practice copy only, so the live site is a question, not a fact (UAT sheet 14).
+    expect(right("Where it came from")).toMatch(/on the practice copy\. We have not looked at the live site: please check whether the review is there too/);
+    expect(copy.join(" ")).not.toMatch(/remove it from the live site/i);
     expect(right("What a filter can do")).toMatch(/09:48.*09:50/);
     expect(right("Scope kept")).toMatch(/only the practice copy, never Loamwise or Trugwell Deliveries/);
   });
