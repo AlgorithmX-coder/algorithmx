@@ -133,10 +133,14 @@
 /* the film: a centred terminal window under the strip (ProFilm.tsx). The
    bottom padding is dropped so the gap to the labs matches the other bands. */
 .pr9a .pr9a-sec.pr9a-film{padding-bottom:0}
-.pr9a .pr9a-filmhd{max-width:980px;margin:0 auto 16px;text-align:center}
-.pr9a .pr9a-filmhd .pr9a-cmd{margin-bottom:8px}
+.pr9a .pr9a-filmhd{max-width:980px;margin:0 auto 12px;text-align:center;scroll-margin-top:88px}
+.pr9a .pr9a-filmhd .pr9a-cmd{margin-bottom:6px}
 .pr9a .pr9a-filmhd h2{font-size:clamp(24px,2.2vw,30px)}
-.pr9a .pr9a-filmwin{max-width:980px;margin:0 auto}
+/* the whole band (heading, bar, 16:9 film) fits one screen under the sticky
+   nav: 210px is the nav, the heading, the window bar and a little room. Never
+   narrower than 560px on desktop; on a phone that floor is wider than the
+   screen, so the window keeps the full width. */
+.pr9a .pr9a-filmwin{max-width:min(980px,max(560px,calc((100svh - 210px) * 16 / 9)));margin:0 auto}
 .pr9a .pr9a-filmwin .vid{position:relative;line-height:0;background:#000}
 .pr9a .pr9a-filmwin video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
 .pr9a .pr9a-filmwin .snd{position:absolute;right:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(243,164,58,.6);border-radius:12px;background:rgba(23,16,11,.82);color:#fff;font:700 11px var(--mono);line-height:1;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
