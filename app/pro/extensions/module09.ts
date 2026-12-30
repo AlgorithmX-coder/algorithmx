@@ -324,7 +324,7 @@ const module09Extension: ExtensionManifest = {
           sheet: "5. Old customer database on the website",
           detail: "A copy of the customer database from the old website, made last spring, sits in the site's public download folder. Anyone with its address can download it. No sign-in is asked for.",
           accept: { kind: ["exposed"], fix: ["remove"] },
-          why: "No attack was needed: the data was simply left where anyone could take it. Take it off the website, and keep every copy private, behind a login.",
+          why: "No attack was needed: the data was simply left where anyone could take it. Take it off the website, and keep every copy private, behind a login. It has been open since last spring, so check the website's logs for who has downloaded it: that decides who must be told.",
           notes: {
             kind: {
               sqli: "Nobody needs to trick the database. The copy can just be downloaded.",
@@ -547,19 +547,20 @@ const module09Extension: ExtensionManifest = {
         anyOf: ["search", "review", "script", "order", "staff page", "admin", "database", "copy", "download", "customer", "ravi", "rebuild", "address", "injection", "parameter", "placeholder", "escape", "server", "sign-in", "sign in", "login"],
         hint: "name the problem in Pebblewick's own terms: such as the database copy, the search box or the order pages",
       },
-      model: "The most serious problem is that anyone can take our whole customer list: last spring's database copy sits in a public download folder, and the search box can be made to list every customer. Today we take that copy off the website, and this week Ravi switches the search to parameterised queries and makes the server check that every order belongs to the customer asking.",
+      model: "The most serious problem is that anyone can take our whole customer list: last spring's database copy sits in a public download folder, and the search box can be made to list every customer. Today we take that copy off the website, check the logs for anyone who has downloaded it, and decide whether the ICO and our customers must be told; this week Ravi switches the search to parameterised queries and makes the server check that every order belongs to the customer asking.",
       checks: [
         { id: "top", label: "Names the database copy, the search box or the order pages as the most serious problem", anyOf: ["copy", "database", "download", "search", "order"] },
         { id: "first", label: "Says what to do first", anyOf: ["take", "remove", "parameter", "placeholder", "check", "server", "escape", "today", "this week"] },
+        { id: "tell", label: "Says to check who downloaded the copy, or whether the ICO and customers must be told", match: [/\bico\b|information commissioner|\blogs?\b|\bwho (has |have |had |might have |may have |else )?(already )?(downloaded|took|taken|copied)\b|\b(whether|if) (anyone|anybody|someone|somebody)\b[^.]{0,20}\b(downloaded|took|taken|copied)\b|\b(tell|told|telling|warn\w*|inform\w*|notif\w*|contact(ing)?)\b[^.]{0,50}\b(customers?|people)\b|\b(customers?|people)\b[^.]{0,30}\b(told|warned|informed)\b|\blet\b[^.]{0,40}\b(customers?|people)\b[^.]{0,20}\bknow\b/] },
         { id: "next", label: "Mentions another finding: the reviews, the staff page or the order pages", anyOf: ["review", "script", "staff", "admin", "order"] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard of SQL. What could a stranger take today, and what changes this week?",
-        hint: "Lead with the customer data anyone can take: the copy in the download folder and the search box. Then say what comes off the website today, and what Ravi fixes this week.",
+        hint: "Lead with the customer data anyone can take: the copy in the download folder and the search box. Then say what comes off the website today, who might have to be told, and what Ravi fixes this week.",
         why: "An owner reads the first two sentences and decides. The problem that exposes every customer, and the first actions, belong in them, in plain words.",
         answer: [
           "The most serious problem is that anyone can take our whole customer list: last spring's database copy sits in a public download folder, and the search box can be made to list every customer.",
-          "Today we take that copy off the website, and this week Ravi switches the search to parameterised queries and makes the server check that every order belongs to the customer asking.",
+          "Today we take that copy off the website, check the logs for anyone who has downloaded it, and decide whether the ICO and our customers must be told; this week Ravi switches the search to parameterised queries and makes the server check that every order belongs to the customer asking.",
         ],
       },
     },
@@ -635,6 +636,16 @@ const module09Extension: ExtensionManifest = {
     tables: [
       { from: "report", heading: "What the tester found, and the fix" },
       { from: "design", heading: "Ravi's rebuild plan, checked" },
+    ],
+    sections: [
+      {
+        heading: "The database copy: who took it, and who we tell",
+        lines: [
+          "It has been open to anyone since last spring. Keep the website's logs, and check them for who has downloaded it.",
+          "The ICO: check today whether it must be told. The limit is 72 hours from finding out; if that has passed, report it anyway and say why. If the logs cannot rule a download out, treat the copy as taken.",
+          "The customers in it: if the risk to them is high, tell them without delay.",
+        ],
+      },
     ],
     opening: "write",
     topCheck: "top",
