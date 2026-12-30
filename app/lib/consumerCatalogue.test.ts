@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CONSUMER_CATALOGUE, consumerCourse, enrolHref, formatPence, isConsumerCourseSlug, vatIncludedPence } from "./consumerCatalogue";
 import { INDIVIDUAL_WORKPLACE_COURSE_PENCE, INDIVIDUAL_WORKPLACE_COURSE_SLUGS } from "./individualCoursePrice";
 
-/* The owner's price list, 2026-11-26. VAT included, one-off, one course
+/* The owner's price list, 2026-11-26. The whole price, one-off, one course
  * per purchase. If one of these changes, it changes here on purpose. */
 const OWNER_PRICES: Record<string, number> = {
   "cyber-heroes": 9900,
@@ -52,7 +52,7 @@ describe("consumer catalogue", () => {
     expect(formatPence(2950)).toBe("£29.50");
   });
 
-  it("works out the VAT already inside each price", () => {
+  it("works out the VAT inside each price, for the day we are registered", () => {
     expect(vatIncludedPence(9900)).toBe(1650);
     expect(vatIncludedPence(2900)).toBe(483);
     expect(vatIncludedPence(2500)).toBe(417);

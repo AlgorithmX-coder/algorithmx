@@ -1415,7 +1415,7 @@ model RateLimit {
 // Written by the Stripe webhook when a "consumer-course" checkout is paid,
 // in the same breath as the PURCHASE entitlement it pays for. The session id
 // is unique, so a webhook Stripe delivers twice makes one row and one grant.
-// Amounts are what Stripe charged, VAT included, in pence.
+// Amounts are what Stripe charged, in pence.
 // ---------------------------------------------------------------------------
 model ConsumerPurchase {
   id              String    @id @default(cuid())

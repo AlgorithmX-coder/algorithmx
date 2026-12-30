@@ -2,7 +2,8 @@
  * One person buying one course: the Stripe checkout and its fulfilment.
  *
  * Owner, 2026-11-26: a person pays once for one course and keeps it for
- * life. The price is the whole price, VAT included, from consumerCatalogue.ts.
+ * life. The price is the whole price, from consumerCatalogue.ts, with no VAT
+ * on it until the business is registered (vatRegistered.ts).
  * Nothing here grants anything until Stripe says the money has arrived: the
  * buy page only creates a Checkout Session, and the webhook calls
  * fulfilConsumerSession, which writes the PURCHASE entitlement and the
@@ -16,6 +17,7 @@ import { stripe, vatInclusiveTaxRateId, vatMode } from "@/app/lib/stripe";
 import { consumerCourse, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { INDIVIDUAL_LEARNERS_ORG_NAME, INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
+import { VAT_REGISTERED } from "@/app/lib/vatRegistered";
 import { newEnrolmentEdition } from "@/app/lib/fluentLibrary";
 
 /* The edition column only when it is not the default, so a course without
@@ -46,12 +48,21 @@ export interface ConsumerCheckoutInput {
   paidBy?: "self" | "parent";
 }
 
+/** How one consumer checkout handles VAT. */
+export interface ConsumerTax {
+  taxRates?: string[];
+  taxBehavior?: "inclusive";
+  automaticTax: boolean;
+}
+
 /**
- * The Stripe fields that make the price VAT-inclusive, for the current
- * VAT_MODE. The amount charged is the catalogue price in every mode; only
- * how the receipt shows the VAT differs. Exported for the unit test.
+ * The Stripe tax fields for a consumer checkout. Not VAT registered: none
+ * at all, whatever VAT_MODE is set to. Registered: the VAT already inside
+ * the catalogue price, shown the way VAT_MODE says. The amount charged is
+ * the catalogue price in every case. Exported for the unit test.
  */
-export async function inclusiveTax(): Promise<{ taxRates?: string[]; taxBehavior?: "inclusive"; automaticTax: boolean }> {
+export async function inclusiveTax(registered: boolean = VAT_REGISTERED): Promise<ConsumerTax> {
+  if (!registered) return { automaticTax: false };
   const mode = vatMode();
   if (mode === "fixed") return { taxRates: [await vatInclusiveTaxRateId()], automaticTax: false };
   if (mode === "automatic") return { taxBehavior: "inclusive", automaticTax: true };
@@ -62,7 +73,7 @@ export async function inclusiveTax(): Promise<{ taxRates?: string[]; taxBehavior
 export function consumerSessionParams(
   course: ConsumerCourse,
   input: ConsumerCheckoutInput,
-  tax: { taxRates?: string[]; taxBehavior?: "inclusive"; automaticTax: boolean },
+  tax: ConsumerTax,
 ): Stripe.Checkout.SessionCreateParams {
   const email = input.email.trim().toLowerCase();
   const metadata = {
@@ -73,20 +84,21 @@ export function consumerSessionParams(
     paidBy: input.paidBy ?? "self",
   };
   const success = input.successPath ?? `${purchasePath(course.slug)}?status=success`;
+  const vatInside = Boolean(tax.taxRates?.length) || tax.automaticTax;
   const join = success.includes("?") ? "&" : "?";
   return {
     mode: "payment",
     line_items: [
       {
         quantity: 1,
-        tax_rates: tax.taxRates,
+        ...(tax.taxRates ? { tax_rates: tax.taxRates } : {}),
         price_data: {
           currency: "gbp",
           unit_amount: course.pence,
-          tax_behavior: tax.taxBehavior,
+          ...(tax.taxBehavior ? { tax_behavior: tax.taxBehavior } : {}),
           product_data: {
             name: `${course.name}, lifetime access`,
-            description: `${course.line} One payment, VAT included.`,
+            description: `${course.line} One payment${vatInside ? ", VAT included" : ""}.`,
           },
         },
       },

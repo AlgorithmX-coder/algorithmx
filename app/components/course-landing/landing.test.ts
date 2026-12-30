@@ -72,10 +72,11 @@ describe("landing content", () => {
       expect(s, s).not.toMatch(/[–—]/);
       expect(s, s).not.toMatch(/\bfree\b|\btrial\b/i);
       expect(s, s).not.toMatch(/£\d/);
+      expect(s, s).not.toMatch(/\bVAT\b/i);
     }
   });
 
   it("puts the catalogue price into a line", () => {
-    expect(withPrice("One payment of {price}, VAT included.", "£29")).toBe("One payment of £29, VAT included.");
+    expect(withPrice("One payment of {price}, yours for life.", "£29")).toBe("One payment of £29, yours for life.");
   });
 });
