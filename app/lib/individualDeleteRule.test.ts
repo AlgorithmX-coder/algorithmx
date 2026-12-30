@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteRefusal, type DeleteFacts } from "./individualDeleteRule";
+import { deletePaidNotice, deleteRefusal, type DeleteFacts } from "./individualDeleteRule";
 
 const free: DeleteFacts = {
   isSelf: false,
@@ -44,13 +44,36 @@ describe("deleteRefusal", () => {
     expect(deleteRefusal(facts({ firmEnrolmentsAt: ["Kestrel Legal"] }))).toBe(msg);
   });
 
-  it("never deletes a paying customer", () => {
-    expect(deleteRefusal(facts({ sources: ["MANUAL", "PURCHASE"] }))).toBe("This person has paid. Refund first.");
-    expect(deleteRefusal(facts({ purchases: [{ refunded: false }] }))).toBe("This person has paid. Refund first.");
-    expect(deleteRefusal(facts({ purchases: [{ refunded: true }] }))).toMatch(/refunded payment on record/);
+  it("lets a paying customer go, refunded or not", () => {
+    expect(deleteRefusal(facts({ sources: ["MANUAL", "PURCHASE"] }))).toBeNull();
+    expect(deleteRefusal(facts({ purchases: [{ refunded: false }] }))).toBeNull();
+    expect(deleteRefusal(facts({ purchases: [{ refunded: true }] }))).toBeNull();
+  });
+
+  it("still refuses a paying customer who is staff, a pupil, or in a company", () => {
+    expect(deleteRefusal(facts({ sources: ["PURCHASE"], isStaff: true }))).toMatch(/staff account/);
+    expect(deleteRefusal(facts({ sources: ["PURCHASE"], role: "pupil" }))).toMatch(/pupil/);
+    expect(deleteRefusal(facts({ sources: ["PURCHASE"], seatsAt: ["Kestrel Legal"] }))).toMatch(/Kestrel Legal/);
   });
 
   it("refuses any access that was not given free", () => {
     expect(deleteRefusal(facts({ sources: ["MANUAL", "BUNDLE"] }))).toMatch(/Only free accounts/);
+    expect(deleteRefusal(facts({ sources: ["PURCHASE", "SOMETHING_NEW"] }))).toMatch(/Only free accounts/);
+  });
+});
+
+describe("deletePaidNotice", () => {
+  it("says nothing about a free account", () => {
+    expect(deletePaidNotice(free)).toEqual({ paid: false, unrefunded: false });
+  });
+
+  it("knows a paying customer by a bought course or a payment", () => {
+    expect(deletePaidNotice(facts({ sources: ["MANUAL", "PURCHASE"] }))).toEqual({ paid: true, unrefunded: true });
+    expect(deletePaidNotice(facts({ purchases: [{ refunded: false }] }))).toEqual({ paid: true, unrefunded: true });
+  });
+
+  it("tells a fully refunded customer from one who is not", () => {
+    expect(deletePaidNotice(facts({ purchases: [{ refunded: true }] }))).toEqual({ paid: true, unrefunded: false });
+    expect(deletePaidNotice(facts({ purchases: [{ refunded: true }, { refunded: false }] }))).toEqual({ paid: true, unrefunded: true });
   });
 });

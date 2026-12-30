@@ -3,9 +3,9 @@ import { prisma } from "@/app/lib/prisma";
 import { staffEmails } from "@/app/lib/aiClearedStaff";
 import { normaliseEmail } from "@/app/lib/emailIdentity";
 import { INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
-import { deleteRefusal, type DeleteFacts } from "@/app/lib/individualDeleteRule";
+import { deletePaidNotice, deleteRefusal, type DeleteFacts, type PaidNotice } from "@/app/lib/individualDeleteRule";
 
-/* Delete a free individual's account from the staff console
+/* Delete an individual's account from the staff console
  * (/admin/individuals/[id], POST /api/admin/individuals/delete). Who may
  * be deleted is decided in individualDeleteRule.ts; this file gathers the
  * facts and removes the rows. Never import from a client component.
@@ -27,6 +27,12 @@ import { deleteRefusal, type DeleteFacts } from "@/app/lib/individualDeleteRule"
  * then, by address, email sign-in tokens, pending sign-up codes and waitlist
  * entries, and last the account itself.
  *
+ * What stays: the record of each card payment (ConsumerPurchase), kept for
+ * six years under the retention policy. It is detached from the account
+ * first and keeps the buyer's address, the amount, the Stripe ids and the
+ * dates. A paying customer is only deleted when the caller passes
+ * confirmPaid (owner, 2026-12-30). Nothing is refunded here.
+ *
  * Nothing that belongs to an organisation is touched: the refusals mean the
  * person holds no seat, membership, class or place, and an unclaimed invite
  * sent to their address stays the inviting organisation's. RateLimit rows
@@ -35,7 +41,7 @@ import { deleteRefusal, type DeleteFacts } from "@/app/lib/individualDeleteRule"
 type Db = Prisma.TransactionClient;
 
 export type DeleteResult =
-  | { ok: true; email: string; courses: string[]; deleted: Record<string, number> }
+  | { ok: true; email: string; courses: string[]; paid: boolean; deleted: Record<string, number>; consumerPurchaseKept: number }
   | { ok: false; status: 404 | 409; message: string };
 
 async function gather(db: Db, userId: string, actorId: string) {
@@ -72,14 +78,16 @@ async function gather(db: Db, userId: string, actorId: string) {
   return { user, facts };
 }
 
-/** Why this account cannot be deleted, or null when it can. For the page,
- *  so the reason shows before anyone types; the delete checks again. */
-export async function individualDeleteRefusal(userId: string, actorId: string): Promise<string | null> {
+/** Why this account cannot be deleted, or null when it can, and whether the
+ *  person has paid. For the page, so both show before anyone types; the
+ *  delete checks again. */
+export async function individualDeleteStatus(userId: string, actorId: string): Promise<{ refusal: string | null; notice: PaidNotice }> {
   const found = await gather(prisma, userId, actorId);
-  return found ? deleteRefusal(found.facts) : "That account does not exist.";
+  if (!found) return { refusal: "That account does not exist.", notice: { paid: false, unrefunded: false } };
+  return { refusal: deleteRefusal(found.facts), notice: deletePaidNotice(found.facts) };
 }
 
-export async function deleteIndividual(userId: string, actorId: string): Promise<DeleteResult> {
+export async function deleteIndividual(userId: string, actorId: string, { confirmPaid = false }: { confirmPaid?: boolean } = {}): Promise<DeleteResult> {
   /* The check and the delete share one transaction, so nothing bought or
      joined in between is deleted on the strength of an older check. */
   return prisma.$transaction(
@@ -88,6 +96,8 @@ export async function deleteIndividual(userId: string, actorId: string): Promise
       if (!found) return { ok: false, status: 404, message: "That account does not exist." };
       const refusal = deleteRefusal(found.facts);
       if (refusal) return { ok: false, status: 409, message: refusal };
+      const { paid } = deletePaidNotice(found.facts);
+      if (paid && confirmPaid !== true) return { ok: false, status: 409, message: "This person has paid. Confirm you want to delete a paying customer." };
 
       const { user } = found;
       const email = normaliseEmail(user.email);
@@ -125,10 +135,11 @@ export async function deleteIndividual(userId: string, actorId: string): Promise
       await n("verificationToken", tx.verificationToken.deleteMany({ where: { identifier: email } }));
       await n("pendingSignup", tx.pendingSignup.deleteMany({ where: { email } }));
       await n("waitlistEntry", tx.waitlistEntry.deleteMany({ where: { email } }));
+      const kept = await tx.consumerPurchase.updateMany({ where: { userId }, data: { userId: null } });
       await tx.user.delete({ where: { id: userId } });
       d.user = 1;
 
-      return { ok: true, email: user.email, courses: user.entitlements.map((e) => e.product.name), deleted: d };
+      return { ok: true, email: user.email, courses: user.entitlements.map((e) => e.product.name), paid, deleted: d, consumerPurchaseKept: kept.count };
     },
     { timeout: 30_000 },
   );

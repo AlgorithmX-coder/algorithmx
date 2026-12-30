@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   staff: false,
   people: new Map<string, unknown>(),
   deletes: [] as { model: string; where: unknown }[],
+  detached: [] as { where: unknown; data: unknown; before: number }[],
   alerts: [] as unknown[],
 }));
 
@@ -46,6 +47,12 @@ vi.mock("@/app/lib/prisma", () => {
     "passwordResetToken", "userPreference", "packShareLink", "verificationToken", "pendingSignup", "waitlistEntry",
   ];
   const tx: Record<string, unknown> = Object.fromEntries(MODELS.map((m) => [m, model(m)]));
+  tx.consumerPurchase = {
+    updateMany: async (args: { where: unknown; data: unknown }) => {
+      h.detached.push({ ...args, before: h.deletes.filter((d) => d.model === "user").length });
+      return { count: 1 };
+    },
+  };
   tx.user = {
     findUnique: async ({ where }: { where: { id: string } }) => h.people.get(where.id) ?? null,
     delete: async ({ where }: { where: { id: string } }) => {
@@ -76,11 +83,12 @@ const person = (over: Partial<Person> = {}): Person => ({
 const req = (body: unknown) =>
   new Request("http://localhost/api/admin/individuals/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) as unknown as Parameters<typeof POST>[0];
 
-async function refused(p: Person, status = 409) {
+async function refused(p: Person, status = 409, extra: Record<string, unknown> = {}) {
   h.people.set(p.id, p);
-  const res = await POST(req({ userId: p.id }));
+  const res = await POST(req({ userId: p.id, ...extra }));
   expect(res.status).toBe(status);
   expect(h.deletes).toHaveLength(0);
+  expect(h.detached).toHaveLength(0);
   expect(h.alerts).toHaveLength(0);
   return ((await res.json()) as { error: string }).error;
 }
@@ -90,6 +98,7 @@ beforeEach(() => {
   h.staff = true;
   h.people = new Map();
   h.deletes = [];
+  h.detached = [];
   h.alerts = [];
 });
 
@@ -129,9 +138,31 @@ describe("POST /api/admin/individuals/delete", () => {
     expect(await refused(person({ id: "u-e", enrolments: [{ id: "e-2", org: { name: "Kestrel Legal", slug: "kestrel" } }] }))).toMatch(/Kestrel Legal.*Firms/);
   });
 
-  it("refuses anyone who has paid", async () => {
-    expect(await refused(person({ id: "u-b", entitlements: [{ source: "PURCHASE", product: { name: "Cyber Pro" } }] }))).toBe("This person has paid. Refund first.");
-    expect(await refused(person({ id: "u-c", consumerPurchases: [{ refundedAt: null }] }))).toBe("This person has paid. Refund first.");
+  const buyer = () => person({ id: "u-b", entitlements: [{ source: "PURCHASE", product: { name: "Cyber Pro" } }], consumerPurchases: [{ refundedAt: null }] });
+
+  it("asks for confirmation before deleting anyone who has paid", async () => {
+    const msg = "This person has paid. Confirm you want to delete a paying customer.";
+    expect(await refused(buyer())).toBe(msg);
+    expect(await refused(buyer(), 409, { confirmPaid: false })).toBe(msg);
+    expect(await refused(person({ id: "u-c", consumerPurchases: [{ refundedAt: new Date() }] }))).toBe(msg);
+    expect(await refused(buyer(), 400, { confirmPaid: "yes" })).toBe("Bad request.");
+  });
+
+  it("deletes a paying customer once confirmed, and keeps the payment record", async () => {
+    h.people.set("u-b", buyer());
+    const res = await POST(req({ userId: "u-b", confirmPaid: true }));
+    expect(res.status).toBe(200);
+    expect(h.deletes.map((d) => d.model)).toContain("user");
+    expect(h.deletes.map((d) => d.model)).not.toContain("consumerPurchase");
+    /* Detached, and before the account itself goes. */
+    expect(h.detached).toEqual([{ where: { userId: "u-b" }, data: { userId: null }, before: 0 }]);
+    expect(h.alerts).toEqual([
+      { what: "Account deleted", detail: { user: "sam@home.test", by: "staff@algorithmx.test", courses: ["Cyber Pro"], paid: true } },
+    ]);
+  });
+
+  it("does not let the confirmation override any other refusal", async () => {
+    expect(await refused(person({ id: "u-s", role: "staff" }), 409, { confirmPaid: true })).toMatch(/staff account/);
   });
 
   it("deletes a free individual and everything in their account, then logs it", async () => {
@@ -159,7 +190,7 @@ describe("POST /api/admin/individuals/delete", () => {
     expect(where("user")).toEqual({ id: "u-free" });
 
     expect(h.alerts).toEqual([
-      { what: "Account deleted", detail: { user: "sam@home.test", by: "staff@algorithmx.test", courses: ["Desk Ready", "Cyber Heroes"] } },
+      { what: "Account deleted", detail: { user: "sam@home.test", by: "staff@algorithmx.test", courses: ["Desk Ready", "Cyber Heroes"], paid: false } },
     ]);
   });
 });

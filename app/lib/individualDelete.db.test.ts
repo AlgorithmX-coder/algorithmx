@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /* deleteIndividual against a REAL, PRIVATE Postgres: seed a free
  * individual with a row in every table that can hold them, delete, and
- * count what is left. Also a bystander and a paying customer, to show
- * nobody else is touched.
+ * count what is left. Also a bystander, to show nobody
+ * else is touched, and a paying customer, whose payment record must stay.
  *
  * Skipped unless DELETE_TEST_DATABASE_URL is set, and refuses to run unless
  * that database is on this machine and is not the shared algorithmx_dev.
@@ -110,22 +110,39 @@ describe.skipIf(!RUN)("deleteIndividual on a private database", async () => {
     await prisma.pendingSignup.create({ data: { id: `ps-${run}`, email, name: "Sam", hashedPassword: "x", codeHash: "y", expiresAt: new Date(Date.now() + 36e5) } });
     await prisma.waitlistEntry.create({ data: { email, productId: pro.id } });
 
-    /* A customer who paid, to show a refusal touches nothing. */
+    /* A customer who paid, with the record of the payment. */
     await prisma.entitlement.create({ data: { userId: buyerId, productId: pro.id, source: "PURCHASE" } });
+    await prisma.consumerPurchase.create({ data: { userId: buyerId, slug: pro.slug, amountPence: 9900, stripeSessionId: `cs-${run}`, paymentIntentId: `pi-${run}`, buyerEmail } });
   });
 
   afterAll(async () => {
+    await prisma.consumerPurchase.deleteMany({ where: { stripeSessionId: `cs-${run}` } });
     await prisma.modelCall.deleteMany({ where: { userId: { in: [bystanderId, buyerId] } } });
     await prisma.user.deleteMany({ where: { email: { in: [email, bystanderEmail, buyerEmail] } } });
     await prisma.courseContent.deleteMany({ where: { title: "W1", description: "d" } });
     await prisma.$disconnect();
   });
 
-  it("refuses the customer who paid, and leaves their account exactly as it was", async () => {
+  it("asks for confirmation for the customer who paid, and leaves their account exactly as it was", async () => {
     const r = await deleteIndividual(buyerId, staffId);
-    expect(r).toEqual({ ok: false, status: 409, message: "This person has paid. Refund first." });
+    expect(r).toEqual({ ok: false, status: 409, message: "This person has paid. Confirm you want to delete a paying customer." });
     expect(await prisma.user.count({ where: { id: buyerId } })).toBe(1);
     expect(await prisma.entitlement.count({ where: { userId: buyerId } })).toBe(1);
+    expect(await prisma.consumerPurchase.count({ where: { userId: buyerId } })).toBe(1);
+  });
+
+  it("deletes the customer who paid once confirmed, and keeps the payment record", async () => {
+    const r = await deleteIndividual(buyerId, staffId, { confirmPaid: true });
+    expect(r).toMatchObject({ ok: true, paid: true, courses: ["Cyber Pro"], consumerPurchaseKept: 1 });
+    expect(await prisma.user.count({ where: { id: buyerId } })).toBe(0);
+    expect(await prisma.entitlement.count({ where: { userId: buyerId } })).toBe(0);
+    expect(await prisma.consumerPurchase.findUnique({ where: { stripeSessionId: `cs-${run}` } })).toMatchObject({
+      userId: null,
+      slug: "cyberstart-pro",
+      amountPence: 9900,
+      paymentIntentId: `pi-${run}`,
+      buyerEmail,
+    });
   });
 
   it("deletes the free individual: no row anywhere still points at them", async () => {

@@ -1419,8 +1419,9 @@ model RateLimit {
 // ---------------------------------------------------------------------------
 model ConsumerPurchase {
   id              String    @id @default(cuid())
-  /// The account the course was bought FOR (it holds the entitlement).
-  userId          String
+  /// The account the course was bought FOR (it holds the entitlement). Null
+  /// once that account is deleted: the payment record is kept six years.
+  userId          String?
   /// The Product slug of the one course bought.
   slug            String
   amountPence     Int
@@ -1436,7 +1437,7 @@ model ConsumerPurchase {
   purchasedAt     DateTime  @default(now())
   refundedAt      DateTime?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
 }
