@@ -38,14 +38,15 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *       filter held 140 emails overnight.
  *     ask Rhys: Fri 17:02 new admin account regatta-desk, made from the
  *       clubhouse office PC.
- *   What the team did (11 lines, 4 slips):
+ *   What the team did (12 lines, 4 slips):
  *     06:45 Rhys blocked 198.51.100.23 (your call); 06:46 ended boatman's
  *     session, export stopped at 1,410 of 1,860 rows; 06:48 Rhys DELETED
  *     the portal's access log (destroys evidence); 06:50 took the portal
  *     OFFLINE on your call; 06:52 copied the sign-in
  *     and admin logs to the evidence drive, noting who and when; 06:55
  *     EMPTIED the portal's temp folder to tidy up (destroys evidence);
- *     07:00 Rhys TRIED the boatman password on RegattaHub's site (outside
+ *     06:57 Rhys answers your stage 1 question: regatta-desk is his, made on
+ *     Friday for the regatta volunteers, so it stays; 07:00 Rhys TRIED the boatman password on RegattaHub's site (outside
  *     Harriet's rules); 07:04 extra backup "just in case"; 07:08 Harriet
  *     told the committee the portal is down (true then); 07:10 portal
  *     BACK ONLINE with the boatman password and support2 unchanged
@@ -83,6 +84,7 @@ const RESPONSE_LOG: LogLine[] = [
     note: "Anything the attacker left on the server could have been there. Tidying comes after the evidence is copied, never before.",
     clue: "Ask whether anything in that folder had been copied first.",
   },
+  { time: "Sat 06:57", text: "Rhys · answered your question: regatta-desk is his, made on Friday afternoon for the regatta volunteers", note: "Not the attacker's, so it can stay. You asked before treating it as either, and only support2 has to go." },
   {
     time: "Sat 07:00",
     text: "Rhys · tried the boatman password on RegattaHub's site, to see if it works there too",
@@ -159,7 +161,7 @@ export const EXT12: ExtensionDef = {
             "Ask of each alert: is it doing harm, or part of something that is? Follow the outside address, 198.51.100.23, and set aside the ordinary jobs. One alert came from inside the club on the afternoon Harriet mentions.",
             "Three are the real incident, all from 198.51.100.23: the guessing that ended in a success, support2, and the live export. Four are noise: the antivirus test file, the backup, the typos and the spam filter. Ask Rhys about regatta-desk.",
           ],
-          solved: "Three alerts from one outside address make one incident, four are noise, and one question goes to Rhys.",
+          solved: "Three alerts from one outside address make one incident, four are noise, and one question goes to Rhys. His answer is in his notes in stage 2.",
         },
         {
           kind: "pick",

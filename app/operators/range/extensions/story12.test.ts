@@ -95,6 +95,12 @@ describe("the response notes", () => {
     expect(told).toBeLessThan(at(/put the portal back online/));
     expect(at(/put the portal back online/)).toBeLessThan(at(/took the portal offline again/));
   });
+  it("answer the question stage 1 left with Rhys: regatta-desk is his", () => {
+    const a = log.lines.find((l) => /regatta-desk/.test(l.text));
+    expect(a?.text).toMatch(/regatta-desk is his/);
+    expect(a?.rule).toBeUndefined();
+    expect(queue.solved).toMatch(/His answer is in his notes in stage 2/);
+  });
   it("show the extra backup at the time the backup list gives", () => {
     expect(log.lines.find((l) => /extra backup/.test(l.text))?.time).toBe("Sat 07:04");
     expect(backup.docs?.[0].lines).toContain("Sat 07:04 · extra, run by Rhys · complete");
