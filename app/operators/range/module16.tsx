@@ -344,7 +344,7 @@ function CapstoneChallenge({ onDone }: { onDone: () => void }) {
       )}
       {won && (
         <div className="co-anim co-pop" style={{ textAlign: "center", padding: "20px", borderRadius: 14, background: "rgba(85,217,140,.08)", border: `1px solid ${C.green}55` }}>
-          <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".2em", color: C.green, fontWeight: 700 }}>SEASON COMPLETE</div>
+          <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".2em", color: C.green, fontWeight: 700 }}>SEASON ONE COMPLETE</div>
           <div style={{ fontFamily: MONO, fontSize: 13.5, color: C.green, marginTop: 8 }}>flag{"{"}f1rst_s3ason_cl0sed{"}"}</div>
           <p style={{ fontSize: 13.5, color: C.soft, lineHeight: 1.5, margin: "10px auto 14px", maxWidth: "48ch" }}>Sixteen engagements, attack and defence, every finding scored and reported. That portfolio is yours - real, ethical, hands-on proof of what you can do.</p>
           <Btn tone="g" onClick={onDone}>Continue to the debrief →</Btn>
@@ -543,7 +543,7 @@ export const MODULE16: ModuleDef = {
   rep: 90,
   repRank: "Principal",
   repTo: "Top rank reached",
-  next: "SEASON COMPLETE · View your portfolio →",
+  next: "SEASON ONE COMPLETE · View your portfolio →",
 };
 
 export default function Module16() {

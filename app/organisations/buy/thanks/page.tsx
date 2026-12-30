@@ -77,7 +77,7 @@ export default async function ThanksPage({
                 total. Nothing else needs doing: sign in and spend them on any of our courses, a
                 class at a time.
               </p>
-              <p className="odk-note odk-measure" data-rise>Your VAT invoice comes separately from Stripe.</p>
+              <p className="odk-note odk-measure" data-rise>Your invoice comes separately from Stripe.</p>
               <div className="odk-ctas" data-rise>
                 <Link className="odk-btn primary" href="/schools/overview">See your places<ArrowIcon /></Link>
                 <Link className="odk-btn ghost" href="/schools">For schools and organisations</Link>
@@ -95,7 +95,7 @@ export default async function ThanksPage({
               <p className="odk-note odk-measure" data-rise>
                 Nothing after ten minutes? Check the junk folder, then email{" "}
                 <a href="mailto:admissions@algorithmx.co.uk">admissions@algorithmx.co.uk</a> with your
-                organisation&rsquo;s name and we will send the link by hand. Your VAT invoice comes
+                organisation&rsquo;s name and we will send the link by hand. Your invoice comes
                 separately from Stripe.
               </p>
               <div className="odk-ctas" data-rise>
@@ -117,7 +117,7 @@ export default async function ThanksPage({
               </div>
               <div><dt>Courses</dt><dd>{COURSES}</dd></div>
               {toppedUp ? null : <div><dt>Set-up email to</dt><dd className="mono">{email ?? "the address you gave"}</dd></div>}
-              <div><dt>VAT invoice</dt><dd>Separately, from Stripe</dd></div>
+              <div><dt>Invoice</dt><dd>Separately, from Stripe</dd></div>
             </dl>
             <div className="odk-mail" aria-label="The email that is on its way">
               <div className="from"><i>AX</i><span>{toppedUp ? "From AlgorithmX, to the account email" : "From AlgorithmX, to whoever will run it"}</span></div>

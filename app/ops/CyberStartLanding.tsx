@@ -655,7 +655,7 @@ export default function CyberStartLanding() {
               <a href="/ops/signup">Sign up</a>
             </div>
           </div>
-          <p className="fine">Cyber Ops is the 14-17 tier of AlgorithmX, a UK cybersecurity course for young people. All training takes place in a simulated, sandboxed range; no real systems are ever involved. &copy; AlgorithmX. Working name - brand and pricing subject to change.</p>
+          <p className="fine">Cyber Ops is the 14-17 tier of AlgorithmX, a UK cybersecurity course for young people. All training takes place in a simulated, sandboxed range; no real systems are ever involved. &copy; AlgorithmX.</p>
         </div>
       </footer>
     </div>
