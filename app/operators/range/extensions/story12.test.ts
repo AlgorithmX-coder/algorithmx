@@ -125,6 +125,7 @@ describe("the report", () => {
     expect(right(0)).toMatch(/got in at 06:38.*support2, at 06:40.*from 06:41 exported/);
     expect(right(1)).toMatch(/1,410 of the 1,860/);
     expect(right(1)).toMatch(/names, email addresses, phone numbers and emergency contacts/);
+    expect(right(1)).toMatch(/1,410 members need telling, and we should check today whether it must be reported to the ICO within 72 hours/);
     expect(right(2)).toMatch(/06:45 .*blocked 198\.51\.100\.23.*06:46/);
   });
   it("owns up to every slip in the notes", () => {

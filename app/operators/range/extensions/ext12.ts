@@ -52,6 +52,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     (recovers too soon); 07:15 portal offline again on your advice.
  *   The exported rows held names, email addresses, phone numbers and
  *     emergency contacts.
+ *     The report says so: tell those 1,410 members, and check whether it
+ *     must be reported to the ICO within 72 hours.
  *   Backups: Fri 01:00, Sat 01:00 (the newest from before the first guess
  *     at 06:12), Sat 07:04 (after support2 was made).
  *   The rest of the plan, in order: contain (done); eradicate (reset
@@ -320,12 +322,12 @@ export const EXT12: ExtensionDef = {
               label: "What was taken",
               options: [
                 {
-                  text: "The export stopped at 1,410 of the 1,860 members' rows when we ended the session at 06:46. The rows hold names, email addresses, phone numbers and emergency contacts.",
+                  text: "The export stopped at 1,410 of the 1,860 members' rows when we ended the session at 06:46. The rows hold names, email addresses, phone numbers and emergency contacts. Those 1,410 members need telling, and we should check today whether it must be reported to the ICO within 72 hours.",
                   correct: true,
-                  reason: "Exactly what was taken, and how much, so Harriet can tell the right people.",
+                  reason: "Exactly what was taken, and who has to know. The ICO is the UK's data protection regulator: a breach of personal details must reach it within 72 hours of being found, unless it is unlikely to put people at risk.",
                 },
                 { text: "(Leave it out: the export was stopped, so nothing was really taken.)", leaveOut: true, reason: "1,410 rows had already gone when it stopped. Harriet needs to know." },
-                { text: "Every one of the 1,860 members' details was taken in the export before anyone noticed.", reason: "The export stopped at 1,410 rows when the session was ended." },
+                { text: "Every one of the 1,860 members' details was taken in the export before anyone noticed: names, email addresses, phone numbers and emergency contacts. The portal is offline and the attacker's address is blocked, so nobody can take any more, and there is no need to tell the members or report it to anyone.", reason: "The export stopped at 1,410 rows when the session was ended, and the people in those rows need telling." },
               ],
             },
             {
@@ -378,8 +380,8 @@ export const EXT12: ExtensionDef = {
             },
           ],
           hints: [
-            "Harriet needs the morning in order with the evidence, exactly what was taken, what you did first, the slips on your side, what happens next and from which backup, and what changes. Leave nothing out that she has to act on.",
-            "In each slot pick the line that sticks to the evidence: the 06:12 to 06:41 timeline, 1,410 of 1,860 rows, contain at 06:45 and 06:46, all four slips, what happens next and in what order, and the four lessons.",
+            "Harriet needs the morning in order with the evidence, exactly what was taken and who must be told, what you did first, the slips on your side, what happens next and from which backup, and what changes. Leave nothing out that she has to act on.",
+            "In each slot pick the line that sticks to the evidence: the 06:12 to 06:41 timeline, 1,410 of 1,860 rows and who to tell, contain at 06:45 and 06:46, all four slips, what happens next and in what order, and the four lessons.",
           ],
           solved: "That is an incident report Harriet can act on, and one that tells her the whole truth, slips included.",
         },
