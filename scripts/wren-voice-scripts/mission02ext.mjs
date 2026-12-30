@@ -138,7 +138,7 @@ export const mission02extVoiceScripts = {
   "/audio/wren/m02-ext-s3-warn-4.mp3":
     "[warm] By the time Sam speaks up, his friend Ava has used her card too. Warning people early is the whole point. Do it now. Try this step again.",
   "/audio/wren/m02-ext-s3-solved.mp3":
-    "[warm] Sam's back in control. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. SIREN still has his address, so he and his dad will watch for strange post and messages. Getting caught isn't the end.",
+    "[warm] Sam's back in control. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. SIREN still has his address, so he and his dad will watch for strange letters and messages. Getting caught isn't the end.",
 
   // The agent debrief: each question, then the reason for every option
   "/audio/wren/m02-ext-q1.mp3":

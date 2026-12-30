@@ -38,7 +38,7 @@
  *   Sam: claimed last night; typed his PixelPlay password and his home
  *   address; used his bank card for the delivery fee; is now asked for a second fee at /release. Sam
  *   tells his dad about both, and they call the bank. SIREN still has the
- *   address, so they watch for strange post and messages.
+ *   address, so they watch for strange letters and messages.
  *
  * WREN says the briefing, each stage's instruction and the closing line,
  * word for word as written here (scripts/wren-voice-scripts/mission02ext.mjs),
@@ -371,7 +371,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         },
       ],
       solved:
-        "Sam's back in control. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. SIREN still has his address, so he and his dad will watch for strange post and messages. Getting caught isn't the end.",
+        "Sam's back in control. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. SIREN still has his address, so he and his dad will watch for strange letters and messages. Getting caught isn't the end.",
     },
   ],
 
