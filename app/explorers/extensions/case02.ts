@@ -24,7 +24,8 @@
  *   Her post: PixelPlay turns ten; you've been specially chosen; each ticket
  *   is a free console plus a year of every PixelPlay game; a thousand tickets
  *   today, one for every fan who claims; closes at midnight; free, but a
- *   small delivery fee for the console. Five giveaways, two ordinary lines.
+ *   small delivery fee for the console. Six giveaways (the last is the address
+ *   itself), two ordinary lines.
  *   Her claim form: first name, favourite PixelPlay game, favourite colour
  *   (harmless); username and password, card number, home address (never).
  *   Her account: @PixelPlay_Tickets_Official, made 2 days ago, not verified.
@@ -94,9 +95,9 @@ export const CASE02_EXTENSION: ExplorersExtension = {
             { id: "clock", text: "Tickets close at midnight tonight.", tell: true, why: "A deadline is there so you don't stop and think. A real giveaway gives you time to check." },
             { id: "fee", text: "The tickets are free. You only pay a small delivery fee for the console.", tell: true, why: "A real prize never asks you to pay first. Free with a fee isn't free. That little fee is the whole point." },
             { id: "signoff", text: "Good luck, and happy gaming!", why: "That's just a friendly sign-off. It's a normal part of any post." },
+            { id: "web", text: "goldenticket-draw.net/claim", link: true, tell: true, why: "That address isn't PixelPlay's. A real PixelPlay giveaway would be on PixelPlay's own page, not on a site you've never heard of." },
           ],
-          link: "goldenticket-draw.net/claim",
-          done: "That's the bait. Being chosen, a giant prize, a thousand winners, a midnight clock and a fee to claim. Now for her claim form.",
+          done: "That's the bait. Being chosen, a giant prize, a thousand winners, a midnight clock, a fee to claim and an address that isn't PixelPlay's. Now for her claim form.",
         },
         {
           id: "form",

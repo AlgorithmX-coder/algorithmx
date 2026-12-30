@@ -164,6 +164,9 @@ export interface SpotLine {
   why: string;
   /** Show it in a code face (a password, a web address). */
   mono?: boolean;
+  /** The line is the web address itself. It looks like a link and is tapped
+   *  as a line, so an address that gives the game away can be found. */
+  link?: boolean;
 }
 
 /** One document to search: a post, an advert, a form. */
@@ -180,7 +183,9 @@ export interface SpotDoc {
   /** What an ordinary line is called once tapped ("Normal", "Harmless"). */
   fineLabel: string;
   lines: SpotLine[];
-  /** The web address the document talks about, shown as one pretend link. */
+  /** The web address the document talks about, shown as one pretend link
+   *  that can't be tapped. When the address is itself a giveaway, make it a
+   *  line with `link` instead. */
   link?: string;
   /** Said once every giveaway in this document is found. The last document
    *  has none: the stage's `solved` line closes it. */

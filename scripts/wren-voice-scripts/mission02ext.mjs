@@ -41,8 +41,10 @@ export const mission02extVoiceScripts = {
     "[warm] A real prize never asks you to pay first. Free with a fee isn't free. That little fee is the whole point.",
   "/audio/wren/m02-ext-s1-signoff.mp3":
     "[warm] That's just a friendly sign-off. It's a normal part of any post.",
+  "/audio/wren/m02-ext-s1-web.mp3":
+    "[warm] That address isn't PixelPlay's. A real PixelPlay giveaway would be on PixelPlay's own page, not on a site you've never heard of.",
   "/audio/wren/m02-ext-s1-post-done.mp3":
-    "[warm] That's the bait. Being chosen, a giant prize, a thousand winners, a midnight clock and a fee to claim. Now for her claim form.",
+    "[warm] That's the bait. Being chosen, a giant prize, a thousand winners, a midnight clock, a fee to claim and an address that isn't PixelPlay's. Now for her claim form.",
   "/audio/wren/m02-ext-s1-name.mp3":
     "[warm] A first name on its own is pretty harmless. It's fine to leave.",
   "/audio/wren/m02-ext-s1-game.mp3":

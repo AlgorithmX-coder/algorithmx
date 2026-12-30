@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXPLORERS_EXTENSIONS, EXTENSION_CASES, caseLabel, extensionForCase, extensionFullTitle, extensionUnit } from "./index";
-import { fileMessage, freshSnap, hasTwoPartEnding, isExtSnapFor, isUrgent, ownerOf, spotTap } from "./logic";
+import { fileMessage, freshSnap, hasTwoPartEnding, isExtSnapFor, isUrgent, ownerOf, spotCount, spotDocDone, spotTap } from "./logic";
 import type { ExplorersExtension } from "./types";
 import type { MissionManifest } from "../engine/types";
 import { callRight, callWrong, feedbackLines, verdictRight, verdictWrong } from "./voice";
@@ -38,7 +38,7 @@ function messages(ext: ExplorersExtension): { id: string; text: string; link?: s
   for (const s of ext.stages) {
     if (s.kind === "inbox") for (const m of s.messages) out.push({ id: m.id, text: m.body, link: m.link });
     if (s.kind === "response") out.push({ id: `${s.id}-forwarded`, text: s.forwarded.body, link: s.forwarded.link });
-    if (s.kind === "spot") for (const d of s.docs) out.push({ id: d.id, text: d.lines.map((l) => l.text).join(" "), link: d.link });
+    if (s.kind === "spot") for (const d of s.docs) out.push({ id: d.id, text: d.lines.map((l) => l.text).join(" "), link: d.link ?? d.lines.find((l) => l.link)?.text });
     if (s.kind === "sort") for (const i of s.items) out.push({ id: i.id, text: i.text, link: i.link });
     if (s.kind === "verdict") for (const i of s.items) if (i.evidence) out.push({ id: i.id, text: i.evidence.text, link: i.evidence.link });
   }
@@ -368,5 +368,22 @@ describe("SIREN is she, to match her picture (UAT sheet 14)", () => {
       for (const w of hers ? wrong : wrong.slice(0, 2)) expect(src.match(w)?.[0] ?? null, file).toBeNull();
     }
     expect(seen).toBeGreaterThan(15);
+  });
+});
+
+describe("Case 002 extension (The Golden Ticket)", () => {
+  const ext = EXPLORERS_EXTENSIONS[2];
+  it("lets the learner tap the fake web address as bait, and names it when the post is done (UAT sheet 14)", () => {
+    const st = ext.stages[0];
+    if (st.kind !== "spot") throw new Error("stage 1 is a spot stage");
+    const web = st.docs[0].lines.find((l) => l.text === "goldenticket-draw.net/claim");
+    expect(web).toMatchObject({ tell: true, link: true });
+    expect(st.docs[0].link, "not shown a second time, untappable").toBeUndefined();
+    // the other five are not enough: the address has to be found too
+    const others = st.docs[0].lines.filter((l) => l.tell && l !== web).map((l) => l.id);
+    expect(spotDocDone(st, 0, others)).toBe(false);
+    expect(spotCount(st, 0, others)).toEqual({ found: 5, of: 6 });
+    expect(spotDocDone(st, 0, [...others, web!.id])).toBe(true);
+    expect(st.docs[0].done).toMatch(/address/);
   });
 });

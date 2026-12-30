@@ -995,7 +995,7 @@ function SpotView({ n, ext, snap, commit, say, speaking, onDone }: StageProps) {
               return (
                 <li key={l.id}>
                   <button type="button" className="xext-line" data-state={state} data-mono={l.mono ? "" : undefined} aria-pressed={isTapped} onClick={() => tap(l.id)}>
-                    <span className="t">{l.text}</span>
+                    <span className={l.link ? "t lnk" : "t"}>{l.link ? <Addr text={l.text} /> : l.text}</span>
                     {state && <span className="chip">{l.tell ? `✓ ${doc.tellLabel}` : doc.fineLabel}</span>}
                   </button>
                   {lastId === l.id && (
