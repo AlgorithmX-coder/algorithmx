@@ -181,6 +181,9 @@ test.describe("No card checkout for organisations", () => {
     expect(text).toContain("£69");
     expect(text).not.toMatch(/your firm/i);
     expect(text).not.toMatch(/£99|£85|Team rate/);
+    const heroPrice = page.locator("#top a.hprice");
+    await expect(heroPrice).toContainText("£69");
+    await expect(heroPrice).toHaveAttribute("href", "#pricing");
     expect(await page.locator('a[href*="/corporate/buy"], a[href*="/organisations/buy"]').count()).toBe(0);
   });
 });
