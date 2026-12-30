@@ -36,9 +36,9 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     10.20.0.60 lighting desk control panel answers the guest wifi (wrong place).
  *   Nothing was signed in to, so nobody knows whether the database has a
  *   password, and a scan shows open doors, never that anyone used one.
- *   Gareth's four jobs, in priority order: Remote Desktop off the internet;
- *   guest wifi cut off from the office network; upgrade vsftpd and Apache;
- *   scan every month. */
+ *   Gareth's four jobs, in priority order: Remote Desktop and FTP off the
+ *   internet, then check their logs; guest wifi cut off from the office
+ *   network; upgrade Apache and vsftpd; scan every month. */
 
 const SCAN: LogLine[] = [
   { time: "gw 443", text: "open · https · nginx 1.24 · valid certificate", note: "The gateway on the normal web port, running a current nginx. Expected." },
@@ -236,24 +236,24 @@ export const EXT10: ExtensionDef = {
           title: "Gareth's jobs, most urgent first",
           prompt: "Rosalind wants Gareth's four jobs in order, most urgent at the top. The rule from the module: first take doors off places they should never be reachable from, the most widely reachable first; then patch what has to stay open; then keep checking.",
           cards: [
-            { text: "Upgrade vsftpd 2.3.4 and Apache 2.4.49 to current versions", step: 2, tag: "Then patch what stays open" },
+            { text: "Upgrade Apache 2.4.49 and vsftpd 2.3.4 to current versions", step: 2, tag: "Then patch what stays open" },
             { text: "Scan Tidemill's own addresses every month, the way this job just did", step: 3, tag: "Then keep checking" },
-            { text: "Take Remote Desktop off the internet: behind the VPN, or open only to staff addresses", step: 0, tag: "First: the whole internet can reach it" },
+            { text: "Take Remote Desktop and the FTP service with the known backdoor off the internet (behind the VPN, or open only to staff addresses), then check both logs for strangers", step: 0, tag: "First: the whole internet can reach them" },
             { text: "Cut the guest wifi off from the office network, so the ticket database and lighting desk stop answering it", step: 1, tag: "Next: anyone in the foyer can reach them" },
           ],
           hints: [
             "Ask of each job how many people can reach the door it closes. The whole internet is more than a foyer, and a door left reachable matters more than an old version behind it.",
-            "Remote Desktop first (the whole internet), then the guest wifi (anyone in the foyer), then the upgrades, then the monthly scan.",
+            "Remote Desktop and FTP first (the whole internet), then the guest wifi (anyone in the foyer), then the upgrades, then the monthly scan.",
           ],
-          solved: "The widest door first, then the foyer, then the patches, then a habit that finds the next exposure before anyone else does.",
+          solved: "The widest doors first, then the foyer, then the patches, then a habit that finds the next exposure before anyone else does.",
         },
       ],
     },
     {
       title: "Write the finding",
       minutes: 7,
-      summary: "Write the finding for Rosalind: the internet-facing door, the old versions, the guest wifi, the fixes in order, and how the scan was done.",
-      goal: "Stage 4 · Write the finding. Build the finding for Rosalind from five slots, one choice each: the internet-facing door, the old versions, the guest wifi, the fixes in order, and how the scan was done.",
+      summary: "Write the finding for Rosalind: the internet-facing doors, the old versions, the guest wifi, the fixes in order, and how the scan was done.",
+      goal: "Stage 4 · Write the finding. Build the finding for Rosalind from five slots, one choice each: the internet-facing doors, the old versions, the guest wifi, the fixes in order, and how the scan was done.",
       parts: [
         {
           kind: "compose",
@@ -266,23 +266,23 @@ export const EXT10: ExtensionDef = {
           signoff: "Lead operator, {callsign}",
           slots: [
             {
-              label: "The internet-facing door",
+              label: "The internet-facing doors",
               options: [
                 {
-                  text: "Remote Desktop (port 3389) on the box office answers anyone on the internet. Nothing shows it has been used, but exposed Remote Desktop is found and attacked within minutes.",
+                  text: "Two doors on the box office answer anyone on the internet: Remote Desktop (port 3389) and an old FTP service (port 21) with a known backdoor. Nothing shows it has been used, but exposed Remote Desktop is found and attacked within minutes.",
                   correct: true,
-                  reason: "The service, the port, who can reach it, and no more than the scan showed.",
+                  reason: "Both services, their ports, who can reach them, and no more than the scan showed.",
                 },
-                { text: "The box office has been broken into through Remote Desktop.", reason: "A scan shows a door is open, not that anyone came through it." },
-                { text: "The box office has an open port.", reason: "Too vague to fix from: name the service, the port and who can reach it." },
+                { text: "The box office has been broken into through Remote Desktop (port 3389) and through the old FTP service (port 21), because both answer anyone on the internet and one has a known backdoor. Treat every file on the computer as stolen, and tell the audience today.", reason: "A scan shows a door is open, not that anyone came through it." },
+                { text: "The box office has some open ports.", reason: "Too vague to fix from: name each service, its port and who can reach it." },
               ],
             },
             {
               label: "The old versions",
               options: [
-                { text: "Every service on the box office is out of date.", reason: "The box office web app runs a current nginx. Name only the versions on the feed." },
+                { text: "Every service on the box office and the website is out of date, the box office web app and the gateway included, so all of them need replacing before winter ticket sales open next month.", reason: "The box office web app and the gateway run a current nginx. Name only the versions on the feed." },
                 {
-                  text: "The website runs Apache 2.4.49 and the box office's ticket uploads run vsftpd 2.3.4. Both versions are on the advisory feed, with published flaws.",
+                  text: "The website runs Apache 2.4.49 and the box office's ticket uploads run vsftpd 2.3.4. Both are on the advisory feed with published flaws, and vsftpd's is a known backdoor.",
                   correct: true,
                   reason: "Each version, where it runs, and why it matters.",
                 },
@@ -305,11 +305,11 @@ export const EXT10: ExtensionDef = {
               label: "The fixes in order",
               options: [
                 {
-                  text: "In this order: take Remote Desktop off the internet, behind the VPN; cut the guest wifi off from the office network; upgrade vsftpd and Apache; then scan your own addresses every month.",
+                  text: "In this order: take Remote Desktop and FTP off the internet and check their logs for strangers; cut the guest wifi off from the office network; upgrade Apache and vsftpd; then scan your own addresses every month.",
                   correct: true,
-                  reason: "The widest door first, then the foyer, then the patches, then the habit.",
+                  reason: "The widest doors first, then the foyer, then the patches, then the habit.",
                 },
-                { text: "Move Remote Desktop to an unusual port and set strong passwords everywhere.", reason: "Scanners find any port, and passwords leave every door open." },
+                { text: "In this order: move Remote Desktop and FTP to unusual ports so that scanners miss them; set a long password on the ticket database and the lighting desk; then scan your own addresses every month to check that nothing has changed since.", reason: "Scanners find any port, and passwords leave every door open." },
                 { text: "Turn the guest wifi off for good.", reason: "The audience loses its wifi for nothing. Keep it, and cut it off from the office network." },
               ],
             },
@@ -328,7 +328,7 @@ export const EXT10: ExtensionDef = {
           ],
           hints: [
             "Rosalind needs each exposure with what proves it, the fixes in the right order, and exactly what was scanned. Never claim a break-in, or anything about a password, that the scan did not show.",
-            "In each slot pick the line that names the service, version or host and who can reach it, then the fixes widest door first, then say what was and was not scanned.",
+            "In each slot pick the line that names the service, version or host and who can reach it, then the fixes widest doors first, then say what was and was not scanned.",
           ],
           solved: "That is a finding Gareth can work through from the top, with nothing in it the scan did not show.",
         },
@@ -410,7 +410,7 @@ export const EXT10: ExtensionDef = {
   debrief: {
     flag: "flag{map_it_before_they_do}",
     summary:
-      "You agreed exactly what Tidemill allowed before scanning anything, read a whole scan and sweep for the internet-facing Remote Desktop, the two versions with published flaws and the systems answering the guest wifi, claimed nothing the scan did not show, put Gareth's fixes in order, and gave Rosalind a finding that says what was and was not scanned.",
+      "You agreed exactly what Tidemill allowed before scanning anything, read a whole scan and sweep for the Remote Desktop and FTP doors facing the internet, the versions with published flaws and the systems answering the guest wifi, claimed nothing the scan did not show, put Gareth's fixes in order, and gave Rosalind a finding that says what was and was not scanned.",
     talk: [
       "The livestream box had Tidemill's name on it but ran on StagePipe's servers. Where else might a name and an owner not match?",
       "The ticket database was never on the internet, yet it was still a finding. What does that say about 'inside the building'?",
