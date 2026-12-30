@@ -244,7 +244,7 @@ const module07Extension: ExtensionManifest = {
           label: "The real address is accounts@brackwe11canning.co.uk",
           short: "the real address",
           sheet: "The real address, brackwe11canning.co.uk",
-          detail: "Read it slowly: each l is the number 1. Brackwell's real addresses end brackwellcanning.co.uk.",
+          detail: "Brackwell's real addresses end brackwellcanning.co.uk.",
           accept: { sign: ["warn"] },
           why: "A lookalike domain, made to pass a skim-read. Read the part after the @ character by character: it is not Brackwell's.",
           notes: {
@@ -354,6 +354,11 @@ const module07Extension: ExtensionManifest = {
         { id: "warn", label: "The IT contractor blocks the sender and warns everyone else who received it" },
         { id: "thank", label: "Tell all staff what the fake looked like, and thank Ben by name for stopping" },
       ],
+      /* Ben has not paid, so checking and reporting can come in either order. */
+      also: [
+        ["leave", "report", "phone", "warn", "thank"],
+        ["leave", "report", "warn", "phone", "thank"],
+      ],
       start: ["report", "thank", "leave", "warn", "phone"],
       pick: {
         question: "Using the order above: which step protects the most people at the brewery, not only Ben?",
@@ -370,12 +375,12 @@ const module07Extension: ExtensionManifest = {
       },
       stuck: {
         nudge: "Start with what Ben must not do with the email in front of him. Then: how does he find out the truth, and who else needs to know?",
-        hint: "Leave it alone, check with Brackwell on the number you already hold, report it, let the IT contractor block and warn, then tell everyone and thank Ben. For the question, ask which step reaches people other than Ben.",
+        hint: "Leave it alone, then check with Brackwell on the number you already hold and report it, in either order. Reporting lets the IT contractor block and warn. Last, tell everyone and thank Ben. For the question, ask which step reaches people other than Ben.",
         why: "The drill is simple: do not click or reply, verify through a trusted channel, report. Verifying protects you; reporting protects everyone else.",
         answer: [
           "Do not click the link, open the attachment or reply",
           "Phone Brackwell on the number in the supplier file",
-          "Report the email with the report button",
+          "Report the email with the report button (before or after the phone call: both are right)",
           "The IT contractor blocks the sender and warns everyone else",
           "Tell all staff what the fake looked like, and thank Ben",
           "The step: reporting it, so the team can block it and warn everyone",
@@ -423,6 +428,7 @@ const module07Extension: ExtensionManifest = {
           accept: { run: ["yes"], why: ["sanctioned"] },
           why: "A test is acceptable because it is sanctioned and internal, the same authorisation line as Module 5.",
           notes: {
+            run: { no: "Look at who has agreed to it, and whose email it goes to. Is anything here left to change?" },
             why: {
               teaches: "It may well teach, but what makes this idea right is that it is signed off and internal.",
               punishes: "Nothing here punishes anyone. It is signed off, and stays on work email.",
@@ -538,9 +544,9 @@ const module07Extension: ExtensionManifest = {
       },
       model: "The most serious problem is an email made to look like Brackwell's, asking us to pay this and every future invoice into a new bank account; Ben stopped, but the next person might not. Today we phone Brackwell on the number in our supplier file and report the email, and from now on any change of bank details is checked by phone before anyone pays.",
       checks: [
-        { id: "top", label: "Names the fake Brackwell email or the new bank account as the most serious problem", anyOf: ["brackwell", "bank account", "bank details", "new account", "invoice"] },
-        { id: "first", label: "Says what to do first", anyOf: ["phone", "call", "ring", "report", "check"] },
-        { id: "next", label: "Says how future payment changes will be checked", anyOf: ["from now on", "every change", "any change", "before anyone pays", "before paying", "always", "in future"] },
+        { id: "top", label: "Names the fake Brackwell email or the new bank account as the most serious problem", match: [/brackwell|\b(bank|new|different|changed)\b[^.]{0,12}\b(accounts?|details)\b|\bfake\b[^.]{0,20}\b(supplier|e ?mail|invoice)|\binvoices?\b/] },
+        { id: "first", label: "Says what to do first", match: [/\b(phon(e|es|ing)|ring|call(ing)?|report(ing)?|check(ing)?|contact(ing)?|speak to|talk to|block(ing)?)\b/] },
+        { id: "next", label: "Says how future payment changes will be checked", match: [/\b(from now on|in future|going forward|next time|whenever|always|never|until|unless|without|before (anyone|anybody|someone|we|you|any|a|the|paying|making|changing|money)|(any|every|each|all|no)( \w+)? (changes?|bank|accounts?|requests?|payments?|supplier))\b[^.]*\b(phon|ring|call|check|verif|confirm|speak|talk|ask)\w*|\b(phon|ring|call|check|verif|confirm|speak|talk|ask)\w*[^.]*\b(from now on|in future|going forward|next time|whenever|always|before (anyone|anybody|someone|we|you|any|a|the|paying|making|changing|money)|(any|every|each)( \w+)? (changes?|requests?|payments?))\b/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word phishing. What nearly cost the brewery money, and what would it do today?",
@@ -621,8 +627,18 @@ const module07Extension: ExtensionManifest = {
     subtitle: "For the managing director \u00b7 practice exercise \u00b7 Cyber Pro Module 7 Extension",
     fileName: "marlow-valley-phishing-briefing",
     heading: "A one-page phishing briefing, written by you",
+    sections: [
+      {
+        heading: "The fake Brackwell email, and how we spot the next one",
+        top: true,
+        lines: [
+          "It asked us to pay this and every future invoice into a new bank account. Ben stopped, and paid nothing.",
+          { from: "inspect", field: "sign", keep: ["warn"], group: true, lead: "The warning signs" },
+        ],
+      },
+    ],
     tables: [
-      { from: "lures", heading: "What came in this week" },
+      { from: "lures", heading: "What came in this week", given: [["The fake Brackwell email to Ben: the most serious", "Whaling or BEC", "Liking and trust"]] },
       { from: "test", heading: "How we run next month's test" },
     ],
     opening: "write",
