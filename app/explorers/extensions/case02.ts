@@ -12,30 +12,33 @@
  *     (the same address, the same prize, the same clock);
  *   - guard the form: which boxes no prize ever needs;
  *   - SIREN's play, and if you got reeled in: stop paying, change the
- *     password in the real app, a trusted adult and the bank for a card,
+ *     password in the real app, a trusted adult for the card (and the bank) and
+ *     the address,
  *     report it, warn friends in plain words with no link.
  * Everything is pretend. No real brands: PixelPlay, GameHub and StreamNow
  * are the course's own. Nobody is asked for a real password or real details.
  *
  * FACT TABLE (every stage, hint and debrief line is written from this):
- *   SIREN (he) runs "the Golden Ticket". His address: goldenticket-draw.net
+ *   SIREN (she) runs "the Golden Ticket". Her address: goldenticket-draw.net
  *   (claim form at /claim, a per-child page /sam, a second fee at /release).
- *   His fingerprints: that address, a Golden Ticket, closes at midnight.
- *   His post: PixelPlay turns ten; you've been specially chosen; each ticket
+ *   Her fingerprints: that address, a Golden Ticket, closes at midnight.
+ *   Her post: PixelPlay turns ten; you've been specially chosen; each ticket
  *   is a free console plus a year of every PixelPlay game; a thousand tickets
  *   today, one for every fan who claims; closes at midnight; free, but a
- *   small delivery fee for the console. Five giveaways, two ordinary lines.
- *   His claim form: first name, favourite PixelPlay game, favourite colour
+ *   small delivery fee for the console. Six giveaways (the last is the address
+ *   itself), two ordinary lines.
+ *   Her claim form: first name, favourite PixelPlay game, favourite colour
  *   (harmless); username and password, card number, home address (never).
- *   His account: @PixelPlay_Tickets_Official, made 2 days ago, not verified.
+ *   Her account: @PixelPlay_Tickets_Official, made 2 days ago, not verified.
  *   The real PixelPlay: @PixelPlay, verified, 3.1 million followers; posts
  *   that it turns ten next month, nothing to claim, nothing to pay.
  *   Real and unrelated: a StreamNow receipt; GameHub's verified small sale.
- *   The funnel: 5 cards (his DM, a school chat, a corridor poster, his claim
- *   form, a "50 left" text); not his: 3 cards.
- *   Sam: claimed last night; typed his PixelPlay password; used his bank card
- *   for the delivery fee; is now asked for a second fee at /release. Sam
- *   tells his dad, and they call the bank.
+ *   The funnel: 5 cards (her DM, a school chat, a corridor poster, her claim
+ *   form, a "50 left" text); not hers: 3 cards.
+ *   Sam: claimed last night; typed his PixelPlay password and his home
+ *   address; used his bank card for the delivery fee; is now asked for a second fee at /release. Sam
+ *   tells his dad about both, and they call the bank. SIREN still has the
+ *   address, so they watch for strange letters and messages.
  *
  * WREN says the briefing, each stage's instruction and the closing line,
  * word for word as written here (scripts/wren-voice-scripts/mission02ext.mjs),
@@ -62,7 +65,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
     text: "Welcome back, Agent. You closed the Too Good To Be True case, but SIREN is back with new bait. It's called the Golden Ticket, and it's quieter than last time, with a much wider net. You'll work this one alone, in three stages. It's optional, and nothing rides on it. Your rank stays exactly where it is. It's here to make your skills rock solid. Ready?",
     voice: "/audio/wren/m02-ext-briefing.mp3",
     plan: [
-      "Pick the bait apart: tap every giveaway in SIREN's post, then in his claim form.",
+      "Pick the bait apart: tap every giveaway in SIREN's post, then in her claim form.",
       "Follow the funnel: sort each card by SIREN's fingerprints.",
       "Reel a friend back in: help Sam, who has already filled in the form.",
     ],
@@ -76,7 +79,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
       title: "Pick the bait apart",
       minutes: 5,
       instruction:
-        "SIREN's new post is going round the school chat. Read it line by line, and tap every line that's bait. Then do the same with his claim form. Some lines are just a normal part of a post, so leave those alone.",
+        "SIREN's new post is going round the school chat. Read it line by line, and tap every line that's bait. Then do the same with her claim form. Some lines are just a normal part of a post, so leave those alone.",
       voice: "/audio/wren/m02-ext-s1.mp3",
       docs: [
         {
@@ -94,9 +97,9 @@ export const CASE02_EXTENSION: ExplorersExtension = {
             { id: "clock", text: "Tickets close at midnight tonight.", tell: true, why: "A deadline is there so you don't stop and think. A real giveaway gives you time to check." },
             { id: "fee", text: "The tickets are free. You only pay a small delivery fee for the console.", tell: true, why: "A real prize never asks you to pay first. Free with a fee isn't free. That little fee is the whole point." },
             { id: "signoff", text: "Good luck, and happy gaming!", why: "That's just a friendly sign-off. It's a normal part of any post." },
+            { id: "web", text: "goldenticket-draw.net/claim", link: true, tell: true, why: "That address isn't PixelPlay's. A real PixelPlay giveaway would be on PixelPlay's own page, not on a site you've never heard of." },
           ],
-          link: "goldenticket-draw.net/claim",
-          done: "That's the bait. Being chosen, a giant prize, a thousand winners, a midnight clock and a fee to claim. Now for his claim form.",
+          done: "That's the bait. Being chosen, a giant prize, a thousand winners, a midnight clock, a fee to claim and an address that isn't PixelPlay's. Now for her claim form.",
         },
         {
           id: "form",
@@ -126,16 +129,16 @@ export const CASE02_EXTENSION: ExplorersExtension = {
       title: "Follow the funnel",
       minutes: 5,
       instruction:
-        "SIREN never sends just one message. Here's what's going round school today. Sort each card. Does it carry SIREN's fingerprints, or is it nothing to do with him? Look for the same address, the same prize and the same clock.",
+        "SIREN never sends just one message. Here's what's going round school today. Sort each card. Does it carry SIREN's fingerprints, or is it nothing to do with her? Look for the same address, the same prize and the same clock.",
       voice: "/audio/wren/m02-ext-s2.mp3",
       context: {
-        title: "SIREN's fingerprints, from his post",
+        title: "SIREN's fingerprints, from her post",
         lines: ["The address: goldenticket-draw.net", "The prize: a Golden Ticket", "The clock: closes at midnight"],
       },
       noun: "cards",
       bins: [
-        { id: "funnel", label: "SIREN's funnel", hint: "his fingerprints are on it" },
-        { id: "clear", label: "Nothing to do with him", hint: "none of his fingerprints" },
+        { id: "funnel", label: "SIREN's funnel", hint: "her fingerprints are on it" },
+        { id: "clear", label: "Nothing to do with her", hint: "none of her fingerprints" },
       ],
       items: [
         {
@@ -145,7 +148,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
           link: "goldenticket-draw.net/sam",
           bin: "funnel",
           why: "Same prize, same midnight clock, same address. And the account behind the name is two days old and not verified. That's SIREN in a new costume.",
-          hint: "Look again. Check the card for his address, his prize or his clock, and check who is behind the name.",
+          hint: "Look again. Check the card for her address, her prize or her clock, and check who is behind the name.",
         },
         {
           id: "chat",
@@ -153,23 +156,23 @@ export const CASE02_EXTENSION: ExplorersExtension = {
           text: "anyone else get a golden ticket?? closes at midnight, be quick",
           bin: "funnel",
           why: "No address this time, but the same prize and the same midnight clock. One scam, in another costume.",
-          hint: "Look again. Even without an address, are any of his fingerprints on it?",
+          hint: "Look again. Even without an address, are any of her fingerprints on it?",
         },
         {
           id: "real",
           meta: "POST · @PixelPlay · verified, 3.1 million followers",
           text: "PixelPlay turns ten next month! Party news is coming soon, right here on our own page. Nothing to claim, nothing to pay.",
           bin: "clear",
-          why: "This is the real, verified PixelPlay page, posting for everyone. It asks for nothing, and none of SIREN's fingerprints are on it. He just borrowed the birthday.",
-          hint: "Look again. Talking about the birthday isn't a fingerprint. Is his address, his prize or his clock on it?",
+          why: "This is the real, verified PixelPlay page, posting for everyone. It asks for nothing, and none of SIREN's fingerprints are on it. She just borrowed the birthday.",
+          hint: "Look again. Talking about the birthday isn't a fingerprint. Is her address, her prize or her clock on it?",
         },
         {
           id: "poster",
           meta: "POSTER · in the corridor",
           text: "Golden Ticket draw. Visit goldenticket-draw.net before midnight to claim yours.",
           bin: "funnel",
-          why: "His address, his prize and his midnight clock, on paper this time. A poster is just one more costume.",
-          hint: "Look again. Compare it with his fingerprints, one by one.",
+          why: "Her address, her prize and her midnight clock, on paper this time. A poster is just one more costume.",
+          hint: "Look again. Compare it with her fingerprints, one by one.",
         },
         {
           id: "receipt",
@@ -177,7 +180,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
           text: "Your StreamNow receipt for this month is ready in your account.",
           bin: "clear",
           why: "A calm receipt from the real StreamNow. There's no prize, no clock and no strange address. Nothing to do with SIREN.",
-          hint: "Look again. Is there a prize, a clock or his address anywhere on it?",
+          hint: "Look again. Is there a prize, a clock or her address anywhere on it?",
         },
         {
           id: "sale",
@@ -185,14 +188,14 @@ export const CASE02_EXTENSION: ExplorersExtension = {
           text: "Our summer sale starts on Friday: 10 percent off selected games, in the GameHub app.",
           bin: "clear",
           why: "A small, slightly boring deal from GameHub's own verified page. Real deals look like this, and none of SIREN's fingerprints are on it.",
-          hint: "Look again. A small deal on a brand's own page isn't a fingerprint. Is anything of his on it?",
+          hint: "Look again. A small deal on a brand's own page isn't a fingerprint. Is anything of hers on it?",
         },
         {
           id: "form",
           meta: "WEBSITE · goldenticket-draw.net/claim",
           text: "Claim form: username, password, card number and home address.",
           bin: "funnel",
-          why: "That's his own claim form, the net at the end of the funnel. Every message points here.",
+          why: "That's her own claim form, the net at the end of the funnel. Every message points here.",
           hint: "Look again. Whose address is this page on?",
         },
         {
@@ -205,7 +208,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         },
       ],
       solved:
-        "Five cards in the funnel, and three with nothing to do with it. The real PixelPlay page and a small real deal had none of his fingerprints. Match the fingerprints, and every costume falls off.",
+        "Five cards in the funnel, and three with nothing to do with it. The real PixelPlay page and a small real deal had none of her fingerprints. Match the fingerprints, and every costume falls off.",
     },
 
     /* --------------------------------------------- stage 3: reel Sam back in */
@@ -224,7 +227,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         body: "Your Golden Ticket is confirmed! Pay one more small fee to release your console today.",
         link: "goldenticket-draw.net/release",
       },
-      friendSays: "I filled in the claim form last night. I typed my PixelPlay password and used my bank card for the delivery fee. Now it wants another fee. Should I pay it?",
+      friendSays: "I filled in the claim form last night. I typed my PixelPlay password and my home address, and used my bank card for the delivery fee. Now it wants another fee. Should I pay it?",
       steps: [
         {
           id: "fee",
@@ -243,12 +246,12 @@ export const CASE02_EXTENSION: ExplorersExtension = {
             },
             {
               text: "Message the account and ask for the console first",
-              outcome: "SIREN replies with a friendly excuse and a new page to pay on. Now he knows Sam is listening.",
+              outcome: "SIREN replies with a friendly excuse and a new page to pay on. Now she knows Sam is listening.",
               why: "Never reply. A reply only tells SIREN that someone is listening.",
             },
             {
               text: "Pay half the fee, just to see what happens",
-              outcome: "Half a fee still reaches SIREN, and he asks for the rest.",
+              outcome: "Half a fee still reaches SIREN, and she asks for the rest.",
               why: "Any payment feeds the scam. Stop paying altogether.",
             },
           ],
@@ -284,12 +287,12 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         },
         {
           id: "card",
-          prompt: "Sam used his bank card for the delivery fee. What should he do about that?",
+          prompt: "Sam gave the form his card number and his home address. What should he do about that?",
           options: [
             {
               text: "Nothing, because it was only a small delivery fee",
               outcome: "A week later, more payments appear on his card.",
-              why: "Small now, but SIREN has his card number. An adult and the bank need to know.",
+              why: "Small now, but SIREN has his card number and his address. An adult and the bank need to know.",
             },
             {
               text: "Use a different card next time",
@@ -297,22 +300,22 @@ export const CASE02_EXTENSION: ExplorersExtension = {
               why: "A new card next time doesn't protect the one SIREN already has.",
             },
             {
-              text: "Tell a trusted adult, who can call the bank",
+              text: "Tell a trusted adult about both straight away",
               correct: true,
-              outcome: "Sam tells his dad. Together they call the bank, which stops the card and watches for any more payments.",
-              why: "Right. A grown-up can get the bank to stop it, and watch for more.",
+              outcome: "Sam tells his dad about both. Together they call the bank, which stops the card and watches for any more payments.",
+              why: "Right. The bank can stop a card, but nobody can take an address back. So Sam and his dad watch for strange post or messages that use it.",
             },
             {
-              text: "Message SIREN and ask him to send the money back",
-              outcome: "SIREN asks for Sam's card number again, so he can send a refund.",
-              why: "SIREN never gives money back. He only asks for more.",
+              text: "Message SIREN and ask her to send the money back",
+              outcome: "SIREN asks for Sam's card number again, so she can send a refund.",
+              why: "SIREN never gives money back. She only asks for more.",
             },
           ],
-          log: "Sam told his dad, and they called the bank.",
+          log: "Sam told his dad about the card and the address, and they called the bank.",
         },
         {
           id: "report",
-          prompt: "Sam's account and card are safe. What about SIREN's post and the fake account?",
+          prompt: "The password is changed, the card is stopped, and Sam's dad knows about the address. What about SIREN's post and the fake account?",
           options: [
             {
               text: "Delete the messages and forget about it",
@@ -368,7 +371,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         },
       ],
       solved:
-        "Sam's safe. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. Getting caught isn't the end.",
+        "Sam's back in control. He stopped paying, changed his password, got his dad onto the bank, reported the scam and warned his friends. SIREN still has his address, so he and his dad will watch for strange letters and messages. Getting caught isn't the end.",
     },
   ],
 
@@ -390,19 +393,19 @@ export const CASE02_EXTENSION: ExplorersExtension = {
       skill: "What free really costs",
       options: [
         { text: "To get Sam's card number, then ask for more", correct: true, reason: "Right. A real prize never asks you to pay first. The fee was the point, and then came a second one." },
-        { text: "To cover the cost of posting the console", reason: "There was never a console to post. The fee was how SIREN made his money." },
+        { text: "To cover the cost of posting the console", reason: "There was never a console to post. The fee was how SIREN made her money." },
         { text: "To prove that Sam was old enough to win", reason: "A fee doesn't prove anyone's age. It only takes money." },
         { text: "To make sure only real fans claimed a ticket", reason: "Everybody was told they were chosen. The fee was the catch, not a check." },
       ],
     },
     {
-      q: "Why did the corridor poster belong in SIREN's funnel, even though it looked nothing like his DM?",
+      q: "Why did the corridor poster belong in SIREN's funnel, even though it looked nothing like her DM?",
       skill: "Follow the funnel",
       options: [
         { text: "Posters about prizes are always scams", reason: "Plenty of posters are real. It was the matching details that gave it away." },
         { text: "It was in capital letters, like a scam", reason: "Capitals prove nothing either way. Look for the details SIREN reuses." },
         { text: "It was at school, so it was about the same thing", reason: "Lots of messages turn up at school. Only the matching details link them." },
-        { text: "It had his address, prize and midnight clock", correct: true, reason: "Right. Those are his fingerprints. One scam can wear many costumes." },
+        { text: "It had her address, prize and midnight clock", correct: true, reason: "Right. Those are her fingerprints. One scam can wear many costumes." },
       ],
     },
     {
@@ -422,7 +425,7 @@ export const CASE02_EXTENSION: ExplorersExtension = {
         { text: "The password box was further down the form", reason: "Where a box sits doesn't matter. What it gives away does." },
         { text: "First names are secret, but passwords aren't", reason: "It's the other way round. A first name on its own is harmless. A password is a key." },
         { text: "A password is the key to the whole account", correct: true, reason: "Right. No prize ever needs your password. That box was what SIREN was really after." },
-        { text: "The prize needs the password to add the games", reason: "That's the excuse SIREN wrote on his form. A real prize never needs your password." },
+        { text: "The prize needs the password to add the games", reason: "That's the excuse SIREN wrote on her form. A real prize never needs your password." },
       ],
     },
   ],
@@ -430,8 +433,8 @@ export const CASE02_EXTENSION: ExplorersExtension = {
   debrief: {
     proved: [
       "You picked SIREN's bait apart, line by line, and blacked out every box no prize should ever need.",
-      "You followed his funnel by its fingerprints, and kept the real PixelPlay page and a small real deal out of it.",
-      "You helped Sam bounce back: stop paying, change the password, tell an adult about the card, report it and warn friends with no link.",
+      "You followed her funnel by its fingerprints, and kept the real PixelPlay page and a small real deal out of it.",
+      "You helped Sam bounce back: stop paying, change the password, tell an adult about the card and the address, report it and warn friends with no link.",
     ],
     text: "That's the Golden Ticket torn up, Agent. You saw through the bait, followed SIREN's funnel by its fingerprints, and helped a friend bounce back. Extension done.",
     voice: "/audio/wren/m02-ext-debrief.mp3",

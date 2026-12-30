@@ -309,11 +309,11 @@ export const case06Phone: PhoneCase = {
         { t: "con", text: "just log in through this link to release your prize 👉 skindrop-claim.net", ask: true },
         {
           t: "choose",
-          prompt: "Under all that, what is he REALLY after?",
+          prompt: "Under all that, what is she REALLY after?",
           options: [
             { label: "your account login", outcome: "good", then: [{ t: "wren", text: "Exactly. Every lever was just there to get you to that one link and hand over your login. Find the real ask and the whole con falls apart.", voice: "/audio/wren/m06p-s3-ask.mp3" }] },
-            { label: "to give you free v-bucks", outcome: "bad", then: [{ t: "wren", text: "That's the wrapper, not the goal. No real prize ever needs you to log in through a stranger's link. Look again at what he wants you to DO.", voice: "/audio/wren/m06p-s3-askbad.mp3" }] },
-            { label: "your opinion of the skin", outcome: "bad", then: [{ t: "wren", text: "He doesn't care about that. Follow the pressure to the thing he wants you to do. That's the real ask.", voice: "/audio/wren/m06p-s3-askbad2.mp3" }] },
+            { label: "to give you free v-bucks", outcome: "bad", then: [{ t: "wren", text: "That's the wrapper, not the goal. No real prize ever needs you to log in through a stranger's link. Look again at what she wants you to DO.", voice: "/audio/wren/m06p-s3-askbad.mp3" }] },
+            { label: "your opinion of the skin", outcome: "bad", then: [{ t: "wren", text: "She doesn't care about that. Follow the pressure to the thing she wants you to do. That's the real ask.", voice: "/audio/wren/m06p-s3-askbad2.mp3" }] },
           ],
         },
         {
@@ -328,10 +328,10 @@ export const case06Phone: PhoneCase = {
         { t: "con", text: "🎁 free gift! we've already added a bonus to your account. just log in through our link to unlock it, don't waste it!", ask: true },
         {
           t: "choose",
-          prompt: "Under the 'free gift', what is he really after?",
+          prompt: "Under the 'free gift', what is she really after?",
           options: [
             { label: "My account login", outcome: "good", then: [{ t: "wren", text: "That's the real ask. The gift was only there to walk you to that login box. Find the ask and it falls apart.", voice: "/audio/wren/m06p-s3-q2ok.mp3" }] },
-            { label: "To give me a genuine bonus", outcome: "bad", then: [{ t: "wren", text: "No real bonus makes you log in through a stranger's link. Follow what he wants you to DO. Try again.", voice: "/audio/wren/m06p-s3-q2bad.mp3" }] },
+            { label: "To give me a genuine bonus", outcome: "bad", then: [{ t: "wren", text: "No real bonus makes you log in through a stranger's link. Follow what she wants you to DO. Try again.", voice: "/audio/wren/m06p-s3-q2bad.mp3" }] },
           ],
         },
         {
@@ -559,7 +559,7 @@ export const case06Phone: PhoneCase = {
           { t: "con", text: "quick, just reply with the code we've texted you and we'll lock it down 🔒", ask: true },
           {
             t: "choose",
-            prompt: "What is he REALLY after?",
+            prompt: "What is she REALLY after?",
             options: [
               { label: "the security code from your phone", outcome: "good" },
               { label: "to protect your account", outcome: "bad", then: [{ t: "con", text: "hurry!! 3 minutes left ⏳", delay: 800 }] },
@@ -594,7 +594,7 @@ export const case06Phone: PhoneCase = {
         ],
       },
     ],
-    win: "That's it. He stacked up authority, fear and hurry, and threw them at you fast. You named every one, found the ask, and refused, with me saying nothing at all. You're not just safe now, Agent. You're sharp.",
+    win: "That's it. She stacked up authority, fear and hurry, and threw them at you fast. You named every one, found the ask, and refused, with me saying nothing at all. You're not just safe now, Agent. You're sharp.",
     winVoice: "/audio/wren/m06p-boss-win.mp3",
   },
 
@@ -680,7 +680,7 @@ export const case06Phone: PhoneCase = {
       },
       {
         scenario: "\"here's a free £15 game voucher for being awesome 🎁 just send me your account email and password so i can load it on 👍\"",
-        ask: "Under the 'free voucher', what is he really after?",
+        ask: "Under the 'free voucher', what is she really after?",
         options: [
           { label: "To reward you for being awesome" },
           { label: "To send you more vouchers and prizes" },

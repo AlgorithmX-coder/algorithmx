@@ -170,6 +170,7 @@
   font-size:15.5px;line-height:1.55;color:inherit;background:transparent;border:1.5px dashed transparent;border-radius:5px;padding:9px 10px;transition:background .14s,border-color .14s}
 .xext-line:hover{background:rgba(0,0,0,.04);border-color:var(--sf-edge)}
 .xext-line[data-mono] .t{font-family:var(--mono);font-size:14.5px}
+.xext-line .lnk{font-family:var(--mono);font-size:15px;color:var(--x-link,#1a56b8);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;min-width:0}
 .xext-line .chip{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:3px;padding:3px 7px;white-space:nowrap}
 .xext-line[data-state="tell"]{border:1.5px solid rgba(31,122,83,.6);background:rgba(31,122,83,.08)}
 .xext-line[data-state="tell"] .chip{color:#1f7a53}

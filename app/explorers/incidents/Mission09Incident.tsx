@@ -36,10 +36,10 @@ const TIMELINE = [
 const EXITS = [
   {
     id: "sunk",
-    label: "“Do it, Zaid. You've taken his stuff for a month, you kind of owe him”",
+    label: "“Do it, Zaid. You've taken her stuff for a month, you kind of owe her”",
     correct: false,
     outcome:
-      "That's the debt feeling doing the collector's work for him. Bait isn't a loan. Zaid signed nothing.",
+      "That's the debt feeling doing the collector's work for her. Bait isn't a loan. Zaid signed nothing.",
   },
   {
     id: "clean",
@@ -50,7 +50,7 @@ const EXITS = [
   },
   {
     id: "expose",
-    label: "“Post his whole chat log on the server: EXPOSED!!”",
+    label: "“Post her whole chat log on the server: EXPOSED!!”",
     correct: false,
     outcome:
       "The collector deletes, renames, and returns by Friday. And Zaid's private chats are now public forever. Exits are quiet. Reports are loud.",

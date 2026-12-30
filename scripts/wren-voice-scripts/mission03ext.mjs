@@ -100,7 +100,7 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s2-profile-4.mp3":
     "[warm] Mango is safe here because it's random, not because it's a fruit.",
   "/audio/wren/m03-ext-s2-famous-no.mp3":
-    "[warm] Not quite. Longer isn't everything. Read the note under each key before you choose.",
+    "[warm] Not quite. Longer isn't everything. One of the keys has a note under it. Read that before you choose.",
   "/audio/wren/m03-ext-s2-famous-1.mp3":
     "[warm] Repeating a word adds a little, not a lot. The bigger problem is the whole line.",
   "/audio/wren/m03-ext-s2-famous-2.mp3":
@@ -118,11 +118,11 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s3-first-2.mp3":
     "[warm] Her games are safe for now, but from her email, SKELETON KEY resets her GameHub password anyway. From inside her email, he could reset GameHub too. Lock the master door first. Try this step again.",
   "/audio/wren/m03-ext-s3-first-3.mp3":
-    "[warm] Priya changes her email password first. Now nobody can use her email to reset her other accounts. Right. Email is the master door. Save it first, then work down the list.",
+    "[warm] Priya opens her email settings first. Once that password is changed, nobody can use her email to reset her other accounts. Right. Email is the master door. Save it first, then work down the list.",
   "/audio/wren/m03-ext-s3-first-4.mp3":
     "[warm] The forum fixes its own site. Meanwhile her copied password still opens her email and GameHub. The forum can't change her other passwords. Only Priya can, and fast. Try this step again.",
   "/audio/wren/m03-ext-s3-make-1.mp3":
-    "[warm] She picks four random words and pictures them as one silly scene, so she won't forget it. Yes. Long, random and about nothing, so it's on no list.",
+    "[warm] She picks four random words, pictures them as one silly scene so she won't forget them, and saves them as her new email password. Yes. Long, random and about nothing, so it's on no list.",
   "/audio/wren/m03-ext-s3-make-2.mp3":
     "[warm] The rig tries her cat's name and her birth year in its very first second. Her new key falls straight away. Her cat and her birth year are on her profile. The rig reads those first. Try this step again.",
   "/audio/wren/m03-ext-s3-make-3.mp3":
@@ -134,9 +134,9 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s3-unique-2.mp3":
     "[warm] SKELETON KEY tries her old password on GameHub. It works. Her old password is on his list now. Change it everywhere she used it. Try this step again.",
   "/audio/wren/m03-ext-s3-unique-3.mp3":
-    "[warm] The rig tries her email password with every number on the end. Both fall. A small change to the same key is still the same key to the rig. Try this step again.",
+    "[warm] The rig tries her email password with every number on the end. They all fall. A small change to the same key is still the same key to the rig. Try this step again.",
   "/audio/wren/m03-ext-s3-unique-4.mp3":
-    "[warm] GameHub and the forum each get their own new key. One leak can only ever open one door. Right. A different key for every door stops one leak spreading.",
+    "[warm] GameHub, the forum and the six weak ones each get their own new key. One leak can only ever open one door. Right. A different key for every door stops one leak spreading.",
   "/audio/wren/m03-ext-s3-remember-1.mp3":
     "[warm] Her little brother borrows her phone and finds the note in seconds. One peek and they're all gone. That's not a vault, it's a gift. Try this step again.",
   "/audio/wren/m03-ext-s3-remember-2.mp3":
@@ -154,7 +154,7 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s3-second-4.mp3":
     "[warm] Now the same key sits on two doors, and one leak opens both. A second lock means a second code, not a second copy. Try this step again.",
   "/audio/wren/m03-ext-s3-solved.mp3":
-    "[warm] Every door is locked. Email first, long random words, a different key for each door, a manager to remember them and a second lock on top. SKELETON KEY's rig has nothing left to guess.",
+    "[warm] Every door is locked. Email first, long random words, the six weak ones changed, a different key for each door, a manager to remember them and a second lock on top. SKELETON KEY's rig has nothing left to guess.",
 
   // The agent debrief: each question, then the reason for every option
   "/audio/wren/m03-ext-q1.mp3":

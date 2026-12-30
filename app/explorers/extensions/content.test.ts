@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXPLORERS_EXTENSIONS, EXTENSION_CASES, caseLabel, extensionForCase, extensionFullTitle, extensionUnit } from "./index";
-import { fileMessage, freshSnap, hasTwoPartEnding, isExtSnapFor, isUrgent, ownerOf, spotTap } from "./logic";
+import { fileMessage, freshSnap, hasTwoPartEnding, isExtSnapFor, isUrgent, ownerOf, spotCount, spotDocDone, spotTap } from "./logic";
 import type { ExplorersExtension } from "./types";
 import type { MissionManifest } from "../engine/types";
 import { callRight, callWrong, feedbackLines, verdictRight, verdictWrong } from "./voice";
@@ -38,7 +38,7 @@ function messages(ext: ExplorersExtension): { id: string; text: string; link?: s
   for (const s of ext.stages) {
     if (s.kind === "inbox") for (const m of s.messages) out.push({ id: m.id, text: m.body, link: m.link });
     if (s.kind === "response") out.push({ id: `${s.id}-forwarded`, text: s.forwarded.body, link: s.forwarded.link });
-    if (s.kind === "spot") for (const d of s.docs) out.push({ id: d.id, text: d.lines.map((l) => l.text).join(" "), link: d.link });
+    if (s.kind === "spot") for (const d of s.docs) out.push({ id: d.id, text: d.lines.map((l) => l.text).join(" "), link: d.link ?? d.lines.find((l) => l.link)?.text });
     if (s.kind === "sort") for (const i of s.items) out.push({ id: i.id, text: i.text, link: i.link });
     if (s.kind === "verdict") for (const i of s.items) if (i.evidence) out.push({ id: i.id, text: i.evidence.text, link: i.evidence.link });
   }
@@ -348,5 +348,86 @@ describe("Case 001 extension (The Copycat)", () => {
     expect(rightAt(/change his pixelplay password/i)).toBe(0);
     expect(rightAt(/report/i)).toBeGreaterThan(rightAt(/two-step/i));
     expect(rightAt(/trusted adult/i)).toBe(st.steps.length - 1);
+  });
+});
+
+describe("SIREN is she, to match her picture (UAT sheet 14)", () => {
+  const FILES = import.meta.glob(["../**/*.ts", "../**/*.tsx", "../../../scripts/wren-voice-scripts/*.mjs", "!./*.test.ts"], { eager: true, query: "?raw", import: "default" }) as Record<string, string>;
+  it("on every screen and in every spoken line of the course", () => {
+    const wrong = [
+      /SIREN[^".\n]*\bhe('s|'ll)?\b(?! and his dad)/, // SIREN ... he (Sam "and his dad" is Sam)
+      /SIREN[^".\n]*\. He\b/, // SIREN ... . He
+      /\bhis (fingerprints|funnel|own claim form|claim form|midnight clock|three moves|pattern)\b/i,
+      /\bbuild his file\b|\bto do with him\b/i,
+    ];
+    let seen = 0;
+    for (const [file, src] of Object.entries(FILES)) {
+      if (src.includes("SIREN")) seen++;
+      // her own case, where every villain line is about her
+      const hers = /(mission02|case02|mission02ext)\.(ts|mjs)$/.test(file);
+      for (const w of hers ? wrong : wrong.slice(0, 2)) expect(src.match(w)?.[0] ?? null, file).toBeNull();
+    }
+    expect(seen).toBeGreaterThan(15);
+  });
+  it("in the prompt above the lever buttons, which every Case 006 villain shares", () => {
+    const runtime = FILES["../phone/PhoneRuntime.tsx"];
+    expect(runtime).toContain("Which lever is being pulled");
+    expect(runtime).not.toMatch(/\bis he pulling\b/);
+  });
+});
+
+describe("Case 002 extension (The Golden Ticket)", () => {
+  const ext = EXPLORERS_EXTENSIONS[2];
+  it("lets the learner tap the fake web address as bait, and names it when the post is done (UAT sheet 14)", () => {
+    const st = ext.stages[0];
+    if (st.kind !== "spot") throw new Error("stage 1 is a spot stage");
+    const web = st.docs[0].lines.find((l) => l.text === "goldenticket-draw.net/claim");
+    expect(web).toMatchObject({ tell: true, link: true });
+    expect(st.docs[0].link, "not shown a second time, untappable").toBeUndefined();
+    // the other five are not enough: the address has to be found too
+    const others = st.docs[0].lines.filter((l) => l.tell && l !== web).map((l) => l.id);
+    expect(spotDocDone(st, 0, others)).toBe(false);
+    expect(spotCount(st, 0, others)).toEqual({ found: 5, of: 6 });
+    expect(spotDocDone(st, 0, [...others, web!.id])).toBe(true);
+    expect(st.docs[0].done).toMatch(/address/);
+  });
+  it("has Sam deal with the home address he gave away, and says so at the end (UAT sheet 14)", () => {
+    const st = ext.stages[2];
+    if (st.kind !== "response") throw new Error("stage 3 is the response");
+    expect(st.friendSays).toMatch(/home address/);
+    const right = st.steps.find((s) => /home address/.test(s.prompt))!.options.find((o) => o.correct)!;
+    expect(right.why).toMatch(/watch for strange post/);
+    expect(st.solved).toMatch(/still has his address/);
+    expect(st.solved).not.toMatch(/safe/);
+  });
+});
+
+describe("Case 003 extension (The Long Night)", () => {
+  const ext = EXPLORERS_EXTENSIONS[3];
+  it("only sends the learner to a note that is on screen (UAT sheet 14)", () => {
+    const st = ext.stages[1];
+    if (st.kind !== "verdict") throw new Error("stage 2 is a verdict stage");
+    for (const it of st.items.filter((i) => /note/.test(i.hint))) {
+      const notes = it.choices.filter((c) => c.note).length;
+      expect(notes).toBe(1);
+      expect(it.hint).toMatch(/One of the keys has a note/);
+    }
+  });
+  it("picks the new email password before it is saved, not after (UAT sheet 14)", () => {
+    const st = ext.stages[2];
+    if (st.kind !== "response") throw new Error("stage 3 is the response");
+    const [first, make] = st.steps;
+    expect([first.id, make.id]).toEqual(["first", "make"]);
+    expect([first.log, first.options.find((o) => o.correct)!.outcome].join(" ")).not.toMatch(/changed? her email password/);
+    expect(make.options.find((o) => o.correct)!.outcome).toMatch(/saves them as her new email password/);
+  });
+  it("has Priya change the six weak passwords from stage 1 before every door is locked (UAT sheet 14)", () => {
+    const [sort, , st] = ext.stages;
+    if (sort.kind !== "sort" || st.kind !== "response") throw new Error("stages 1 and 3");
+    expect(sort.items.filter((i) => i.bin === "guess")).toHaveLength(6);
+    const step = st.steps.find((s) => s.id === "unique")!;
+    expect(step.prompt).toMatch(/six weak passwords from stage 1/);
+    expect(step.log).toMatch(/six weak ones/);
+    expect(st.solved).toMatch(/six weak ones changed/);
   });
 });

@@ -115,7 +115,7 @@ standard; check each one against the screen before changing it. Items marked
 
 Applied on feat/wren-block1, voice and screen together:
 
-- SIREN is "he" in Mission 2 (screen-only lines too).
+- SIREN is "he" in Mission 2 (screen-only lines too). Changed 2026-12-30 (UAT sheet 14): SIREN is "she" in every case, to match her picture.
 - Mission 17: GHOSTWRITER is "a familiar signature", not new.
 - Mission 20: THE FLOOD was never met, so SIREN (Mission 9's scam factory) takes the mass-blast signature. Skill 2 is "The four signatures". Boss intro: "Four signatures you've faced". K-STATIC is "he" once named; before that the coordinator stays "they".
 - Mission 7: one wrong-answer line now says "a team name you both made up".

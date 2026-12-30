@@ -909,7 +909,7 @@ function DockView({ dock, wrongId, nudge, onLever, onReply, onContinue, onSubmit
             <b style={{ fontSize: 12.5, color: C.ink, fontWeight: 800 }}>Try again 👇</b>
           </div>
         ) : (
-          <p style={{ fontSize: 12, color: C.dim, textAlign: "center", margin: "0 0 9px", fontWeight: 600 }}>Which lever is he pulling <b style={{ color: C.pink }}>now</b>? Tap it.</p>
+          <p style={{ fontSize: 12, color: C.dim, textAlign: "center", margin: "0 0 9px", fontWeight: 600 }}>Which lever is being pulled <b style={{ color: C.pink }}>now</b>? Tap it.</p>
         )}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 7 }}>
           {LEVERS.map((l) => (
