@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXTENSIONS } from "./index";
-import { markAnswer, probeAnswer, probeStart } from "./marking";
+import { markAnswer, probeAnswer, probeProof, probeStart } from "./marking";
 import { stageRecap } from "./recap";
 import type { ExtensionPart, PickOption } from "./types";
 
@@ -65,7 +65,13 @@ describe("the proof", () => {
   it("needs a 401 when not signed in and a 200 for the other test owner's record", () => {
     const needed = bola.replies.filter((r) => r.needed);
     expect(needed.map((r) => r.status)).toEqual([401, 200]);
-    expect(needed.every((r) => r.when.path === "/api/owners/5002")).toBe(true);
+    expect(needed[1].when.path).toBe("/api/owners/5002");
+  });
+  it("counts the 401 whichever test owner's record was asked for (UAT sheet 14)", () => {
+    const refused = bola.replies.findIndex((r) => r.needed && r.status === 401);
+    for (const path of ["/api/owners/5001", "/api/owners/5002"]) expect(probeAnswer(bola, { ...probeStart(bola), as: "nobody", path }), path).toBe(refused);
+    const both = [{ as: "nobody", path: "/api/owners/5001" }, { path: "/api/owners/5002" }].map((v) => probeAnswer(bola, { ...probeStart(bola), ...v }));
+    expect(probeProof(bola, both).solved).toBe(true);
   });
   it("never sends the real customer's number, whoever is signed in", () => {
     const real = bola.replies.findIndex((r) => r.when.path === "/api/owners/5003");

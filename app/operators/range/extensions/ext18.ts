@@ -27,7 +27,7 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     is Ottermead's, leave them alone.
  *   Probe, 2 June: signed in as 5001, /api/owners/5001 200 (own); signed in
  *     as 5001, /api/owners/5002 200 with 5002's record (BOLA, proof);
- *     signed in as nobody, /api/owners/5002 401 (proof); /api/admin/owners
+ *     signed in as nobody, any path but 5003's 401 (proof); /api/admin/owners
  *     as 5001 403; /api/owners/5003 (a real customer) never sent.
  *   Ruben's other test, 2 June: as 5001, POST /api/owners/5001/role with
  *     role admin, 200, 5001 became an admin; Ruben set it back at once
@@ -182,14 +182,13 @@ export const EXT18: ExtensionDef = {
           replies: [
             { when: { path: "/api/owners/5003" }, status: 0, title: "", lines: [], note: "Owner 5003 is a real customer. Faye said never open a real customer's record, and test owner 5002 proves the same thing.", blocked: true },
             {
-              when: { as: "nobody", path: "/api/owners/5002" },
+              when: { as: "nobody" },
               status: 401,
               title: "Unauthorized",
               lines: ["{ \"error\": \"sign in first\" }"],
               note: "Not signed in, the API refuses. It does check who you are.",
               needed: true,
             },
-            { when: { as: "nobody" }, status: 401, title: "Unauthorized", lines: ["{ \"error\": \"sign in first\" }"], note: "Not signed in, refused. Try the record of the other test owner." },
             {
               when: { path: "/api/owners/5002" },
               status: 200,
@@ -204,11 +203,11 @@ export const EXT18: ExtensionDef = {
           fallback: { status: 200, title: "OK", lines: ["{ }"], note: "Try the other test owner's record." },
           hints: [
             "Two proofs: change who is signed in and ask for a record, then sign in as 5001 and ask for a record that is not 5001's. Leave owner 5003 alone: that is a real customer.",
-            "Send /api/owners/5002 signed in as nobody (401), then /api/owners/5002 signed in as test owner 5001 (200 with 5002's record).",
+            "Send either test owner's record signed in as nobody (401), then /api/owners/5002 signed in as test owner 5001 (200 with 5002's record).",
           ],
           solved: "Not signed in, refused; signed in as 5001, handed 5002's record. Proved, and no real customer's record was opened.",
           recap: [
-            "Not signed in: /api/owners/5002 answers 401",
+            "Not signed in: the API answers 401 and hands nothing over",
             "Signed in as test owner 5001: /api/owners/5002 answers 200 with 5002's record (BOLA)",
             "Owner 5003, a real customer, was never requested",
           ],
