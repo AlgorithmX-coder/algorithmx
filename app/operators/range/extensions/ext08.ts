@@ -90,9 +90,9 @@ const LOG: LogLine[] = [
 /** The order export, for the stage that works out the shift. */
 const MARISOL_ORDER: EvidenceDoc = {
   tag: "TEST ORDER",
-  via: "Marisol's email",
-  title: "Test order T-1001, as Marisol typed it",
-  lines: ["Order: T-1001 (a test order)", "Flowers: a bunch of tulips", "Gift message, as typed: ENJOY THE TULIPS"],
+  via: "Marisol's email, beside page 1 of the order export",
+  title: "Test order T-1001, typed and stored",
+  lines: ["Order T-1001 (a test order) · a bunch of tulips", "", "Gift message, as Marisol typed it:", "ENJOY THE TULIPS", "", "The same message, as stored:", "HQMRB WKH WXOLSV"],
 };
 const EXPORT: EvidenceDoc = {
   tag: "EXPORT",
@@ -173,7 +173,7 @@ export const EXT08: ExtensionDef = {
           kind: "answer",
           id: "shift",
           title: "How far does each letter move?",
-          prompt: "Put Marisol's gift message beside the way it was stored. How many places along the alphabet does Bram's cipher move each letter?",
+          prompt: "Marisol's gift message is shown above the way it was stored. Compare them letter by letter. How many places along the alphabet does Bram's cipher move each letter?",
           docs: [MARISOL_ORDER, EXPORT],
           label: "How many places each letter moved",
           placeholder: "a number",

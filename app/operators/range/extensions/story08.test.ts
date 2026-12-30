@@ -105,6 +105,8 @@ describe("the gift messages", () => {
     expect(docs).toContain("ENJOY THE TULIPS");
     expect(docs).toContain(`T-1001 · gift message, as stored: ${rot("ENJOY THE TULIPS", 3)}`);
     expect(docs).toContain(`T-1002 · gift message, as stored: ${rot("SEE YOU AT THE SHOP", 3)}`);
+    // One source holds both, so they can be read together (UAT sheet 14).
+    expect(shift.docs.some((d) => d.lines.includes("ENJOY THE TULIPS") && d.lines.includes(rot("ENJOY THE TULIPS", 3)))).toBe(true);
     expect(shift.solved).toContain("SEE YOU AT THE SHOP");
     expect(markAnswer(shift, "3")).toEqual({ state: "right" });
     expect(markAnswer(shift, "Three places.")).toEqual({ state: "right" });
