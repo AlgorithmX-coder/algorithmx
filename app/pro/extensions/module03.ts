@@ -16,10 +16,11 @@ import type { ExtensionManifest } from "./types";
  * - A breach-notification service lists the leak; four staff addresses are in
  *   it: Sam, Tom, Priya and Leila.
  * - Staff email is in the cloud and offers a second step; only Leila has
- *   turned one on (an authenticator app).
+ *   turned one on (an authenticator app). Its sign-in log shows nobody but
+ *   staff signing in so far: the attack in task 3 has not happened.
  * - passwords.xlsx on the shared drive: the office's shared logins in plain
  *   text, the bank and the payroll service among them; all seven staff can
- *   open it.
+ *   open it, so every login in it changes as it moves.
  * - Bookkeeping app: bcrypt with a unique salt per user; sign-in asks for a
  *   code by text; it also offers authenticator apps, which nobody has
  *   switched on.
@@ -52,7 +53,7 @@ const module03Extension: ExtensionManifest = {
     items: [
       { lead: "Old client portal", text: "retired in 2021. A copy of its database leaked last month: client and staff email addresses, each with an MD5 hash of the password and no salt." },
       { lead: "Breach alert", text: ": a breach-notification service lists the leak. Four staff addresses are in it: Sam, Tom, Priya and Leila." },
-      { lead: "Staff email", text: "is in the cloud. It offers a second step at sign-in, but only Leila has turned one on: an authenticator app." },
+      { lead: "Staff email", text: "is in the cloud. It offers a second step at sign-in, but only Leila has turned one on: an authenticator app. Its sign-in log shows nobody but staff signing in so far." },
       { lead: "passwords.xlsx", text: "on the shared drive holds the office's shared logins in plain text, the bank and the payroll service among them. All seven staff can open it." },
       { lead: "Bookkeeping app", text: "hashes passwords with bcrypt and a unique salt for each user. Sign-in asks for a code by text; it also offers authenticator apps, which nobody has switched on." },
       { lead: "Password manager", text: ": the company is trying one out. Each vault opens with one master password. The two staff who have set theirs up both chose a single short word." },
@@ -89,9 +90,9 @@ const module03Extension: ExtensionManifest = {
           options: [
             { id: "keep", label: "Keep it: it is stored the right way", short: "Keep as it is" },
             { id: "weekly", label: "Change every password in it each week", short: "Change them all weekly" },
-            { id: "move", label: "Move the logins into the password manager, then delete it", short: "Move into the password manager, delete" },
+            { id: "move", label: "Change every login in it, move them to the password manager", short: "Change every login, move to the password manager, delete it" },
             { id: "phrase", label: "Make every master password a long passphrase", short: "Long passphrase for every master password" },
-            { id: "warn", label: "Tell everyone in it to change that password wherever they reused it", short: "Everyone changes it wherever reused" },
+            { id: "warn", label: "Tell everyone in it, clients too, to change it wherever reused", short: "Tell clients and staff to change it wherever they reused it" },
           ],
         },
       ],
@@ -103,7 +104,7 @@ const module03Extension: ExtensionManifest = {
           sheet: "The leaked copy of the old client portal",
           detail: "Client and staff email addresses, each with an MD5 hash of the password and no salt. It is already out.",
           accept: { fall: ["fast"], act: ["warn"] },
-          why: "MD5 is built to be fast and there is no salt, so one run of a wordlist cracks every common password at once. The copy is already out: what helps now is everyone changing that password wherever else they used it.",
+          why: "MD5 is built to be fast and there is no salt, so one run of a wordlist cracks every common password at once. The copy is already out: what helps now is telling everyone in it, clients as well as staff, to change that password wherever else they used it. The company also checks whether the ICO must be told, within 72 hours of finding out.",
           notes: {
             fall: {
               plain: "The portal kept hashes, not the passwords themselves, so they still have to be guessed. With MD5 and no salt, the guessing is quick.",
@@ -126,7 +127,7 @@ const module03Extension: ExtensionManifest = {
           sheet: "passwords.xlsx on the shared drive",
           detail: "The office's shared logins, the bank and the payroll service among them, typed in plain text. All seven staff can open it.",
           accept: { fall: ["plain"], act: ["move"] },
-          why: "A plain-text list needs no cracking: whoever opens a copy reads every login. A password manager keeps them encrypted, and the spreadsheet goes.",
+          why: "A plain-text list needs no cracking: whoever opens a copy reads every login. All seven staff could read these, so every login is changed as it moves. A password manager keeps the new ones encrypted, and the spreadsheet goes.",
           notes: {
             fall: {
               safe: "There are no hashes here: the passwords are typed out as they are.",
@@ -194,8 +195,8 @@ const module03Extension: ExtensionManifest = {
         hint: "One place has the passwords as they are. One has fast hashes with no salt, and is already out. One has slow hashes with a salt each. One is only as good as the word that opens it.",
         why: "How a password is stored decides how fast a stolen copy falls: plain text at once, fast unsalted hashes in minutes, slow salted hashes barely at all, and a vault as fast as its master password.",
         answer: [
-          "The portal copy: most fall in minutes. Everyone changes that password wherever they reused it",
-          "passwords.xlsx: readable at once. Move the logins into the password manager, then delete it",
+          "The portal copy: most fall in minutes. Tell clients and staff to change that password wherever they reused it, and check whether the ICO must be told",
+          "passwords.xlsx: readable at once. Change every login in it, move them into the password manager, then delete the file",
           "The bookkeeping app: only weak ones fall, slowly. Keep it as it is",
           "The password manager: only as strong as each master password. A long passphrase for each",
         ],
@@ -341,10 +342,10 @@ const module03Extension: ExtensionManifest = {
     {
       id: "attack",
       kind: "chain",
-      title: "Follow the attack on Sam",
+      title: "How Sam's email could fall",
       minutes: 8,
-      summary: "Put the attack on Sam's email in order, from the leaked copy to the fraud. Then use the order to say where it could have been stopped.",
-      orderLabel: "The attack on Sam's email \u00b7 first step at the top",
+      summary: "Nobody but Sam has signed in to his email so far. Put in order how an attack on it would go, from the leaked copy to the fraud, then use the order to say where it can be stopped.",
+      orderLabel: "If nothing changes: an attack on Sam's email \u00b7 first step at the top",
       steps: [
         { id: "copy", label: "The attacker downloads the leaked portal copy: email addresses with unsalted MD5 hashes" },
         { id: "crack", label: "A graphics card hashes a wordlist of leaked passwords, and one matches Sam's hash: Leeds2019!" },
@@ -354,10 +355,10 @@ const module03Extension: ExtensionManifest = {
       ],
       start: ["crack", "fraud", "signin", "copy", "read"],
       pick: {
-        question: "Using the order above: where, and with what, could Sam have kept the attacker out of his inbox altogether?",
+        question: "Using the order above: where, and with what, could Sam keep an attacker out of his inbox altogether?",
         noun: "answer",
-        cue: "pick where it could have been stopped",
-        wrongLine: "would not have kept the attacker out of his inbox",
+        cue: "pick where it can be stopped",
+        wrongLine: "would not keep an attacker out of his inbox",
         answer: "signin",
         options: [
           { id: "copy", label: "At the copy step: a new password on the old portal, now that its copy has leaked", reason: "The copy is already out and the portal is retired. A new password there changes nothing the attacker holds." },
@@ -393,19 +394,20 @@ const module03Extension: ExtensionManifest = {
         anyOf: ["sam's", "sam ", "sam,", "sam.", "tom's", "tom ", "tom,", "tom.", "priya", "leila", "email", "inbox", "portal", "password", "passphrase", "passwords.xlsx", "spreadsheet", "xlsx", "bookkeeping", "authenticator", "app code", "master password", "password manager", "md5", "hash", "leak", "client"],
         hint: "name the account or the place you mean, in the company's own terms: such as Sam's email, passwords.xlsx or the bookkeeping app",
       },
-      model: "The account most at risk is Sam's work email: his leaked portal password is also his email password, and nothing else is asked, so anyone who cracks it can read his inbox and email clients as him. Today he changes it to a unique password and turns on an authenticator app; this week passwords.xlsx moves into the password manager and is deleted.",
+      model: "The account most at risk is Sam's work email: his leaked portal password is also his email password, and nothing else is asked, so anyone who cracks it can read his inbox and email clients as him. Today he changes it to a unique password and turns on an authenticator app, and we tell every client in the leaked copy and check whether the ICO must be told; this week every login in passwords.xlsx is changed and moved into the password manager.",
       checks: [
-        { id: "top", label: "Names Sam's email as the account most at risk", anyOf: ["sam's", "sam ", "sam,", "sam.", "sam:", "sam;"] },
-        { id: "first", label: "Says what to do today", anyOf: ["authenticator", "app code", "second step", "second factor", "mfa", "2fa", "two-factor", "unique", "change", "new password"] },
-        { id: "next", label: "Mentions the spreadsheet, the password manager or Tom's bookkeeping app", anyOf: ["passwords.xlsx", "xlsx", "spreadsheet", "password manager", "tom's", "tom ", "bookkeeping", "master password"] },
+        { id: "top", label: "Names Sam's email as the account most at risk", match: [/\bsam('s)?\b/, /e ?mail|inbox|mail ?box|account/] },
+        { id: "first", label: "Says what to do today", match: [/authenticat|\bapp code|second (step|factor|check|lock)|\b(mfa|2fa)\b|two (factor|step)|codes? (from|on) (his|a|the) phone|\b(new|different|unique|stronger|chang(e|es|ing)|reset(s|ting)?|replac\w*)\b[^.]{0,30}pass ?(word|phrase)|pass ?(word|phrase)[^.]{0,30}\b(chang(e|es|ing)|reset|replaced?)\b/] },
+        { id: "clients", label: "Says the clients in the leaked copy are told, or that the ICO is checked", match: [/\b(tell|told|telling|warn\w*|inform\w*|notif\w*|let [^.]{0,40} know|contact(ing)?)\b[^.]{0,60}\b(clients?|customers?|everyone|everybody)\b|\b(clients?|customers?)\b[^.]{0,40}\b(told|warned|informed|know)\b|\bico\b|information commissioner/] },
+        { id: "next", label: "Mentions the spreadsheet, the password manager or Tom's bookkeeping app", match: [/xlsx|spread ?sheet|password (manager|sheet|list|file|vault)|\btom('s)?\b|book ?keeping|master password|list of passwords/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word hash. Whose account would worry them most, and what would they do today?",
-        hint: "Lead with the password that is both easy to crack and opens an inbox with nothing else asked. Then say what changes today, and what follows this week.",
+        hint: "Lead with the password that is both easy to crack and opens an inbox with nothing else asked. Then say what changes today, who has to be told, and what follows this week.",
         why: "A senior partner reads the first two sentences and decides. The worst account and today's action must be in them, in plain words.",
         answer: [
           "The account most at risk is Sam's work email: his leaked portal password is also his email password, and nothing else is asked, so anyone who cracks it can read his inbox and email clients as him.",
-          "Today he changes it to a unique password and turns on an authenticator app; this week passwords.xlsx moves into the password manager and is deleted.",
+          "Today he changes it to a unique password and turns on an authenticator app, and we tell every client in the leaked copy and check whether the ICO must be told; this week every login in passwords.xlsx is changed and moved into the password manager.",
         ],
       },
     },
@@ -478,6 +480,15 @@ const module03Extension: ExtensionManifest = {
     subtitle: "For the senior partner \u00b7 practice exercise \u00b7 Cyber Pro Module 3 Extension",
     fileName: "brightwater-password-review",
     heading: "A one-page password review, written by you",
+    sections: [
+      {
+        heading: "Who we tell",
+        lines: [
+          "Every client and member of staff in the leaked copy: change that password wherever else it was used.",
+          "The ICO: check whether the leak must be reported, within 72 hours of the company finding out.",
+        ],
+      },
+    ],
     tables: [
       { from: "stores", heading: "Where the passwords live" },
       { from: "staff", heading: "Staff addresses in the leaked copy" },
