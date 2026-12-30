@@ -7,7 +7,7 @@ import Link from "next/link";
 export type EnquiryKind = "school" | "company";
 
 /* The same words as STAGE_LABEL in enquiryThread.ts, which is server only. */
-const STAGE_WORD: Record<string, string> = { new: "New", talking: "In conversation", invoiced: "Invoiced", paid: "Paid" };
+const STAGE_WORD: Record<string, string> = { new: "New", talking: "In conversation", invoiced: "Invoiced", paid: "Paid", onboarded: "Set up" };
 
 export interface EnquiryItem {
   id: string;

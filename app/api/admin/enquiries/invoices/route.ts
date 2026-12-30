@@ -3,6 +3,8 @@ import { z } from "zod";
 import { auth } from "@/app/lib/auth";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { cancelInvoice, createAndSendInvoice, markInvoicePaid, previewInvoicePdf } from "@/app/lib/enquiryInvoices";
+import { onboardFromInvoice } from "@/app/lib/enquiryOnboard";
+import { firstNameOf } from "@/app/lib/aiCleared";
 
 /**
  * POST /api/admin/enquiries/invoices: invoices on one enquiry.
@@ -11,7 +13,8 @@ import { cancelInvoice, createAndSendInvoice, markInvoicePaid, previewInvoicePdf
  * without touching Stripe. action "send" makes the invoice in Stripe and
  * emails our PDF to the enquirer. action "cancel" voids an unpaid one.
  * action "paid" ticks one paid when the money came another way (bank
- * transfer straight to us, cash, cheque). Staff only, like
+ * transfer straight to us, cash, cheque). action "onboard" sets up the
+ * company a paid invoice is for, with its seats, and emails its lead. Staff only, like
  * everything else under /api/admin. The checks on the figures live in
  * enquiryInvoices.ts; this only makes sure the shapes are right.
  */
@@ -38,6 +41,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("preview"), ...Fields }),
   z.object({ action: z.literal("cancel"), invoiceId: z.string().min(1) }),
   z.object({ action: z.literal("paid"), invoiceId: z.string().min(1), way: z.string().max(40), receivedOn: z.string().max(10) }),
+  z.object({ action: z.literal("onboard"), invoiceId: z.string().min(1), firmName: z.string().max(200), adminEmail: z.string().max(300) }),
 ]);
 
 export async function POST(req: NextRequest) {
@@ -53,6 +57,21 @@ export async function POST(req: NextRequest) {
     const p = await previewInvoicePdf({ enquiryId: b.id, billTo: b.billTo, email: b.email, address: b.address, lines: b.lines, units: b.units, payWithinDays: b.payWithinDays, poNumber: b.poNumber, memo: b.memo });
     if (!p.ok) return Response.json({ error: p.error }, { status: p.status });
     return new Response(p.pdf, { headers: { "Content-Type": "application/pdf", "Content-Disposition": 'inline; filename="AlgorithmX invoice preview.pdf"', "Cache-Control": "no-store" } });
+  }
+
+  if (b.action === "onboard") {
+    const proto = req.headers.get("x-forwarded-proto") ?? "https";
+    const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "www.algorithmx.co.uk";
+    const r = await onboardFromInvoice({
+      invoiceId: b.invoiceId,
+      firmName: b.firmName,
+      adminEmail: b.adminEmail,
+      staffId: session.user.id,
+      staffName: session.user.name?.trim() || firstNameOf(session.user.name, session.user.email),
+      origin: `${proto}://${host}`,
+    });
+    if (!r.ok) return Response.json({ error: r.error }, { status: r.status });
+    return Response.json(r);
   }
 
   const result =

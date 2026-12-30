@@ -48,6 +48,9 @@ export interface InvoiceRow {
   paidAt: Date | null;
   /** "stripe", "bank transfer", "cash", "cheque", or "" while unpaid. */
   paidVia: string;
+  /** The company it set up, once onboarded. */
+  orgId: string;
+  onboardedAt: Date | null;
   createdAt: Date;
 }
 
@@ -68,6 +71,8 @@ export function toInvoiceRow(r: Row): InvoiceRow {
     dueAt: r.dueAt,
     paidAt: r.paidAt,
     paidVia: r.paidVia ?? "",
+    orgId: r.orgId ?? "",
+    onboardedAt: r.onboardedAt,
     createdAt: r.createdAt,
   };
 }
