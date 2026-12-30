@@ -94,6 +94,25 @@ describe("the pages", () => {
   });
 });
 
+describe("the diary", () => {
+  const diary = replyFor(pages, { path: "/instructor/diary" });
+  it("shows only the two test pupils, at the times and addresses their records give", () => {
+    const lessons = (diary?.lines ?? []).slice(1);
+    expect(lessons).toHaveLength(2);
+    for (const l of lessons) expect(l).toMatch(/test pupil/);
+    for (const as of ["tester01", "tester02"]) {
+      const own = replyFor(records, { as, id: as === "tester01" ? "P-3104" : "P-3105" })?.lines.join(" ") ?? "";
+      const [, when] = own.match(/next: (\w+ \d\d:\d\d)/) ?? [];
+      const [, where] = own.match(/Pickup: (.+)$/) ?? [];
+      expect(lessons.some((l) => l.startsWith(when) && l.includes(as) && l.endsWith(where)), as).toBe(true);
+    }
+  });
+  it("is allowed by Sunita, and the learner is told whose lessons it holds before opening it", () => {
+    for (const t of [email, pages.prompt]) expect(t).toMatch(/holds only the two test pupils' lessons/);
+    expect(right(1)).toMatch(/Staging holds only test pupils/);
+  });
+});
+
 describe("the profile", () => {
   it("starts as a pupil, saves the name, and saves the role it should not", () => {
     expect(profile.fields.map((f) => f.options[0])).toEqual(["Tess Test", "pupil"]);

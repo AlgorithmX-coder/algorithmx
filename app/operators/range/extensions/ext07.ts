@@ -26,9 +26,10 @@ import type { ExtensionDef } from "./types";
  *   Records (GET /api/pupil?id=): tester01 reads P-3104 (own, baseline)
  *     and P-3105 (tester02's, with pickup address: no ownership check);
  *     P-3106 is not a test pupil, so it is never sent.
- *   Pages as tester01: /portal/home 200; /instructor/diary 200, every
- *     instructor's lessons with pupil names and pickup addresses (hidden,
- *     not checked); /office/staff 403 (checked on the server).
+ *   Pages as tester01: /portal/home 200; /instructor/diary 200 (hidden, not
+ *     checked); /office/staff 403 (checked on the server). On staging the
+ *     diary holds only the two test pupils' lessons (Thursday 10:00 Tess
+ *     Test, Friday 16:00 tester02), so opening it shows no real pupil.
  *   Profile (POST /api/profile, one change at a time): name Tess Test to
  *     Tess T. saved (allowed); role pupil to instructor saved, instructor
  *     diary unlocked (mass assignment). tester01 left as instructor: the
@@ -55,7 +56,7 @@ export const EXT07: ExtensionDef = {
   },
   source: {
     from: "From: Sunita Bhatt, Office Manager, Kittiwake Driving School",
-    body: "Our new pupil portal goes live next month: pupils see their lesson records, instructors see their diary, and the office manages staff. Please test the staging copy at staging.kittiwakedriving.range first. We made two test pupils for you: tester01 (pupil P-3104, Tess Test) and tester02 (pupil P-3105). Sign in only as those two, and only read, except that you may change tester01's and tester02's own profiles. Never open a real pupil's record, even if you find you could: if one test pupil can reach the other's, that proves it. Stay off the live portal at kittiwakedriving.range. Tomasz, our developer, has sent the site map. Send me the finding when you are done.",
+    body: "Our new pupil portal goes live next month: pupils see their lesson records, instructors see their diary, and the office manages staff. Please test the staging copy at staging.kittiwakedriving.range first. We made two test pupils for you: tester01 (pupil P-3104, Tess Test) and tester02 (pupil P-3105). Sign in only as those two, and only read, except that you may change tester01's and tester02's own profiles. Never open a real pupil's record, even if you find you could: if one test pupil can reach the other's, that proves it. Stay off the live portal at kittiwakedriving.range. Tomasz, our developer, has sent the site map, and the instructor diary on staging holds only the two test pupils' lessons, so you may try that page too. Send me the finding when you are done.",
   },
   stages: [
     {
@@ -159,7 +160,7 @@ export const EXT07: ExtensionDef = {
           kind: "probe",
           id: "pages",
           title: "Which pages check your role?",
-          prompt: "Tomasz's site map lists three pages: /portal/home, which is in the pupil menu, and /instructor/diary and /office/staff, which are not. Signed in as tester01, open each one and read what the server decides.",
+          prompt: "Tomasz's site map lists three pages: /portal/home, which is in the pupil menu, and /instructor/diary and /office/staff, which are not. Signed in as tester01, open each one and read what the server decides. On staging the diary holds only the two test pupils' lessons, so no real pupil's details are in it.",
           host: "staging.kittiwakedriving.range",
           method: "GET",
           path: "{path}",
@@ -170,8 +171,8 @@ export const EXT07: ExtensionDef = {
               when: { path: "/instructor/diary" },
               status: 200,
               title: "OK",
-              lines: ["Instructor diary · every instructor", "Monday: 6 lessons · Tuesday: 7 lessons", "Each lesson: pupil name and pickup address"],
-              note: "Not in a pupil's menu, but it opened for a pupil anyway: hidden, never checked. Every pupil's name and pickup address is on it.",
+              lines: ["Instructor diary · every instructor, this week", "Thursday 10:00 · Tess Test (tester01, test pupil) · pickup: 1 Test Street, Kittiwake", "Friday 16:00 · tester02 (test pupil) · pickup: 2 Test Street, Kittiwake"],
+              note: "Not in a pupil's menu, but it opened for a pupil anyway: hidden, never checked. It shows the name and pickup address on every lesson: two test pupils here, every pupil once the portal is live.",
               needed: true,
             },
             {
@@ -189,7 +190,7 @@ export const EXT07: ExtensionDef = {
             "/instructor/diary opens for a pupil (200); /office/staff refuses one (403). One page checks the role and the other does not.",
           ],
           solved: "One hidden page wide open, one properly refused: the check exists, it is just missing from the diary.",
-          recap: ["/instructor/diary: opened for a pupil (200), with every pupil's name and pickup address", "/office/staff: refused a pupil (403), so the server can check roles"],
+          recap: ["/instructor/diary: opened for a pupil (200), with the name and pickup address on every lesson (test pupils only on staging)", "/office/staff: refused a pupil (403), so the server can check roles"],
         },
         {
           kind: "probe",
@@ -309,11 +310,11 @@ export const EXT07: ExtensionDef = {
               options: [
                 { text: "(Leave it out: the diary is not in the pupil menu.)", leaveOut: true, reason: "Out of the menu is not out of reach. It opened for tester01, which is the finding." },
                 {
-                  text: "/instructor/diary opens for a pupil (200), showing every pupil's name and pickup address. It is only missing from the menu; /office/staff, by contrast, correctly refuses pupils (403).",
+                  text: "/instructor/diary opens for a pupil (200) and shows the name and pickup address on every lesson. Staging holds only test pupils, but live it would show them all. /office/staff correctly refuses pupils (403).",
                   correct: true,
-                  reason: "The open page, what it shows, and the page that already gets it right.",
+                  reason: "The open page, what it shows, whose details it showed, and the page that already gets it right.",
                 },
-                { text: "/instructor/diary and /office/staff are both open to pupils.", reason: "/office/staff answered 403 Forbidden. Report only what the replies proved." },
+                { text: "/instructor/diary and /office/staff are both open to pupils, because neither page is in the pupil menu. Anyone who types either address can read the instructors' lessons and the office's staff list, so both need the same fix before the portal goes live.", reason: "/office/staff answered 403 Forbidden. Report only what the replies proved." },
               ],
             },
             {
