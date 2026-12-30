@@ -4,6 +4,7 @@ import { RULES, clientIp, hit, rateKey, tooManyResponse } from "@/app/lib/rateLi
 import { prisma } from "@/app/lib/prisma";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { PHASE_LABELS, roleLabel, sizeLabel } from "@/app/lib/schoolEnquiries";
+import { PHONE_MAX, PHONE_RE } from "@/app/lib/dialCodes";
 
 /**
  * POST /api/schools/enquiry - the /schools contact form.
@@ -29,9 +30,8 @@ import { PHASE_LABELS, roleLabel, sizeLabel } from "@/app/lib/schoolEnquiries";
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** A plausible phone number as people type them: digits, spaces, brackets,
- *  dashes, an optional leading +, and 7 to 15 digits in all. */
-const PHONE_RE = /^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$/;
+/* PHONE_RE (7 to 15 digits, with the spaces, brackets and dashes people
+   type) now lives in app/lib/dialCodes.ts, shared with the company form. */
 
 /* The labels moved to app/lib/schoolEnquiries.ts when the staff console
    started reading these rows too. Two readers of the same stored key have
@@ -70,8 +70,10 @@ export async function POST(req: Request) {
   const phase = str("phase");
   const size = str("size");
   const message = str("message", 2000);
-  /* Optional (owner, 2026-12-05: "so we can possibly call them"). */
-  const phone = str("phone", 30);
+  /* Optional from 2026-12-05 ("so we can possibly call them"), required since
+     2026-12-29 ("we need a number from them so we can call them"). The form
+     sends one string, country code first: "+44 7700 900123". */
+  const phone = str("phone", PHONE_MAX);
 
   if (name.length < 2) {
     return NextResponse.json({ error: "Please tell us your name." }, { status: 400 });
@@ -85,8 +87,11 @@ export async function POST(req: Request) {
   if (!(phase in PHASES)) {
     return NextResponse.json({ error: "Please choose primary, secondary or both." }, { status: 400 });
   }
-  if (phone && !PHONE_RE.test(phone)) {
-    return NextResponse.json({ error: "Please check the phone number, or leave it blank." }, { status: 400 });
+  if (!phone) {
+    return NextResponse.json({ error: "Please add a phone number we can call you on." }, { status: 400 });
+  }
+  if (!PHONE_RE.test(phone)) {
+    return NextResponse.json({ error: "Please check the phone number and try again." }, { status: 400 });
   }
   const record = {
     name,
@@ -139,7 +144,7 @@ export async function POST(req: Request) {
   const rows: Array<[string, string]> = [
     ["Name", name],
     ["Email", email],
-    ["Phone", phone || "(not given)"],
+    ["Phone", phone],
     ["School", school],
     ["Role", record.role],
     ["Phase", record.phase],

@@ -307,6 +307,18 @@
 .sv1 .radios button{flex:1;display:flex;justify-content:center;align-items:center;height:36px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--body);text-transform:capitalize;transition:background .3s,color .3s}
 .sv1 .radios button.on{background:var(--teal);color:#fff}
 .sv1 .radios button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(0,229,255,.5)}
+/* Phone number: a country-code picker and the number on one row. The native
+   select is stretched invisibly over the short "GB +44" face, so it keeps the
+   phone's own picker and screen readers still hear a normal select. */
+.sv1 .phrow{display:flex;gap:6px;align-items:stretch}
+.sv1 .phrow > input{flex:1 1 auto;min-width:0}
+.sv1 .phdial{position:relative;flex:0 0 auto;display:flex;align-items:center;padding:0 26px 0 12px;border-radius:12px;border:1px solid var(--line2);background:linear-gradient(180deg,#fff,#f7f9fd);font-size:14.5px;color:var(--ink);white-space:nowrap;transition:border-color .25s,box-shadow .25s}
+.sv1 .phdial b{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-right:5px}
+.sv1 .phdial::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sv1 .phdial:hover{border-color:#aab6c9}
+.sv1 .phdial:focus-within{border-color:#00b4d8;box-shadow:0 0 0 4px rgba(0,229,255,.22),0 0 18px rgba(0,229,255,.25)}
+.sv1 .field .phdial select{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
+.sv1 .phhelp{font-size:12.5px;color:var(--muted)}
 .sv1 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .sv1 .frow{display:flex;align-items:center;gap:16px;margin-top:20px;flex-wrap:wrap}
 .sv1 .frow .help{font-size:13px;color:var(--muted)}

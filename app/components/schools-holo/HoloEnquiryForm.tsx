@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { trackGoal } from "@/app/lib/plausible";
+import { DIAL_COUNTRIES, PHONE_RE, dialCountry, dialOptionLabel, joinPhone } from "@/app/lib/dialCodes";
+import { useDialIso } from "@/app/components/enquiry/useDialIso";
 
 /**
  * The one form on /schools, restyled for the Hologram Campus page (glass
@@ -42,11 +44,13 @@ type Form = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/* The API's check: 7 to 15 digits, with the spaces, brackets and dashes people type. */
-const PHONE_RE = /^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$/;
 
 export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "primary" | "secondary" }) {
+  /* `phone` holds the number as typed; the country code is picked beside it
+     and the two are joined into one string ("+44 7700 900123") on send. */
   const [f, setF] = useState<Form>({ name: "", email: "", phone: "", school: "", role: "", phase: defaultPhase, size: "", message: "", website: "" });
+  const [dialIso, setDialIso] = useDialIso();
+  const dial = dialCountry(dialIso);
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -67,12 +71,14 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
     if (state === "loading" || state === "success") return;
     if (f.name.trim().length < 2) return fail("Please tell us your name.");
     if (!EMAIL_RE.test(f.email)) return fail("Please enter a valid email address.");
-    if (f.phone.trim() && !PHONE_RE.test(f.phone.trim())) return fail("Please check the phone number, or leave it blank.");
+    const phone = joinPhone(dial.dial, f.phone);
+    if (!phone) return fail("Please add a phone number we can call you on.");
+    if (!PHONE_RE.test(phone)) return fail("Please check the phone number and try again.");
     if (f.school.trim().length < 2) return fail("Please tell us the name of your school or group.");
     setState("loading");
     setError("");
     try {
-      const res = await fetch("/api/schools/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const res = await fetch("/api/schools/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, phone }) });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data?.error || "Something went wrong. Please try again.");
@@ -106,8 +112,19 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
           <input id="sch-email" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" required />
         </div>
         <div className="field">
-          <label htmlFor="sch-phone">Phone (optional)</label>
-          <input id="sch-phone" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" maxLength={30} />
+          <label htmlFor="sch-phone">Phone number</label>
+          {/* The real <select> sits invisibly over its short face ("GB +44"), so
+              the closed picker stays narrow and phones still open their own list. */}
+          <div className="phrow">
+            <div className="phdial">
+              <span aria-hidden="true"><b>{dial.iso}</b> {dial.dial}</span>
+              <select id="sch-dial" aria-label="Country code" value={dial.iso} onChange={(e) => { setDialIso(e.target.value); if (state === "error") setState("idle"); }}>
+                {DIAL_COUNTRIES.map((c) => <option key={c.iso} value={c.iso}>{dialOptionLabel(c)}</option>)}
+              </select>
+            </div>
+            <input id="sch-phone" type="tel" inputMode="tel" placeholder="7700 900123" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel-national" maxLength={25} aria-describedby="sch-phone-help" required />
+          </div>
+          <span className="phhelp" id="sch-phone-help">So we can call you back.</span>
         </div>
         <div className="field">
           <label htmlFor="sch-school">School or group</label>
