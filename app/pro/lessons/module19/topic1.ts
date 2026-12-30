@@ -176,7 +176,7 @@ const topic1: TopicManifest = {
     ],
     project: {
       name: "Find your single disaster",
-      blurb: "For your own important data or a system you rely on, ask: what single disaster (fire, loss, ransomware, provider failure) would destroy it, and is there a copy a that disaster could not reach? Identifying your 'single disaster' exposure is the first step of resilience, and often a sobering, motivating one.",
+      blurb: "For your own important data or a system you rely on, ask: what single disaster (fire, loss, ransomware, provider failure) would destroy it, and is there a copy that a disaster could not reach? Identifying your 'single disaster' exposure is the first step of resilience, and often a sobering, motivating one.",
     },
     ethicsNote: "Resilience planning is constructive, protective work on your own or authorised systems. It is about ensuring survival and recovery, within the Module 5 principles, and it protects the people who depend on the organisation.",
   },
