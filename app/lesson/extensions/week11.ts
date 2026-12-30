@@ -69,7 +69,7 @@ export const WEEK_11_EXTENSION: HeroesExtension = {
     { icon: "💪", label: "Never Your Fault", line: "Their choice. Never yours to carry." },
     { icon: "👪", label: "Team Namer", line: "Name your grown-ups now, before you need them." },
     { icon: "🚫", label: "Stop and Block", line: "Send nothing back. Then block." },
-    { icon: "📸", label: "Camera, Not Trash", line: "Snap it first, then show your team." },
+    { icon: "📸", label: "Camera, Not Bin", line: "Snap it first, then show your team." },
     { icon: "💬", label: "Tell One", line: "Tell one grown-up on your team. Late still counts." },
   ],
 
@@ -390,7 +390,7 @@ export const WEEK_11_EXTENSION: HeroesExtension = {
     type: "info",
     title: "Power Check",
     content: "Five quick questions, one for each power. Every answer tells you why, so you learn either way.",
-    bullets: ["Never Your Fault", "Team Namer", "Stop and Block", "Camera, Not Trash", "Tell One"],
+    bullets: ["Never Your Fault", "Team Namer", "Stop and Block", "Camera, Not Bin", "Tell One"],
     bulletIcons: ["💪", "👪", "🚫", "📸", "💬"],
     emblem: "⚡",
     narration: {
@@ -444,7 +444,7 @@ export const WEEK_11_EXTENSION: HeroesExtension = {
     {
       type: "quickCheck",
       mode: "recall",
-      power: "Camera, Not Trash",
+      power: "Camera, Not Bin",
       prompt: "Why do you snap a screenshot before you block the sender?",
       choices: [
         { text: "So you can read it again later", isCorrect: false, why: "You never have to read it again. The picture is for your team." },

@@ -516,9 +516,9 @@ export const WEEK_3: WeekContent = {
           from: "NewFriend_Leo",
           icon: "🎮",
           title: "asks about the game",
-          body: "What's your favorite game? Mine's Mega Blasters!",
+          body: "What's your favourite game? Mine's Mega Blasters!",
           isRedFlag: false,
-          whyTrick: "A favorite game is about the GAME, not about you. That's a friendly ask, and it's fine to answer.",
+          whyTrick: "A favourite game is about the GAME, not about you. That's a friendly ask, and it's fine to answer.",
         },
         {
           id: "send-photo",
@@ -613,7 +613,7 @@ export const WEEK_3: WeekContent = {
       choices: [
         { text: "'Don't tell your parents about me'", isCorrect: true },
         { text: "'Good game! Rematch?'", isCorrect: false, why: "Game talk is fine; a rematch invite doesn't pull you anywhere secret." },
-        { text: "'What's your favorite color?'", isCorrect: false, why: "A favorite color is safe small talk; it isn't private and it isn't a secret." },
+        { text: "'What's your favourite colour?'", isCorrect: false, why: "A favourite colour is safe small talk; it isn't private and it isn't a secret." },
         { text: "'Nice move back there!'", isCorrect: false, why: "A compliment about the game is just game talk; no secret, no pressure." },
       ],
       praise: "Yes! That's the BIGGEST red flag there is. ✓",
@@ -621,7 +621,7 @@ export const WEEK_3: WeekContent = {
         speaker: "layla",
         lines: [
           "[excited] Yes! That's the biggest red flag there is.",
-          "Rematches, favorite colors and nice moves are all about the game. Friendly and fine.",
+          "Rematches, favourite colours and nice moves are all about the game. Friendly and fine.",
           "But don't tell your parents? Safe friends never need to hide from your grown-ups.",
           "[warmly] The moment you hear it, stop and tell. Perfect radar!",
         ],
@@ -668,7 +668,7 @@ export const WEEK_3: WeekContent = {
       narration: {
         speaker: "layla",
         lines: [
-          "[warmly] These two rules are hero armor, and they have zero exceptions.",
+          "[warmly] These two rules are hero armour, and they have zero exceptions.",
           "Rule one. NEVER meet up with someone you only know online.",
           "Not at the park. Not at the library. Not 'just quickly'. Never.",
           "Rule two. NEVER send photos of yourself.",
@@ -811,15 +811,15 @@ export const WEEK_3: WeekContent = {
         { text: "smile", isCorrect: false, why: "Smiling is fine; the rule is about pictures of you leaving your hands." },
         { text: "win", isCorrect: false, why: "Winning is fine; the rule is about what you never hand over." },
       ],
-      praise: "Never meet, never SEND. Armor on! ✓",
+      praise: "Never meet, never SEND. Armour on! ✓",
       nudge: "Photos of you... what's the rule?",
       teachNarration: {
         speaker: "adam",
         lines: [
-          "[warmly] Never meet, never SEND. That's the hero armor.",
+          "[warmly] Never meet, never SEND. That's the hero armour.",
           "Meeting an online-only friend? No, not anywhere. Sending a photo of yourself? No, not even one.",
           "And when someone asks, you tell a trusted grown-up.",
-          "[excited] Two rules, zero exceptions. Armor on!",
+          "[excited] Two rules, zero exceptions. Armour on!",
         ],
       },
     },
@@ -884,7 +884,7 @@ export const WEEK_3: WeekContent = {
       introSubtitle: "A chat is coming in. Watch the meter at the top of the phone, and trust that funny feeling.",
       introIcon: "💬",
       chatTitle: "PuppyLover_Jess",
-      scenario: "You just won a race in your favorite game. A chat request pops up from a player you've never met...",
+      scenario: "You just won a race in your favourite game. A chat request pops up from a player you've never met...",
       messages: [
         { sender: "stranger", text: "Hi!! I saw you win that race. You're AMAZING at this game!" },
         { sender: "stranger", text: "I'm Jess, I play this game every day. We should totally be best friends!" },
@@ -1270,7 +1270,7 @@ export const WEEK_3: WeekContent = {
     easy: [
       { question: "Someone online says they're 9. How do you KNOW it's true?", answers: ["You can't know for sure", "Their profile says so", "They sound really nice", "They have a kid photo"], correctIndex: 0, explanation: "Typing isn't proof - you can't see who's really at the keyboard." },
       { question: "An online friend asks to MEET at the park. What's the rule?", answers: ["Never meet, and tell a grown-up", "Meet them with a friend along", "Meet somewhere nice and busy", "Only meet them on weekends"], correctIndex: 0, explanation: "Rule one has zero exceptions: never meet online-only friends." },
-      { question: "Which of these is a RED FLAG?", answers: ["'Don't tell your parents about me'", "'Good game, that was close!'", "'Want a rematch tomorrow?'", "'What's your favorite game?'"], correctIndex: 0, explanation: "Safe friends never need secrets from your grown-ups." },
+      { question: "Which of these is a RED FLAG?", answers: ["'Don't tell your parents about me'", "'Good game, that was close!'", "'Want a rematch tomorrow?'", "'What's your favourite game?'"], correctIndex: 0, explanation: "Safe friends never need secrets from your grown-ups." },
     ],
     medium: [
       { question: "A brand-new profile with zero friends wants to be your BEST friend. That's...", answers: ["Too friendly, too fast", "Totally normal", "OK if you both love the same game", "Fine if they seem nice"], correctIndex: 0, explanation: "Real friendship grows slowly - 'best friends in five minutes' is a classic fake tell." },

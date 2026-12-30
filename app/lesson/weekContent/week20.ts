@@ -991,7 +991,7 @@ export const WEEK_20: WeekContent = {
     },
     victory: {
       slug: "quiz-w20-victory",
-      text: "Passwords, footprints, fake friends, sneaky links... you saw through every single trick in my book, and it's my ONLY book! Take the cape and the seal, Certified Cyber Hero. The city is all yours. I'm retiring to a nice quiet dumpster!",
+      text: "Passwords, footprints, fake friends, sneaky links... you saw through every single trick in my book, and it's my ONLY book! Take the cape and the seal, Certified Cyber Hero. The city is all yours. I'm retiring to a nice quiet skip!",
     },
     passMark: 4,
     questions: [
@@ -1127,7 +1127,7 @@ export const WEEK_20: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w20-wrong-c5-1",
-          text: "Keep it secret, keep it simmering! Scared and silent is my favorite flavor of hero!",
+          text: "Keep it secret, keep it simmering! Scared and silent is my favourite flavour of hero!",
         },
       },
     

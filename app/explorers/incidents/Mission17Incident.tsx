@@ -3,7 +3,7 @@
 /**
  * Mission 17 incident — "The Rumor Mill".
  *
- * A fake screenshot of Mr. Ortega is ripping through the school
+ * A fake screenshot of Mr Ortega is ripping through the school
  * chats. Trace it, break it, contain it kindly — forwarding is
  * amplifying (Heroes W5's bystander idea, mechanized). Phases:
  *   1. FIND THE SOURCE — who actually started it?
@@ -34,7 +34,7 @@ const BREAKS = [
   },
   {
     id: "lateral",
-    label: "Lateral read: check the school's real channels and ask Mr. Ortega's actual class",
+    label: "Lateral read: check the school's real channels and ask Mr Ortega's actual class",
     correct: true,
     outcome:
       "Second tab, real world. No announcement, no proof. His class was on a trip when the “post” went up. The claim dies outside its own echo.",
@@ -68,7 +68,7 @@ const STILLS = [
     label: "Plain text, no image: “That screenshot is fake, I checked with the school. Please stop forwarding. Not your fault if you already did.” Plus a quiet word to a teacher.",
     correct: true,
     outcome:
-      "The mill needs pushes. You just removed forty hands. No fake attached, no shame, an adult in the loop. And Mr. Ortega hears it from the school, not the chat.",
+      "The mill needs pushes. You just removed forty hands. No fake attached, no shame, an adult in the loop. And Mr Ortega hears it from the school, not the chat.",
   },
 ];
 
@@ -129,7 +129,7 @@ export default function Mission17Incident({ reduced, audio, onPhaseCleared, onCo
       {/* ---------------- phase 1: find the source ---------------- */}
       {phase === 1 && (
         <div style={{ maxWidth: 820 }}>
-          <Eyebrow text="Phase 1: a fake screenshot of Mr. Ortega is everywhere. Forwarders aren't sources. Find the SOURCE." color={T.actionAmber} />
+          <Eyebrow text="Phase 1: a fake screenshot of Mr Ortega is everywhere. Forwarders aren't sources. Find the SOURCE." color={T.actionAmber} />
           <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
             {SOURCES.map((s) => (
               <button

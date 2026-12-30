@@ -144,7 +144,7 @@ const WEEKS = {
     villain: {
       arrival: "[excited] Welcome to my arcade! Everything's FREE! Terms and raccoons apply!",
       "phase-1": "Buy NOW! Think LATER! Preferably never!",
-      "phase-2": "[laughs] Every box a winner! Mostly the gray kind!",
+      "phase-2": "[laughs] Every box a winner! Mostly the grey kind!",
       "phase-3": "Type your password into the nice slot machine!",
       escape: "[gasps] My coins! MY coins! I earned those! ...borrowed those!",
     },
@@ -178,7 +178,7 @@ const WEEKS = {
     },
     coach: {
       victory:
-        "[excited] Shop's CLOSED, Cyber Hero! You read every name letter by letter... zapped every copycat off the shelf... locked up all the greedy keys... [whispers] and flipped that sneaky FREE tag right over. [laughs] Did you HEAR those shutters slam? [excited] Real shop, real names, and a grown-up high-five - that's your app armor. [warmly] No costume gets past you now.",
+        "[excited] Shop's CLOSED, Cyber Hero! You read every name letter by letter... zapped every copycat off the shelf... locked up all the greedy keys... [whispers] and flipped that sneaky FREE tag right over. [laughs] Did you HEAR those shutters slam? [excited] Real shop, real names, and a grown-up high-five - that's your app armour. [warmly] No costume gets past you now.",
     },
   },
   10: {
@@ -217,7 +217,7 @@ const WEEKS = {
       arrival: "[gasps] Sniff sniff! Fresh tracks! [excited] I could follow yours for MILES!",
       "phase-1": "Go on, post it angry! [laughs] Angry tracks are the deepest!",
       "phase-2": "[excited] Roll it! Tiny snowballs stay tiny! [laughs] Famously!",
-      "phase-3": "[gasps] Pointy tracks! [excited] My favorite flavor!",
+      "phase-3": "[gasps] Pointy tracks! [excited] My favourite flavour!",
       escape: "My map! My beautiful map! [gasps] ...why is the hound LICKING me?!",
     },
     coach: {

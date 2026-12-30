@@ -361,7 +361,7 @@ export const WEEK_5: WeekContent = {
         lines: [
           "[warmly] On your second challenge, four stones wait for you around the campfire.",
           "One truth to hold on to. Mean words are never your fault.",
-          "Out there, after a mean message, a gray little doubt can sneak in. This ring is how you answer it.",
+          "Out there, after a mean message, a grey little doubt can sneak in. This ring is how you answer it.",
           "Four stones sit around the fire. Tap the glowing one nearest the middle, and I will read the true thing written on it. Then the next stone lights up. There are no wrong taps in this game.",
           "[warmly] Light all four, and the doubt has nowhere left to hide. Ready? Tap the first stone.",
         ],
@@ -374,7 +374,7 @@ export const WEEK_5: WeekContent = {
         speaker: "adam",
         lines: [
           "[proud] Cyber Hero, the whole ring is glowing. Every stone told the truth.",
-          "[warmly] When it happens for real, a gray thought might whisper that it was your fault.",
+          "[warmly] When it happens for real, a grey thought might whisper that it was your fault.",
           "And you know four true things that say it never was.",
         ],
       },
@@ -1046,11 +1046,11 @@ export const WEEK_5: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w5-right-c2-1",
-          text: "You blamed the TYPER?! But my doubt clouds were so gray and convincing!",
+          text: "You blamed the TYPER?! But my doubt clouds were so grey and convincing!",
         },
         villainWrong: {
           slug: "quiz-w5-wrong-c2-1",
-          text: "Yes, blame the drawing! Upside-down thinking, my absolute favorite kind!",
+          text: "Yes, blame the drawing! Upside-down thinking, my absolute favourite kind!",
         },
       },
       {

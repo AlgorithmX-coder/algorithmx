@@ -184,9 +184,9 @@ export const WEEK_12: WeekContent = {
         },
         {
           id: "bio",
-          label: "Bio: age 8, Northside Elementary, 3B",
+          label: "Bio: age 8, Northside Primary, 3B",
           icon: "🏫",
-          readAloud: "Print number four, and this one is deep. Their bio reads: age eight, Northside Elementary, class three B.",
+          readAloud: "Print number four, and this one is deep. Their bio reads: age eight, Northside Primary, class three B.",
           options: [
             { id: "find", label: "The room they sit in all day", icon: "🏫", isRight: true, why: "Age plus school plus class is a room and a timetable. That is the deepest print on the trail.", explanation: "Age plus school plus class narrows it down to one room, on a timetable anybody can look up. That is a print a ranger tidies." },
             { id: "helpful", label: "Nothing much, schools are big", icon: "🌍", isRight: false, why: "", explanation: "A school is big, and a class is not. Three B on a Tuesday morning is one room." },
@@ -802,9 +802,9 @@ export const WEEK_12: WeekContent = {
       stops: [
         {
           id: "bioschool",
-          label: "Your bio: age 8, Northside Elementary, 3B",
+          label: "Your bio: age 8, Northside Primary, 3B",
           icon: "🏫",
-          readAloud: "A stretch of your trail. Your bio says age eight, Northside Elementary, class three B.",
+          readAloud: "A stretch of your trail. Your bio says age eight, Northside Primary, class three B.",
           options: [
             { id: "tidy", label: "Take the school and class out", icon: "🗑️", isRight: true, why: "Real friends already know where you go. The school line is only useful to somebody who does not.", explanation: "Nobody who actually knows you needs that line, and it hands a stranger a building and a timetable. Take it out." },
             { id: "keep", label: "Leave it, friends need to find me", icon: "👪", isRight: false, why: "", explanation: "Anybody who needs to find you already knows your school without the bio. That line only works for somebody who does not know you." },
@@ -1121,7 +1121,7 @@ export const WEEK_12: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w12-right-c1-1",
-          text: "Even your JOKES leave prints?! Stop knowing my favorite secret!",
+          text: "Even your JOKES leave prints?! Stop knowing my favourite secret!",
         },
         villainWrong: {
           slug: "quiz-w12-wrong-c1-1",
@@ -1215,7 +1215,7 @@ export const WEEK_12: WeekContent = {
         label: "Read Your Trail",
         ask: {
           slug: "quiz-w12-ask-c5-1",
-          text: "A trail check with your grown-up finds a bio: 'Age 8, Northside Elementary, class 3B.' What kind of track is that?",
+          text: "A trail check with your grown-up finds a bio: 'Age 8, Northside Primary, class 3B.' What kind of track is that?",
         },
         options: [
           { text: "Pointy, it aims a stranger straight at me, tidy it" },
@@ -1229,7 +1229,7 @@ export const WEEK_12: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w12-right-c5-1",
-          text: "You called the bio pointy?! I had that trail memorized in one sniff!",
+          text: "You called the bio pointy?! I had that trail memorised in one sniff!",
         },
         villainWrong: {
           slug: "quiz-w12-wrong-c5-1",
@@ -1259,8 +1259,8 @@ export const WEEK_12: WeekContent = {
       { question: "What's the mirror question before posting?", answers: ["'Will future-me smile at this track?'", "'How many likes will this get?'", "'Is my username cool enough?'", "'Is it past bedtime?'"], correctIndex: 0, explanation: "One look at future-you catches the rage-posts and cringe-trends in time." },
     ],
     medium: [
-      { question: "Which of these is a POINTY track to tidy with a grown-up?", answers: ["A bio saying 'age 8, Northside Elementary, class 3B'", "A drawing of a dragon signed 'E'", "A kind comment on a friend's goal", "A like on a puppy video"], correctIndex: 0, explanation: "Pointy tracks point AT you - name, age, school, where-and-when." },
-      { question: "Why did the snowball chase feel impossible?", answers: ["It was built that way - copies always outrun the broom", "You swept too slowly", "The broom was broken", "It wasn't impossible"], correctIndex: 0, explanation: "Nobody can catch every copy - the game's whole point, and the Raccoon's least favorite lesson." },
+      { question: "Which of these is a POINTY track to tidy with a grown-up?", answers: ["A bio saying 'age 8, Northside Primary, class 3B'", "A drawing of a dragon signed 'E'", "A kind comment on a friend's goal", "A like on a puppy video"], correctIndex: 0, explanation: "Pointy tracks point AT you - name, age, school, where-and-when." },
+      { question: "Why did the snowball chase feel impossible?", answers: ["It was built that way - copies always outrun the broom", "You swept too slowly", "The broom was broken", "It wasn't impossible"], correctIndex: 0, explanation: "Nobody can catch every copy - the game's whole point, and the Raccoon's least favourite lesson." },
       { question: "Your team won and you want to post about it. The golden version is...", answers: ["'What a save, Jaya - champions!'", "'Their goalie is terrible'", "'Everyone who lost is a baby'", "Nothing - never post"], correctIndex: 0, explanation: "Proud and kind prints gold; loud and mean prints a stain - and the snow keeps both." },
     ],
     hard: [

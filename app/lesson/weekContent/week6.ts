@@ -195,7 +195,7 @@ export const WEEK_6: WeekContent = {
           leakIndex: 2,
           readAloud: "Your message says: message me on 555-0123 to plan. Which word gives you away?",
           chips: [
-            { text: "my mom's phone", isSafe: false, whyWrong: "A phone number is a phone number, even a grown-up's. Plan it here in the game." },
+            { text: "my mum's phone", isSafe: false, whyWrong: "A phone number is a phone number, even a grown-up's. Plan it here in the game." },
             { text: "555-0123 after 6", isSafe: false, whyWrong: "That is the same number with a time added. Even more to give away." },
             { text: "here in game chat", isSafe: true, whyWrong: "" },
           ],
@@ -1141,7 +1141,7 @@ export const WEEK_6: WeekContent = {
     },
     victory: {
       slug: "quiz-w6-victory",
-      text: "Reported, blocked, AND out-quizzed?! This lobby has way too many guards. I'm going back to raiding trash cans!",
+      text: "Reported, blocked, AND out-quizzed?! This lobby has way too many guards. I'm going back to raiding bins!",
     },
     passMark: 4,
     questions: [
@@ -1156,7 +1156,7 @@ export const WEEK_6: WeekContent = {
         options: [
           { text: "'Nice try! Game talk only', and he keeps playing" },
           { text: "Just the name of his town, not the school" },
-          { text: "The school's name, since they might really be neighbors" },
+          { text: "The school's name, since they might really be neighbours" },
         ],
         correctIndex: 0,
         teachOnWrong: {
@@ -1165,7 +1165,7 @@ export const WEEK_6: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w6-right-c1-1",
-          text: "OW! Game talk only?! I had my 'friendly neighbor' costume all zipped up!",
+          text: "OW! Game talk only?! I had my 'friendly neighbour' costume all zipped up!",
         },
         villainWrong: {
           slug: "quiz-w6-wrong-c1-1",

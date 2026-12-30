@@ -1114,7 +1114,7 @@ export const WEEK_8: WeekContent = {
     },
     victory: {
       slug: "quiz-w8-victory",
-      text: "Not one clue?! Not one loose copy?! What am I supposed to steal, MEMORIES?! I'm going back to blurry trash-can selfies!",
+      text: "Not one clue?! Not one loose copy?! What am I supposed to steal, MEMORIES?! I'm going back to blurry bin selfies!",
     },
     passMark: 4,
     questions: [

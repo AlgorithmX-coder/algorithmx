@@ -101,7 +101,7 @@ export const mission05: MissionManifest = {
             [{ id: "sms", text: "[SMS] LIBRARY ALERT: account locked, fix it within 12 hours", tellId: "clock" }],
             [{ id: "qr", text: "[QR POSTER] scan to keep your canteen balance → pay-canteen-verify.net", tellId: "domain", mono: true }],
             [{ id: "dm", text: "[DM] your game account is flagged!! log in here quick to keep it", tellId: "ask" }],
-            [{ id: "ok", text: "[SCHOOL APP] football trials moved to Friday · Mr. Ortega" }],
+            [{ id: "ok", text: "[SCHOOL APP] football trials moved to Friday · Mr Ortega" }],
           ],
           tells: [
             { id: "clock", label: "The countdown", why: "The same ticking clock on every channel. Twelve hours here, six there. That's one author, not three." },

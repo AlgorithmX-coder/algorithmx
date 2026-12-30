@@ -476,7 +476,7 @@ export const WEEK_11: WeekContent = {
     // 16 - Learn
     {
       type: "info",
-      title: "Camera, Not Trash",
+      title: "Camera, Not Bin",
       content:
         "When something horrible is on your screen, deleting it feels wonderful for about four seconds. Then it is gone, and so is the proof. A screenshot freezes it: who sent it, what it said, and when. That is what lets a grown-up sort it out fast, and it is not for you to look at again. Snap it, show your team, then let them carry it. You never have to keep reading it.",
       bullets: [
@@ -894,7 +894,7 @@ export const WEEK_11: WeekContent = {
         { id: "fault", label: "Never Your Fault", accent: "#7df0ff", icon: "💪", summary: "Someone unkind made THEIR choice, and it was never yours to carry." },
         { id: "team", label: "My Team", accent: "#ffd158", icon: "👪", summary: "Grown-ups you named before you needed them, ready the moment you tell one." },
         { id: "block", label: "Stop & Block", accent: "#c084fc", icon: "🚫", summary: "Your reply is the fuel, so you send nothing and close the door." },
-        { id: "camera", label: "Camera, Not Trash", accent: "#ff5fb3", icon: "📸", summary: "A screenshot freezes the proof a delete would throw away." },
+        { id: "camera", label: "Camera, Not Bin", accent: "#ff5fb3", icon: "📸", summary: "A screenshot freezes the proof a delete would throw away." },
         { id: "protocol", label: "The Protocol", accent: "#7eff97", icon: "🚀", summary: "Breathe, snap, stop, block, tell, in that order, calmly." },
       ],
       narration: {
@@ -915,7 +915,7 @@ export const WEEK_11: WeekContent = {
       stickers: [
         { id: "balloon-lifter", name: "Stone Lifter", icon: "💪", description: "Puts down every heavy stone that was never theirs." },
         { id: "team-namer", name: "Team Namer", icon: "👪", description: "Named their crew before they needed it." },
-        { id: "evidence-freezer", name: "Evidence Freezer", icon: "📸", description: "Camera first, trash never. The proof stays safe." },
+        { id: "evidence-freezer", name: "Evidence Freezer", icon: "📸", description: "Camera first, bin never. The proof stays safe." },
       ],
       narration: {
         speaker: "layla",
@@ -999,7 +999,7 @@ export const WEEK_11: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w11-wrong-c2-1",
-          text: "Pick them later? Perfect! Later is my favorite time of day!",
+          text: "Pick them later? Perfect! Later is my favourite time of day!",
         },
       },
       {
@@ -1022,7 +1022,7 @@ export const WEEK_11: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w11-right-c3-1",
-          text: "Not even one tiny STOP?! I had a whole comeback speech memorized!",
+          text: "Not even one tiny STOP?! I had a whole comeback speech memorised!",
         },
         villainWrong: {
           slug: "quiz-w11-wrong-c3-1",
@@ -1032,7 +1032,7 @@ export const WEEK_11: WeekContent = {
       {
         phaseId: "phase-w11-c4",
         key: "quiz-w11-c4-1",
-        label: "Camera, Not Trash",
+        label: "Camera, Not Bin",
         ask: {
           slug: "quiz-w11-ask-c4-1",
           text: "A message says 'do what I say or you're banned from the game!' Your thumb hovers over delete. What comes first?",
@@ -1076,7 +1076,7 @@ export const WEEK_11: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w11-right-c5-1",
-          text: "A calm breath FIRST?! But panicky fingers are my favorite fingers!",
+          text: "A calm breath FIRST?! But panicky fingers are my favourite fingers!",
         },
         villainWrong: {
           slug: "quiz-w11-wrong-c5-1",
@@ -1094,7 +1094,7 @@ export const WEEK_11: WeekContent = {
   bossAttacks: [
     { name: "BLAME BOULDER", icon: "🙈", color: "#c084fc", glow: "rgba(192, 132, 252, 0.55)", tag: "Never your fault",        emblemColor: 0xc084fc },
     { name: "SECRET WEIGHT", icon: "🤐", color: "#ffd158", glow: "rgba(255, 209, 88, 0.55)",  tag: "Telling makes it lighter", emblemColor: 0xffd158 },
-    { name: "DELETE TRICK",  icon: "🗑️", color: "#ff5fb3", glow: "rgba(255, 95, 179, 0.55)",  tag: "Camera, not trash",        emblemColor: 0xff5fb3 },
+    { name: "DELETE TRICK",  icon: "🗑️", color: "#ff5fb3", glow: "rgba(255, 95, 179, 0.55)",  tag: "Camera, not bin",        emblemColor: 0xff5fb3 },
   ],
 
   // Placeholder quiz boss (the bespoke W11 COMBAT - pop the blame balloon
@@ -1103,7 +1103,7 @@ export const WEEK_11: WeekContent = {
     easy: [
       { question: "Someone sends you a horrid message. Whose fault is it?", answers: ["Theirs - they chose to send it", "Yours", "A little bit yours", "Nobody knows"], correctIndex: 0, explanation: "The sender made the choice - it is never your fault." },
       { question: "Who goes on your team poster?", answers: ["Grown-ups you trust, like a parent or a teacher", "A friend you only know from a game", "A streamer you like", "Nobody, keep it to yourself"], correctIndex: 0, explanation: "Your team is grown-ups you trust, named now, before you ever need them. Someone you only know online can't come over to help." },
-      { question: "A nasty message arrives. What happens to it FIRST?", answers: ["Screenshot - freeze the proof", "Delete it fast", "Reply to it", "Forward it to friends"], correctIndex: 0, explanation: "Camera, not trash - your team helps best when they can see." },
+      { question: "A nasty message arrives. What happens to it FIRST?", answers: ["Screenshot - freeze the proof", "Delete it fast", "Reply to it", "Forward it to friends"], correctIndex: 0, explanation: "Camera, not bin - your team helps best when they can see." },
     ],
     medium: [
       { question: "Why do heroes NOT reply to mean messages?", answers: ["A reply is exactly what the sender wants", "Replying costs money", "Replying shows them you're not scared", "They do reply"], correctIndex: 0, explanation: "Starve it, don't feed it - block instead." },

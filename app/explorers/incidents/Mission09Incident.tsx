@@ -30,7 +30,7 @@ const TIMELINE = [
   { id: "z1", label: "WEEK 1: “that clutch was insane, take this skin, you earned it”", turn: false },
   { id: "z2", label: "WEEK 2: “rough day? talk to me. I've always got you”", turn: false },
   { id: "z3", label: "WEEK 3: “hold these coins for me… actually keep them 😄”", turn: false },
-  { id: "z4", label: "WEEK 4: “remember that skin? tiny favor back: lend me your login, one day only”", turn: true },
+  { id: "z4", label: "WEEK 4: “remember that skin? tiny favour back: lend me your login, one day only”", turn: true },
 ];
 
 const EXITS = [

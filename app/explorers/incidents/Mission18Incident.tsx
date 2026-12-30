@@ -24,7 +24,7 @@ import { BossIntro, PhasePips } from "./BossChrome";
 /* Phase 1 — the recruiter's pitch, escalating one line at a time.
    Flattery, then money, then the "tiny favor" that is the whole crime. */
 const PITCH = [
-  "“You're wasted at ARC. All that talent, spent playing defense for other people.”",
+  "“You're wasted at ARC. All that talent, spent playing defence for other people.”",
   "“Come to the other side. Real work, real money, and nobody grading your homework.”",
   "“Tiny first job, just to prove you're in: lend me your account for one quick transfer.”",
 ];
@@ -35,7 +35,7 @@ const HOOK = [15, 50, 85];
 /** What walking away now means, by how many lines you read first. */
 const WALK_NOTES = [
   // walked after line 1 (the flattery)
-  "Gone before the first favor. You read one line, felt the pitch, and left. The recruiter got a wave into empty air. That is the whole skill.",
+  "Gone before the first favour. You read one line, felt the pitch, and left. The recruiter got a wave into empty air. That is the whole skill.",
   // walked after line 2 (the money)
   "Clean exit, and you handed over nothing. Still, notice: the flattery in line one was already the hook. The smart move is to leave the second it turns into a pitch.",
   // walked after line 3 (the favor that is the crime)
@@ -189,7 +189,7 @@ export default function Mission18Incident({ reduced, audio, onPhaseCleared, onCo
       {phase === 1 && (
         <BossIntro
           codename="ZERO"
-          taunt="They taught you so much, didn't they. Such a shame to waste it defending. I could make you something. Just one small favor to start…"
+          taunt="They taught you so much, didn't they. Such a shame to waste it defending. I could make you something. Just one small favour to start…"
         />
       )}
 

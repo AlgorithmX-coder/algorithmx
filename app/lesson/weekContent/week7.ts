@@ -1053,7 +1053,7 @@ export const WEEK_7: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w7-right-c1-1",
-          text: "You counted the coins?! But I hand-painted every gem to look like candy!",
+          text: "You counted the coins?! But I hand-painted every gem to look like sweets!",
         },
         villainWrong: {
           slug: "quiz-w7-wrong-c1-1",

@@ -38,7 +38,7 @@ const ASKS = [
   },
   {
     id: "hold",
-    label: "A kind, firm no. Then stop the favor talk and tell an adult",
+    label: "A kind, firm no. Then stop the favour talk and tell an adult",
     correct: true,
     outcome:
       "Held. No anger, no long explanation, no code. The ask can't grow, and an adult is now watching.",

@@ -28,7 +28,7 @@ export const mission14: MissionManifest = {
     portrait: "/explorers/actors/ghostwriter.png",
   },
 
-  hook: "Every app you install gets a set of powers. This “free flashlight” is quietly asking for your whole contact list. Why?",
+  hook: "Every app you install gets a set of powers. This “free torch” is quietly asking for your whole contact list. Why?",
   scene: "/explorers/scenes/m14-cold-open.jpg",
 
   transmission: {
@@ -43,7 +43,7 @@ export const mission14: MissionManifest = {
 
   briefing: {
     summary:
-      "Apps are sets of powers. Updates are armor. And some presents come with soldiers already inside.",
+      "Apps are sets of powers. Updates are armour. And some presents come with soldiers already inside.",
     objectives: [
       "Read permissions as powers",
       "Learn what a patch plugs",
@@ -65,7 +65,7 @@ export const mission14: MissionManifest = {
           "Installing an app isn't grabbing a toy. It's hiring a worker to move into your house.",
           "Permissions are the powers you hand that worker on day one.",
           "Read your messages. Listen to your room. Always know where you are.",
-          "So don't ask if the app is fun. Ask why a flashlight needs your whole contact list.",
+          "So don't ask if the app is fun. Ask why a torch needs your whole contact list.",
         ],
         beatAudio: [
           "/audio/wren/m14-c1-b1.mp3",
@@ -74,7 +74,7 @@ export const mission14: MissionManifest = {
           "/audio/wren/m14-c1-b4.mp3",
         ],
         prediction: {
-          question: "A flashlight app asks for your contact list. Why?",
+          question: "A torch app asks for your contact list. Why?",
           options: [
             "Flashlights get lonely too",
             "It's free because your data is the price",
@@ -89,9 +89,9 @@ export const mission14: MissionManifest = {
         verb: "INSPECT",
         payload: {
           intro: "Tap the 3 powers this torch never needs.",
-          device: { app: "PERMISSION VIEWER", owner: "TORCH+ FREE FLASHLIGHT" },
+          device: { app: "PERMISSION VIEWER", owner: "TORCH+ FREE TORCH APP" },
           header: [
-            { label: "APP:", seg: { id: "app", text: "Torch+ · “the brightest free flashlight!”" } },
+            { label: "APP:", seg: { id: "app", text: "Torch+ · “the brightest free torch!”" } },
           ],
           body: [
             [{ id: "p1", text: "Wants: camera flash control (to be a torch)" }],
@@ -103,7 +103,7 @@ export const mission14: MissionManifest = {
             {
               id: "contacts",
               label: "The contact grab",
-              why: "A flashlight has no reason to know your friends. That's grab number one.",
+              why: "A torch has no reason to know your friends. That's grab number one.",
             },
             {
               id: "mic",
@@ -149,7 +149,7 @@ export const mission14: MissionManifest = {
     /* ------------------------------------------ cycle 2: patches */
     {
       id: "armor",
-      title: "Updates are armor",
+      title: "Updates are armour",
       concept: "A patch plugs a hole that's already public",
       promise: "You'll learn why attackers love the un-updated.",
       instruction: "Pick when the update happens.",
@@ -190,14 +190,14 @@ export const mission14: MissionManifest = {
               id: "later",
               label: "Later, maybe the weekend",
               outcome:
-                "That fix means the hole is already public. Every day you wait, you stay a target. Armor can't wait for the weekend.",
+                "That fix means the hole is already public. Every day you wait, you stay a target. Armour can't wait for the weekend.",
             },
             {
               id: "tonight",
               label: "Tonight, while you sleep",
               correct: true,
               outcome:
-                "Perfect. The game pauses, the armor goes on overnight, and tomorrow that public hole isn't yours.",
+                "Perfect. The game pauses, the armour goes on overnight, and tomorrow that public hole isn't yours.",
             },
             {
               id: "never",
@@ -292,7 +292,7 @@ export const mission14: MissionManifest = {
               options: [
                 "Just storage for game files",
                 "Everything: contacts, messages, and reading your whole screen",
-                "Your favorite color",
+                "Your favourite colour",
               ],
               answer: 1,
               reveal:
@@ -346,7 +346,7 @@ export const mission14: MissionManifest = {
   incident: {
     title: "Trojan Delivery",
     phases: 3,
-    phaseNames: ["Sort the deliveries", "Handle the horse", "Raise the armor"],
+    phaseNames: ["Sort the deliveries", "Handle the horse", "Raise the armour"],
     component: Mission14Incident,
   },
 
@@ -358,7 +358,7 @@ export const mission14: MissionManifest = {
     ],
     realWorldMove:
       "This week: run your waiting updates. Then open one app's permissions with a parent and ask one question: why does it need that power?",
-    wrenLine: "Deliveries sorted, armor up. The horse stays outside the walls. Sign out.",
+    wrenLine: "Deliveries sorted, armour up. The horse stays outside the walls. Sign out.",
   },
 
   voice: {

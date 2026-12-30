@@ -289,14 +289,14 @@ export const mission09: MissionManifest = {
         payload: {
           intro: "Pick the exit that actually works.",
           situation:
-            "Week 3. You've realized it's a con. But you took the gifts. The message reads: “after everything I've given you, you owe me this.”",
+            "Week 3. You've realised it's a con. But you took the gifts. The message reads: “after everything I've given you, you owe me this.”",
           prompt: "YOUR CALL, AGENT:",
           options: [
             {
               id: "stay",
               label: "See it through, you've come this far",
               outcome:
-                "The con's favorite math. Every step you've taken is exactly why it wants one more. The count only stops when you stop.",
+                "The con's favourite maths. Every step you've taken is exactly why it wants one more. The count only stops when you stop.",
             },
             {
               id: "exit",
@@ -307,7 +307,7 @@ export const mission09: MissionManifest = {
             },
             {
               id: "comply",
-              label: "Do the favor quietly so it all goes away",
+              label: "Do the favour quietly so it all goes away",
               outcome:
                 "It never goes away. Giving in proves the hook is set, so the asks grow. Never pay, never obey. Tell an adult. You are not in trouble.",
             },

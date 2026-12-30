@@ -185,7 +185,7 @@ export const WEEK_2: WeekContent = {
           icon: "📍",
           steps: [
             { icon: "🦝", text: "If he can see where you are right now..." },
-            { icon: "📍", text: "He follows your little pin around the map. Park... store... home..." },
+            { icon: "📍", text: "He follows your little pin around the map. Park... shop... home..." },
             { icon: "🎭", text: "...and POP! There he is, wherever you go. No thanks!" },
           ],
           counter: "So where you are is nobody's business but yours.",
@@ -223,9 +223,9 @@ export const WEEK_2: WeekContent = {
       prompt: "Which of these is PRIVATE?",
       choices: [
         { text: "Your home address", isCorrect: true },
-        { text: "Your favorite pizza", isCorrect: false, why: "Pizza is safe to share; it doesn't tell a stranger who or where you are." },
+        { text: "Your favourite pizza", isCorrect: false, why: "Pizza is safe to share; it doesn't tell a stranger who or where you are." },
         { text: "A cartoon you like", isCorrect: false, why: "A cartoon you like is fine to share; it can't lead anyone to you." },
-        { text: "Your favorite color", isCorrect: false, why: "A favorite color is safe; it doesn't say who or where you are." },
+        { text: "Your favourite colour", isCorrect: false, why: "A favourite colour is safe; it doesn't say who or where you are." },
       ],
       praise: "Exactly - WHERE you live stays private! ✓",
       teachNarration: {
@@ -233,7 +233,7 @@ export const WEEK_2: WeekContent = {
         lines: [
           "[warmly] Exactly right. Your home address is PRIVATE.",
           "It tells a stranger WHERE you live, and that's one of your five treasures.",
-          "A favorite pizza or a favorite color says nothing about who or where you are. Those are fine to share.",
+          "A favourite pizza or a favourite colour says nothing about who or where you are. Those are fine to share.",
           "[excited] Keep the treasures locked and the Raccoon can never find you. Well done!",
         ],
       },
@@ -267,9 +267,9 @@ export const WEEK_2: WeekContent = {
       conceptTotal: 5,
       title: "Share or Keep Private?",
       content:
-        "Here's the hero trick: favorites are FINE to share. Your favorite game, color or food doesn't tell anyone who or where you are. But if it points at YOU - your name, your school, your address - it goes in the vault.",
+        "Here's the hero trick: favourites are FINE to share. Your favourite game, colour or food doesn't tell anyone who or where you are. But if it points at YOU - your name, your school, your address - it goes in the vault.",
       bullets: [
-        "Favorite game, color, food - share away!",
+        "Favourite game, colour, food - share away!",
         "Hobbies and things you love - fine too",
         "WHO you are (name, age, school) - keep private",
         "WHERE you are (address, location) - keep private",
@@ -281,8 +281,8 @@ export const WEEK_2: WeekContent = {
         speaker: "layla",
         lines: [
           "[excited] Good news! You don't have to keep EVERYTHING secret.",
-          "Love drawing? Say it! Favorite color is blue? Shout it!",
-          "[laughs] Favorites don't tell anyone who you are.",
+          "Love drawing? Say it! Favourite colour is blue? Shout it!",
+          "[laughs] Favourites don't tell anyone who you are.",
           "[whispers] But if it points at YOU, your name, your school, your street...",
           "[warmly] ...that goes straight in the vault.",
           "[excited] Time to guard the Treasure Table!",
@@ -297,20 +297,20 @@ export const WEEK_2: WeekContent = {
           "Ooh, a whole table of your info! Just pop your street or your school on the SHARE pile... go on, everybody does it! Then I'll swing by and collect.",
       },
       items: [
-        { id: "colour", text: "My favorite color is blue", icon: "🎨", isPrivate: false, explanation: "A favorite color doesn't tell anyone who or where you are - share away!" },
+        { id: "colour", text: "My favourite colour is blue", icon: "🎨", isPrivate: false, explanation: "A favourite colour doesn't tell anyone who or where you are - share away!" },
         { id: "addr", text: "I live at 42 Rainbow Road", icon: "🏠", isPrivate: true, explanation: "An address tells a stranger exactly WHERE you live. Vault it!" },
-        { id: "game", text: "My favorite game is Mega Blasters", icon: "🎮", isPrivate: false, explanation: "Favorite games are safe - they're about what you LIKE, not who you ARE." },
+        { id: "game", text: "My favourite game is Mega Blasters", icon: "🎮", isPrivate: false, explanation: "Favourite games are safe - they're about what you LIKE, not who you ARE." },
         { id: "school", text: "I go to Maple Hill School", icon: "🏫", isPrivate: true, explanation: "Your school tells a stranger where to find you every single day. Private!" },
         { id: "draw", text: "I love drawing dragons", icon: "🎨", isPrivate: false, explanation: "Hobbies are safe to share - no dragon ever leaked an address." },
         { id: "phone", text: "My number is 555-0123", icon: "📱", isPrivate: true, explanation: "A phone number lets strangers reach you any time. Vault it!" },
-        { id: "food", text: "Pizza is my favorite food", icon: "🎂", isPrivate: false, explanation: "Favorite foods give nothing away - unless the Raccoon wants pizza too." },
+        { id: "food", text: "Pizza is my favourite food", icon: "🎂", isPrivate: false, explanation: "Favourite foods give nothing away - unless the Raccoon wants pizza too." },
         { id: "fullname", text: "My full name is Alex Morgan Reed", icon: "🏷️", isPrivate: true, explanation: "Your full name is the first clue to finding YOU. Keep it private." },
         { id: "film", text: "I've seen Space Racers 5 times", icon: "⭐", isPrivate: false, explanation: "Movies you love are totally safe to talk about." },
         { id: "loc", text: "I'm at the park right now", icon: "📍", isPrivate: true, explanation: "Saying where you are RIGHT NOW is like dropping a pin for strangers. Private!" },
       ],
       hints: {
         tier1: "Ask: does it say WHO I am or WHERE I am? If yes - into the vault.",
-        tier2: "Favorites (games, colors, food) = share board. Name, address, school, phone, location = the vault.",
+        tier2: "Favourites (games, colours, food) = share board. Name, address, school, phone, location = the vault.",
       },
       narration: {
         speaker: "layla",
@@ -319,7 +319,7 @@ export const WEEK_2: WeekContent = {
           "You are going to sort what is safe to share from what stays locked away.",
           "When it happens for real, mixing those two up is exactly how the Raccoon grabs a clue about you.",
           "So: drag each card, or tap where it goes.",
-          "Favorites go up to the share board.",
+          "Favourites go up to the share board.",
           "Who-you-are and where-you-are drop straight into the vault.",
           "[excited] Guard every treasure and he gets nothing. Ready? Let's sort!",
         ],
@@ -331,7 +331,7 @@ export const WEEK_2: WeekContent = {
       completeNarration: {
         speaker: "adam",
         lines: [
-          "[proud] Vault sealed! Now you can tell your favorites from your private treasure.",
+          "[proud] Vault sealed! Now you can tell your favourites from your private treasure.",
           "[warmly] Share the fun stuff all you like, and keep who-you-are and where-you-are locked, so the Raccoon leaves empty-pawed.",
         ],
       },
@@ -343,8 +343,8 @@ export const WEEK_2: WeekContent = {
       prompt: "Which of these 3 stays PRIVATE?",
       choices: [
         { text: "My school's name", isCorrect: true },
-        { text: "My favorite game", isCorrect: false, why: "Your favorite game is safe to share; it doesn't tell anyone where to find you." },
-        { text: "My favorite food", isCorrect: false, why: "Favorite food is safe; it doesn't say where you are." },
+        { text: "My favourite game", isCorrect: false, why: "Your favourite game is safe to share; it doesn't tell anyone where to find you." },
+        { text: "My favourite food", isCorrect: false, why: "Favourite food is safe; it doesn't say where you are." },
       ],
       praise: "Yes - your school points right at YOU! ✓",
       teachNarration: {
@@ -352,7 +352,7 @@ export const WEEK_2: WeekContent = {
         lines: [
           "[warmly] Yes! Your school stays PRIVATE.",
           "It points right at you, every single weekday.",
-          "Your favorite game and favorite food are just things you LIKE, so share those away.",
+          "Your favourite game and favourite food are just things you LIKE, so share those away.",
           "[excited] Sort them right and your vault stays sealed. Great work!",
         ],
       },
@@ -363,16 +363,16 @@ export const WEEK_2: WeekContent = {
       type: "recap",
       concept: 2,
       total: 5,
-      learned: "You share your favorites but lock away who-you-are and where-you-are - so you can have fun online and still give the Raccoon nothing.",
+      learned: "You share your favourites but lock away who-you-are and where-you-are - so you can have fun online and still give the Raccoon nothing.",
       next: "the hero question - WHY are they asking?",
       emblem: "🌍",
       narration: {
         speaker: "adam",
         lines: [
           "[excited] Look at you sort! That vault has never been safer!",
-          "Favorites? Share away.",
+          "Favourites? Share away.",
           "Who you are, where you are? Straight in the vault.",
-          "[warmly] Now for my favorite hero question of all...",
+          "[warmly] Now for my favourite hero question of all...",
           "Next, we'll learn the ONE question that beats almost every trick. Come and see!",
         ],
       },
@@ -400,7 +400,7 @@ export const WEEK_2: WeekContent = {
       narration: {
         speaker: "adam",
         lines: [
-          "[warmly] Ready for my favorite hero question?",
+          "[warmly] Ready for my favourite hero question?",
           "[whispers] WHY are they asking?",
           "A drawing app needs a nickname. Fair enough!",
           "[nervous] But a kitten quiz that wants your HOME ADDRESS?",
@@ -414,7 +414,7 @@ export const WEEK_2: WeekContent = {
       type: "requestInspector",
       threat: {
         raccoonLine:
-          "My favorite trick! I build a cute little quiz that BEGS for your address 'to work'. It doesn't need it one bit... but you'll type it anyway, won't you? Heh heh.",
+          "My favourite trick! I build a cute little quiz that BEGS for your address 'to work'. It doesn't need it one bit... but you'll type it anyway, won't you? Heh heh.",
       },
       requests: [
         {
@@ -435,19 +435,19 @@ export const WEEK_2: WeekContent = {
         },
         {
           id: "doodle-pad",
-          appName: "Doodle Pad", why: "A nickname and a favorite color point at nothing real, so that's a fair ask.",
+          appName: "Doodle Pad", why: "A nickname and a favourite colour point at nothing real, so that's a fair ask.",
           appIcon: "🎨",
-          tagline: "Draw, color and save your masterpieces!",
-          asksFor: ["A nickname", "Favorite color"],
+          tagline: "Draw, colour and save your masterpieces!",
+          asksFor: ["A nickname", "Favourite colour"],
           isNosy: false,
           zones: [
             { id: "who", label: "Who's asking?", note: "A drawing app you and your grown-up installed together.", isRedFlag: false },
-            { id: "want", label: "What do they want?", note: "Just a nickname and your favorite color.", isRedFlag: false },
+            { id: "want", label: "What do they want?", note: "Just a nickname and your favourite colour.", isRedFlag: false },
             { id: "need", label: "Do they NEED it?", note: "The nickname labels your saved art. Makes sense!", isRedFlag: false },
             { id: "happens", label: "If I type it in?", note: "Nothing private leaves your device - a nickname isn't a secret.", isRedFlag: false },
           ],
-          verdictNote: "Nope. A nickname and a favorite color point at nothing real. That's a fair ask!",
-          nudge: "Think. It's a drawing app. Does a nickname and a favorite color give anything away?",
+          verdictNote: "Nope. A nickname and a favourite colour point at nothing real. That's a fair ask!",
+          nudge: "Think. It's a drawing app. Does a nickname and a favourite colour give anything away?",
         },
         {
           id: "sticker-storm",
@@ -572,7 +572,7 @@ export const WEEK_2: WeekContent = {
       type: "usernameBuilder",
       threat: {
         raccoonLine:
-          "Go on, tuck your real name into your username! Or your birth year! It looks SO cool... and it tells me exactly who you are. My favorite kind of name tag!",
+          "Go on, tuck your real name into your username! Or your birth year! It looks SO cool... and it tells me exactly who you are. My favourite kind of name tag!",
       },
       slots: [
         { id: "hero", label: "Hero Word", icon: "🦸" },
@@ -819,7 +819,7 @@ export const WEEK_2: WeekContent = {
         safeFloater: "OOPS! That one was safe!",
         safeWrongTitle: "That one was safe to share!",
         safeWrongExplanation: '"{sender}" only asked for something fun, or came from one of your real people. Only zap the grabs for who-you-are or where-you-are info.',
-        safeWrongTip: "Favorites, hobbies and messages from your real people are safe. Read WHO is asking and WHAT they want.",
+        safeWrongTip: "Favourites, hobbies and messages from your real people are safe. Read WHO is asking and WHAT they want.",
         missTitle: "A grab got through!",
         missExplanation: '"{subject}" from "{sender}" was a grab for your private info. {clue}.',
         missClueFallback: "It asked for who-you-are or where-you-are info it does not need",
@@ -835,16 +835,16 @@ export const WEEK_2: WeekContent = {
         { sender: "Sticker Storm", subject: "FREE stickers! Just type your phone number!", isPhishing: true, clue: "Stickers never need to ring you" },
         { sender: "Coach Ali", subject: "Swim practice moved to 4pm", isPhishing: false, clue: "" },
         { sender: "Prize Bot", subject: "Tell us your FULL NAME to claim your prize!", isPhishing: true, clue: "Your full name is the first clue to finding you" },
-        { sender: "Art Club", subject: "What's your favorite color this week?", isPhishing: false, clue: "" },
+        { sender: "Art Club", subject: "What's your favourite colour this week?", isPhishing: false, clue: "" },
         { sender: "Friend Finder", subject: "Share your location so friends can find you!", isPhishing: true, clue: "Where you are is nobody's business but yours" },
         { sender: "Dad", subject: "Pizza for dinner tonight!", isPhishing: false, clue: "" },
         { sender: "Game Sign-Up", subject: "Use your REAL NAME as your username!", isPhishing: true, clue: "A real name in a username is a mask with a hole" },
       ],
       hints: {
         tier1: "Read WHO is asking and WHAT they want. Does it ask for who-you-are or where-you-are info?",
-        tier2: "Grabs want your name, address, school, phone, location or a leaky username. Favorites and messages from your real people are safe.",
+        tier2: "Grabs want your name, address, school, phone, location or a leaky username. Favourites and messages from your real people are safe.",
         tier2Example: "'Type your HOME ADDRESS' / 'Enter your SCHOOL' = a grab",
-        tier3: "Quick rule: if it wants a private treasure it doesn't need, ZAP it. If it's a favorite or one of your real people, let it through.",
+        tier3: "Quick rule: if it wants a private treasure it doesn't need, ZAP it. If it's a favourite or one of your real people, let it through.",
       },
       narration: {
         speaker: "layla",
@@ -884,7 +884,7 @@ export const WEEK_2: WeekContent = {
       subtitle: "Here's everything you mastered this week.",
       concepts: [
         { id: "private", label: "Private Radar", accent: "#00e5ff", icon: "🛡️", summary: "Name, address, school, phone, location - you know exactly what's private." },
-        { id: "sort", label: "Share Smarts", accent: "#7eff97", icon: "🌍", summary: "Favorites are fine to share; who-you-are and where-you-are stay locked." },
+        { id: "sort", label: "Share Smarts", accent: "#7eff97", icon: "🌍", summary: "Favourites are fine to share; who-you-are and where-you-are stay locked." },
         { id: "why", label: "The Why-Check", accent: "#ffd158", icon: "❓", summary: "Before you type: does this app really NEED it? Nosy forms get closed." },
         { id: "identity", label: "Secret Identity", accent: "#ff5fb3", icon: "🎭", summary: "Your username is a mask - no real name, age, birthday or school." },
         { id: "ask", label: "Ask First", accent: "#7c5cff", icon: "⏸️", summary: "Not sure? Pause and ask a grown-up. That's the hero move." },
@@ -959,12 +959,12 @@ export const WEEK_2: WeekContent = {
         options: [
           { text: "The name of the school he goes to" },
           { text: "The name of the game he plays most" },
-          { text: "The name of his favorite dinosaur" },
+          { text: "The name of his favourite dinosaur" },
         ],
         correctIndex: 0,
         teachOnWrong: {
           title: "Who-you-are and where-you-are stay locked!",
-          explanation: "A favorite game says what Adam LIKES. So does a favorite dinosaur. But his school says WHERE he is, five days a week. That is one of the five private treasures.",
+          explanation: "A favourite game says what Adam LIKES. So does a favourite dinosaur. But his school says WHERE he is, five days a week. That is one of the five private treasures.",
         },
         villainRight: {
           slug: "quiz-w2-right-c1-1",
@@ -990,8 +990,8 @@ export const WEEK_2: WeekContent = {
         ],
         correctIndex: 0,
         teachOnWrong: {
-          title: "Favorites yes, places no!",
-          explanation: "All three sound like favorites. Only the pancakes are really about what she likes. A best school tells a stranger where to find her. So does a best street.",
+          title: "Favourites yes, places no!",
+          explanation: "All three sound like favourites. Only the pancakes are really about what she likes. A best school tells a stranger where to find her. So does a best street.",
         },
         villainRight: {
           slug: "quiz-w2-right-c2-1",
@@ -999,7 +999,7 @@ export const WEEK_2: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w2-wrong-c2-1",
-          text: "A school or a street dressed up as a favorite, and you waved it right through! Scribble scribble!",
+          text: "A school or a street dressed up as a favourite, and you waved it right through! Scribble scribble!",
         },
       },
       {
@@ -1008,25 +1008,25 @@ export const WEEK_2: WeekContent = {
         label: "The Why-Check",
         ask: {
           slug: "quiz-w2-ask-c3-1",
-          text: "Three coloring apps each want one thing before Adam can draw. Which app is being too nosy?",
+          text: "Three colouring apps each want one thing before Adam can draw. Which app is being too nosy?",
         },
         options: [
           { text: "The one that wants his phone number" },
           { text: "The one that wants a made-up nickname" },
-          { text: "The one that wants his favorite color" },
+          { text: "The one that wants his favourite colour" },
         ],
         correctIndex: 0,
         teachOnWrong: {
           title: "Ask what the app NEEDS!",
-          explanation: "A nickname labels his art. A favorite color picks his paints. Those asks match the app. But coloring never rings anybody. A phone number is an over-ask. Too nosy!",
+          explanation: "A nickname labels his art. A favourite colour picks his paints. Those asks match the app. But colouring never rings anybody. A phone number is an over-ask. Too nosy!",
         },
         villainRight: {
           slug: "quiz-w2-right-c3-1",
-          text: "You asked WHY a coloring app needs a phone number?! That question gives me a rash!",
+          text: "You asked WHY a colouring app needs a phone number?! That question gives me a rash!",
         },
         villainWrong: {
           slug: "quiz-w2-wrong-c3-1",
-          text: "Phone number collected! RING RING, it's your friendly coloring app calling at bedtime!",
+          text: "Phone number collected! RING RING, it's your friendly colouring app calling at bedtime!",
         },
       },
       {
@@ -1081,7 +1081,7 @@ export const WEEK_2: WeekContent = {
         },
         villainWrong: {
           slug: "quiz-w2-wrong-c5-1",
-          text: "Type first, think never! You're my favorite kind of quiz-taker!",
+          text: "Type first, think never! You're my favourite kind of quiz-taker!",
         },
       },
     
@@ -1106,11 +1106,11 @@ export const WEEK_2: WeekContent = {
         foiled: "WHAT?! You skipped all the juicy fields!",
       },
       questions: [
-        { question: "The profile form asks for LOTS of things. Which one is PRIVATE?", answers: ["Home address", "Favorite game", "Favorite color", "A nickname"], correctIndex: 0, explanation: "An address tells strangers WHERE you live - never on a profile.", key: "boss-private-1" },
-        { question: "Which of these is safe to put on your profile?", answers: ["Your favorite food", "Your school's name", "Your phone number", "Your full name"], correctIndex: 0, explanation: "Favorites are safe - the rest point straight at the real you.", key: "boss-private-2" },
-        { question: "The Raccoon's scanner hunts for private info. What lights it up?", answers: ["Where you are right now", "A drawing you made", "Your favorite movie", "A joke you like"], correctIndex: 0, explanation: "Your location is private treasure - his scanner would LOVE it.", key: "boss-private-3" },
-        { question: "Which of these tells a stranger WHO you really are?", answers: ["Your full name", "Your favorite sport", "A cartoon you watch", "Your hero name"], correctIndex: 0, explanation: "Your full name is the first clue to the real you.", key: "boss-private-4" },
-        { question: "Why does the Raccoon want your school's name?", answers: ["It tells him where you are every weekday", "He wants to enroll", "He collects school names", "So he can send a prize there"], correctIndex: 0, explanation: "A school name is a map to you, five days a week. Private!", key: "boss-private-5" },
+        { question: "The profile form asks for LOTS of things. Which one is PRIVATE?", answers: ["Home address", "Favourite game", "Favourite colour", "A nickname"], correctIndex: 0, explanation: "An address tells strangers WHERE you live - never on a profile.", key: "boss-private-1" },
+        { question: "Which of these is safe to put on your profile?", answers: ["Your favourite food", "Your school's name", "Your phone number", "Your full name"], correctIndex: 0, explanation: "Favourites are safe - the rest point straight at the real you.", key: "boss-private-2" },
+        { question: "The Raccoon's scanner hunts for private info. What lights it up?", answers: ["Where you are right now", "A drawing you made", "Your favourite movie", "A joke you like"], correctIndex: 0, explanation: "Your location is private treasure - his scanner would LOVE it.", key: "boss-private-3" },
+        { question: "Which of these tells a stranger WHO you really are?", answers: ["Your full name", "Your favourite sport", "A cartoon you watch", "Your hero name"], correctIndex: 0, explanation: "Your full name is the first clue to the real you.", key: "boss-private-4" },
+        { question: "Why does the Raccoon want your school's name?", answers: ["It tells him where you are every weekday", "He wants to enrol", "He collects school names", "So he can send a prize there"], correctIndex: 0, explanation: "A school name is a map to you, five days a week. Private!", key: "boss-private-5" },
       ],
     },
     {
@@ -1123,13 +1123,13 @@ export const WEEK_2: WeekContent = {
         fieldLabel: "ABOUT ME",
         entry: "Pizza fan & dragon artist",
         probe: "Put your street in the About Me! Everyone does it!",
-        foiled: "Favorites?! I can't DO anything with favorites!",
+        foiled: "Favourites?! I can't DO anything with favourites!",
       },
       questions: [
         { question: "Pick the card that's FINE to share on your profile:", answers: ["'I love drawing dragons'", "'I live at 42 Rainbow Road'", "'My number is 555-0123'", "'I'm at the park right now'"], correctIndex: 0, explanation: "Hobbies give nothing away - the others say where you are or how to reach you.", key: "boss-sort-1" },
         { question: "The Raccoon begs: 'just say which STREET you live on!' You...", answers: ["Keep it private - streets are location info", "Tell him - it's only a street", "Tell him half the street name", "Tell him just the town instead"], correctIndex: 0, explanation: "A street name is where-you-are info. Vault. Locked. Done.", key: "boss-sort-2" },
-        { question: "Which 'about me' line is SAFE?", answers: ["'Pizza fan and dragon artist'", "'Age 9, Maple Hill School'", "'Call me on 555-0123'", "'Home alone every Tuesday'"], correctIndex: 0, explanation: "Favorites are safe; ages, schools, numbers and schedules are private.", key: "boss-sort-3" },
-        { question: "Your favorite game just asked you to pick a profile card. Which is safe?", answers: ["Favorite color: blue", "My address", "My real birthday", "My school photo"], correctIndex: 0, explanation: "A color says nothing about who or where you are.", key: "boss-sort-4" },
+        { question: "Which 'about me' line is SAFE?", answers: ["'Pizza fan and dragon artist'", "'Age 9, Maple Hill School'", "'Call me on 555-0123'", "'Home alone every Tuesday'"], correctIndex: 0, explanation: "Favourites are safe; ages, schools, numbers and schedules are private.", key: "boss-sort-3" },
+        { question: "Your favourite game just asked you to pick a profile card. Which is safe?", answers: ["Favourite colour: blue", "My address", "My real birthday", "My school photo"], correctIndex: 0, explanation: "A colour says nothing about who or where you are.", key: "boss-sort-4" },
         { question: "What makes info PRIVATE?", answers: ["It says who you are or where you are", "It's fun", "It's something you typed online", "It's long"], correctIndex: 0, explanation: "That's the rule: WHO you are or WHERE you are = private.", key: "boss-sort-5" },
       ],
     },
@@ -1146,7 +1146,7 @@ export const WEEK_2: WeekContent = {
         foiled: "You asked WHY! Nobody asks why! NO FAIR!",
       },
       questions: [
-        { question: "Mid-forge, a popup asks for your PHONE NUMBER 'to keep your profile safe'. What's the hero question?", answers: ["Why would a profile need my number?", "What color is the popup?", "How fast can I type it?", "Do I trust this game?"], correctIndex: 0, explanation: "Ask WHY first - a game profile works fine without your number.", key: "boss-why-1" },
+        { question: "Mid-forge, a popup asks for your PHONE NUMBER 'to keep your profile safe'. What's the hero question?", answers: ["Why would a profile need my number?", "What colour is the popup?", "How fast can I type it?", "Do I trust this game?"], correctIndex: 0, explanation: "Ask WHY first - a game profile works fine without your number.", key: "boss-why-1" },
         { question: "A kitten quiz wants your home address. Does it NEED it?", answers: ["No - a quiz doesn't visit your house", "Yes - to send your results", "Yes - quizzes need addresses", "Maybe half of it"], correctIndex: 0, explanation: "A quiz needs ZERO of that to work. Too nosy!", key: "boss-why-2" },
         { question: "Which app is asking FAIRLY?", answers: ["Drawing app wants a nickname", "Quiz wants your address", "Sticker site wants your school", "Game wants your birthday for a gift"], correctIndex: 0, explanation: "A nickname to label your art makes sense - the rest over-ask.", key: "boss-why-3" },
         { question: "An app asks for MORE than it needs. That's called...", answers: ["Too nosy - close it", "Generous", "Normal", "Fine if the app looks fun"], correctIndex: 0, explanation: "Over-asking = nosy. Close it and tell a grown-up.", key: "boss-why-4" },
@@ -1187,10 +1187,10 @@ export const WEEK_2: WeekContent = {
       },
       questions: [
         { question: "Mask off! The Raccoon shouts: 'tell me your school and win 1000 COINS!' You...", answers: ["Refuse - and tell a grown-up", "Tell him - coins!", "Tell him a nearby school", "Take the coins first, then decide"], correctIndex: 0, explanation: "No prize is ever worth your private info - and a grown-up should hear about this.", key: "boss-final-1" },
-        { question: "He tries: 'your parents SAID you could tell me your address!' You...", answers: ["Pause and actually ask your grown-up", "Believe him", "Tell him half the address", "Tell him the ZIP code only"], correctIndex: 0, explanation: "If someone claims a grown-up said yes - go CHECK with the grown-up.", key: "boss-final-2" },
+        { question: "He tries: 'your parents SAID you could tell me your address!' You...", answers: ["Pause and actually ask your grown-up", "Believe him", "Tell him half the address", "Tell him the postcode only"], correctIndex: 0, explanation: "If someone claims a grown-up said yes - go CHECK with the grown-up.", key: "boss-final-2" },
         { question: "He whines: 'just ONE private thing? I'm collecting them!' The hero answer:", answers: ["Not one. Not ever.", "Just my school", "Just my street", "Just my birthday"], correctIndex: 0, explanation: "One 'little' leak is all he needs. He gets NOTHING.", key: "boss-final-3" },
         { question: "You're not sure if a form is safe. What's the golden rule?", answers: ["Pause and ask a grown-up", "Fill it in fast", "Guess", "Fill in only the safe-looking parts"], correctIndex: 0, explanation: "Backup team, assemble - asking first is the hero move.", key: "boss-final-4" },
-        { question: "The forge is done! What does the Raccoon's scanner find on YOUR profile?", answers: ["Nothing he can use", "Your address", "Your school", "Your real name"], correctIndex: 0, explanation: "A hero name, some favorites... and NOTHING private. Victory!", key: "boss-final-5" },
+        { question: "The forge is done! What does the Raccoon's scanner find on YOUR profile?", answers: ["Nothing he can use", "Your address", "Your school", "Your real name"], correctIndex: 0, explanation: "A hero name, some favourites... and NOTHING private. Victory!", key: "boss-final-5" },
       ],
     },
   ],
@@ -1198,12 +1198,12 @@ export const WEEK_2: WeekContent = {
   // Legacy flat fallback (used only if bossPhases is ever cleared).
   bossQuestions: {
     easy: [
-      { question: "Which of these is PRIVATE?", answers: ["Your home address", "Your favorite pizza", "A cartoon you like", "Your favorite color"], correctIndex: 0, explanation: "An address tells strangers where you live." },
+      { question: "Which of these is PRIVATE?", answers: ["Your home address", "Your favourite pizza", "A cartoon you like", "Your favourite colour"], correctIndex: 0, explanation: "An address tells strangers where you live." },
       { question: "Which username is SAFE?", answers: ["CometWizard77", "emma2017", "Jake_Age9", "MapleHill_Star"], correctIndex: 0, explanation: "No real name, age or school - a mask with no holes." },
       { question: "A quiz app asks for your address. Does it need it?", answers: ["No - quizzes don't visit houses", "Yes", "Only to send your results", "Half of it"], correctIndex: 0, explanation: "A quiz needs none of that to work." },
     ],
     medium: [
-      { question: "Which is FINE to share?", answers: ["Your favorite game", "Your school's name", "Your phone number", "Where you are right now"], correctIndex: 0, explanation: "Favorites give nothing away." },
+      { question: "Which is FINE to share?", answers: ["Your favourite game", "Your school's name", "Your phone number", "Where you are right now"], correctIndex: 0, explanation: "Favourites give nothing away." },
       { question: "An app asks for MORE than it needs. You...", answers: ["Close it and tell a grown-up", "Fill it in", "Give it half", "Skip the nosy parts and fill in the rest"], correctIndex: 0, explanation: "Over-asking = too nosy." },
       { question: "You're not sure if something's safe to type. You...", answers: ["Pause and ask a grown-up", "Type it quickly", "Guess", "Ask a friend instead"], correctIndex: 0, explanation: "The golden rule: ask first." },
     ],
@@ -1226,7 +1226,7 @@ export const WEEK_2: WeekContent = {
     5: { adam: null, layla: { mood: "worried", message: "Peek at his plans - then slam them shut!" } }, // C1 game: reveal
     6: { adam: { mood: "thumbsup", message: "Prove it - which one's private?" }, layla: null }, // C1 prove
     7: { adam: null, layla: { mood: "excited", message: "One power down - four to go!" } }, // C1 recap
-    8: { adam: null, layla: { mood: "curious", message: "Favorites are fine. YOU-stuff is not." } }, // C2 learn: sort
+    8: { adam: null, layla: { mood: "curious", message: "Favourites are fine. YOU-stuff is not." } }, // C2 learn: sort
     9: { adam: { mood: "excited", message: "Drag every treasure home!" }, layla: null }, // C2 game: vaultDrop
     10: { adam: null, layla: { mood: "excited", message: "Quick - which one stays locked?" } }, // C2 prove
     11: { adam: { mood: "thumbsup", message: "Best vault-guard I've ever met." }, layla: null }, // C2 recap

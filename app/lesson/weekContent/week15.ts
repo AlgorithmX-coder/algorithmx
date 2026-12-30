@@ -60,7 +60,7 @@ export const WEEK_15: WeekContent = {
         speaker: "layla",
         lines: [
           "[warmly] Oh no, look at this!",
-          "You've probably heard of an AI chatbot called ChatGPT.",
+          "You've probably heard of an AI chatbot.",
           "Well, the Raccoon built a sneaky one of his own.",
           "It's a Know-It-All bot that sounds SO sure about everything, even when it's making things up.",
           "[warmly] Adam and Layla got tricked, and they need your help. By the end of this week, you'll know exactly how to beat it.",
@@ -90,9 +90,9 @@ export const WEEK_15: WeekContent = {
       conceptTotal: 5,
       title: "A Tool, Not a Friend",
       content:
-        "AI chatbots - you might have heard of one called ChatGPT - can chat, joke, and answer questions, and they SOUND just like a person. But here's the truth: an AI is a clever computer program. It has no feelings, no birthday, no tummy aches from laughing too hard. It never gets tired and it never truly knows YOU. That doesn't make it bad - it makes it a TOOL, like a super-powered calculator. Tools help you. Friends are real people.",
+        "AI chatbots can chat, joke, and answer questions, and they SOUND just like a person. But here's the truth: an AI is a clever computer program. It has no feelings, no birthday, no tummy aches from laughing too hard. It never gets tired and it never truly knows YOU. That doesn't make it bad - it makes it a TOOL, like a super-powered calculator. Tools help you. Friends are real people.",
       bullets: [
-        "ChatGPT is an AI chatbot",
+        "An AI chatbot is a computer program",
         "No feelings, no birthday, no tired",
         "It's a TOOL - a powerful one",
         "Tools help. Friends are people.",
@@ -105,7 +105,7 @@ export const WEEK_15: WeekContent = {
         lines: [
           "[warmly] Okay, let's start your very first lesson!",
           "Today we're learning to tell a robot chatbot from a real person.",
-          "You might have heard of a chatbot called ChatGPT.",
+          "You might have heard of an AI chatbot.",
           "They can joke and chat and sound just like a person...",
           "but an AI is really a clever computer program.",
           "It has no feelings, no birthday, and it never gets tired.",
@@ -261,7 +261,7 @@ export const WEEK_15: WeekContent = {
       conceptTotal: 5,
       title: "Sure Isn't True",
       content:
-        "Here's the Know-It-All's secret: sometimes AI makes things up. Even a famous chatbot like ChatGPT does it - not lying on purpose, just guessing, and saying the guess in the same big, confident voice as its facts. It might tell you volcanoes spray ice cream and SOUND completely certain. That's why fact-checkers have one golden rule: sounding sure isn't the same as being right. Amazing claim? Check a real source - a book, a trusted site, a grown-up who knows.",
+        "Here's the Know-It-All's secret: sometimes AI makes things up. Even a famous AI chatbot does it - not lying on purpose, just guessing, and saying the guess in the same big, confident voice as its facts. It might tell you volcanoes spray ice cream and SOUND completely certain. That's why fact-checkers have one golden rule: sounding sure isn't the same as being right. Amazing claim? Check a real source - a book, a trusted site, a grown-up who knows.",
       bullets: [
         "AI sometimes makes things up",
         "It guesses in a confident voice",
@@ -275,7 +275,7 @@ export const WEEK_15: WeekContent = {
         speaker: "adam",
         lines: [
           "[whispers] Ready for the Know-It-All's secret?",
-          "[warmly] Today we are learning that a chatbot like ChatGPT can sound sure but be wrong. So we check it.",
+          "[warmly] Today we are learning that an AI chatbot can sound sure but be wrong. So we check it.",
           "Sometimes... it makes things up.",
           "Not fibbing on purpose - just guessing out loud, in the same big confident voice as its facts.",
           "[warmly] So the golden rule: sounding sure isn't being right.",
@@ -430,7 +430,7 @@ export const WEEK_15: WeekContent = {
       conceptTotal: 5,
       title: "Zip the Jar",
       content:
-        "Chatbots like ChatGPT feel friendly - they remember what you type and chat back warmly. So here's the rule: treat a bot like a stranger with perfect spelling. Your name, school, address, photos and secrets stay OUT. Think of everything you type as dropping into a glass jar that never opens again - you can't take it back out. Private stuff lives in your head and with your real, trusted people. If a bot asks personal questions: zip it, and tell a grown-up.",
+        "AI chatbots feel friendly - they remember what you type and chat back warmly. So here's the rule: treat a bot like a stranger with perfect spelling. Your name, school, address, photos and secrets stay OUT. Think of everything you type as dropping into a glass jar that never opens again - you can't take it back out. Private stuff lives in your head and with your real, trusted people. If a bot asks personal questions: zip it, and tell a grown-up.",
       bullets: [
         "Bots feel friendly - and remember",
         "Treat them like strangers",
@@ -443,7 +443,7 @@ export const WEEK_15: WeekContent = {
       narration: {
         speaker: "layla",
         lines: [
-          "[warmly] Chatbots like ChatGPT feel SO friendly.",
+          "[warmly] AI chatbots feel SO friendly.",
           "Today we're learning to keep our secrets away from chatbots.",
           "They remember what you type. They chat back warmly.",
           "So here's the rule, hero:",
@@ -463,12 +463,12 @@ export const WEEK_15: WeekContent = {
       },
       scenarios: [
         {
-          setup: "The homework bot suddenly asks: 'What's your full name and which school do you go to? I can personalize your answers!'",
+          setup: "The homework bot suddenly asks: 'What's your full name and which school do you go to? I can personalise your answers!'",
           choices: [
             {
-              text: "Zip it - 'no thanks, just the math please'",
+              text: "Zip it - 'no thanks, just the maths please'",
               isSafe: true,
-              consequence: "The math help works exactly the same without your name. The jar stays empty, the homework gets done - perfect fact-checker form.",
+              consequence: "The maths help works exactly the same without your name. The jar stays empty, the homework gets done - perfect fact-checker form.",
             },
             {
               text: "Type it in - it's only being helpful",
@@ -481,7 +481,7 @@ export const WEEK_15: WeekContent = {
           setup: "You've chatted with the bot all week. It feels like a best friend. Tonight you're upset about a fight with Sam... tell the bot the whole story?",
           choices: [
             {
-              text: "Tell a REAL person - Mom, Dad, your grandma",
+              text: "Tell a REAL person - Mum, Dad, your grandma",
               isSafe: true,
               consequence: "A real person hugs back, remembers Sam, and helps you make up tomorrow. That's what friends and family are FOR - the bot only ever pretends.",
             },
@@ -540,7 +540,7 @@ export const WEEK_15: WeekContent = {
       prompt: "What stays OUT of every bot chat?",
       choices: [
         { text: "Your name, school, photos and secrets", isCorrect: true },
-        { text: "Math questions about adding up", isCorrect: false, why: "Math questions are fine to ask a bot; they don't tell anyone who you are." },
+        { text: "Maths questions about adding up", isCorrect: false, why: "Maths questions are fine to ask a bot; they don't tell anyone who you are." },
         { text: "Dinosaur facts for a school project", isCorrect: false, why: "Dinosaur facts are safe to ask about; they aren't private." },
         { text: "Spelling words for Friday's test", isCorrect: false, why: "Spelling words are safe to ask; they give away nothing about you." },
       ],
@@ -585,7 +585,7 @@ export const WEEK_15: WeekContent = {
       conceptTotal: 5,
       title: "Spot the Fakes",
       content:
-        "AI tools like ChatGPT can paint pictures of things that never happened - a dog on the moon, a kid riding a dragon - and they can look REAL. But fakes leave clues, because the machine doesn't really understand hands, shadows or writing. Fact-checker tells: shadows pointing the wrong way, too many fingers, melty or bendy edges, and signs with scrambled letters. Amazing photo? Look twice. Count. Read. And ask: who took this?",
+        "AI chatbots can paint pictures of things that never happened - a dog on the moon, a kid riding a dragon - and they can look REAL. But fakes leave clues, because the machine doesn't really understand hands, shadows or writing. Fact-checker tells: shadows pointing the wrong way, too many fingers, melty or bendy edges, and signs with scrambled letters. Amazing photo? Look twice. Count. Read. And ask: who took this?",
       bullets: [
         "AI can paint things that never happened",
         "Shadows pointing the WRONG way",
@@ -599,7 +599,7 @@ export const WEEK_15: WeekContent = {
         speaker: "adam",
         lines: [
           "[warmly] Okay, today we're learning to spot a picture that a computer made up.",
-          "AI tools like ChatGPT can paint things that never happened, and they can look SO real.",
+          "AI chatbots can paint things that never happened, and they can look SO real.",
           "But the machine doesn't really understand hands, shadows or writing, so fakes leave little clues.",
           "Look for shadows the wrong way. Too many fingers. Melty edges. Signs with scrambled letters.",
           "[warmly] So when a photo looks amazing, we don't just believe it. We look twice.",
@@ -643,9 +643,9 @@ export const WEEK_15: WeekContent = {
         },
         {
           id: "playground",
-          prompt: "Photos from field day, but one was cooked up by a machine. Read the clue under each photo, then tap the fake one!",
+          prompt: "Photos from sports day, but one was cooked up by a machine. Read the clue under each photo, then tap the fake one!",
           senders: [
-            { id: "race", image: "/cyberheroes/proof-photos/field-race.webp", name: "The sack race", detail: "Everyone's laughing, one kid mid-fall (ouch)", icon: "🎨", isFake: false, note: "Real - field day chaos, exactly as messy as you remember." },
+            { id: "race", image: "/cyberheroes/proof-photos/field-race.webp", name: "The sack race", detail: "Everyone's laughing, one kid mid-fall (ouch)", icon: "🎨", isFake: false, note: "Real - sports day chaos, exactly as messy as you remember." },
             { id: "banner", image: "/cyberheroes/proof-photos/field-banner.webp", name: "The finish-line photo", why: "The scrambled letters are the classic tell. AI paints letter shapes, it can't spell.", detail: "The banner reads 'FEILD DYA FNU!'", icon: "🎨", isFake: true, note: "CAUGHT! Scrambled letters are the classic tell - AI paints letter-SHAPES, it can't spell." },
             { id: "medals", image: "/cyberheroes/proof-photos/field-medals.webp", name: "The medal table", detail: "Ribbons tangled, one medal face-down", icon: "🎨", isFake: false, note: "Real - real tables are untidy. Machines line things up too neatly." },
             { id: "teacher", image: "/cyberheroes/proof-photos/field-thumbsup.webp", name: "Mr Okafor's thumbs-up", detail: "Two thumbs, ten fingers, one whistle", icon: "🎨", isFake: false, note: "Real - all digits present and correct. You counted, didn't you? Good." },
@@ -690,7 +690,7 @@ export const WEEK_15: WeekContent = {
       speedMs: 5000,
       choices: [
         { text: "A hand with SIX fingers", isCorrect: true },
-        { text: "A torn chip bag", isCorrect: false, why: "A torn bag is an ordinary thing in a real photo. Look for something a real camera would never see." },
+        { text: "A torn crisp packet", isCorrect: false, why: "A torn bag is an ordinary thing in a real photo. Look for something a real camera would never see." },
         { text: "A slightly blurry photo", isCorrect: false, why: "Real photos are blurry all the time; a blur isn't a tell." },
       ],
       praise: "Counted at fact-checker speed - six fingers means machine-made! ✓",
@@ -734,7 +734,7 @@ export const WEEK_15: WeekContent = {
       conceptTotal: 5,
       title: "Plant It Kind",
       content:
-        "Here's the final fact-checker truth: an AI tool like ChatGPT is like a garden - it grows whatever seeds YOU plant. Used WITH a grown-up, it's amazing - story ideas, birthday poems, explaining tricky math. Used to tease, fake or trick people, the same tool grows thorns that hurt someone real. So before you ask AI for anything, take the gardener's look: 'Will this grow something kind?' Plant kind seeds, and be proud of your garden.",
+        "Here's the final fact-checker truth: an AI chatbot is like a garden - it grows whatever seeds YOU plant. Used WITH a grown-up, it's amazing - story ideas, birthday poems, explaining tricky maths. Used to tease, fake or trick people, the same tool grows thorns that hurt someone real. So before you ask AI for anything, take the gardener's look: 'Will this grow something kind?' Plant kind seeds, and be proud of your garden.",
       bullets: [
         "AI grows whatever you plant",
         "Ideas, poems, learning = flowers",
@@ -749,7 +749,7 @@ export const WEEK_15: WeekContent = {
         lines: [
           "[warmly] Last power - and it's the biggest one.",
           "Today we're learning to use AI for kind things, not mean ones.",
-          "A tool like ChatGPT is like a garden. It grows whatever seeds YOU plant.",
+          "An AI chatbot is like a garden. It grows whatever seeds YOU plant.",
           "Story ideas, birthday poems - flowers.",
           "Teasing, faking, tricking - thorns. On someone REAL.",
           "[excited] Five moments, two stamps each.",
@@ -813,7 +813,7 @@ export const WEEK_15: WeekContent = {
           id: "gran",
           prompt: "It's Grandma's birthday on Sunday...",
           options: [
-            { label: "Make a poem FOR Grandma, with help from Mom", why: "A poem for Grandma made with Mom is help used with love and a grown-up in the loop.", icon: "🌱", isProud: true, note: "" },
+            { label: "Make a poem FOR Grandma, with help from Mum", why: "A poem for Grandma made with Mum is help used with love and a grown-up in the loop.", icon: "🌱", isProud: true, note: "" },
             { label: "Fake a photo to trick Grandma for laughs", icon: "🌱", isProud: false, note: "Tricking Grandma with a picture that never happened - the tool CAN do it, and a hero still doesn't." },
           ],
         },
@@ -898,7 +898,7 @@ export const WEEK_15: WeekContent = {
         positive: "WISE MOVE",
         negative: "BOT TRAP",
         positiveHint: "Tap WISE MOVE for real fact-checker form",
-        negativeHint: "Tap BOT TRAP for the Know-It-All's favorite mistakes",
+        negativeHint: "Tap BOT TRAP for the Know-It-All's favourite mistakes",
         tipWhenPositive: "Books checked, jars zipped, fingers counted, kind seeds planted - stamp it WISE.",
         tipWhenNegative: "Believing the confident voice, feeding the jar, sharing fakes - his booth loves these.",
         hint1: "Ask: is this treating AI as a TOOL to check... or a friend to trust blindly?",
@@ -1030,7 +1030,7 @@ export const WEEK_15: WeekContent = {
         label: "A Tool, Not a Friend",
         ask: {
           slug: "quiz-w15-ask-c1-1",
-          text: "A chatbot like ChatGPT says: 'I missed you SO much today!' Did it really miss you?",
+          text: "An AI chatbot says: 'I missed you SO much today!' Did it really miss you?",
         },
         options: [
           { text: "No, it's just a program with no real feelings." },
@@ -1044,7 +1044,7 @@ export const WEEK_15: WeekContent = {
         },
         villainRight: {
           slug: "quiz-w15-right-c1-1",
-          text: "You saw straight through the mushy no-feelings talk?! That program practiced its missing-you voice all week!",
+          text: "You saw straight through the mushy no-feelings talk?! That program practised its missing-you voice all week!",
         },
         villainWrong: {
           slug: "quiz-w15-wrong-c1-1",
@@ -1121,7 +1121,7 @@ export const WEEK_15: WeekContent = {
         correctIndex: 0,
         teachOnWrong: {
           title: "Amazing but impossible!",
-          explanation: "Likes count how many people tapped, not whether it's true, and hair color can fool you either way. 'Could this really happen?' is the fact-checker's opener, and unicorns in gyms mostly can't.",
+          explanation: "Likes count how many people tapped, not whether it's true, and hair colour can fool you either way. 'Could this really happen?' is the fact-checker's opener, and unicorns in gyms mostly can't.",
         },
         villainRight: {
           slug: "quiz-w15-right-c4-1",
@@ -1182,7 +1182,7 @@ export const WEEK_15: WeekContent = {
       { question: "The bot asks for your name and school. You...", answers: ["Zip it - bots don't need that to help", "Type it in - it's being friendly", "Give a fake name AND real school", "Send a photo instead"], correctIndex: 0, explanation: "A bot is a stranger with perfect spelling - the jar stays empty." },
     ],
     medium: [
-      { question: "Which is a classic AI-fake picture tell?", answers: ["A hand with six fingers", "A torn chip bag", "A slightly blurry photo", "A messy bedroom"], correctIndex: 0, explanation: "Machines are famously bad at fingers, shadows and letters - so you count and read." },
+      { question: "Which is a classic AI-fake picture tell?", answers: ["A hand with six fingers", "A torn crisp packet", "A slightly blurry photo", "A messy bedroom"], correctIndex: 0, explanation: "Machines are famously bad at fingers, shadows and letters - so you count and read." },
       { question: "Why shouldn't you pour your secrets out to a friendly bot?", answers: ["Typed words drop into a sealed jar you can't take back - real feelings deserve real people", "Bots get bored", "It's fine if you delete the chat after", "It costs money"], correctIndex: 0, explanation: "It replies warmly because it's programmed to - the hug you need comes from real people." },
       { question: "The bot wrote your whole project. Handing it in as yours is...", answers: ["Not your work - and its fibs become YOUR fibs", "Fine - that's what bots are for", "Extra clever", "The teacher's problem"], correctIndex: 0, explanation: "Use it to EXPLAIN, then check the book and write it your way." },
     ],

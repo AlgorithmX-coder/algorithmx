@@ -103,7 +103,7 @@ export const mission04: MissionManifest = {
             { id: "t2", surface: "PHOTO POST", from: "@priya_riverdale09", text: "match day!! 📸 team photo, school gates behind us", inCampaign: true, clue: "the gates say WHICH school", order: 2 },
             { id: "t3", surface: "COMMENT", from: "@priya_riverdale09", text: "we practise every Tuesday til 6, come watch!", inCampaign: true, clue: "a schedule, posted in public", order: 3 },
             { id: "d2", surface: "FORUM", from: "@priya_riverdale09", text: "how do you solve question 4 on the maths sheet lol", inCampaign: false },
-            { id: "t4", surface: "QUIZ POST", from: "@priya_riverdale09", text: "my goalie number + my birth year = my lucky number lol", inCampaign: true, clue: "birthday math, posted as a joke", order: 4 },
+            { id: "t4", surface: "QUIZ POST", from: "@priya_riverdale09", text: "my goalie number + my birth year = my lucky number lol", inCampaign: true, clue: "birthday maths, posted as a joke", order: 4 },
           ],
           stage2Prompt: "Now chain it like PACKRAT does: order the crumbs into a file",
           doneLine: "Who, then where, then when, then birthday. Four harmless posts, one complete file, and PACKRAT never lifted a claw. That's the assembly attack.",
@@ -305,7 +305,7 @@ export const mission04: MissionManifest = {
         payload: {
           intro: "The audit found three loud crumbs, and Priya has five minutes before practice. Make the call.",
           situation:
-            "The audit flagged three live leaks: a public 'practice every Tuesday til 6' comment, the located match photo, and the birthday-math joke. Priya can fix ONE thing right now.",
+            "The audit flagged three live leaks: a public 'practise every Tuesday til 6' comment, the located match photo, and the birthday-maths joke. Priya can fix ONE thing right now.",
           prompt: "YOUR CALL, AGENT:",
           options: [
             {
