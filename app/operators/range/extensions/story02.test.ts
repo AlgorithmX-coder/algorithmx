@@ -53,6 +53,17 @@ describe("the people", () => {
   it("gives each likely mistake a note that points at something on screen", () => {
     for (const n of p.near) expect(n.note).toMatch(/Sara Mensah|post|crew page|advert/);
   });
+  it("asks for the rest of the address when the name is right and only the domain is missing", () => {
+    for (const typed of ["j.pryce", "J.Pryce", " j.pryce. ", "j.pryce@", "j.pryce@kestrelferries"]) {
+      const m = markAnswer(p, typed);
+      expect(m.state, typed).toBe("near");
+      if (m.state === "near") {
+        expect(m.note, typed).toMatch(/Right|Nearly/);
+        expect(m.note, typed).toMatch(/rest of the address|last piece/);
+        expect(m.note, typed).not.toContain("kestrelferries.range");
+      }
+    }
+  });
   it("never needs the job advert to give an address", () => {
     const advert = p.docs.find((d) => d.tag === "JOB ADVERT");
     expect(advert?.lines.join(" ")).not.toMatch(/\.range/);

@@ -139,6 +139,9 @@ export const EXT02: ExtensionDef = {
           placeholder: "name@kestrelferries.range",
           accept: ["j.pryce@kestrelferries.range"],
           near: [
+            { answer: "j.pryce", note: "Right name, right pattern. Now add the rest of the address: what comes after the name in Sara Mensah's?" },
+            { answer: "j.pryce@", note: "Right so far. Now add the rest of the address: what comes after the @ in Sara Mensah's?" },
+            { answer: "j.pryce@kestrelferries", note: "Nearly the whole address. Look at how Sara Mensah's ends, and add the last piece." },
             { answer: "joel.pryce@kestrelferries.range", note: "Right person, wrong pattern. Look at how Sara Mensah's address is written on the crew page." },
             { answer: "jpryce@kestrelferries.range", note: "Nearly. Look at Sara Mensah's address again: there is a full stop between the initial and the surname." },
             { answer: "pryce@kestrelferries.range", note: "Right surname. Sara Mensah's address shows what comes before it." },
