@@ -380,8 +380,20 @@
   .hxt-name small {
     display: none;
   }
+  /* Phone (Heroes UAT 12-29): the title was cut to "Week 13 ...". It may now
+     take two lines, wrapping only between words, and the buttons on the
+     right keep just the room they need, so the title gets the rest. */
   .hxt-name b {
     font-size: 14px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .hxt-name b .w {
+    white-space: nowrap;
+  }
+  .hxt-acts {
+    flex: 0 0 auto;
   }
   .hxt-stages li[data-s="here"] .l {
     display: none;
