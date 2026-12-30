@@ -304,7 +304,7 @@ function payPanel(p: Page, s: InvoiceSheet, total: number, y: number, h: number)
 
   if (s.status === "paid" || s.status === "void") {
     p.font("semi", 15, COL.ink);
-    const head = s.status === "paid" ? "Paid. Thank you." : "This invoice was cancelled.";
+    const head = s.status === "paid" ? "Paid, thank you" : "This invoice was cancelled";
     p.text(head, x + 24, y + 70);
     p.font("regular", 12, COL.label);
     const body = s.status === "paid" ? "Nothing more to pay. Keep this copy for your records." : "It can no longer be paid. If you need a new one, reply to the email it came with.";

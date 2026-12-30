@@ -6,7 +6,7 @@
  * What it makes:
  *  - app/lib/invoiceArt.ts: base64 images for jsPDF. The header (the
  *    electric-blue band with its grid and glow, the AlgorithmX mark and
- *    wordmark, the "// INVOICE" label and the white card the dates sit
+ *    wordmark, the INVOICE label and the white card the dates sit
  *    on), the amount-due panel and the footer's gradient rule. Everything
  *    that changes from one invoice to the next (numbers, names, lines) is
  *    drawn on top by app/lib/invoicePdf.ts.
@@ -63,8 +63,8 @@ const header = `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>
 .card i{border-right:1px solid #eef1fb}.card i:last-child{border:0}
 </style></head><body><div class="pg">
 <div class="hd"></div>
-<div class="brand"><img src="${mark}"><div><b>ALGORITHMX</b><small>CYBER EDUCATION · UK</small></div></div>
-<div class="lab">// INVOICE</div>
+<div class="brand"><img src="${mark}"><div><b>ALGORITHMX</b><small>UK CYBER EDUCATION</small></div></div>
+<div class="lab">INVOICE</div>
 <div class="card"><i></i><i></i><i></i><i></i></div>
 </div></body></html>`;
 
