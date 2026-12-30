@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   hasEntitlement: vi.fn(),
   grantEntitlement: vi.fn(),
   findFirst: vi.fn(),
+  enrolled: vi.fn(),
   free: false,
   open: false,
 }));
@@ -27,9 +28,9 @@ vi.mock("@/app/lib/launchSwitch", () => ({
     return m.open;
   },
 }));
-vi.mock("@/app/lib/prisma", () => ({ prisma: { childProfile: { findFirst: m.findFirst } } }));
+vi.mock("@/app/lib/prisma", () => ({ prisma: { childProfile: { findFirst: m.findFirst }, enrolment: { findFirst: m.enrolled } } }));
 
-import { CONSUMER_COURSES, PUPIL_NO_COURSE, requireCourse, type ConsumerCourseSlug } from "./courseAccess";
+import { CONSUMER_COURSES, PUPIL_NO_COURSE, neverAskedToPay, requireCourse, workplaceDenied, type ConsumerCourseSlug } from "./courseAccess";
 
 const SLUGS = Object.keys(CONSUMER_COURSES) as ConsumerCourseSlug[];
 
@@ -138,5 +139,41 @@ describe("requireCourse (launch switch on: testers stay open)", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(requireCourse("desk-ready", "/x")).rejects.toThrow(`REDIRECT ${CONSUMER_COURSES["desk-ready"].landing}`);
     err.mockRestore();
+  });
+});
+
+describe("who is never asked to pay", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m.free = false;
+    m.open = true;
+    m.hasEntitlement.mockResolvedValue(false);
+    m.findFirst.mockResolvedValue(null);
+    m.enrolled.mockResolvedValue(null);
+  });
+
+  it("a school pupil: their own course when they hold it, else the ask-your-teacher page", async () => {
+    m.findFirst.mockResolvedValue({ class: { product: { slug: "cyberexplorers" } } });
+    expect(await neverAskedToPay("u1", "ai-cleared", true)).toBe(PUPIL_NO_COURSE);
+    m.hasEntitlement.mockImplementation(async (_u: string, s: string) => s === "cyberexplorers");
+    expect(await neverAskedToPay("u1", "cyber-heroes", false)).toBe("/explorers");
+    expect(await workplaceDenied("u1", "ai-cleared")).toBe("/explorers");
+  });
+
+  it("a company's seat holder, on the workplace courses only", async () => {
+    m.enrolled.mockResolvedValue({ id: "e1" });
+    expect(await neverAskedToPay("u1", "cyber-awareness", true)).toBe("/cyber-secured");
+    expect(await workplaceDenied("u1", "cyber-awareness")).toBe("/cyber-secured");
+    expect(await neverAskedToPay("u1", "cyberstart-pro", false)).toBeNull();
+    /* Only a company whose access is open, and never the house record
+       individual buyers sit under. */
+    expect(m.enrolled.mock.calls[0][0].where.org).toEqual({ slug: { not: "algorithmx-individual-learners" }, revokedAt: null });
+  });
+
+  it("anyone else buys it for themselves; the landing while buying is shut", async () => {
+    expect(await neverAskedToPay("u1", "ai-fluent", true)).toBeNull();
+    expect(await workplaceDenied("u1", "ai-fluent")).toBe("/purchase/ai-fluent");
+    m.open = false;
+    expect(await workplaceDenied("u1", "ai-fluent")).toBe("/ai-fluent");
   });
 });

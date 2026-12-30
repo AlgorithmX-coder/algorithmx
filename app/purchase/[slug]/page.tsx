@@ -27,6 +27,7 @@ import { FIRM_BUY_PATH, isFirmProduct } from "@/app/lib/cyberSecured";
 import { consumerCourse, formatPence, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { consumerPurchaseRecorded } from "@/app/lib/consumerCheckout";
 import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
+import { neverAskedToPay } from "@/app/lib/courseAccess";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -100,6 +101,11 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
   if (owned) redirect(course.home);
 
   const staff = await isStaffUser(userId);
+  /* A school pupil, or someone whose company seat covers this course, is
+     never shown a price. Staff still are, to test the checkout. */
+  const instead = staff ? null : await neverAskedToPay(userId, course.slug, course.workplace);
+  if (instead) redirect(instead);
+
   if (!CONSUMER_CHECKOUT_OPEN && !staff) return <OpensSoon course={course} product={product} />;
 
   return (

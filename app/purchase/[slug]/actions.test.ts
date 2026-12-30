@@ -19,6 +19,7 @@ const m = vi.hoisted(() => ({
   createConsumerCheckout: vi.fn(),
   deleteMany: vi.fn(),
   open: true,
+  neverAskedToPay: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("next/headers", () => ({ headers: async () => new Map([["host", "example.test"], ["x-forwarded-proto", "https"]]) }));
@@ -30,6 +31,7 @@ vi.mock("@/app/lib/launchSwitch", () => ({
     return m.open;
   },
 }));
+vi.mock("@/app/lib/courseAccess", () => ({ neverAskedToPay: m.neverAskedToPay }));
 vi.mock("@/app/lib/courseIntent", () => ({ CATALOGUE: "/" }));
 vi.mock("@/app/lib/aiClearedStaff", () => ({ isStaffUser: m.isStaffUser }));
 vi.mock("@/app/lib/consumerCheckout", () => ({ createConsumerCheckout: m.createConsumerCheckout }));
@@ -48,6 +50,7 @@ describe("startCheckoutAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m.open = true;
+    m.neverAskedToPay.mockResolvedValue(null);
     m.auth.mockResolvedValue({ user: { id: "u1", email: "buyer@example.test" } });
     m.hasEntitlement.mockResolvedValue(false);
     m.isStaffUser.mockResolvedValue(false);
@@ -85,6 +88,12 @@ describe("startCheckoutAction", () => {
     expect(arg).toMatchObject({ slug: "desk-ready", userId: "u1", email: "buyer@example.test", origin: "https://example.test" });
     expect(arg.waiverConsentAt).toBeInstanceOf(Date);
     expect(m.grantEntitlement).not.toHaveBeenCalled();
+  });
+
+  it("never charges a school pupil or someone whose company seat covers the course", async () => {
+    m.neverAskedToPay.mockResolvedValue("/schools/no-course");
+    await expect(startCheckoutAction("cyber-heroes", ticked())).rejects.toThrow("REDIRECT /schools/no-course");
+    expect(m.createConsumerCheckout).not.toHaveBeenCalled();
   });
 
   it("refuses to open checkout without the 14-day tick", async () => {

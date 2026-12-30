@@ -10,6 +10,7 @@ import { FIRM_BUY_PATH, isFirmProduct } from "@/app/lib/cyberSecured";
 import { consumerCourse, purchasePath } from "@/app/lib/consumerCatalogue";
 import { createConsumerCheckout } from "@/app/lib/consumerCheckout";
 import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
+import { neverAskedToPay } from "@/app/lib/courseAccess";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 
 /**
@@ -51,7 +52,11 @@ export async function startCheckoutAction(slug: string, formData?: FormData): Pr
     redirect(`${here}?status=success`);
   }
 
-  if (!CONSUMER_CHECKOUT_OPEN && !(await isStaffUser(userId))) redirect(here);
+  const staff = await isStaffUser(userId);
+  if (!CONSUMER_CHECKOUT_OPEN && !staff) redirect(here);
+  /* A school pupil or a company's seat holder is never charged. */
+  const instead = staff ? null : await neverAskedToPay(userId, course.slug, course.workplace);
+  if (instead) redirect(instead);
 
   /* The Consumer Contracts Regulations: digital content may start inside
      the 14-day cancellation period only with the buyer's express consent
