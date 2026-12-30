@@ -245,7 +245,7 @@ const module04Extension: ExtensionManifest = {
             { id: "mfa", label: "A second factor on email", short: "Second factor on email" },
             { id: "none", label: "Nothing more: encryption did its job", short: "Nothing more" },
             { id: "backup", label: "Up-to-date backups kept offline", short: "Offline backups" },
-            { id: "disk", label: "Disk encryption on every laptop", short: "Disk encryption everywhere" },
+            { id: "disk", label: "Report it, tell the customers, encrypt every laptop", short: "Report it, tell the customers, encrypt every laptop" },
           ],
         },
       ],
@@ -266,7 +266,7 @@ const module04Extension: ExtensionManifest = {
             control: {
               mfa: "Nobody signed in to anything. A lost laptop is about the data on its disk.",
               backup: "Nothing was scrambled or lost for good: the files stayed unreadable to the finder.",
-              disk: "Kim's laptop already had it, which is why this was a minor incident.",
+              disk: "Kim's laptop was already encrypted and nothing on it can be read, so there is nothing to report and nobody to tell.",
             },
           },
         },
@@ -277,7 +277,7 @@ const module04Extension: ExtensionManifest = {
           sheet: "Jo's laptop, stolen from her car",
           detail: "Jo's laptop was stolen from her car. A copy of the customer list was on it, and its disk was not encrypted.",
           accept: { helped: ["off"], control: ["disk"] },
-          why: "The same loss as Kim's, with the opposite outcome: the thief can read the customer list, so it is a reportable breach. One setting would have made it a shrug.",
+          why: "The same loss as Kim's, with the opposite outcome: the thief can read the customer list, so it is a reportable breach. The ICO must hear within 72 hours of the studio finding out, and the customers on the list are told. One setting would have made it a shrug, so every laptop gets it.",
           notes: {
             helped: {
               cant: "Encryption is exactly the control for a stolen device. Jo's simply did not have it switched on.",
@@ -337,7 +337,7 @@ const module04Extension: ExtensionManifest = {
         why: "Encryption keeps data secret from people without the key. It cannot stop someone you hand the secret to, and it does nothing for availability: those need other controls.",
         answer: [
           "Kim's laptop: yes, it stayed unreadable. Nothing more",
-          "Jo's laptop: it would have, but it was not switched on. Disk encryption on every laptop",
+          "Jo's laptop: it would have, but it was not switched on. Report it, tell the customers on the list, and encrypt every laptop",
           "Ravi's password: encryption cannot stop this. A second factor on email",
           "The shared drive: encryption cannot stop this. Up-to-date backups kept offline",
         ],
@@ -398,19 +398,20 @@ const module04Extension: ExtensionManifest = {
         anyOf: ["sign", "key", "update", "build pc", "phone", "passphrase", "laptop", "jo's", "kim's", "ravi", "disk", "shop", "password", "hash", "aes", "zip", "delivery", "public key", "https", "certificate", "ransomware", "backup", "second factor"],
         hint: "name the job or the thing you mean, in the studio's own terms: such as the signing key, the app updates or the shop passwords",
       },
-      model: "The biggest risk is the key that signs our app updates: it sits on the shared build PC with no password, so anyone who copies it can sign their own update and every customer's phone will trust it. This week we lock it with a long passphrase on a PC only one person uses; then we switch the shop's passwords from encryption to a slow, salted hash.",
+      model: "The biggest risk is the key that signs our app updates: it sits on the shared build PC with no password, so anyone who copies it can sign their own update and every customer's phone will trust it. This week we lock it with a long passphrase on a PC only one person uses, report Jo's stolen laptop to the ICO and tell the customers on its list; then we switch the shop's passwords from encryption to a slow, salted hash.",
       checks: [
-        { id: "top", label: "Names the signing key or the app updates as the biggest risk", anyOf: ["signing", "signs", "update", "build pc"] },
-        { id: "first", label: "Says what to do first", anyOf: ["passphrase", "password on", "lock", "move", "hardware", "off the shared", "protect"] },
-        { id: "next", label: "Mentions the shop passwords, the laptops or the customer list", anyOf: ["hash", "shop", "laptop", "disk", "jo's", "customer list", "public key", "zip"] },
+        { id: "top", label: "Names the signing key or the app updates as the biggest risk", match: [/\b(sign(s|ing|ed)?)\b[^.]{0,60}\b(key|updates?|app)\b|\bkey\b[^.]{0,60}\b(sign\w*|updates?|build)\b|\b(fake|forged|malicious|harmful|bad)\b[^.]{0,30}\bupdates?\b|\bupdates?\b[^.]{0,60}\b(fake|forged|signed|trust\w*|key)\b|build pc/] },
+        { id: "first", label: "Says what to do first", match: [/pass ?phrase|\bpassword (on|for) (it|the key|that key)\b|\block(ed|ing|s)?\b|\bprotect(ed|ing)?\b|\bmov(e|es|ed|ing)\b[^.]{0,30}\b(key|it)\b|hardware|off the shared|only one person|somewhere safe|safer place/] },
+        { id: "tell", label: "Says who is told about Jo's stolen laptop: the ICO, or the customers on it", match: [/\bico\b|information commissioner|\breport(ed|ing)?\b[^.]{0,40}\b(laptop|breach|theft|loss|jo('s)?)\b|\b(tell|told|telling|warn\w*|inform\w*|notif\w*|let [^.]{0,40} know)\b[^.]{0,40}\b(customers?|clients?|people)\b|\b(customers?|clients?|people)\b[^.]{0,30}\b(told|warned|informed)\b/] },
+        { id: "next", label: "Mentions another job: the shop passwords, the laptops or the customer list", match: [/\bhash\w*|scrambl\w*|\bshop('s)?\b[^.]{0,20}password|password[^.]{0,30}\bshop\b|laptops?|\bdisks?\b|\bjo('s)?\b|customer list|public key|\bzip\b|delivery company/] },
       ],
       stuck: {
         nudge: "Write it for someone who has never heard the word cryptography. What would worry the large customer most, and what would the studio do this week?",
-        hint: "Lead with the key that every customer's phone trusts, and why a copy of it is dangerous. Then say how it gets protected, and what comes next.",
+        hint: "Lead with the key that every customer's phone trusts, and why a copy of it is dangerous. Then say how it gets protected, who has to be told about Jo's laptop, and what comes next.",
         why: "A director reads the first two sentences and decides. The worst risk and the first action must be in them, in plain words.",
         answer: [
           "The biggest risk is the key that signs our app updates: it sits on the shared build PC with no password, so anyone who copies it can sign their own update and every customer's phone will trust it.",
-          "This week we lock it with a long passphrase on a PC only one person uses; then we switch the shop's passwords from encryption to a slow, salted hash.",
+          "This week we lock it with a long passphrase on a PC only one person uses, report Jo's stolen laptop to the ICO and tell the customers on its list; then we switch the shop's passwords from encryption to a slow, salted hash.",
         ],
       },
     },
@@ -483,6 +484,23 @@ const module04Extension: ExtensionManifest = {
     subtitle: "For the studio director \u00b7 practice exercise \u00b7 Cyber Pro Module 4 Extension",
     fileName: "quayside-encryption-review",
     heading: "A one-page encryption review, written by you",
+    sections: [
+      {
+        heading: "The biggest risk: the key that signs our updates",
+        top: true,
+        lines: [
+          "Today it sits on the shared build PC with no password on it. Anyone who copies it can sign an update that every customer's phone will trust.",
+          { from: "forge", pick: { lock: "The fix: lock it with a long passphrase, on a PC only one person uses." } },
+        ],
+      },
+      {
+        heading: "Who we tell about Jo's laptop",
+        lines: [
+          "The ICO, if nobody has yet: a breach like this must be reported within 72 hours of finding out.",
+          "The customers on the list, because the thief can read it.",
+        ],
+      },
+    ],
     tables: [
       { from: "jobs", heading: "Which lock for which job" },
       { from: "month", heading: "What last month taught us" },
