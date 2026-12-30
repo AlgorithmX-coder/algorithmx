@@ -253,19 +253,30 @@ describe.each(EXTENSION_CASES.map((n) => [n, extensionForCase(n) as ExplorersExt
     expect(new Set(at).size).toBeGreaterThanOrEqual(3);
   });
 
-  it("never makes the right option the longest one, so it can't be picked by shape (from Case 004 on)", () => {
-    // Cases 001 to 003 went live before this check; it guards every extension after them.
-    if (n < 4) return;
+  it("never makes the right option the longest one, so it can't be picked by shape", () => {
     const sets: { id: string; opts: readonly { text: string; correct?: boolean }[] }[] = [];
     for (const s of ext.stages) {
       if (s.kind === "response") for (const st of s.steps) sets.push({ id: `${s.id}-${st.id}`, opts: st.options });
       if (s.kind === "forensics" || s.kind === "verdict") for (const it of s.items) sets.push({ id: `${s.id}-${it.id}`, opts: it.reasons });
     }
     ext.reflection.forEach((q, i) => sets.push({ id: `q${i + 1}`, opts: q.options }));
+    const rightIsLongest = (opts: (typeof sets)[number]["opts"]) =>
+      opts.find((o) => o.correct)!.text.length >= Math.max(...opts.filter((o) => !o.correct).map((o) => o.text.length));
+    // A list shown word for word on several items (Case 001's four disguises) has a
+    // different right answer each time, so one of them must be the longest somewhere.
+    // There, always picking the longest may win once, no more: no better than a guess.
+    const listOf = (opts: (typeof sets)[number]["opts"]) => opts.map((o) => o.text).sort().join("\n");
+    const shared = new Map<string, string[]>();
+    for (const { id, opts } of sets) shared.set(listOf(opts), [...(shared.get(listOf(opts)) ?? []), id]);
     for (const { id, opts } of sets) {
-      const right = opts.find((o) => o.correct)!.text.length;
-      const longestWrong = Math.max(...opts.filter((o) => !o.correct).map((o) => o.text.length));
-      expect(right, id).toBeLessThan(longestWrong);
+      const group = shared.get(listOf(opts))!;
+      if (group.length > 1) continue;
+      expect(rightIsLongest(opts), `${id}: the right option is the longest`).toBe(false);
+    }
+    for (const group of shared.values()) {
+      if (group.length < 2) continue;
+      const wins = group.filter((id) => rightIsLongest(sets.find((s) => s.id === id)!.opts));
+      expect(wins.length, `picking the longest wins on ${wins.join(", ")}`).toBeLessThanOrEqual(1);
     }
   });
 

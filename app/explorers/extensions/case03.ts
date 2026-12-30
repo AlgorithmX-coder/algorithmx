@@ -190,7 +190,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
           hint: "Not quite. Don't be fooled by how clever a key looks. Count the characters in each one.",
           reasons: [
             { text: "Symbols make a key weaker, so the short one falls first", why: "Symbols don't make a key weaker. They just add far less than length does." },
-            { text: "It's much longer, and every extra character multiplies the rig's work", correct: true, why: "Right. Seven clever characters fall fast. Twenty-two plain letters bury the rig for centuries." },
+            { text: "Every extra character multiplies the rig's work", correct: true, why: "Right. Seven clever characters fall fast. Twenty-two plain letters bury the rig for centuries." },
             { text: "Lowercase letters are harder for the rig than capitals", why: "Capitals or not makes little difference. It's the length that slows the rig down." },
             { text: "Real words always beat random letters and symbols", why: "Not always. Real words in a famous line are on the list. These ones are random, and there are lots of them." },
           ],
@@ -206,7 +206,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
             { text: "Hyphens are always stronger than symbols like @", why: "Hyphens aren't magic. What matters is what the rig can guess, and how long the key is." },
             { text: "The other one has a year in it, and years are hard to guess", why: "Years are some of the first things the rig tries. They make a key weaker, not stronger." },
             { text: "This one has no capital letters for the rig to find", why: "Capitals barely slow the rig. The real story is in the other key." },
-            { text: "The other one is just the word password with swaps, and the rig knows every swap", correct: true, why: "Right. Under the swaps, it's still the word password, which sits right at the top of the rig's list." },
+            { text: "The other one is just password, with swaps the rig knows", correct: true, why: "Right. Under the swaps, it's still the word password, which sits right at the top of the rig's list." },
           ],
         },
         {
@@ -359,7 +359,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
               why: "Yes. A manager remembers them all, so she only has to remember one.",
             },
             {
-              text: "A sticky note on the side of her screen",
+              text: "A sticky note on the side of her computer screen",
               outcome: "A friend at a sleepover reads it out loud.",
               why: "Anyone walking past can read it. A manager locks them all away.",
             },
@@ -386,7 +386,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
               why: "An exclamation mark is decoration, not a second lock.",
             },
             {
-              text: "Two-step login, so a guessed password isn't enough",
+              text: "Two-step login, so a guess isn't enough",
               correct: true,
               outcome: "Now signing in needs a code sent to her phone too. A guessed password alone can't get in.",
               why: "Right. And nobody real will ever ask her for that code.",
@@ -445,7 +445,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
         { text: "Song words are too hard to type quickly", reason: "Typing speed doesn't matter to the rig. Everyone knowing the words does." },
         { text: "A passphrase must never repeat a word", reason: "Repeating isn't banned. The real problem is that the whole line is famous." },
         { text: "Famous lines are already on the rig's list", correct: true, reason: "Right. A chorus everyone sings is one of the first things it tries. Random has to mean truly random." },
-        { text: "The hyphens in it made it easy to crack", reason: "Hyphens are fine. The other key had them too, and it held." },
+        { text: "The hyphens in it made it easy for the rig to crack", reason: "Hyphens are fine. The other key had them too, and it held." },
       ],
     },
     {
@@ -453,7 +453,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
       skill: "One key, every door",
       options: [
         { text: "Her email had the oldest password", reason: "Age doesn't matter. What her email can do does." },
-        { text: "Her email can reset the passwords on all the others", correct: true, reason: "Right. The forgot password button sends a reset link to her email. Own the email, and you own everything." },
+        { text: "Her email can reset all her other passwords", correct: true, reason: "Right. The forgot password button sends a reset link to her email. Own the email, and you own everything." },
         { text: "The forum had already fixed its own leak", reason: "The forum fixing its site doesn't change her other passwords. Her email was the biggest risk." },
         { text: "GameHub would warn her if anything went wrong", reason: "Waiting for a warning gives SKELETON KEY time. The master door comes first." },
       ],
