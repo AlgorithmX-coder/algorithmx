@@ -148,7 +148,7 @@ export const EXT14: ExtensionDef = {
           lines: NOTES,
           hints: [
             "For each note ask: who can do it (anyone, or only someone signed in?), from where, and what do they get? Notes about defences working as they should are not findings.",
-            "Four findings, one in each band: the export page, no login and every booking (Critical); other schools' bookings with a teacher account (High); the contact form flood (Medium); the version in the footer (Low).",
+            "Leave out every note where the site refused something or protected itself. Put the rest in order: who needs an account and who does not, then whether they reach people's details, slow the site, or only learn a fact about it.",
           ],
           solved: "Four findings, one in each band, and three notes that show defences working. Now Pavel knows what to fix first.",
         },
@@ -168,7 +168,7 @@ export const EXT14: ExtensionDef = {
           ],
           hints: [
             "What is a severity band for, from Pavel's side? What would he do with four findings that all say Critical?",
-            "Scores tell a team what to fix first. Inflate them all and they say nothing. Keep each one honest.",
+            "Imagine Pavel opening the report with a week to spend. Compare what each answer would tell him to do on Monday morning, and whether it is true.",
           ],
         },
       ],
@@ -194,7 +194,7 @@ export const EXT14: ExtensionDef = {
           ],
           hints: [
             "Lead with what it is and where, then how serious and why, then how Pavel can see it for himself, and finish with the fix.",
-            "Title, location, severity, impact, steps to reproduce, remediation.",
+            "Look at how each card starts. One names the problem and one gives an address: a reader needs those before a score means anything. Then ask which comes first for Pavel, why it matters or how to see it, and what is left for the end.",
           ],
           solved: "What and where, how serious and why, how to see it, how to fix it: a finding Pavel can act on without asking a single question.",
         },
@@ -215,7 +215,7 @@ export const EXT14: ExtensionDef = {
           ],
           hints: [
             "What does a reader need to believe the finding? And what did Rowan's email say about real schools' bookings?",
-            "The steps with teacher01 and teacher02 already prove it. Opening real bookings is taking more data than the job needs, and Rowan ruled it out.",
+            "Compare Freya's idea with the last sentence of Rowan's email. Then read the steps card from the write-up: does it already show the problem to somebody who follows it?",
           ],
         },
       ],
@@ -243,7 +243,7 @@ export const EXT14: ExtensionDef = {
           miss: "Open the SECURITY.TXT tab: its Contact line names the address, and the POLICY tab says the same.",
           hints: [
             "A company that invites reports says where to send them. Check the security.txt and the disclosure policy, not just the contact page.",
-            "The Contact line in security.txt and the first line of the policy both name it: security@tumblewick.range.",
+            "Compare the three documents. The contact page sorts people by what they need and sends one kind somewhere else. Follow that to the other two, and see whether they agree on one address.",
           ],
           solved: "security@tumblewick.range, named in the security.txt and the policy. A private report to the right inbox is the first step of responsible disclosure.",
           recap: ["The report goes privately to security@tumblewick.range, named in Tumblewick's security.txt and disclosure policy", "Tumblewick's policy: reply within 5 working days, aim to fix within 90 days"],
@@ -264,7 +264,7 @@ export const EXT14: ExtensionDef = {
           ],
           hints: [
             "A good private report lets them find it, see it, trust you and know the timeline. Ask of each line: does it help them fix it, or does it take data, threaten, or arm attackers?",
-            "Four belong: the product, version and page; the steps and what you looked at; who you are and that the test was allowed; and their 90 days. The file, the demand and the tool do not.",
+            "Read Tumblewick's policy beside the list. What does it ask for about data, about keeping quiet and about time? Then ask of each item whether you would be comfortable if it were forwarded to somebody you do not know.",
           ],
         },
       ],
@@ -292,7 +292,7 @@ export const EXT14: ExtensionDef = {
           ],
           hints: [
             "The vendor will not engage, users are still exposed, and a public exploit would hurt them. Who can step in between a researcher and a silent vendor?",
-            "Escalate through a CERT, a neutral coordinator that can press for a fix and agree a public timeline. Still no working exploit.",
+            "Count who is still at risk under each answer, and whether it makes things easier for an attacker. Then look for the one that puts pressure on Tumblewick without giving the details away.",
           ],
         },
         {
@@ -368,7 +368,7 @@ export const EXT14: ExtensionDef = {
           ],
           hints: [
             "Rowan needs every finding honestly scored, what is fixed and what is left, how the data was handled, where the disclosure stands, and what happens next.",
-            "In each slot pick the line that sticks to the evidence: four findings in four bands, the 4 and 10 March fixes, test accounts only and nothing kept, the 3 March private report, and the CERT.",
+            "Check each score against your bands and each date against Rowan's update of 2 June. For where Kilnworth stands, count what Pavel has fixed and what he has not. For what happens next, compare with your last answer.",
           ],
           solved: "That is an update Rowan can take to the board: honest scores, real progress, careful handling, and a disclosure still on the right path.",
         },

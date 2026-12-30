@@ -140,7 +140,7 @@ export const EXT05: ExtensionDef = {
           lines: CODE.map((l) => ({ time: l.no, text: l.text, rule: l.rule, note: l.note, clue: l.clue })),
           hints: [
             "For each line ask how the visitor's typing reaches the database, and what the visitor gets back. Compare searchPets with findAppointment, and read the comment on the last line.",
-            "Five lines have a problem: the joined-in query in searchPets and in staffLogin, the error that sends the query back, the quote stripping, and the admin connection. findAppointment is safe.",
+            "Follow what the visitor types. Where does it become part of the text of a query, and where is it sent beside the query instead? Then look at what the error page prints, what the quote stripping misses, and what the last line's account is allowed to do.",
           ],
           solved: "Five problems, and one safe query to copy: the fix is already in Leo's own code.",
         },
@@ -160,7 +160,7 @@ export const EXT05: ExtensionDef = {
           ],
           hints: [
             "Compare how findAppointment's query is built with searchPets's.",
-            "searchPets joins term into the text. findAppointment sends ref separately with a ?: a parameterised query.",
+            "Look at where term goes in searchPets and where ref goes in findAppointment. One sits inside the query's text. Then check what Mo's claim is based on: the database they share, or the way each query is built.",
           ],
         },
       ],
@@ -187,7 +187,7 @@ export const EXT05: ExtensionDef = {
           ],
           hints: [
             "A claim needs a test in the notes that shows it. Code that looks unsafe is a lead to test, not a proof.",
-            "Three are proved, by tests 2 and 4. The appointment lookup held (test 5), the sign-in is not tested yet (test 6), and nothing was changed.",
+            "Go through Mo's numbered tests and match one to each claim. A test that was refused, or has not been run yet, cannot prove a claim. Read the last line of the notes too.",
           ],
         },
         {
@@ -206,7 +206,7 @@ export const EXT05: ExtensionDef = {
           ],
           hints: [
             "Read Ruth's words in the question again: what may the tests do to the data?",
-            "Only read. Test 4 already proves the flaw, so a delete would add harm and no proof.",
+            "Compare Mo's idea with the words \"not even a test pet\". Then look at test 4 and ask whether a delete would show Ruth anything it has not shown already.",
           ],
         },
       ],
@@ -236,7 +236,7 @@ export const EXT05: ExtensionDef = {
           ],
           hints: [
             "The fix stops input ever becoming code. A seatbelt limits the harm if a query is ever wrong again. Anything that tries to spot or hide bad input does not hold.",
-            "Two are the fix: the ? placeholder in searchPets and in staffLogin. Three are seatbelts: the read-only accounts, the plain error and the reference check. Four do not hold.",
+            "Ask of each change: can typing still become part of the command? If it cannot, that is the fix. If it can, but the harm is smaller, that is a seatbelt. If a visitor could word the same trick another way, or reach the page another way, it does not hold.",
           ],
           solved: "The fix in both queries, three seatbelts behind it, and nothing that relies on spotting bad input.",
         },
@@ -256,7 +256,7 @@ export const EXT05: ExtensionDef = {
           ],
           hints: [
             "Think about when the database decides what the command means: before it sees the term, or after?",
-            "Before. With the ? the query's meaning is fixed first, and the term only ever fills the slot as a value.",
+            "Compare the two queries in Leo's code. In one the typing is there while the database works out the command. In the other, what has the database already settled by the time the typing arrives?",
           ],
         },
       ],
@@ -340,7 +340,7 @@ export const EXT05: ExtensionDef = {
           ],
           hints: [
             "Ruth needs what the search does and what the tests proved, the fix that works, the seatbelts behind it, what is still to test, and how the tests ran.",
-            "In each slot pick the line that says exactly what was shown and what to do. Never claim the sign-in was tested, never leave it out, and never suggest a filter as the fix.",
+            "Check each line against Mo's numbered tests and your sort. Watch for a line that says more than a test showed, and for a fix that you sorted as not holding.",
           ],
           solved: "That is a finding Leo can fix from today, with the pattern already in his own code.",
         },

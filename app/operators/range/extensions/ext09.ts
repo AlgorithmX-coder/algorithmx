@@ -145,7 +145,7 @@ export const EXT09: ExtensionDef = {
           ],
           hints: [
             "Look at how each hash starts first: any that begin $2b$ are bcrypt. Then compare the lengths of the rest: the short ones are half the length of the long ones.",
-            "test-cal and test-fay start $2b$ (bcrypt). test-ana and test-eli are the short ones, 32 characters (MD5). test-ben and test-dee are 64 (SHA-256).",
+            "Sort in two passes. First pull out the ones that start with a dollar sign. Then hold the rest side by side: some are plainly twice as long as others, and the question gives the lengths for both kinds.",
           ],
           solved: "Two MD5 hashes from the old system, two SHA-256 hashes from the sign-up form, and two bcrypt hashes from the reset page.",
         },
@@ -165,7 +165,7 @@ export const EXT09: ExtensionDef = {
           ],
           hints: [
             "For each line ask: does the table itself show this, or would you need to know a password to say it?",
-            "Three are proved: the matching pair, the sign-up form's unsalted SHA-256, and the two MD5 rows. Matching hashes say nothing about what the password is, and bcrypt's salt means different hashes say nothing either.",
+            "Read the salt and set by columns for each account, and compare the hashes row by row. Remember what a salt does to two hashes, and that a hash never tells you whether a password is a common one.",
           ],
         },
       ],
@@ -232,7 +232,7 @@ export const EXT09: ExtensionDef = {
           fallback: { status: 201, title: "Created", lines: ["Account created"], note: "Change one thing at a time to see what the server stores." },
           hints: [
             "Send the starting sign-up. Then change only the account to tester02, keeping the password, and compare the stored hash with tester01's. Then try the other password.",
-            "Same password, two accounts: tester01 then tester02 with Bramble-Ladder-Moss-82. Then tester01 with letmein123. Leave j.harper alone: that is a real member.",
+            "You need to compare two accounts with one password, then one account with two passwords. Change one box each time, use only the accounts Imogen allows, and read the stored hash and the server's answer.",
           ],
           solved: "The same password gave both test accounts the same stored hash, with an empty salt, and the sign-up took letmein123 without a word.",
           recap: [
@@ -257,7 +257,7 @@ export const EXT09: ExtensionDef = {
           ],
           hints: [
             "How does a thief get a password from a hash they cannot reverse? And what does a fast hash do for them?",
-            "They guess, hash and compare, over and over. The faster the hash, the more guesses a second. Passwords want a slow one.",
+            "Work out what a thief does with a stolen hash, one try after another. Then compare a hash made to get through big files quickly with one made for passwords. Which answer talks about that?",
           ],
         },
       ],
@@ -279,7 +279,7 @@ export const EXT09: ExtensionDef = {
           lines: PLAN,
           hints: [
             "For each step ask: afterwards, would identical passwords still share a hash, or would a guesser still be fast? If so it does not close the gap. Then ask whether it puts passwords somewhere new.",
-            "Three steps do not close it: one shared salt, SHA-256 twice, and renaming the column. Two cause new harm: storing passwords so the desk can read them, and emailing them. The other four are real fixes.",
+            "Imagine the table leaks after each step. Would two members with the same password still match, and could guesses still be tried just as quickly? Then look for a step where a person, or an inbox, ends up able to read a password.",
           ],
           solved: "Four real fixes: a slow salted hash, old hashes replaced at sign-in or deleted after 90 days, refusing breached passwords and a second step. None of them ever needs a password read back.",
         },
@@ -299,7 +299,7 @@ export const EXT09: ExtensionDef = {
           ],
           hints: [
             "Look back at the formats. Which hashes are fast to guess against, and which two share a hash?",
-            "MD5 and unsalted SHA-256 are fast, and the matching pair falls together. bcrypt is deliberately slow.",
+            "Go back to your sort in stage 1 and put the three formats in order, quickest to guess first. Then look down the table for two rows that are exactly the same.",
           ],
         },
       ],
@@ -383,7 +383,7 @@ export const EXT09: ExtensionDef = {
           ],
           hints: [
             "Imogen needs each gap with the evidence that proves it, what already works, the fix, and how the test ran. Never claim to know a password, and never claim a password was tried.",
-            "In each slot pick the line that says exactly what the table or the sign-up showed, then the fix that copies the reset page, then say no password was tried and ask for the test accounts to be deleted.",
+            "Check each line against the table, the replies to your sign-ups and your notes on Kofi's plan. Look for a line that claims to know a password, and for a fix you flagged as not closing the gap. Think about what you left behind on staging.",
           ],
           solved: "That is a finding Kofi can fix from, with the reset page already showing him how.",
         },

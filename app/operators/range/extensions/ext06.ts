@@ -135,7 +135,7 @@ export const EXT06: ExtensionDef = {
           lines: PAGE,
           hints: [
             "For each line ask: is what a listener typed printed as text, or left as live HTML the browser will act on? Compare the name on line 06 with the post on line 07, and read the cookie's flags.",
-            "Four lines have a problem: the cookie on 02 (no HttpOnly), the live post on 07, the bold search words on 09, and the comment on 12 (a filter for <script> only).",
+            "Check the cookie's flags against the ones Module 6 taught you. Then look for angle brackets a listener could have typed: are they still < and >, or were they changed into something the browser prints? Read the comment at the bottom as well.",
           ],
           solved: "Four problems, and one line that only looks like another: the name on line 06 is fine.",
         },
@@ -155,7 +155,7 @@ export const EXT06: ExtensionDef = {
           ],
           hints: [
             "Look closely at how the <i> is written on line 06, and how the <img> is written on line 07.",
-            "Line 06 shows &lt; and &gt;: encoded, so printed. Line 07 shows a real < and >: a live tag.",
+            "Compare the characters one by one. Which line has a real < and >, and which has something else in their place? Then ask which one the browser would treat as a tag.",
           ],
         },
       ],
@@ -182,7 +182,7 @@ export const EXT06: ExtensionDef = {
           ],
           hints: [
             "A claim needs a line of the page or a run in the notes that shows it. Could is not did: a cookie that can be read is not one that was taken.",
-            "Three are proved: the post reached Femi (run 2), the search shows live HTML (line 09, run 3), and the cookie can be read (line 02). Nothing was stolen, player.js is the station's own, and names are encoded.",
+            "Find a run or a page line for each claim. Read what each run says was received and from whom, and the note at the end about what was not collected. Then check whose script player.js is and how line 06 shows a name.",
           ],
         },
         {
@@ -201,7 +201,7 @@ export const EXT06: ExtensionDef = {
           ],
           hints: [
             "Module 6 showed what happened when a developer stripped <script> and onerror. What ran next?",
-            "An <svg onload> ran instead. Any blocklist is one tag short; encoding prints every tag as text.",
+            "Think back to that second attempt in Module 6 and which tag it used. Then ask of each option: would the next trick need a new word on the list, or would it no longer matter what was typed?",
           ],
         },
       ],
@@ -230,7 +230,7 @@ export const EXT06: ExtensionDef = {
           ],
           hints: [
             "The fix stops what a listener typed from ever being read as HTML. A backup limits the harm if something slips through. Anything that hides or filters does not hold.",
-            "Two fix it: printing posts and searches as text, and the framework's text rendering. Three back it up: HttpOnly, the policy and the sanitiser for bios. Three do not hold.",
+            "Picture a post with a tag in it after each change. If it is printed as words, the change fixes it. If it still runs but can do less, the change backs it up. If the same post still runs, or a new wording gets past, it does not hold.",
           ],
           solved: "The fix, three backups behind it, and no filters that are always one tag short.",
         },
@@ -250,7 +250,7 @@ export const EXT06: ExtensionDef = {
           ],
           hints: [
             "What does HttpOnly stop a script doing, and what does it leave the script free to do?",
-            "It hides the cookie from scripts. The post still runs in the viewer's browser, so encoding is still needed.",
+            "Think about run 1 again with HttpOnly switched on. Would report() still be called when someone opens the wall? Compare that with what each answer says.",
           ],
         },
       ],
@@ -334,7 +334,7 @@ export const EXT06: ExtensionDef = {
           ],
           hints: [
             "Femi needs both ways in with the proof for each, the fix that works, the backups behind it, and how the test ran. Never claim more than the runs showed.",
-            "In each slot pick the line that says exactly what ran and where, or exactly what to change. Nothing was stolen, a filter is not the fix, and the test post is gone.",
+            "Check each line against Jonah's three runs and the note under them. Look for lines that claim more than was received, that rely on a list of blocked words, or that leave out what happened to the test post.",
           ],
           solved: "That is a finding Nell can fix from, with the fix already working on the name field.",
         },

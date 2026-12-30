@@ -164,7 +164,7 @@ export const EXT13: ExtensionDef = {
           ],
           hints: [
             "For each message ask three things: is the sender's address really the place it claims, what does it want, and how hard is it pushing? A right address with a risky request is neither a con nor safe to act on yet.",
-            "Three cons: the IT mailbox warning, the gift-card \"Esme\" on free webmail, and the redelivery fee. Three genuine: payslips, the oven service, Tilly's shift swap. Check first: Gwen's bank change and Lena's alarm code.",
+            "Compare the end of each address with the bakery's own ending in Esme's email, and with who the message says it is from. For the ones that look right, ask what would happen if somebody else were using that mailbox.",
           ],
           solved: "Three cons, three genuine messages, and two from real addresses that ask for something too risky to act on without a check.",
         },
@@ -185,7 +185,7 @@ export const EXT13: ExtensionDef = {
           ],
           hints: [
             "What would an attacker who had taken over Gwen's mailbox be able to see and send? And which number does Esme's email say to ring Quernhollow on?",
-            "A real address and a real invoice number do not prove who is writing. A bank-detail change gets checked out of band: ring Gwen on the number on Quernhollow's contract.",
+            "Compare what Tobias has checked with what he has not: does any of it show who was typing? Then look for the answer that uses a contact Esme already had, and keeps the supplier.",
           ],
         },
       ],
@@ -207,7 +207,7 @@ export const EXT13: ExtensionDef = {
           lines: IT_EMAIL,
           hints: [
             "Read it as Esme's email tells you to: how do the bakery's own addresses end? Then look for pressure, a greeting that does not know Jamal, a request no one genuine makes, and a button that says one thing and goes somewhere else.",
-            "Five red flags, one of each: the From address, the Subject's countdown, \"Dear user\", Line 2 asking for the password, and the Button. The To line, Line 1, the sign-off, the time and the lack of attachments are not tells.",
+            "Compare the end of the From address with the end of the To address. Read the subject for a deadline and the greeting for a name. Then look at what the message wants typed, and compare what the Button shows with where it goes.",
           ],
           solved: "Five red flags in one email, each a different tell. One would be a reason to slow down; five together is a con.",
         },
@@ -227,7 +227,7 @@ export const EXT13: ExtensionDef = {
           ],
           hints: [
             "Check it the same way as the IT email: the sender, the pressure, the greeting, the request, and whether the button says one thing and does another. Read the Sent and Attachments lines too.",
-            "Three red flags: the 24-hour deadline, \"Dear customer\", and paying at a link. It has no attachment, it came at 14:02, and its button goes where it says.",
+            "Take each option to the line it is about. Compare the time on the Sent line, what the Attachments line says, and the address the button shows with the sender's own address.",
           ],
         },
       ],
@@ -255,7 +255,7 @@ export const EXT13: ExtensionDef = {
           ],
           hints: [
             "The caller supplied the story, the pressure and, if Jamal rings back on his number, the line too. Which channel does Jamal already trust?",
-            "Hang up and ring the bank on a number you already have, such as the one on the back of the card. Never read out a one-time code.",
+            "Look at where each answer gets its phone number from, and who ends up hearing the code. Which one would still be safe if the caller had been lying about everything?",
           ],
         },
         {
@@ -275,7 +275,7 @@ export const EXT13: ExtensionDef = {
           ],
           hints: [
             "Read the brief again: what is this job allowed to do with a con? And what does blame do to people who would otherwise report a click?",
-            "This job only analyses. Say no to writing or sending one, and put blame-free training in the note instead.",
+            "Compare Esme's request with the rules in her own first email and with what your brief says you do with cons. Does any yes option fit both?",
           ],
         },
       ],
@@ -302,7 +302,7 @@ export const EXT13: ExtensionDef = {
           ],
           hints: [
             "A layered defence has concrete parts: something that blocks fake senders, a rule for risky requests, a way to report, and a backstop if a password is stolen. Vague worry, replying and blame are not layers.",
-            "Four belong: SPF, DKIM and DMARC; the out-of-band rule; training and a report button, with no blame; and two-step sign-in.",
+            "Ask of each change: would it still work on a busy morning when nobody is thinking about it? Look for a setting, a rule or a tool somebody could switch on or follow, and leave out anything that shames people or talks to the sender.",
           ],
         },
         {
@@ -390,7 +390,7 @@ export const EXT13: ExtensionDef = {
           ],
           hints: [
             "Esme needs to know which were cons and why, which two to check and how, what Jamal did right on the phone, how you kept to her rules, and the layers to add.",
-            "In each slot pick the line that sticks to the evidence: the three cons by name, the tells, the two checks on a number already held, Jamal's call, analysis only, and the four layers.",
+            "Check each line against your own sort, the red flags you named and Jamal's notes. For anything that has to be rung, look at where the number comes from. For how you worked, compare with Esme's rules.",
           ],
           solved: "That is a note Esme can act on, and one Jamal can share with the staff so they spot the next con themselves.",
         },

@@ -119,7 +119,7 @@ export const EXT16: ExtensionDef = {
           lines: IDRIS_NOTES,
           hints: [
             "Follow one thread: a line that tells Idris where to look, what he found there, how it got him in, and what it reached. Pages that are simply working are not steps.",
-            "Four steps: sitemap.xml naming the file (Recon), the file with the password inside (Loot), signing in with it (Break in), and the export of every member (Impact).",
+            "Start at the line that mentions a file and look for that file's name further down. Then see where the password inside it is used, and what is offered once Idris is signed in. A plain page, a refusal or a sign-out is not a step.",
           ],
           solved: "Four steps, in the order Idris took them. That sequence is the story the report has to tell.",
         },
@@ -139,7 +139,7 @@ export const EXT16: ExtensionDef = {
           ],
           hints: [
             "Whose system is the email, and what did Kemi's email say about it? A risk you may not test is still a risk you can report.",
-            "Larchmail is not the club's, and Kemi said leave it alone. Report the risk that the password is used elsewhere, and leave the sign-in untried.",
+            "Compare who runs the email with who gave the permission. Then look for the answer that still tells Kemi about the risk without anyone signing in.",
           ],
         },
       ],
@@ -163,7 +163,7 @@ export const EXT16: ExtensionDef = {
           ],
           hints: [
             "Ask of each one: who could do it (anyone at all, a signed-in member, someone holding an old link) and what it reaches. A version number on its own reaches nothing.",
-            "Critical: the chain. High: a member reading other members' bookings. Medium: the reset link that never expires. Low: the version number in the footer.",
+            "Compare the cards in pairs. First ask who needs no login, who needs a member's login and who needs somebody else's old email. Then ask how many people's details each one reaches.",
           ],
           solved: "Scored by who could do it and what it reaches: the chain at the top, the version number at the bottom.",
         },
@@ -184,7 +184,7 @@ export const EXT16: ExtensionDef = {
           ],
           hints: [
             "Does who runs the club change who could use the chain, or what it reaches? The score is there so the club knows what to fix first.",
-            "Keep it Critical, at the top, and explain it in plain words so the committee understands rather than panics.",
+            "Compare each answer with the ladder you have just built. Does it change the score, hide it or drop it? Look for the one that deals with the worry in Kemi's words without doing any of those.",
           ],
         },
       ],
@@ -210,7 +210,7 @@ export const EXT16: ExtensionDef = {
           ],
           hints: [
             "A report opens with what the finding is called and where it is, then how serious it is and what it means for the club, then how to see it for yourself, and ends with the fix.",
-            "Title, location, severity, impact, steps to reproduce, remediation.",
+            "Look at how each card starts. One is a name and one is a list of addresses, so they tell the reader what and where. Of the others, ask which one the committee needs, which one Arlo needs to see it happen, and which one he does last.",
           ],
           solved: "Title, location, severity, impact, steps to reproduce, remediation: a busy team can read the top and act on the bottom.",
         },
@@ -230,7 +230,7 @@ export const EXT16: ExtensionDef = {
           ],
           hints: [
             "Read each one as Arlo would: could he start on it this afternoon, knowing exactly what to change? If he would have to ask \"how?\", it is not a fix yet.",
-            "Four would: delete the file and folder, change the password, take the line out of sitemap.xml, and turn on two-step sign-in. The other three are wishes.",
+            "Look for something Arlo could put his finger on in each one: a file, a folder, an account or a setting. If all you can find is a hope, leave it out.",
           ],
         },
       ],
@@ -347,7 +347,7 @@ export const EXT16: ExtensionDef = {
           ],
           hints: [
             "Who has shown that the fixes work so far? A finding closes when it is proved fixed, not when someone says so.",
-            "Retest against the original finding, inside an agreed window, then close it if the fixes hold.",
+            "Compare who has checked the fixes in each answer: the person who made them, or somebody else? Then look at what each one would leave you holding.",
           ],
         },
       ],

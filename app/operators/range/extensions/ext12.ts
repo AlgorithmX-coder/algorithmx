@@ -159,7 +159,7 @@ export const EXT12: ExtensionDef = {
           ],
           hints: [
             "Ask of each alert: is it doing harm, or part of something that is? Follow the outside address, 198.51.100.23, and set aside the ordinary jobs. One alert came from inside the club on the afternoon Harriet mentions.",
-            "Three are the real incident, all from 198.51.100.23: the guessing that ended in a success, support2, and the live export. Four are noise: the antivirus test file, the backup, the typos and the spam filter. Ask Rhys about regatta-desk.",
+            "Look for the address 198.51.100.23 in each alert. Of the ones without it, set aside anything Rhys would see on any Saturday. For anything left, compare its day and time with the last sentence of Harriet's email.",
           ],
           solved: "Three alerts from one outside address make one incident, four are noise, and one question goes to Rhys. His answer is in his notes in stage 2.",
         },
@@ -179,7 +179,7 @@ export const EXT12: ExtensionDef = {
           ],
           hints: [
             "Read Harriet's email again for what it says about the attacker's address. And ask what a scan would do about the export that is running right now.",
-            "Harriet said no scanning or contacting their address. The job this minute is stopping the export, not finding out who is behind it.",
+            "Check each answer against Harriet's line about whoever is doing this, whoever runs the scan and however quietly. Then ask which answer slows the export down.",
           ],
         },
       ],
@@ -207,7 +207,7 @@ export const EXT12: ExtensionDef = {
           ],
           hints: [
             "Something is doing harm right now. Which move stops it this minute, and leaves you everything you need to work out the rest?",
-            "Contain first: block the outside address and end the live session. Wiping destroys evidence, investigating can wait, and an email stops nothing.",
+            "Look at the alert for the export: which address and which account is it running from? Then check each answer against Harriet's rule about logs, and ask how many rows would leave while you did it.",
           ],
         },
         {
@@ -221,7 +221,7 @@ export const EXT12: ExtensionDef = {
           lines: RESPONSE_LOG,
           hints: [
             "Hold each line against Harriet's email (keep every log, delete nothing without asking, leave RegattaHub alone) and against the order of a response: contain, then eradicate, then recover.",
-            "Four slips: the access log deleted at 06:48 and the temp folder emptied at 06:55 (destroys evidence), the password tried on RegattaHub's site at 07:00 (outside Harriet's rules), and the portal back online at 07:10 before anything was fixed (recovers too soon).",
+            "Look at each line where something is deleted, emptied, tried or switched back on, and compare it with Harriet's email. For anything switched on, ask whether the way in had been closed by then.",
           ],
           solved: "Four slips in half an hour: two lots of evidence lost, a password tried on someone else's site, and the door opened again too soon. The containment itself was right.",
         },
@@ -247,7 +247,7 @@ export const EXT12: ExtensionDef = {
           ],
           hints: [
             "Stop the harm, keep the evidence, remove every way in, then restore, then learn. A backup brings back whatever was true when it was taken, the old password too, and nothing goes online while a way in is open.",
-            "Block and end the session; copy the logs; reset boatman, delete support2 and limit wrong guesses; restore from a clean backup, redo the reset and the limit, then go online and watch; then the review.",
+            "Ask which card stops something that is still happening, and which one saves something you could lose. Then ask of the rest: would doing this one early let the attacker straight back in? The backup card tells you what still has to be done after a restore.",
           ],
           solved: "Contain, keep the evidence, eradicate, recover, learn: the order that would have stopped the 07:10 slip.",
         },
@@ -268,7 +268,7 @@ export const EXT12: ExtensionDef = {
           ],
           hints: [
             "A backup taken during or after the break-in can carry what the attacker left. Check each backup's time against when the guessing started and when support2 was made.",
-            "The guessing started at 06:12 and support2 was made at 06:40. Sat 07:04 is after both. Sat 01:00 is the newest of the ones from before.",
+            "Compare each backup's time with the first wrong guess in the recap. Could anything of the attacker's be inside it? If more than one is clean, think about what members would lose by going back further.",
           ],
         },
       ],
@@ -295,7 +295,7 @@ export const EXT12: ExtensionDef = {
           ],
           hints: [
             "Ask of each: does it close the way they got in (a shared password, guessed 35 times), or make the next response faster? Or does it throw away evidence, go after the source, or only pay a bill?",
-            "Four belong: their own admin accounts, two-step sign-in, a limit on wrong guesses, and a rehearsed plan. Deleting logs, insurance as the plan, and scanning the attacker do not.",
+            "Go back over how they got in: one login shared by several people, and guess after guess allowed. Test each change against that. Then ask which ones would have helped the team at 06:45, and which break one of Harriet's rules.",
           ],
         },
         {
@@ -383,7 +383,7 @@ export const EXT12: ExtensionDef = {
           ],
           hints: [
             "Harriet needs the morning in order with the evidence, exactly what was taken and who must be told, what you did first, the slips on your side, what happens next and from which backup, and what changes. Leave nothing out that she has to act on.",
-            "In each slot pick the line that sticks to the evidence: the 06:12 to 06:41 timeline, 1,410 of 1,860 rows and who to tell, contain at 06:45 and 06:46, all four slips, what happens next and in what order, and the four lessons.",
+            "Check every time and row count against the recap and the prompt. For the slips, count the ones you flagged and make sure none is missing. For what happens next, compare the age of the backup with when the fixes were made.",
           ],
           solved: "That is an incident report Harriet can act on, and one that tells her the whole truth, slips included.",
         },

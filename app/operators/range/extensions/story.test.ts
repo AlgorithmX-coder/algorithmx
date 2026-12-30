@@ -64,7 +64,7 @@ describe("the time window is the one Dan offered", () => {
     expect(email).toMatch(/6pm/);
     expect(email).toMatch(/10pm/);
     expect(win.options.find((o) => o.correct)?.text).toMatch(/18:00 to 22:00/);
-    expect(win.hints[1]).toMatch(/6pm.*10pm/);
+    expect(win.hints[1]).toMatch(/Dan's email gives the hours/);
   });
   it("the log and the late sign-in still match that window", () => {
     const log = ext.stages[1].parts[0];
