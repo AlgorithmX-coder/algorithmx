@@ -37,6 +37,16 @@ describe("the agreed scope recap (Module 1 extension)", () => {
   });
 });
 
+describe("a recap that would hand over one stage's answer", () => {
+  it("is left off that stage and comes back on the next", () => {
+    const e = { ...ext, recap: { title: "So far", stage: [0, 1], skip: [{ stage: 0, on: 2 }] } };
+    expect(stageRecap(e, 1).some((g) => g.stage === 0)).toBe(true);
+    expect(stageRecap(e, 2).map((g) => g.stage)).not.toContain(0);
+    expect(stageRecap(e, 2).map((g) => g.stage)).toContain(1);
+    expect(stageRecap(e, 3).some((g) => g.stage === 0)).toBe(true);
+  });
+});
+
 describe("a log in the recap", () => {
   const withLog = (time: string) => ({
     ...ext,

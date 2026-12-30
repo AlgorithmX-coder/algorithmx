@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dealSeats, seatRight, markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, reflectionScore } from "./marking";
+import { dealSeats, logFeedback, probeSummary, seatRight, markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, reflectionScore } from "./marking";
 import type { BucketItem, ComposeSlot, LogLine, OrderCard, PickOption } from "./types";
 
 /* The extension surfaces mark the module's way: wrong picks are marked,
@@ -74,6 +74,31 @@ describe("markLog", () => {
   it("solves with every slip flagged and named, and the fine lines left alone", () => {
     expect(markLog(lines, { "1": "Scope", "2": "Timebox" }).solved).toBe(true);
     expect(markLog(lines, reveal.log(lines)).solved).toBe(true);
+  });
+});
+
+describe("a line that breaks two rules", () => {
+  const lines: LogLine[] = [
+    { time: "1", text: "both", rule: "Old version", also: "Open to all", note: "" },
+    { time: "2", text: "fine", note: "" },
+  ];
+  it("takes either rule as right, and no other", () => {
+    expect(markLog(lines, { "0": "Old version" }).solved).toBe(true);
+    expect(markLog(lines, { "0": "Open to all" }).solved).toBe(true);
+    expect(markLog(lines, { "0": "Wrong place" }).wrongRules).toEqual([0]);
+    expect(markLog(lines, { "0": "" }).solved).toBe(false);
+  });
+  it("gives a clue only on a rule it does not break", () => {
+    expect(logFeedback(lines, { "0": "Open to all" })).toEqual({});
+    expect(logFeedback(lines, { "0": "Wrong place" })["0"].kind).toBe("rule");
+  });
+});
+
+describe("the list of requests sent", () => {
+  const part = { fields: [{ key: "as", label: "signed in as", options: ["tester01", "tester02"] }, { key: "id", label: "id", options: ["1", "2"] }] };
+  it("always names the account, changed or not", () => {
+    expect(probeSummary(part, { id: "2" })).toBe("signed in as tester01 · id 2");
+    expect(probeSummary(part, { as: "tester02", id: "1" })).toBe("signed in as tester02 · id 1");
   });
 });
 

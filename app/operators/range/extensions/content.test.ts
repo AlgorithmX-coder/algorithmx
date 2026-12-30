@@ -150,7 +150,10 @@ describe.each(EXTENSION_MODULES.map((n) => [n, extensionFor(n) as ExtensionDef] 
   });
 
   it("names a rule from its own list on every log line that broke one", () => {
-    for (const p of parts) if (p.kind === "log") for (const ln of p.lines) if (ln.rule) expect(p.rules, ln.time).toContain(ln.rule);
+    for (const p of parts) if (p.kind === "log") for (const ln of p.lines) {
+      if (ln.rule) expect(p.rules, ln.time).toContain(ln.rule);
+      if (ln.also) expect(ln.rule && ln.also !== ln.rule && p.rules.includes(ln.also), ln.time).toBe(true);
+    }
   });
 
   it("prints nothing for a \"(Leave it out...)\" option, and every such option is one", () => {
