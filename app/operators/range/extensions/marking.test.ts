@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dealSeats, seatRight, markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, reflectionScore } from "./marking";
+import { dealSeats, logFeedback, probeSummary, seatRight, markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, reveal, scrambledOrder, reflectionScore } from "./marking";
 import type { BucketItem, ComposeSlot, LogLine, OrderCard, PickOption } from "./types";
 
 /* The extension surfaces mark the module's way: wrong picks are marked,
@@ -77,6 +77,31 @@ describe("markLog", () => {
   });
 });
 
+describe("a line that breaks two rules", () => {
+  const lines: LogLine[] = [
+    { time: "1", text: "both", rule: "Old version", also: "Open to all", note: "" },
+    { time: "2", text: "fine", note: "" },
+  ];
+  it("takes either rule as right, and no other", () => {
+    expect(markLog(lines, { "0": "Old version" }).solved).toBe(true);
+    expect(markLog(lines, { "0": "Open to all" }).solved).toBe(true);
+    expect(markLog(lines, { "0": "Wrong place" }).wrongRules).toEqual([0]);
+    expect(markLog(lines, { "0": "" }).solved).toBe(false);
+  });
+  it("gives a clue only on a rule it does not break", () => {
+    expect(logFeedback(lines, { "0": "Open to all" })).toEqual({});
+    expect(logFeedback(lines, { "0": "Wrong place" })["0"].kind).toBe("rule");
+  });
+});
+
+describe("the list of requests sent", () => {
+  const part = { fields: [{ key: "as", label: "signed in as", options: ["tester01", "tester02"] }, { key: "id", label: "id", options: ["1", "2"] }] };
+  it("always names the account, changed or not", () => {
+    expect(probeSummary(part, { id: "2" })).toBe("signed in as tester01 · id 2");
+    expect(probeSummary(part, { as: "tester02", id: "1" })).toBe("signed in as tester02 · id 1");
+  });
+});
+
 describe("order cards", () => {
   const cards: OrderCard[] = [
     { text: "report", step: 2, tag: "Reporting" },
@@ -108,6 +133,19 @@ describe("order cards", () => {
       const r = scrambledOrder(5);
       expect(r.some((v, i) => v !== i)).toBe(true);
     }
+  });
+  it("never deals the answer when the cards are stored out of order", () => {
+    // Stored order 2,0,1 means the right deal is [1, 2, 0].
+    const cards = [{ text: "c", step: 2 }, { text: "a", step: 0 }, { text: "b", step: 1 }] as unknown as Parameters<typeof markOrder>[0];
+    const right = (o: number[]) => markOrder(cards, o).solved;
+    expect(right([1, 2, 0])).toBe(true);
+    for (let t = 0; t < 300; t++) expect(right(scrambledOrder(3, Math.random, right))).toBe(false);
+    // A stuck random source falls back to reversed; when reversed is the answer it still is not dealt.
+    const rev = [{ text: "c", step: 2 }, { text: "b", step: 1 }, { text: "a", step: 0 }] as unknown as Parameters<typeof markOrder>[0];
+    const revRight = (o: number[]) => markOrder(rev, o).solved;
+    const o = scrambledOrder(3, () => 0.999999, revRight);
+    expect(revRight(o)).toBe(false);
+    expect([...o].sort()).toEqual([0, 1, 2]);
   });
 });
 

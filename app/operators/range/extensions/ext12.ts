@@ -38,24 +38,29 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *       filter held 140 emails overnight.
  *     ask Rhys: Fri 17:02 new admin account regatta-desk, made from the
  *       clubhouse office PC.
- *   What the team did (10 lines, 4 slips):
+ *   What the team did (12 lines, 4 slips):
  *     06:45 Rhys blocked 198.51.100.23 (your call); 06:46 ended boatman's
  *     session, export stopped at 1,410 of 1,860 rows; 06:48 Rhys DELETED
- *     the portal's access log (destroys evidence); 06:52 copied the sign-in
+ *     the portal's access log (destroys evidence); 06:50 took the portal
+ *     OFFLINE on your call; 06:52 copied the sign-in
  *     and admin logs to the evidence drive, noting who and when; 06:55
  *     EMPTIED the portal's temp folder to tidy up (destroys evidence);
- *     07:00 Rhys TRIED the boatman password on RegattaHub's site (outside
- *     Harriet's rules); 07:04 extra backup "just in case"; 07:10 portal
+ *     06:57 Rhys answers your stage 1 question: regatta-desk is his, made on
+ *     Friday for the regatta volunteers, so it stays; 07:00 Rhys TRIED the boatman password on RegattaHub's site (outside
+ *     Harriet's rules); 07:04 extra backup "just in case"; 07:08 Harriet
+ *     told the committee the portal is down (true then); 07:10 portal
  *     BACK ONLINE with the boatman password and support2 unchanged
- *     (recovers too soon); 07:12 Harriet told the committee the portal is
- *     down; 07:15 portal offline again on your advice.
+ *     (recovers too soon); 07:15 portal offline again on your advice.
  *   The exported rows held names, email addresses, phone numbers and
  *     emergency contacts.
+ *     The report says so: tell those 1,410 members, and check whether it
+ *     must be reported to the ICO within 72 hours.
  *   Backups: Fri 01:00, Sat 01:00 (the newest from before the first guess
  *     at 06:12), Sat 07:04 (after support2 was made).
  *   The rest of the plan, in order: contain (done); eradicate (reset
  *     boatman, delete support2, limit wrong guesses); recover (restore Sat
- *     01:00, watch the logs); lessons learned.
+ *     01:00, which is older than those changes, so reset boatman and limit
+ *     wrong guesses AGAIN, go online, watch the logs); lessons learned.
  *   Lessons: own admin account per volunteer instead of the shared boatman
  *     login; two-step sign-in for admin accounts; a limit on wrong guesses;
  *     write the steps into an incident plan and rehearse it. */
@@ -70,6 +75,7 @@ const RESPONSE_LOG: LogLine[] = [
     note: "That junk was the record of what the attacker did. Harriet said to keep every log and delete nothing without asking.",
     clue: "Ask what that log held, and what Harriet's email says about logs.",
   },
+  { time: "Sat 06:50", text: "Rhys · took the portal offline, on your call", note: "Nobody can use the guessed password or support2 while the way in is still open. Taking it offline deletes nothing." },
   { time: "Sat 06:52", text: "Rhys · copied the sign-in log and the admin log to the evidence drive, noting who copied them and when", note: "Preserving the evidence, with a note of who handled it and when. Exactly right." },
   {
     time: "Sat 06:55",
@@ -78,6 +84,7 @@ const RESPONSE_LOG: LogLine[] = [
     note: "Anything the attacker left on the server could have been there. Tidying comes after the evidence is copied, never before.",
     clue: "Ask whether anything in that folder had been copied first.",
   },
+  { time: "Sat 06:57", text: "Rhys · answered your question: regatta-desk is his, made on Friday afternoon for the regatta volunteers", note: "Not the attacker's, so it can stay. You asked before treating it as either, and only support2 has to go." },
   {
     time: "Sat 07:00",
     text: "Rhys · tried the boatman password on RegattaHub's site, to see if it works there too",
@@ -86,6 +93,7 @@ const RESPONSE_LOG: LogLine[] = [
     clue: "Ask whose site this is, and what Harriet's email says about it.",
   },
   { time: "Sat 07:04", text: "Rhys · ran an extra backup of the portal \"just in case\"", note: "Running a backup harms nothing. Which backup to restore from is a separate question." },
+  { time: "Sat 07:08", text: "Harriet · told the committee the portal is down while the team works on it", note: "True at the time: the portal had been offline since 06:50. Keeping the club informed is ordinary and sensible." },
   {
     time: "Sat 07:10",
     text: "Rhys · put the portal back online so members could enter the regatta, with the boatman password and support2 still as they were",
@@ -93,7 +101,6 @@ const RESPONSE_LOG: LogLine[] = [
     note: "The guessed password still worked and the attacker's own account was still there. Recovering before eradicating opens the door again.",
     clue: "Check what had and had not been fixed by this time.",
   },
-  { time: "Sat 07:12", text: "Harriet · told the committee the portal is down while the team works on it", note: "Keeping the club informed. Ordinary and sensible." },
   { time: "Sat 07:15", text: "Rhys · took the portal offline again, on your advice", note: "Back to a safe state until the way in is closed." },
 ];
 
@@ -154,7 +161,7 @@ export const EXT12: ExtensionDef = {
             "Ask of each alert: is it doing harm, or part of something that is? Follow the outside address, 198.51.100.23, and set aside the ordinary jobs. One alert came from inside the club on the afternoon Harriet mentions.",
             "Three are the real incident, all from 198.51.100.23: the guessing that ended in a success, support2, and the live export. Four are noise: the antivirus test file, the backup, the typos and the spam filter. Ask Rhys about regatta-desk.",
           ],
-          solved: "Three alerts from one outside address make one incident, four are noise, and one question goes to Rhys.",
+          solved: "Three alerts from one outside address make one incident, four are noise, and one question goes to Rhys. His answer is in his notes in stage 2.",
         },
         {
           kind: "pick",
@@ -232,15 +239,15 @@ export const EXT12: ExtensionDef = {
           title: "The response, in order",
           prompt: "Harriet wants the whole response written down in the order it should run, first at the top. Put the five steps in order.",
           cards: [
-            { text: "Restore the portal from the newest backup taken before the break-in, and watch the logs for a return", step: 3, tag: "Recover" },
+            { text: "Restore the newest backup from before the break-in, reset boatman and limit wrong guesses again because the backup undoes both, then go online and watch the logs", step: 3, tag: "Recover" },
             { text: "Block 198.51.100.23 and end boatman's live session", step: 0, tag: "Contain" },
             { text: "Hold a review, and turn what you learned into changes", step: 4, tag: "Lessons learned" },
             { text: "Reset the boatman password, delete support2, and limit how many wrong guesses the portal accepts", step: 2, tag: "Eradicate" },
             { text: "Copy the logs to the evidence drive, noting who copied them and when", step: 1, tag: "Contain: keep the evidence" },
           ],
           hints: [
-            "Stop the harm, keep the evidence, remove every way in, then restore, then learn. Nothing comes back online while the way in is still open.",
-            "Block and end the session; copy the logs; reset boatman, delete support2 and limit wrong guesses; restore from a clean backup and watch; then the review.",
+            "Stop the harm, keep the evidence, remove every way in, then restore, then learn. A backup brings back whatever was true when it was taken, the old password too, and nothing goes online while a way in is open.",
+            "Block and end the session; copy the logs; reset boatman, delete support2 and limit wrong guesses; restore from a clean backup, redo the reset and the limit, then go online and watch; then the review.",
           ],
           solved: "Contain, keep the evidence, eradicate, recover, learn: the order that would have stopped the 07:10 slip.",
         },
@@ -256,7 +263,7 @@ export const EXT12: ExtensionDef = {
             {
               text: "Sat 01:00: the newest backup from before the first guess at 06:12",
               correct: true,
-              reason: "Known clean, and it loses as little as possible.",
+              reason: "Known clean, and it loses as little as possible. It is older than this morning's fixes, so it brings back the guessed boatman password and no limit on guesses: put both right again before the portal goes online.",
             },
           ],
           hints: [
@@ -317,12 +324,12 @@ export const EXT12: ExtensionDef = {
               label: "What was taken",
               options: [
                 {
-                  text: "The export stopped at 1,410 of the 1,860 members' rows when we ended the session at 06:46. The rows hold names, email addresses, phone numbers and emergency contacts.",
+                  text: "The export stopped at 1,410 of the 1,860 members' rows when we ended the session at 06:46. The rows hold names, email addresses, phone numbers and emergency contacts. Those 1,410 members need telling, and we should check today whether it must be reported to the ICO within 72 hours.",
                   correct: true,
-                  reason: "Exactly what was taken, and how much, so Harriet can tell the right people.",
+                  reason: "Exactly what was taken, and who has to know. The ICO is the UK's data protection regulator: a breach of personal details must reach it within 72 hours of being found, unless it is unlikely to put people at risk.",
                 },
                 { text: "(Leave it out: the export was stopped, so nothing was really taken.)", leaveOut: true, reason: "1,410 rows had already gone when it stopped. Harriet needs to know." },
-                { text: "Every one of the 1,860 members' details was taken in the export before anyone noticed.", reason: "The export stopped at 1,410 rows when the session was ended." },
+                { text: "Every one of the 1,860 members' details was taken in the export before anyone noticed: names, email addresses, phone numbers and emergency contacts. The portal is offline and the attacker's address is blocked, so nobody can take any more, and there is no need to tell the members or report it to anyone.", reason: "The export stopped at 1,410 rows when the session was ended, and the people in those rows need telling." },
               ],
             },
             {
@@ -353,11 +360,11 @@ export const EXT12: ExtensionDef = {
               label: "What happens next",
               options: [
                 {
-                  text: "Next, in this order: Rhys resets the boatman password, deletes support2 and limits wrong guesses, then restores the portal from the Sat 01:00 backup, taken before the first guess, and watches the logs.",
+                  text: "Next, in this order: Rhys resets the boatman password, deletes support2 and limits wrong guesses, then restores the portal from the Sat 01:00 backup. It is older than those fixes, so he resets boatman and limits guesses again before going online and watching the logs.",
                   correct: true,
-                  reason: "Eradicate, then recover from a clean backup, then watch.",
+                  reason: "Eradicate, recover from a clean backup, redo the fixes it undoes, then go online and watch.",
                 },
-                { text: "Next, Rhys restores the portal from the 07:04 backup, so that nobody loses a single regatta entry.", reason: "That backup holds support2. It would let the attacker straight back in." },
+                { text: "Next, in this order: Rhys restores the portal from the 07:04 backup, so that nobody loses a single regatta entry, puts it straight back online for the members, and then, once the regatta is over and things are quieter, resets the boatman password, deletes support2, limits wrong guesses and watches the logs.", reason: "That backup holds support2 and the guessed password. It would let the attacker straight back in." },
                 { text: "Next, Rhys puts the portal back just as it was, since 198.51.100.23 has been blocked now.", reason: "The guessed password and support2 would still be there. Blocking one address is not eradicating." },
               ],
             },
@@ -375,8 +382,8 @@ export const EXT12: ExtensionDef = {
             },
           ],
           hints: [
-            "Harriet needs the morning in order with the evidence, exactly what was taken, what you did first, the slips on your side, what happens next and from which backup, and what changes. Leave nothing out that she has to act on.",
-            "In each slot pick the line that sticks to the evidence: the 06:12 to 06:41 timeline, 1,410 of 1,860 rows, contain at 06:45 and 06:46, all four slips, what happens next and in what order, and the four lessons.",
+            "Harriet needs the morning in order with the evidence, exactly what was taken and who must be told, what you did first, the slips on your side, what happens next and from which backup, and what changes. Leave nothing out that she has to act on.",
+            "In each slot pick the line that sticks to the evidence: the 06:12 to 06:41 timeline, 1,410 of 1,860 rows and who to tell, contain at 06:45 and 06:46, all four slips, what happens next and in what order, and the four lessons.",
           ],
           solved: "That is an incident report Harriet can act on, and one that tells her the whole truth, slips included.",
         },

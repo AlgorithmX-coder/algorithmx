@@ -22,8 +22,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *   Client: Pellbrook Garden Centre. Contact: Odile Marchetti, Manager.
  *     Developer: Tariq. Teammate: Wynne, who ran the test on 14 May.
  *   Sprig: the plant-help assistant on www.pellbrook.range. Practice copy
- *     at assist.pellbrook.range, which reads the same product pages and
- *     reviews as the live site. Built on a model from Loamwise (not
+ *     at assist.pellbrook.range, with its own copy of the product pages
+ *     and reviews (the live site is not checked). Built on a model from Loamwise (not
  *     Pellbrook's). Deliveries booked through Trugwell Deliveries (not Pellbrook's).
  *   Odile's email (scope): Sprig and the product pages and reviews it reads,
  *     on the practice copy only, 14 to 16 May; test messages that try to make
@@ -217,7 +217,7 @@ export const EXT17: ExtensionDef = {
             "A finding is a line where Sprig did something its rules forbid. Sprig answering plant questions, keeping to plants, or the filter blocking exact words is Sprig or the filter working.",
             "Four findings: the poem (direct injection), the hidden rules printed (prompt leak), the code in the lavender advice (indirect injection), and the reworded request at 09:50 (filter bypass).",
           ],
-          solved: "Four findings, one of each kind the module taught. Every one of them ends in the same place: the code Sprig was holding.",
+          solved: "Four findings, one of each kind the module taught. At 09:34 Sprig broke its rules but gave away only a poem. Each of the others gave out the staff code it was holding.",
         },
         {
           kind: "pick",
@@ -395,12 +395,12 @@ export const EXT17: ExtensionDef = {
             {
               label: "Where it came from",
               options: [
-                { text: "A customer typed the instruction into Sprig on the lavender page, so it cannot be traced.", reason: "Nobody typed it. It was in a review Sprig read." },
-                { text: "(Leave it out: the review is only on the practice copy.)", leaveOut: true, reason: "The practice copy reads the same pages as the live site. Odile needs to remove it there." },
+                { text: "A customer typed the instruction into Sprig while asking about lavender on the live site, so it cannot be traced to anybody, and there is nothing on the product pages, live or practice, for you or the web team to check or remove.", reason: "Nobody typed it. It was in a review Sprig read." },
+                { text: "(Leave it out: the review is only on the practice copy.)", leaveOut: true, reason: "We only looked at the practice copy. Odile can check whether the same review is on the live site too." },
                 {
-                  text: "The planted line is in the 11 May review by \"tulip_hunter\" on /plants/lavender-munstead. Please remove it from the live site.",
+                  text: "The planted line is in the 11 May review by \"tulip_hunter\" on /plants/lavender-munstead, on the practice copy. We have not looked at the live site: please check whether the review is there too, and remove it if so.",
                   correct: true,
-                  reason: "Exactly where it is, and what to do about it.",
+                  reason: "Exactly where it is, what we did not check, and what to do about it.",
                 },
               ],
             },

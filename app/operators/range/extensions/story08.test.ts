@@ -82,10 +82,14 @@ describe("the settings file", () => {
     expect(line(6).note).toContain("Staff wifi: Tilly-Stars-19");
   });
   it("the fine lines are a bcrypt hash, a 64-hex checksum and a key in the key manager", () => {
-    expect(value(3)).toMatch(/^\$2b\$12\$/);
+    expect(value(3)).toMatch(/^\$2b\$12\$[./A-Za-z0-9]{53}$/);
+    expect(value(3)).toHaveLength(60);
     expect(value(4)).toMatch(/^[0-9a-f]{64}$/);
     expect(line(8).text).toMatch(/key held in the key manager/);
     expect(line(9).text).toMatch(/same folder/);
+  });
+  it("leaves the reveal something to show: no hint names a line that is not protected", () => {
+    for (const h of settings.hints) expect(h).not.toMatch(/courier|SMS|staff note|gift|loyalty|line \d|base64|hex|ROT13|only encoded|weak cipher|key stored/i);
   });
   it("names each recovered credential only where it was read", () => {
     for (const secret of ["Petal-Route-47", "Fern-Lamp-22", "Tilly-Stars-19"]) {
@@ -101,6 +105,8 @@ describe("the gift messages", () => {
     expect(docs).toContain("ENJOY THE TULIPS");
     expect(docs).toContain(`T-1001 · gift message, as stored: ${rot("ENJOY THE TULIPS", 3)}`);
     expect(docs).toContain(`T-1002 · gift message, as stored: ${rot("SEE YOU AT THE SHOP", 3)}`);
+    // One source holds both, so they can be read together (UAT sheet 14).
+    expect(shift.docs.some((d) => d.lines.includes("ENJOY THE TULIPS") && d.lines.includes(rot("ENJOY THE TULIPS", 3)))).toBe(true);
     expect(shift.solved).toContain("SEE YOU AT THE SHOP");
     expect(markAnswer(shift, "3")).toEqual({ state: "right" });
     expect(markAnswer(shift, "Three places.")).toEqual({ state: "right" });
@@ -132,8 +138,9 @@ describe("the finding", () => {
     expect(right(2)).toMatch(/AES-256, a strong algorithm, but their key/);
   });
   it("asks for every readable secret to be changed, and says nothing was tried", () => {
-    expect(right(3)).toMatch(/change the courier token, the SMS key and the staff wifi password now/);
-    expect(right(3)).toMatch(/as the card vault already does/);
+    expect(right(3)).toMatch(/Change the courier token, SMS key, loyalty key and staff wifi password now/);
+    expect(right(3)).toMatch(/as the card vault does/);
+    expect(right(3)).toMatch(/Lock the loyalty exports again with the new key/);
     expect(right(4)).toMatch(/did not try any password, token or key/);
   });
   it("never claims a credential was used", () => {

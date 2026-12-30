@@ -39,6 +39,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     second after the upload: the implant.
  *   Indicators: 198.51.100.77, /tmp/.qs, qs-helper.zip. Not indicators:
  *     any c.ndiaye sign-in, the 03:00 backup, any www process, any /tmp file.
+ *   What to do now ends with the people affected: tell the 1,240 members, and
+ *     check whether it must be reported to the ICO within 72 hours.
  *   Nothing in the copies names who is behind 198.51.100.77. */
 
 const LOG: LogLine[] = [
@@ -192,7 +194,7 @@ export const EXT11: ExtensionDef = {
           ],
           hints: [
             "Real services live in system folders with clear names, and started when the server did. Look for the program that is odd on all three.",
-            "One program runs from /tmp with a hidden name (it starts with a dot) and started on Tuesday night, not Sunday. Compare its start time with the plugin upload in the log.",
+            "One program runs from /tmp with a hidden name (it starts with a dot) and started early on Tuesday, not Sunday. Compare its start time with the plugin upload in the log.",
           ],
         },
         {
@@ -220,25 +222,25 @@ export const EXT11: ExtensionDef = {
     {
       title: "Build the timeline",
       minutes: 8,
-      summary: "Put the night's six events in order from the times in the recap, then stop Declan destroying the evidence.",
-      goal: "Stage 3 · Build the timeline. Put the night's events in the order they happened, using the times in the recap. Then answer Declan before he cleans up.",
+      summary: "Put the night's six events in order by working out what each one needed first, then stop Declan destroying the evidence.",
+      goal: "Stage 3 · Build the timeline. Put the night's events in the order they happened, by working out what each one needed first. Then answer Declan before he cleans up.",
       parts: [
         {
           kind: "order",
           id: "timeline",
           title: "The night, in order",
-          prompt: "Ottilie wants the night in order. Put the six events in the order they happened, first at the top. Every time you need is in the recap above.",
+          prompt: "Ottilie wants the night in order. Put the six events in the order they happened, first at the top. Work it out from what each one needed before it could happen: the log's times come back when your order is right.",
           cards: [
-            { text: "The attacker exports every member's details", step: 3, tag: "02:14:05 · takes the data" },
+            { text: "From the members list, the attacker exports every member's details", step: 3, tag: "02:14:05 · takes the data" },
             { text: "Someone at 198.51.100.77 tries password after password for c.ndiaye", step: 0, tag: "02:11:40 · guessing" },
             { text: "A hidden program, /tmp/.qs, starts running as the web server's user", step: 5, tag: "02:15:31 · the implant runs" },
-            { text: "The attacker opens the members list", step: 2, tag: "02:13:40 · looks around" },
-            { text: "The attacker uploads a plugin, qs-helper.zip", step: 4, tag: "02:15:30 · leaves a way back" },
+            { text: "Now signed in, the attacker opens the members list", step: 2, tag: "02:13:40 · looks around" },
+            { text: "With the details already taken, the attacker uploads a plugin, qs-helper.zip", step: 4, tag: "02:15:30 · leaves a way back" },
             { text: "One guess works, and the attacker is signed in as c.ndiaye", step: 1, tag: "02:13:12 · the way in" },
           ],
           hints: [
-            "Each event has a time in the recap: the log lines carry theirs, and the hidden program's start time is in the program you picked.",
-            "Guessing at 02:11:40, the sign-in at 02:13:12, the members list at 02:13:40, the export at 02:14:05, the plugin at 02:15:30, and the hidden program one second later.",
+            "Ask of each event what had to come first. Nobody can open the members list before they are in, and something had to put the hidden program there.",
+            "It starts with the guessing and ends with the hidden program, one second after the plugin. In between, a guess had to work before the list could be opened, and the list had to be open before it could be exported.",
           ],
           solved: "From the first guess to a program left running, in a few minutes in the middle of the night, and each step explains the next.",
         },
@@ -275,7 +277,7 @@ export const EXT11: ExtensionDef = {
           title: "The finding",
           prompt: "Pick one sentence for each slot. The finding builds as you go. Ottilie's scope, from her email: Declan's fingerprinted copies only, nothing changed on them, the live portal left alone, and no address contacted or scanned.",
           to: "Ottilie Vance, Space Manager, Quarry Lane Makerspace",
-          subject: "Finding: what happened to the booking portal on Tuesday night",
+          subject: "Finding: what happened to the booking portal early on Tuesday",
           greeting: "Hi Ottilie,",
           signoff: "Lead operator, {callsign}",
           slots: [
@@ -330,12 +332,12 @@ export const EXT11: ExtensionDef = {
             {
               label: "What to do now",
               options: [
-                { text: "Delete the plugin and /tmp/.qs and put the portal back online today.", reason: "That destroys the evidence and leaves the guessed password working." },
+                { text: "Delete the plugin and /tmp/.qs, restart the server and put the portal back online today, so that members can book again as soon as possible. The program will be gone and the server will be quick again, so there is nothing to tell the 1,240 members, nothing to report to anybody, and no need to change c.ndiaye's password.", reason: "That destroys the evidence, leaves the guessed password working, and keeps the people affected in the dark." },
                 { text: "(Leave it out: Declan has it in hand.)", leaveOut: true, reason: "Declan was about to delete the evidence and restart the portal. The order of the clean-up matters." },
                 {
-                  text: "Keep the server offline until the plugin and /tmp/.qs are copied and fingerprinted, then remove them, reset c.ndiaye's password, limit failed sign-ins so guessing is stopped, and tell the 1,240 members what was taken.",
+                  text: "Keep the server offline until the plugin and /tmp/.qs are copied and fingerprinted, then remove them, reset c.ndiaye's password and limit failed sign-ins. Tell the 1,240 members what was taken, and check today whether it must be reported to the ICO within 72 hours.",
                   correct: true,
-                  reason: "Preserve, clean up, close the way in, and tell the people affected.",
+                  reason: "Preserve, clean up, close the way in, tell the people affected, and check the reporting duty. The ICO is the UK's data protection regulator: a breach of personal details must reach it within 72 hours of being found, unless it is unlikely to put people at risk.",
                 },
               ],
             },
@@ -353,8 +355,8 @@ export const EXT11: ExtensionDef = {
             },
           ],
           hints: [
-            "Ottilie needs the night in order with the evidence for it, who it points to and what it cannot say, what was taken, and the clean-up in the right order. Never blame a person the evidence does not point to.",
-            "In each slot pick the line that sticks to the copies: the timeline, the account versus the address, the export without card numbers, the address, file and plugin to look for, preserve then clean up, and the copies left unchanged.",
+            "Ottilie needs the night in order with the evidence for it, who it points to and what it cannot say, what was taken, the clean-up in the right order, and who has to be told. Never blame a person the evidence does not point to.",
+            "In each slot pick the line that sticks to the copies: the timeline, the account versus the address, the export without card numbers, the address, file and plugin to look for, preserve then clean up then who to tell, and the copies left unchanged.",
           ],
           solved: "That is a finding Ottilie can act on and Chidi can read without being blamed for something he did not do.",
         },
@@ -443,5 +445,6 @@ export const EXT11: ExtensionDef = {
       "Ottilie has to tell 1,240 members their details were taken. What should that message say, and what should it leave out?",
     ],
   },
-  recap: { title: "What you have found so far", stage: [0, 1, 2] },
+  // The log's lines are already in time order, so they stay off the timeline stage.
+  recap: { title: "What you have found so far", stage: [0, 1, 2], skip: [{ stage: 0, on: 2 }] },
 };

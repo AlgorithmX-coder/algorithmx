@@ -37,6 +37,7 @@ export function stageRecap(ext: ExtensionDef, before: number = Infinity): RecapG
   const out: RecapGroup[] = [];
   for (const si of recapStages(ext)) {
     if (si >= before) continue;
+    if (ext.recap?.skip?.some((s) => s.stage === si && s.on === before)) continue;
     for (const p of ext.stages[si].parts) {
       if (p.kind === "buckets") {
         for (const b of BUCKET_ORDER) {
@@ -52,7 +53,7 @@ export function stageRecap(ext: ExtensionDef, before: number = Infinity): RecapG
       } else if (p.kind === "log") {
         // The flagged lines, each with what it broke or leaks. A clock time goes
         // in front, because a later finding cites it; a bare line number does not.
-        const items = p.lines.filter((ln) => ln.rule).map((ln) => `${/^\d+$/.test(ln.time) ? "" : `${ln.time} `}${ln.text.trim()} (${ln.rule})`);
+        const items = p.lines.filter((ln) => ln.rule).map((ln) => `${/^\d+$/.test(ln.time) ? "" : `${ln.time} `}${ln.text.trim()} (${ln.rule}${ln.also ? `, and ${ln.also.charAt(0).toLowerCase()}${ln.also.slice(1)}` : ""})`);
         if (items.length) out.push({ title: p.title, items, stage: si });
       } else if (p.kind === "order") {
         // The cards in their right order, numbered, with the word for each place.

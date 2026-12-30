@@ -35,8 +35,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     and stored as 9b0e...8854; a real member, j.harper, is never sent.
  *     The digests are the real SHA-256 of those passwords.
  *   Kofi's plan (9 steps): four close the gap (Argon2 for new sign-ups,
- *     rehash old ones at next sign-in, refuse breached passwords, a second
- *     step), three do not close it (one shared salt, SHA-256 twice, renaming
+ *     rehash old ones at next sign-in and delete any left after 90 days,
+ *     refuse breached passwords, a second step), three do not close it (one shared salt, SHA-256 twice, renaming
  *     the column), two cause new harm (store passwords encrypted for the
  *     desk to read out, email members their password). */
 
@@ -63,7 +63,7 @@ const TABLE: EvidenceDoc = {
 
 const PLAN: LogLine[] = [
   { time: "1", text: "New sign-ups: store passwords with Argon2, which salts each one and is deliberately slow", note: "The right tool: a slow hash with its own salt for every password, so identical passwords no longer share a hash and every guess is costly." },
-  { time: "2", text: "Old MD5 and SHA-256 passwords: rehash each one with Argon2 the next time that member signs in", note: "The stored hash cannot be turned back into the password, so the moment the member types it at sign-in is when it can be stored properly." },
+  { time: "2", text: "Old MD5 and SHA-256 passwords: rehash each one with Argon2 the next time that member signs in; after 90 days, delete any old hash still left, so that member uses the reset page to come back", note: "The stored hash cannot be turned back into the password, so it can only be stored properly when the member types it at sign-in. A member who never comes back would keep the weak hash for good, so the 90-day limit removes it." },
   {
     time: "3",
     text: "Until then: add one salt, the same for every member, kept in the code",
@@ -281,7 +281,7 @@ export const EXT09: ExtensionDef = {
             "For each step ask: afterwards, would identical passwords still share a hash, or would a guesser still be fast? If so it does not close the gap. Then ask whether it puts passwords somewhere new.",
             "Three steps do not close it: one shared salt, SHA-256 twice, and renaming the column. Two cause new harm: storing passwords so the desk can read them, and emailing them. The other four are real fixes.",
           ],
-          solved: "Four real fixes: a slow salted hash, rehashing at sign-in, refusing breached passwords and a second step. None of them ever needs a password read back.",
+          solved: "Four real fixes: a slow salted hash, old hashes replaced at sign-in or deleted after 90 days, refusing breached passwords and a second step. None of them ever needs a password read back.",
         },
         {
           kind: "pick",
@@ -360,11 +360,11 @@ export const EXT09: ExtensionDef = {
               label: "The fix",
               options: [
                 {
-                  text: "Store every new password with Argon2 or bcrypt, as the reset page already does; rehash the MD5 and SHA-256 passwords as each member next signs in; refuse breached passwords at sign-up; and offer a second step at sign-in.",
+                  text: "Store every new password with Argon2 or bcrypt, as the reset page already does; rehash the MD5 and SHA-256 passwords as each member next signs in, and after 90 days delete any still left, so those members use the reset page; refuse breached passwords at sign-up; and offer a second step.",
                   correct: true,
-                  reason: "Slow and salted for every password, the old ones fixed at sign-in, and defence in depth.",
+                  reason: "Slow and salted for every password, no weak hash kept for members who never come back, and defence in depth.",
                 },
-                { text: "Add one salt for every member and hash passwords twice with SHA-256.", reason: "One shared salt leaves identical passwords sharing a hash, and SHA-256 twice is still fast." },
+                { text: "Add one salt, the same for every member, and hash each password twice with SHA-256, so that a thief has twice as much work to do; the old MD5 and SHA-256 passwords can stay as they are, because members who never sign in again have nothing in their accounts worth protecting, and the sign-up form need not change.", reason: "One shared salt leaves identical passwords sharing a hash, and SHA-256 twice is still fast." },
                 { text: "Store passwords encrypted so the desk can read them out to members who forget.", reason: "Anyone with the key could then read every password. Passwords should only ever be checked." },
               ],
             },

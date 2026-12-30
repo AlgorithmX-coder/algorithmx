@@ -43,7 +43,10 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *   What should protect each value (7): encrypt with the key in the key
  *     manager: courier token, SMS gateway key, gift messages; hash: admin
  *     password, shop tablet staff passwords; leave as it is: price list
- *     checksum, shop name. */
+ *     checksum, shop name.
+ *   Change now, because all were readable: courier token, SMS key, loyalty
+ *     key, staff wifi password; then lock the loyalty exports again with the
+ *     new loyalty key. */
 
 const LOG: LogLine[] = [
   { time: "1", text: "SHOP_NAME=Copperleaf Florists", note: "The shop's name, in plain text. It is on every page of the site: there is nothing here to protect." },
@@ -54,7 +57,7 @@ const LOG: LogLine[] = [
     note: "Capitals, small letters and digits, no spaces: the shape of base64, even with no = on the end. It reads straight back, with no key, to copperleaf-courier:Petal-Route-47, a courier login and password. The comment saying encrypted is the bug.",
     clue: "Look at which characters it uses. Would reading it back need any key at all?",
   },
-  { time: "3", text: "ADMIN_PASSWORD=$2b$12$Wq3vLmN8cRt2YpK7dHs0Ae   # hashed", note: "It starts with $2b$: a bcrypt hash, one-way, slow and salted. That is the right tool for a password the shop only ever checks." },
+  { time: "3", text: "ADMIN_PASSWORD=$2b$12$RErH3JaTl0a1BbpIN5zmNej2l9evh7a6YKL7RlTWVZgFMf4maAoxy   # hashed", note: "It starts with $2b$: a bcrypt hash, one-way, slow and salted. That is the right tool for a password the shop only ever checks." },
   { time: "4", text: "PRICE_LIST_SHA256=6dc1ed3fb243c2eced0f9e7243dd79a0517fa9ad6162e5bec4fbe85a17e6305f   # checksum of the price list download", note: "64 hex characters: a SHA-256 checksum, so customers can check the price list download is untouched. A checksum is meant to be public, and nothing secret is inside it." },
   {
     time: "5",
@@ -90,9 +93,9 @@ const LOG: LogLine[] = [
 /** The order export, for the stage that works out the shift. */
 const MARISOL_ORDER: EvidenceDoc = {
   tag: "TEST ORDER",
-  via: "Marisol's email",
-  title: "Test order T-1001, as Marisol typed it",
-  lines: ["Order: T-1001 (a test order)", "Flowers: a bunch of tulips", "Gift message, as typed: ENJOY THE TULIPS"],
+  via: "Marisol's email, beside page 1 of the order export",
+  title: "Test order T-1001, typed and stored",
+  lines: ["Order T-1001 (a test order) · a bunch of tulips", "", "Gift message, as Marisol typed it:", "ENJOY THE TULIPS", "", "The same message, as stored:", "HQMRB WKH WXOLSV"],
 };
 const EXPORT: EvidenceDoc = {
   tag: "EXPORT",
@@ -138,7 +141,7 @@ export const EXT08: ExtensionDef = {
           lines: LOG,
           hints: [
             "Read each value's shape before its label. Which characters does it use, and how does it end? Then ask what it is for: a secret the shop needs back, a one-way hash, a public checksum, or a key.",
-            "Five lines are not really protected: the courier token (base64) and the SMS gateway key (hex) are only encoded; the staff note (ROT13) and the gift messages (a letter shift) use weak ciphers; and line 9 is a key kept beside what it locks.",
+            "Five lines are not really protected. Two are ordinary text in another alphabet, so nothing is needed to read them back. In two more, letters have only been moved along the alphabet. The last one unlocks something: check where that something is kept.",
           ],
           solved: "Five values that only look locked, and four that are fine: the shop name, the bcrypt password hash, the public checksum and the card vault, whose key lives in the key manager.",
         },
@@ -173,7 +176,7 @@ export const EXT08: ExtensionDef = {
           kind: "answer",
           id: "shift",
           title: "How far does each letter move?",
-          prompt: "Put Marisol's gift message beside the way it was stored. How many places along the alphabet does Bram's cipher move each letter?",
+          prompt: "Marisol's gift message is shown above the way it was stored. Compare them letter by letter. How many places along the alphabet does Bram's cipher move each letter?",
           docs: [MARISOL_ORDER, EXPORT],
           label: "How many places each letter moved",
           placeholder: "a number",
@@ -310,18 +313,18 @@ export const EXT08: ExtensionDef = {
                   correct: true,
                   reason: "The strong part, the weak part, and why it matters.",
                 },
-                { text: "The loyalty exports use a weak algorithm and must be re-encrypted.", reason: "AES-256 is strong. The problem is where the key is kept, not the algorithm." },
+                { text: "The loyalty exports use AES-256, a weak algorithm, so they should be moved to a newer one. Where their key is kept, in settings.env or in the key manager, makes no difference to them.", reason: "AES-256 is strong. The problem is where the key is kept, not the algorithm." },
               ],
             },
             {
               label: "The fix",
               options: [
-                { text: "Hash the courier token and the SMS key with SHA-256, so nobody can read them.", reason: "Copperleaf must send them with every delivery and text. A hash can never be read back, so deliveries and texts would stop." },
+                { text: "Hash the courier token, the SMS key and the loyalty key with SHA-256, so that nobody who copies the file can read them back, and leave them in settings.env where the order system expects them. Nothing needs changing at the courier or the SMS company, because a hash can never be turned back into the value it was made from.", reason: "Copperleaf must send them with every delivery and text. A hash can never be read back, so deliveries and texts would stop." },
                 { text: "Encode the values twice and pick a bigger shift for the gift messages.", reason: "Encoded twice is still encoded, and a bigger shift is still one of 25." },
                 {
-                  text: "Move the courier token, the SMS key and the loyalty key into the key manager, as the card vault already does; encrypt gift messages with AES-256-GCM instead of the letter shift; keep hashing passwords; and change the courier token, the SMS key and the staff wifi password now, because they have been readable.",
+                  text: "Change the courier token, SMS key, loyalty key and staff wifi password now: all four were readable. Keep the new token and keys in the key manager, as the card vault does. Lock the loyalty exports again with the new key, encrypt gift messages with AES-256-GCM, and keep hashing passwords.",
                   correct: true,
-                  reason: "The right tool for each value, a pattern Copperleaf already uses, and the clean-up the readable secrets need.",
+                  reason: "The right tool for each value, a pattern Copperleaf already uses, and every readable secret changed. Exports locked with the old loyalty key stay open to anyone who copied it, so they are locked again with the new one.",
                 },
               ],
             },
@@ -340,7 +343,7 @@ export const EXT08: ExtensionDef = {
           ],
           hints: [
             "Marisol needs each problem with what it really is, the fix that suits each value, and how the test ran. Never claim more than the copies showed, and never claim you tried a credential.",
-            "In each slot pick the line that names the values and says what they really are, then the fix that matches the tool to each one and changes what was readable, then say nothing was tried.",
+            "In each slot pick the line that names the values and says what they really are, then the fix that matches the tool to each one and changes every secret that was readable, then say nothing was tried.",
           ],
           solved: "That is a finding Bram can fix from, with the card vault already showing him how.",
         },

@@ -37,6 +37,9 @@ export interface LogLine {
   text: string;
   rule?: string;
   note: string;
+  /** A second rule this line breaks just as truly: naming either one is right,
+   *  and both show once the log is solved. */
+  also?: string;
   /** Lines that show one weakness between them (two codes that run in order)
    *  share a word here: flagging any one of them, or all, finds it. */
   together?: string;
@@ -256,5 +259,11 @@ export interface ExtensionDef {
    *  a panel the learner can open and close (recap.ts). Module 1 recaps the
    *  scope from stage 1, which stage 2 checks Kit's log against. `stage` is
    *  one stage index or several; each one shows from the stage after it on. */
-  recap?: { title: string; stage: number | number[] };
+  recap?: {
+    title: string;
+    stage: number | number[];
+    /** Stages whose results are left off one later stage, because they would
+     *  hand over that stage's answer. They come back on the stages after it. */
+    skip?: { stage: number; on: number }[];
+  };
 }

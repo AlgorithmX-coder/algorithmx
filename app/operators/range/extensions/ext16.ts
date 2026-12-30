@@ -34,7 +34,8 @@ import type { ExtensionDef, LogLine } from "./types";
  *     /admin/members/export offers 1,048 members' contact details, Idris
  *     stopped at the count, downloaded nothing (Impact); 10:18 signed out
  *     (fine).
- *   The four findings (on the order cards): the chain (Critical); with the
+ *   The four findings (on the order cards; only the chain is in the notes,
+ *     the others Idris reported separately): the chain (Critical); with the
  *     test member account, a member reads another member's lesson bookings
  *     by changing the number in the link (High); reset links never expire
  *     (Medium); the footer shows the booking software's exact version (Low).
@@ -153,7 +154,7 @@ export const EXT16: ExtensionDef = {
           kind: "order",
           id: "ladder",
           title: "Most serious first",
-          prompt: "Four findings from Idris's notes, the chain among them. Put them in order, most serious first. Weigh who could do it and what it reaches.",
+          prompt: "Four findings from Idris's test: the chain you rebuilt from his notes, and the others he reported separately, which you are seeing for the first time here. Put them in order, most serious first. Weigh who could do it and what it reaches.",
           cards: [
             { text: "The chain: anyone on the internet, with no login of their own, reaches 1,048 members' contact details", step: 0, tag: "Critical" },
             { text: "With the test member account, a member can read another member's lesson bookings by changing the number in the link", step: 1, tag: "High" },

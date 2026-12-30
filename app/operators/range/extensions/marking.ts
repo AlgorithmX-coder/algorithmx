@@ -36,6 +36,9 @@ export function pickAllMessage(m: { wrongPicks: readonly number[]; missing: numb
   return "Not the full set yet: at least one is missing.";
 }
 
+/** Whether this rule is one the line really breaks (LogLine.also holds a second). */
+export const namesRule = (ln: LogLine, rule: string | undefined): boolean => rule !== undefined && (rule === ln.rule || rule === ln.also);
+
 /** The log audit. `flags` maps a line index to the rule picked for it ("" while
  *  it is flagged with no rule chosen yet); a line that is not flagged is absent. */
 export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
@@ -55,7 +58,7 @@ export function markLog(lines: readonly LogLine[], flags: IndexPicks<string>) {
       if (ln.together) counted.add(ln.together);
       missed += 1;
     }
-    else if (f !== ln.rule) wrongRules.push(i);
+    else if (!namesRule(ln, f)) wrongRules.push(i);
   });
   const unnamed = lines.filter((_, i) => flags[String(i)] === "").length;
   return { flagged, unnamed, wrongFlags, wrongRules, missed, solved: wrongFlags.length === 0 && wrongRules.length === 0 && missed === 0 };
@@ -74,7 +77,7 @@ export function logFeedback(lines: readonly LogLine[], flags: IndexPicks<string>
     const f = flags[String(i)];
     if (f === undefined) return;
     if (!ln.rule) out[String(i)] = { kind: "fine", text: ln.note };
-    else if (f !== "" && f !== ln.rule) out[String(i)] = { kind: "rule", text: ln.clue ?? "Read the line again: which rule did it really break?" };
+    else if (f !== "" && !namesRule(ln, f)) out[String(i)] = { kind: "rule", text: ln.clue ?? "Read the line again: which rule did it really break?" };
   });
   return out;
 }
@@ -88,7 +91,7 @@ export function markOrder(cards: readonly OrderCard[], order: readonly number[])
 
 /** A starting order for the cards that is never already right (a shuffle that
  *  happens to land in order would be a free pass). `random` is injectable for tests. */
-export function scrambledOrder(n: number, random: () => number = Math.random): number[] {
+export function scrambledOrder(n: number, random: () => number = Math.random, alreadyRight?: (order: number[]) => boolean): number[] {
   const idx = Array.from({ length: n }, (_, i) => i);
   if (n < 2) return idx;
   for (let tries = 0; tries < 20; tries++) {
@@ -97,10 +100,14 @@ export function scrambledOrder(n: number, random: () => number = Math.random): n
       const j = Math.floor(random() * (i + 1));
       [r[i], r[j]] = [r[j], r[i]];
     }
-    if (r.some((v, i) => v !== i)) return r;
+    // The cards are not always stored in the right order, so a deal can land on
+    // the answer by chance: deal again when it does.
+    if (r.some((v, i) => v !== i) && !alreadyRight?.(r)) return r;
   }
   // A stubborn random source: reverse is never in order for n >= 2.
-  return idx.reverse();
+  const back = idx.reverse();
+  // Reversed can be the answer too: then move the first card to the end.
+  return alreadyRight?.(back) ? [...back.slice(1), back[0]] : back;
 }
 
 /** Which place (A, B, C...) the right line takes in each slot of a note, dealt
@@ -270,6 +277,13 @@ export function probeProof(part: Pick<ProbePart, "replies">, got: readonly numbe
   const needed = part.replies.flatMap((r, i) => (r.needed ? [i] : []));
   const found = needed.filter((i) => got.includes(i)).length;
   return { needed: needed.length, found, solved: needed.length > 0 && found === needed.length };
+}
+
+/** One request in the list of requests sent: every value it carried, changed or
+ *  not, so the list always says which account sent it (UAT sheet 14). */
+export function probeSummary(part: Pick<ProbePart, "fields">, values: Record<string, string>): string {
+  const v = { ...probeStart(part), ...values };
+  return part.fields.map((f) => `${f.label} ${v[f.key]}`).join(" · ");
 }
 
 /** "POST /api/order", with any {key} in the path filled in. */

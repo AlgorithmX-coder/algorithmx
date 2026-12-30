@@ -87,6 +87,20 @@ describe("the response notes", () => {
     expect(log.lines[0].text).toContain(`blocked ${ATTACKER}`);
     expect(log.lines[1].text).toMatch(/export stopped at 1,410 of 1,860 rows/);
   });
+  it("say when the portal went offline, and tell the committee it is down only while it was", () => {
+    const at = (re: RegExp) => mins(log.lines.find((l) => re.test(l.text))!.time);
+    const off = at(/took the portal offline, on your call/);
+    const told = at(/told the committee the portal is down/);
+    expect(off).toBeLessThan(told);
+    expect(told).toBeLessThan(at(/put the portal back online/));
+    expect(at(/put the portal back online/)).toBeLessThan(at(/took the portal offline again/));
+  });
+  it("answer the question stage 1 left with Rhys: regatta-desk is his", () => {
+    const a = log.lines.find((l) => /regatta-desk/.test(l.text));
+    expect(a?.text).toMatch(/regatta-desk is his/);
+    expect(a?.rule).toBeUndefined();
+    expect(queue.solved).toMatch(/His answer is in his notes in stage 2/);
+  });
   it("show the extra backup at the time the backup list gives", () => {
     expect(log.lines.find((l) => /extra backup/.test(l.text))?.time).toBe("Sat 07:04");
     expect(backup.docs?.[0].lines).toContain("Sat 07:04 · extra, run by Rhys · complete");
@@ -117,6 +131,7 @@ describe("the report", () => {
     expect(right(0)).toMatch(/got in at 06:38.*support2, at 06:40.*from 06:41 exported/);
     expect(right(1)).toMatch(/1,410 of the 1,860/);
     expect(right(1)).toMatch(/names, email addresses, phone numbers and emergency contacts/);
+    expect(right(1)).toMatch(/1,410 members need telling, and we should check today whether it must be reported to the ICO within 72 hours/);
     expect(right(2)).toMatch(/06:45 .*blocked 198\.51\.100\.23.*06:46/);
   });
   it("owns up to every slip in the notes", () => {
@@ -128,6 +143,11 @@ describe("the report", () => {
   });
   it("restores the clean backup, after the way in is closed", () => {
     expect(right(4)).toMatch(/reset.*boatman.*support2.*then restores the portal from the Sat 01:00 backup/);
+  });
+  it("redoes the fixes the older backup undoes, in the plan, the backup and the report (UAT sheet 14)", () => {
+    expect(plan.cards.find((c) => c.tag === "Recover")!.text).toMatch(/reset boatman and limit wrong guesses again .* then go online/);
+    expect(backup.options.find((o) => o.correct)!.reason).toMatch(/brings back the guessed boatman password/);
+    expect(right(4)).toMatch(/older than those fixes, so he resets boatman and limits guesses again before going online/);
   });
   it("recommends exactly the lessons picked in stage 4", () => {
     const picked = lessons.options.filter((o) => o.correct).map((o) => o.text);

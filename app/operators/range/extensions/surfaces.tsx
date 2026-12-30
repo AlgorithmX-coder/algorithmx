@@ -290,7 +290,7 @@ function PickAllSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { 
 }
 
 /* ---------- the log audit ---------- */
-import { logFeedback } from "./marking";
+import { logFeedback, namesRule } from "./marking";
 
 function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "log" }>; n: string; onSolved: () => void }) {
   const [flags, setFlags] = useKeep<IndexPicks<string>>("flags", {});
@@ -363,7 +363,7 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
                 <div className="oxt-rules" role="group" aria-label={part.terms?.ruleLabel ? `${t.ruleLabel.replace(/:$/, "")}, line ${ln.time}` : `Rule broken at ${ln.time}`}>
                   <em>{t.ruleLabel}</em>
                   {part.rules.map((r) => (
-                    <button key={r} type="button" data-on={(solved ? ln.rule : f) === r ? "" : undefined} aria-pressed={(solved ? ln.rule : f) === r} disabled={solved} onClick={() => rule(i, r)}>
+                    <button key={r} type="button" data-on={(solved ? namesRule(ln, r) : f === r) ? "" : undefined} aria-pressed={solved ? namesRule(ln, r) : f === r} disabled={solved} onClick={() => rule(i, r)}>
                       {r}
                     </button>
                   ))}
@@ -377,7 +377,7 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
               )}
               {solved && (
                 <div className="why">
-                  <b>{ln.rule ? ln.rule.toUpperCase() : "FINE"}</b>
+                  <b>{ln.rule ? [ln.rule, ln.also].filter(Boolean).join(" and ").toUpperCase() : "FINE"}</b>
                   {ln.note}
                 </div>
               )}
@@ -422,7 +422,7 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
 function OrderSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind: "order" }>; n: string; onSolved: () => void }) {
   const live = useKeepActive();
   const count = part.cards.length;
-  const [order, setOrder] = useKeep<number[]>("order", () => (live ? scrambledOrder(count) : Array.from({ length: count }, (_, i) => count - 1 - i)));
+  const [order, setOrder] = useKeep<number[]>("order", () => (live ? scrambledOrder(count, Math.random, (o) => markOrder(part.cards, o).solved) : Array.from({ length: count }, (_, i) => count - 1 - i)));
   const [checked, setChecked] = useKeep("checked", false);
   const [solved, setSolved] = useKeep("solved", false);
   const safe = order.length === count && new Set(order).size === count ? order : Array.from({ length: count }, (_, i) => i);
@@ -625,7 +625,7 @@ function SlotPicker({ index, label, options, seat, picked, mark, locked, onPick 
 }
 
 /* ---------- work it out from the documents and type it ---------- */
-import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probeOptions, probePath, probeProof, probeReveal, probeSent, probeStart, PROBE_MANY, type AnswerMark } from "./marking";
+import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probeOptions, probePath, probeProof, probeReveal, probeSent, probeStart, probeSummary, PROBE_MANY, type AnswerMark } from "./marking";
 
 /** The documents a part is worked out from, one open at a time, with a tick on
  *  each one read. Every line is shown: nothing a question needs is hidden. */
@@ -761,16 +761,6 @@ function AnswerSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { k
 
 type Sent = { v: Record<string, string>; r: number };
 
-/** What changed from the starting values, for the list of requests sent. */
-function sentSummary(part: Extract<ExtensionPart, { kind: "probe" }>, v: Record<string, string>): string {
-  const changed = probeChanged(part, v);
-  if (changed.length === 0) return part.fields.map((f) => `${f.label} ${v[f.key]}`).join(" · ");
-  return part.fields
-    .filter((f) => changed.includes(f.key))
-    .map((f) => `${f.label} ${v[f.key]}`)
-    .join(" · ");
-}
-
 function ProbeReplyView({ part, r }: { part: Extract<ExtensionPart, { kind: "probe" }>; r: number }) {
   if (r === PROBE_MANY) {
     return (
@@ -904,7 +894,7 @@ function ProbeSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
                 const out = s.r === PROBE_MANY || rep?.blocked ? "not sent" : `${(rep ?? part.fallback).status} ${(rep ?? part.fallback).title}`;
                 return (
                   <li key={i} data-proof={rep?.needed ? "" : undefined}>
-                    <span className="q">{sentSummary(part, s.v)}</span>
+                    <span className="q">{probeSummary(part, s.v)}</span>
                     <span className="a">
                       {rep?.needed ? "✓ " : ""}
                       {out}

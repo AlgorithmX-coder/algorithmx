@@ -96,9 +96,31 @@ describe("the timeline", () => {
     const inOrder = [...timeline.cards].sort((a, b) => a.step - b.step).map((c) => c.tag.split(" · ")[0]);
     expect(inOrder).toEqual(["02:11:40", "02:13:12", "02:13:40", "02:14:05", "02:15:30", "02:15:31"]);
   });
-  it("has every time it needs in the recap on stage 3", () => {
-    const recap = stageRecap(ext, 2).flatMap((g) => g.items).join("\n");
+  it("is worked out, not copied: the recap above it never lists the events or their times (UAT sheet 14)", () => {
+    const groups = stageRecap(ext, 2);
+    expect(groups.map((g) => g.title)).not.toContain(log.title);
+    const recap = groups.flatMap((g) => g.items).join("\n");
+    for (const t of ["02:11:40", "02:13:12", "02:13:40", "02:14:05", "02:15:30"]) expect(recap, t).not.toContain(t);
+    for (const h of timeline.hints) expect(h).not.toMatch(/\d\d:\d\d/);
+  });
+  it("gives each card the clue that fixes its place", () => {
+    const at = (n: number) => timeline.cards.find((c) => c.step === n)!.text;
+    expect(at(1)).toMatch(/One guess works/);
+    expect(at(2)).toMatch(/^Now signed in/);
+    expect(at(3)).toMatch(/^From the members list/);
+    expect(at(4)).toMatch(/^With the details already taken/);
+  });
+  it("has its times back in the recap on stage 4", () => {
+    const recap = stageRecap(ext, 3).flatMap((g) => g.items).join("\n");
     for (const t of ["02:11:40", "02:13:12", "02:13:40", "02:14:05", "02:15:30", "02:15:31"]) expect(recap, t).toContain(t);
+  });
+});
+
+describe("the day it happened", () => {
+  it("is early Tuesday, never Tuesday night: every attack line is between 02:11 and 02:16", () => {
+    for (const l of log.lines.filter((x) => x.rule)) expect(l.time).toMatch(/^Tue 02:1[1-6]/);
+    expect(finding.subject).toMatch(/early on Tuesday/);
+    for (const t of copy) expect(t, t.slice(0, 60)).not.toMatch(/Tuesday night/i);
   });
 });
 
@@ -113,6 +135,7 @@ describe("the finding", () => {
   it("lists the same indicators, preserves before cleaning up, and keeps to the copies", () => {
     expect(right(3)).toMatch(/198\.51\.100\.77.*\/tmp\/\.qs.*qs-helper\.zip/);
     expect(right(4)).toMatch(/copied and fingerprinted, then remove them, reset c\.ndiaye's password/);
+    expect(right(4)).toMatch(/Tell the 1,240 members what was taken, and check today whether it must be reported to the ICO within 72 hours/);
     expect(right(5)).toMatch(/only on Declan's fingerprinted copies/);
     expect(right(5)).toMatch(/did not touch the live portal or contact any address/);
   });

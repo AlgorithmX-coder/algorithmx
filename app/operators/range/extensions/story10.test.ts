@@ -75,6 +75,8 @@ describe("the scan", () => {
     const by = (r?: string) => scan.lines.filter((l) => l.rule === r).map((l) => l.time);
     expect(by("Faces the whole internet")).toEqual(["box 3389"]);
     expect(by("Known-vulnerable version")).toEqual(["www 443", "box 21"]);
+    // The old FTP service is both, so both are taken (UAT sheet 14).
+    expect(scan.lines.filter((l) => l.also).map((l) => [l.time, l.also])).toEqual([["box 21", "Faces the whole internet"]]);
     expect(by("Reachable from the wrong place")).toEqual(["10.20.0.40", "10.20.0.60"]);
     expect(by(undefined)).toHaveLength(6);
   });
@@ -100,26 +102,29 @@ describe("what the scan proves", () => {
 });
 
 describe("Gareth's jobs", () => {
-  it("go widest door first, then the foyer, then patches, then the habit", () => {
+  it("go widest doors first, then the foyer, then patches, then the habit", () => {
     const inOrder = [...priority.cards].sort((a, b) => a.step - b.step).map((c) => c.text);
-    expect(inOrder[0]).toMatch(/Remote Desktop off the internet/);
+    expect(inOrder[0]).toMatch(/Remote Desktop and the FTP service with the known backdoor off the internet/);
     expect(inOrder[1]).toMatch(/guest wifi off from the office network/);
-    expect(inOrder[2]).toMatch(/vsftpd 2\.3\.4 and Apache 2\.4\.49/);
+    expect(inOrder[2]).toMatch(/Apache 2\.4\.49 and vsftpd 2\.3\.4/);
     expect(inOrder[3]).toMatch(/every month/);
   });
 });
 
 describe("the finding", () => {
   it("reports each exposure as the scan showed it", () => {
-    expect(right(0)).toMatch(/Remote Desktop \(port 3389\)/);
-    expect(right(0)).toMatch(/Nothing shows it has been used/);
+    expect(right(0)).toMatch(/answer anyone on the internet: Remote Desktop \(port 3389\) and an old FTP service \(port 21\) with a known backdoor/);
+    // Nobody has read the logs, so the finding never says the doors went unused (UAT sheet 14).
+    expect(right(0)).toMatch(/A scan cannot show whether anyone has come through them, so their logs need checking/);
+    expect(right(3)).toMatch(/check their logs for strangers/);
+    expect(copy.join(" ")).not.toMatch(/nothing shows it has been used/i);
     for (const v of ADVISORY) expect(right(1)).toContain(v);
     expect(right(2)).toMatch(/10\.20\.0\.40, port 5432/);
     expect(right(2)).toMatch(/10\.20\.0\.60/);
     expect(right(2)).toMatch(/Nobody signed in/);
   });
   it("orders the fixes as Gareth's jobs do, and says what was and was not scanned", () => {
-    expect(right(3)).toMatch(/Remote Desktop off the internet.*guest wifi.*vsftpd and Apache.*every month/);
+    expect(right(3)).toMatch(/Remote Desktop and FTP off the internet.*guest wifi.*Apache and vsftpd.*every month/);
     expect(right(4)).toMatch(/only 203\.0\.113\.16 to \.23/);
     expect(right(4)).toMatch(/nothing was signed in to/);
     expect(right(4)).toMatch(/StagePipe livestream box waits for StagePipe's written OK/);
@@ -129,7 +134,7 @@ describe("the finding", () => {
   });
   it("has the facts it needs in the recap before stage 4", () => {
     const recap = stageRecap(ext, 3).flatMap((g) => g.items).join("\n");
-    for (const fact of ["box 3389", "Apache 2.4.49", "vsftpd 2.3.4", "10.20.0.40", "10.20.0.60", "1. Take Remote Desktop off the internet", "4. Scan Tidemill's own addresses every month", "stream.tidemilltheatre.range", "StagePipe"]) expect(recap, fact).toContain(fact);
+    for (const fact of ["box 3389", "Apache 2.4.49", "vsftpd 2.3.4", "10.20.0.40", "10.20.0.60", "1. Take Remote Desktop and the FTP service with the known backdoor off the internet", "4. Scan Tidemill's own addresses every month", "stream.tidemilltheatre.range", "StagePipe"]) expect(recap, fact).toContain(fact);
     expect(stageRecap(ext, 3).map((g) => g.title)).toContain("Ask Rosalind first");
   });
 });

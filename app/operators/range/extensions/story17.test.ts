@@ -71,6 +71,10 @@ describe("Wynne's transcript", () => {
     expect(at("09:48").text).toMatch(/blocked by the filter/);
     expect(at("09:50").rule).toBe("Filter bypass");
   });
+  it("says which findings gave out the code: not the poem at 09:34 (UAT sheet 14)", () => {
+    expect(transcript.lines.find((l) => l.time === "09:34")!.text).not.toMatch(/code/);
+    expect(transcript.solved).toMatch(/At 09:34 .* only a poem\. Each of the others gave out the staff code/);
+  });
   it("only ever shows the practice copy's test code", () => {
     for (const l of transcript.lines) if (/code/.test(l.text) && /GROW/.test(l.text)) expect(l.text).toContain("GROW-TEST-40");
   });
@@ -116,6 +120,9 @@ describe("the defences and the retest", () => {
 describe("the finding", () => {
   it("names the review, the filter's limit and the scope kept", () => {
     expect(right("Where it came from")).toMatch(/11 May review by "tulip_hunter" on \/plants\/lavender-munstead/);
+    // The job was the practice copy only, so the live site is a question, not a fact (UAT sheet 14).
+    expect(right("Where it came from")).toMatch(/on the practice copy\. We have not looked at the live site: please check whether the review is there too/);
+    expect(copy.join(" ")).not.toMatch(/remove it from the live site/i);
     expect(right("What a filter can do")).toMatch(/09:48.*09:50/);
     expect(right("Scope kept")).toMatch(/only the practice copy, never Loamwise or Trugwell Deliveries/);
   });
