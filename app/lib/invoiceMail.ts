@@ -49,9 +49,9 @@ export function invoiceEmail(a: InvoiceMailArgs): { subject: string; html: strin
 <tr><td style="background:#1b3fe6;background-image:linear-gradient(125deg,#0a1a6b 0%,#1b3fe6 50%,#2f8bff 100%);padding:28px 32px 30px">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
     <td style="padding-right:12px"><img src="${MARK}" width="40" height="40" alt="AlgorithmX" style="display:block;border-radius:9px"></td>
-    <td style="font:700 14px/1.2 ${MONO};letter-spacing:4px;color:#ffffff">ALGORITHMX<div style="font:500 9px/1.6 ${MONO};letter-spacing:3px;color:#c9dcff">CYBER EDUCATION &middot; UK</div></td>
+    <td style="font:700 14px/1.2 ${MONO};letter-spacing:4px;color:#ffffff">ALGORITHMX<div style="font:500 9px/1.6 ${MONO};letter-spacing:3px;color:#c9dcff">UK CYBER EDUCATION</div></td>
   </tr></table>
-  <div style="font:500 11px/1 ${MONO};letter-spacing:4px;color:#9fe7ff;margin-top:30px">// INVOICE ${esc(a.number)}</div>
+  <div style="font:500 11px/1 ${MONO};letter-spacing:4px;color:#9fe7ff;margin-top:30px">INVOICE ${esc(a.number)}</div>
   <div style="font:700 40px/1.1 ${FONT};color:#ffffff;margin-top:10px">${pounds(a.totalPence)}</div>
   <div style="font:400 14px/1.4 ${FONT};color:#dbe7ff;margin-top:6px">due by ${due}</div>
 </td></tr>
