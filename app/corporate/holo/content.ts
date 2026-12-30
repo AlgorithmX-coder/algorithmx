@@ -25,6 +25,10 @@ const CLEARED_CARD_LINE: Record<string, string> = {
 const clearedCardModules = clearedSalesModules.map(({ title }) => (CLEARED_CARD_LINE[title] ? `${title}: ${CLEARED_CARD_LINE[title]}` : title));
 const fluentFinishName = LIBRARY.find((m) => m.n === FINISH_MODULE)?.title ?? "Your own job";
 
+/* The seat price, written once: the hero and the pricing band both read it. */
+const SEAT_PRICE = "£69";
+const SEAT_UNIT = "per person, per year";
+
 export const AXC = {
   nav: {
     brand: {
@@ -112,6 +116,13 @@ export const AXC = {
     ctaGhost: {
       label: "See the three courses",
       href: "#courses"
+    },
+    price: {
+      amount: SEAT_PRICE,
+      unit: SEAT_UNIT,
+      line: "one seat · all three courses",
+      href: "#pricing",
+      ariaLabel: `${SEAT_PRICE} ${SEAT_UNIT}. See pricing`
     },
     trust: [
       "Three courses, one seat",
@@ -510,7 +521,7 @@ export const AXC = {
       gradient: "All three courses included."
     },
     lede: "Per person, per year. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register and each quarterly Threat Briefing the day it is released.",
-    unit: "per person, per year",
+    unit: SEAT_UNIT,
     included: [
       "AI Cleared",
       "AI Fluent",
@@ -520,14 +531,14 @@ export const AXC = {
       {
         name: "Every seat",
         seats: "As many seats as you need, one price",
-        price: "£69",
+        price: SEAT_PRICE,
         note: "The same price per seat, however many you buy. Live across your company the same day.",
         accent: "#0a7085",
         buyHref: "/corporate/buy"
       }
     ],
     priceLines: [
-      "Every seat: £69 per person, per year"
+      `Every seat: ${SEAT_PRICE} ${SEAT_UNIT}`
     ],
     packCta: {
       label: "Get in touch",

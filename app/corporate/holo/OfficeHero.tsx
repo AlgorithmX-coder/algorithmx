@@ -21,7 +21,8 @@ import { holoAccent, tilt } from "./fx";
  * Left: eyebrow, the headline whose accent ("Train your staff to stop them.")
  * is drawn from coloured points that settle into the gradient type (the DOM
  * text stays underneath for assistive tech and search), the lede with its
- * bold spans, the two CTAs and the trust lines.
+ * bold spans, the two CTAs, the seat price (owner 2026-12-30: the price at
+ * the top; it links to the pricing band) and the trust lines.
  *
  * Right, lower: the portal. The course's real v2 workstation (HeroPortal), on a
  * glass pane that tilts a little to the pointer, with the tool chips under
@@ -76,6 +77,10 @@ export default function OfficeHero({ checkoutLive }: { checkoutLive: boolean }) 
             <a className="btn primary" href={primary.href}>{primary.label}<Arrow /></a>
             <a className="btn ghost" href={H.ctaGhost.href}>{H.ctaGhost.label}</a>
           </div>
+          <a className="hprice" href={H.price.href} aria-label={H.price.ariaLabel}>
+            <b>{H.price.amount}<small>{H.price.unit}</small></b>
+            <span>{H.price.line}</span>
+          </a>
           <ul className="trust">{H.trust.map((t) => <li key={t}><i />{t}</li>)}</ul>
         </div>
 

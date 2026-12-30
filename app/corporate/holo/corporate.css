@@ -73,6 +73,13 @@
 .kv1 .btn.primary svg{transition:transform .25s}.kv1 .btn.primary:hover svg{transform:translateX(4px)}
 .kv1 .btn.ghost{color:var(--ink);background:rgba(255,255,255,.8);border:1px solid var(--line2);backdrop-filter:blur(8px)}
 .kv1 .btn.ghost:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 12px 30px -16px rgba(20,30,60,.35)}
+/* the seat price, under the buttons: the two buttons fill the row at every laptop width */
+.kv1 .hprice{display:flex;flex-direction:column;width:fit-content;max-width:100%;margin-top:16px;border-radius:8px;opacity:0;animation:kv-rise .9s 1.15s var(--ease) forwards}
+.kv1 .hprice b{font-family:var(--disp);font-weight:700;font-size:36px;line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.kv1 .hprice small{margin-left:9px;font-family:var(--sans);font-weight:600;font-size:16px;letter-spacing:0;color:var(--body)}
+.kv1 .hprice span{margin-top:5px;font-family:var(--mono);font-size:12px;line-height:1.3;color:var(--muted)}
+.kv1 .hprice:hover small{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.kv1 .hprice:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
 .kv1 .trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;opacity:0;animation:kv-rise .9s 1.25s var(--ease) forwards}
 .kv1 .trust li{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .kv1 .trust li i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(14,122,69,.8),0 0 0 3px rgba(14,122,69,.12);animation:kv-pulse 2.4s infinite}
@@ -97,7 +104,8 @@
 @media (min-width:981px){
 .kv1 .hgrid.hg459{align-items:end;min-height:min(820px,100svh)}
 .kv1 .hgrid.hg459 .copy{align-self:center}
-.kv1 .hgrid.hg459 .stage{width:min(560px,100%);margin-left:auto;margin-bottom:-24px}
+/* On a short window the price makes the hero 72px taller; the clamp holds the portal where it was, with its tool chips above the fold. */
+.kv1 .hgrid.hg459 .stage{width:min(560px,100%);margin-left:auto;margin-bottom:clamp(-24px,calc(723px - 100svh),48px)}
 .kv1 .hbg.film459 .corp-hero-video{inset:auto;left:calc(50% - 235px);top:42%;width:1060px;height:auto;aspect-ratio:16/9;transform:translateY(-50%);-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,transparent 100%)}
 .kv1 .hbg.film459::after{background:linear-gradient(90deg,rgba(246,248,252,.86) 0%,rgba(246,248,252,.7) 30%,rgba(246,248,252,.25) 44%,rgba(246,248,252,0) 52%),linear-gradient(180deg,rgba(246,248,252,.85) 0%,rgba(246,248,252,0) 16%)}
 }
@@ -304,3 +312,4 @@
 /* Phones: the four steps one under another. Two columns left each step a
    171px column with a word or two per line. */
 @media (max-width:640px){.kv1 .steps{grid-template-columns:1fr}}
+@media (max-width:640px){.kv1 .hprice{width:100%}}
