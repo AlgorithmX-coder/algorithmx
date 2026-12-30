@@ -99,6 +99,9 @@ export interface ProbeField {
   label: string;
   /** The values the learner can send, as buttons. The first is the starting value. */
   options: string[];
+  /** Options the learner has to find first: they join the buttons once this
+   *  reply has come back (a path robots.txt names), or once they were sent. */
+  found?: { options: string[]; when: Record<string, string>; note: string };
   /** "base64": each option is shown as written and sent base64-encoded, as an
    *  unsigned session cookie is. The request shows both. */
   encode?: "base64";

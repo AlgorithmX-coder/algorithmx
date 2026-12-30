@@ -147,7 +147,14 @@ export const EXT03: ExtensionDef = {
           host: "staging.fernwaybikes.range",
           method: "GET",
           path: "{path}",
-          fields: [{ key: "path", label: "path", options: ["/", "/robots.txt", "/stock-admin", "/internal", "/old-checkout"] }],
+          fields: [
+            {
+              key: "path",
+              label: "path",
+              options: ["/", "/robots.txt", "/stock-admin", "/internal", "/old-checkout"],
+              found: { options: ["/stock-admin", "/internal", "/old-checkout"], when: { path: "/robots.txt" }, note: "The paths robots.txt names join this list once you have read it." },
+            },
+          ],
           replies: [
             { when: { path: "/" }, status: 200, title: "OK", lines: ["Fernway Bikes", "Links: /bikes, /servicing, /contact"], note: "The home page. It links to the shop, servicing and contact pages, and nothing else." },
             {
@@ -155,7 +162,7 @@ export const EXT03: ExtensionDef = {
               status: 200,
               title: "OK",
               lines: ["User-agent: *", "Disallow: /stock-admin", "Disallow: /internal", "Disallow: /old-checkout"],
-              note: "robots.txt asks search engines to skip these paths, and so tells everyone else where they are.",
+              note: "robots.txt asks search engines to skip these paths, and so tells everyone else where they are. All three are now in your list of paths above.",
               needed: true,
             },
             {

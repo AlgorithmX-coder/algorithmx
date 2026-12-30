@@ -236,6 +236,14 @@ export function probeStart(part: Pick<ProbePart, "fields">): Record<string, stri
   return Object.fromEntries(part.fields.map((f) => [f.key, f.options[0] ?? ""]));
 }
 
+/** The options of a field the learner can see: all of them, less any still to be
+ *  found (ProbeField.found). `sent` is every request sent so far. */
+export function probeOptions(field: Pick<ProbeField, "key" | "options" | "found">, sent: readonly Record<string, string>[]): string[] {
+  const hide = field.found;
+  if (!hide || sent.some((v) => Object.entries(hide.when).every(([k, want]) => v[k] === want))) return field.options;
+  return field.options.filter((o) => !hide.options.includes(o) || sent.some((v) => v[field.key] === o));
+}
+
 /** The fields whose value differs from where it started. */
 export function probeChanged(part: Pick<ProbePart, "fields">, values: Record<string, string>): string[] {
   const start = probeStart(part);

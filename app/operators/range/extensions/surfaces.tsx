@@ -624,7 +624,7 @@ function SlotPicker({ index, label, options, seat, picked, mark, locked, onPick 
 }
 
 /* ---------- work it out from the documents and type it ---------- */
-import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probePath, probeProof, probeReveal, probeSent, probeStart, PROBE_MANY, type AnswerMark } from "./marking";
+import { ANSWER_BLANK, markAnswer, probeAnswer, probeChanged, probeOptions, probePath, probeProof, probeReveal, probeSent, probeStart, PROBE_MANY, type AnswerMark } from "./marking";
 
 /** The documents a part is worked out from, one open at a time, with a tick on
  *  each one read. Every line is shown: nothing a question needs is hidden. */
@@ -849,7 +849,7 @@ function ProbeSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
           <div key={f.key} className="fd">
             <div className="lb">{f.label}</div>
             <div className="ch" role="radiogroup" aria-label={f.label}>
-              {f.options.map((o) => (
+              {probeOptions(f, sent.map((s) => s.v)).map((o) => (
                 <button
                   key={o}
                   type="button"
@@ -863,6 +863,7 @@ function ProbeSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { ki
                 </button>
               ))}
             </div>
+            {f.found && probeOptions(f, sent.map((s) => s.v)).length < f.options.length && <div className="enc">{f.found.note}</div>}
             {f.encode && (
               <div className="enc">
                 sent as: <span>{probeSent(f, v[f.key])}</span>
