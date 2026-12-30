@@ -97,10 +97,11 @@ locked out and has to email you for support.
 
 ```
 RESEND_API_KEY=re_…
-RESEND_FROM=AlgorithmX <hello@algorithmx.co.uk>
+RESEND_FROM=AlgorithmX <support@algorithmx.io>
 ```
 
-`RESEND_FROM` must match the verified domain in 3a.
+`RESEND_FROM` is optional and must match the verified domain in 3a. Without
+it the site sends from the addresses in `app/lib/mailSenders.ts`.
 
 ### 3c. Test the flow
 
