@@ -4,6 +4,7 @@ import { RULES, clientIp, hit, rateKey, tooManyResponse } from "@/app/lib/rateLi
 import { prisma } from "@/app/lib/prisma";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { roleLabel, sizeLabel } from "@/app/lib/schoolEnquiries";
+import { PHONE_MAX, PHONE_RE } from "@/app/lib/dialCodes";
 
 /**
  * POST /api/corporate/enquiry - the /corporate contact form.
@@ -53,6 +54,9 @@ export async function POST(req: Request) {
   const role = str("role");
   const size = str("size");
   const message = str("message", 2000);
+  /* Required (owner, 2026-12-29: "we need a number from them so we can call
+     them"). The form sends one string, country code first: "+44 7700 900123". */
+  const phone = str("phone", PHONE_MAX);
 
   if (name.length < 2) {
     return NextResponse.json({ error: "Please tell us your name." }, { status: 400 });
@@ -60,12 +64,19 @@ export async function POST(req: Request) {
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Please enter a valid work email address." }, { status: 400 });
   }
+  if (!phone) {
+    return NextResponse.json({ error: "Please add a phone number we can call you on." }, { status: 400 });
+  }
+  if (!PHONE_RE.test(phone)) {
+    return NextResponse.json({ error: "Please check the phone number and try again." }, { status: 400 });
+  }
   if (company.length < 2) {
     return NextResponse.json({ error: "Please tell us the name of your company." }, { status: 400 });
   }
   const record = {
     name,
     email,
+    phone,
     company,
     role: roleLabel(role, "company"),
     size: sizeLabel(size, "company"),
@@ -88,6 +99,7 @@ export async function POST(req: Request) {
         role: role || null,
         size: size || null,
         message: message || null,
+        phone,
       },
       select: { id: true },
     });
@@ -103,6 +115,7 @@ export async function POST(req: Request) {
   const rows: Array<[string, string]> = [
     ["Name", name],
     ["Email", email],
+    ["Phone", phone],
     ["Firm", company],
     ["Role", record.role],
     ["Headcount", record.size],

@@ -249,6 +249,17 @@
 .kv1 .corp-form-grid textarea{height:110px!important;padding:12px 14px!important;resize:vertical}
 .kv1 .corp-form-grid input:hover,.kv1 .corp-form-grid select:hover,.kv1 .corp-form-grid textarea:hover{border-color:#aab6c9!important}
 .kv1 .corp-form-grid input:focus-visible,.kv1 .corp-form-grid select:focus-visible,.kv1 .corp-form-grid textarea:focus-visible{border-color:#00b4d8!important;box-shadow:0 0 0 4px rgba(0,229,255,.22),0 0 18px rgba(0,229,255,.25)!important;outline:none}
+/* Phone number: a country-code picker and the number on one row. The native
+   select is stretched invisibly over the short "GB +44" face, so it keeps the
+   phone's own picker and screen readers still hear a normal select. */
+.kv1 .corp-ph-row{display:flex;gap:8px;align-items:stretch}
+.kv1 .corp-ph-dial{position:relative;flex:0 0 auto;display:flex;align-items:center;box-sizing:border-box;height:48px;padding:0 32px 0 14px;border-radius:12px;border:1px solid var(--line2);background:linear-gradient(180deg,#fff,#f7f9fd);font-family:var(--sans);font-size:14.5px;color:var(--ink);white-space:nowrap;transition:border-color .2s,box-shadow .2s}
+.kv1 .corp-ph-dial b{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-right:6px}
+.kv1 .corp-ph-dial::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.kv1 .corp-ph-dial:hover{border-color:#aab6c9}
+.kv1 .corp-ph-dial:focus-within{border-color:#00b4d8;box-shadow:0 0 0 4px rgba(0,229,255,.22),0 0 18px rgba(0,229,255,.25)}
+.kv1 .corp-form-grid .corp-ph-dial select{position:absolute;inset:0;width:100%;height:100%!important;padding:0!important;border:0!important;opacity:0;cursor:pointer}
+.kv1 .corp-ph-help{display:block;margin-top:7px;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
 /* faq */
 .kv1 .faq{max-width:900px}
 .kv1 .faq-item{border-top:1px solid var(--line2)}

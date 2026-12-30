@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { DIAL_COUNTRIES, PHONE_RE, dialCountry, dialOptionLabel, joinPhone } from "@/app/lib/dialCodes";
+import { useDialIso } from "@/app/components/enquiry/useDialIso";
 
 /**
  * The one form on /corporate. Posts to /api/corporate/enquiry. Same shape and
@@ -30,6 +32,8 @@ const SIZES = [
 type Form = {
   name: string;
   email: string;
+  /** the number as typed; the country code is picked beside it */
+  phone: string;
   company: string;
   role: string;
   size: string;
@@ -81,6 +85,7 @@ export default function EnquiryForm() {
   const [f, setF] = useState<Form>({
     name: "",
     email: "",
+    phone: "",
     company: "",
     role: "",
     size: "",
@@ -89,6 +94,8 @@ export default function EnquiryForm() {
   });
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
+  const [dialIso, setDialIso] = useDialIso();
+  const dial = dialCountry(dialIso);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setF((p) => ({ ...p, [k]: v }));
@@ -100,6 +107,9 @@ export default function EnquiryForm() {
     if (state === "loading" || state === "success") return;
     if (f.name.trim().length < 2) return fail("Please tell us your name.");
     if (!EMAIL_RE.test(f.email)) return fail("Please enter a valid work email address.");
+    const phone = joinPhone(dial.dial, f.phone);
+    if (!phone) return fail("Please add a phone number we can call you on.");
+    if (!PHONE_RE.test(phone)) return fail("Please check the phone number and try again.");
     if (f.company.trim().length < 2) return fail("Please tell us the name of your company.");
     setState("loading");
     setError("");
@@ -107,7 +117,7 @@ export default function EnquiryForm() {
       const res = await fetch("/api/corporate/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(f),
+        body: JSON.stringify({ ...f, phone }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -161,6 +171,21 @@ export default function EnquiryForm() {
         <div>
           <label htmlFor="corp-email" style={label}>Work email</label>
           <input id="corp-email" type="email" style={field} value={f.email} onChange={(e) => set("email", e.target.value)} onFocus={focus} onBlur={blur} autoComplete="email" required />
+        </div>
+        <div>
+          <label htmlFor="corp-phone" style={label}>Phone number</label>
+          {/* The real <select> sits invisibly over its short face ("GB +44"), so
+              the closed picker stays narrow and phones still open their own list. */}
+          <div className="corp-ph-row">
+            <div className="corp-ph-dial">
+              <span aria-hidden="true"><b>{dial.iso}</b> {dial.dial}</span>
+              <select id="corp-dial" aria-label="Country code" value={dial.iso} onChange={(e) => { setDialIso(e.target.value); if (state === "error") setState("idle"); }}>
+                {DIAL_COUNTRIES.map((c) => <option key={c.iso} value={c.iso}>{dialOptionLabel(c)}</option>)}
+              </select>
+            </div>
+            <input id="corp-phone" type="tel" inputMode="tel" placeholder="7700 900123" style={{ ...field, flex: "1 1 auto", minWidth: 0 }} value={f.phone} onChange={(e) => set("phone", e.target.value)} onFocus={focus} onBlur={blur} autoComplete="tel-national" maxLength={25} aria-describedby="corp-phone-help" required />
+          </div>
+          <span className="corp-ph-help" id="corp-phone-help">So we can call you back.</span>
         </div>
         <div>
           <label htmlFor="corp-company" style={label}>Company</label>
