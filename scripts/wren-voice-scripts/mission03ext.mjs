@@ -134,9 +134,9 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s3-unique-2.mp3":
     "[warm] SKELETON KEY tries her old password on GameHub. It works. Her old password is on his list now. Change it everywhere she used it. Try this step again.",
   "/audio/wren/m03-ext-s3-unique-3.mp3":
-    "[warm] The rig tries her email password with every number on the end. Both fall. A small change to the same key is still the same key to the rig. Try this step again.",
+    "[warm] The rig tries her email password with every number on the end. They all fall. A small change to the same key is still the same key to the rig. Try this step again.",
   "/audio/wren/m03-ext-s3-unique-4.mp3":
-    "[warm] GameHub and the forum each get their own new key. One leak can only ever open one door. Right. A different key for every door stops one leak spreading.",
+    "[warm] GameHub, the forum and the six weak ones each get their own new key. One leak can only ever open one door. Right. A different key for every door stops one leak spreading.",
   "/audio/wren/m03-ext-s3-remember-1.mp3":
     "[warm] Her little brother borrows her phone and finds the note in seconds. One peek and they're all gone. That's not a vault, it's a gift. Try this step again.",
   "/audio/wren/m03-ext-s3-remember-2.mp3":
@@ -154,7 +154,7 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s3-second-4.mp3":
     "[warm] Now the same key sits on two doors, and one leak opens both. A second lock means a second code, not a second copy. Try this step again.",
   "/audio/wren/m03-ext-s3-solved.mp3":
-    "[warm] Every door is locked. Email first, long random words, a different key for each door, a manager to remember them and a second lock on top. SKELETON KEY's rig has nothing left to guess.",
+    "[warm] Every door is locked. Email first, long random words, the six weak ones changed, a different key for each door, a manager to remember them and a second lock on top. SKELETON KEY's rig has nothing left to guess.",
 
   // The agent debrief: each question, then the reason for every option
   "/audio/wren/m03-ext-q1.mp3":

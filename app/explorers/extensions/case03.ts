@@ -32,8 +32,10 @@
  *   shine-on-shine-on-tonight (25, the chorus of a hit song everyone knows).
  *   Stage 3: the Retro Racers forum was broken into and its member passwords
  *   copied. Priya used the same password for the forum, her email and
- *   GameHub. She can fix one before tea: email first; then four random
- *   words; GameHub and the forum each get their own; a password manager;
+ *   GameHub. The six weak ones from stage 1 still need changing
+ *   too. She can fix one before tea: her email first, with four random words;
+ *   then GameHub, the forum and the six weak ones each get their own; a
+ *   password manager;
  *   two-step login on her email.
  *
  * WREN says the briefing, each stage's instruction and the closing line,
@@ -257,7 +259,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
         address: "team@retroracersforum.net",
         body: "We're sorry. Our forum was broken into last night, and the list of member passwords was copied. If you used your forum password anywhere else, change it there too.",
       },
-      friendSays: "I used the same password for the forum, my email and GameHub. I can only fix one before tea. Which one first?",
+      friendSays: "I used the same password for the forum, my email and GameHub. I still need to change the six weak ones you found, too. I can only fix one before tea. Which one first?",
       steps: [
         {
           id: "first",
@@ -317,7 +319,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
         },
         {
           id: "unique",
-          prompt: "Now GameHub and the forum. What should their new passwords be?",
+          prompt: "Now GameHub, the forum and the six weak passwords from stage 1. What should their new passwords be?",
           options: [
             {
               text: "The same new password as her email, because it's strong",
@@ -331,17 +333,17 @@ export const CASE03_EXTENSION: ExplorersExtension = {
             },
             {
               text: "Her new email password with a number on the end of each",
-              outcome: "The rig tries her email password with every number on the end. Both fall.",
+              outcome: "The rig tries her email password with every number on the end. They all fall.",
               why: "A small change to the same key is still the same key to the rig.",
             },
             {
               text: "A different set of random words for each one",
               correct: true,
-              outcome: "GameHub and the forum each get their own new key. One leak can only ever open one door.",
+              outcome: "GameHub, the forum and the six weak ones each get their own new key. One leak can only ever open one door.",
               why: "Right. A different key for every door stops one leak spreading.",
             },
           ],
-          log: "GameHub and the forum each got their own random words.",
+          log: "GameHub, the forum and the six weak ones each got their own random words.",
         },
         {
           id: "remember",
@@ -401,7 +403,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
         },
       ],
       solved:
-        "Every door is locked. Email first, long random words, a different key for each door, a manager to remember them and a second lock on top. SKELETON KEY's rig has nothing left to guess.",
+        "Every door is locked. Email first, long random words, the six weak ones changed, a different key for each door, a manager to remember them and a second lock on top. SKELETON KEY's rig has nothing left to guess.",
     },
   ],
 
@@ -464,7 +466,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
     proved: [
       "You read the rig's list: common shapes, swaps, keyboard rows and every clue Priya's profile gave away.",
       "You settled four duels: length beats clever, swaps don't fool the rig, and famous lines are already on the list.",
-      "You locked every door in the right order: email first, random words, a key for each door, a manager and a second lock.",
+      "You locked every door in the right order: email first, random words, the six weak ones changed, a key for each door, a manager and a second lock.",
     ],
     text: "That's the long night over, Agent. You read the rig's list, settled every duel, and locked every one of Priya's doors. SKELETON KEY has nothing left to guess. Extension done.",
     voice: "/audio/wren/m03-ext-debrief.mp3",

@@ -416,4 +416,13 @@ describe("Case 003 extension (The Long Night)", () => {
     expect([first.log, first.options.find((o) => o.correct)!.outcome].join(" ")).not.toMatch(/changed? her email password/);
     expect(make.options.find((o) => o.correct)!.outcome).toMatch(/saves them as her new email password/);
   });
+  it("has Priya change the six weak passwords from stage 1 before every door is locked (UAT sheet 14)", () => {
+    const [sort, , st] = ext.stages;
+    if (sort.kind !== "sort" || st.kind !== "response") throw new Error("stages 1 and 3");
+    expect(sort.items.filter((i) => i.bin === "guess")).toHaveLength(6);
+    const step = st.steps.find((s) => s.id === "unique")!;
+    expect(step.prompt).toMatch(/six weak passwords from stage 1/);
+    expect(step.log).toMatch(/six weak ones/);
+    expect(st.solved).toMatch(/six weak ones changed/);
+  });
 });
