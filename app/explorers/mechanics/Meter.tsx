@@ -222,11 +222,11 @@ export default function Meter({ payload, audio, onEvent, voiceOn }: MechanicProp
           font-family: ${MONO};
           font-size: 13px;
           letter-spacing: 0.03em;
-          colour: ${T.textSecondary};
+          color: ${T.textSecondary};
         }
         .mtr-status {
           display: inline-flex;
-          align-items: centre;
+          align-items: center;
           gap: 7px;
           font-family: ${MONO};
           font-size: 10.5px;
@@ -252,7 +252,7 @@ export default function Meter({ payload, audio, onEvent, voiceOn }: MechanicProp
           font-size: 11px;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          colour: ${T.textDisabled};
+          color: ${T.textDisabled};
         }
         .mtr-readout-value {
           font-family: ${MONO};
@@ -333,7 +333,7 @@ export default function Meter({ payload, audio, onEvent, voiceOn }: MechanicProp
           margin-top: 2px;
           font-family: ${MONO};
           font-size: 11px;
-          colour: ${T.textDisabled};
+          color: ${T.textDisabled};
         }
         .mtr-verdict {
           position: relative;

@@ -1060,12 +1060,12 @@ export const WEEK_18: WeekContent = {
         label: "The Front Door",
         ask: {
           slug: "quiz-w18-ask-c3-1",
-          text: "I read lock codes like bedtime stories! Adam's football number is 9 and his birthday is 2 June. Which code tells me NOTHING?",
+          text: "I read lock codes like bedtime stories! Adam's football number is 9 and his birthday is the twenty-third of June. Which code tells me NOTHING?",
         },
         options: [
           { text: "83-51-27" },
           { text: "99-99-99" },
-          { text: "02-06-16" },
+          { text: "23-06-16" },
         ],
         correctIndex: 0,
         teachOnWrong: {
