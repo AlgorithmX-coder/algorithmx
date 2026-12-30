@@ -87,6 +87,14 @@ describe("the response notes", () => {
     expect(log.lines[0].text).toContain(`blocked ${ATTACKER}`);
     expect(log.lines[1].text).toMatch(/export stopped at 1,410 of 1,860 rows/);
   });
+  it("say when the portal went offline, and tell the committee it is down only while it was", () => {
+    const at = (re: RegExp) => mins(log.lines.find((l) => re.test(l.text))!.time);
+    const off = at(/took the portal offline, on your call/);
+    const told = at(/told the committee the portal is down/);
+    expect(off).toBeLessThan(told);
+    expect(told).toBeLessThan(at(/put the portal back online/));
+    expect(at(/put the portal back online/)).toBeLessThan(at(/took the portal offline again/));
+  });
   it("show the extra backup at the time the backup list gives", () => {
     expect(log.lines.find((l) => /extra backup/.test(l.text))?.time).toBe("Sat 07:04");
     expect(backup.docs?.[0].lines).toContain("Sat 07:04 · extra, run by Rhys · complete");

@@ -38,17 +38,18 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *       filter held 140 emails overnight.
  *     ask Rhys: Fri 17:02 new admin account regatta-desk, made from the
  *       clubhouse office PC.
- *   What the team did (10 lines, 4 slips):
+ *   What the team did (11 lines, 4 slips):
  *     06:45 Rhys blocked 198.51.100.23 (your call); 06:46 ended boatman's
  *     session, export stopped at 1,410 of 1,860 rows; 06:48 Rhys DELETED
- *     the portal's access log (destroys evidence); 06:52 copied the sign-in
+ *     the portal's access log (destroys evidence); 06:50 took the portal
+ *     OFFLINE on your call; 06:52 copied the sign-in
  *     and admin logs to the evidence drive, noting who and when; 06:55
  *     EMPTIED the portal's temp folder to tidy up (destroys evidence);
  *     07:00 Rhys TRIED the boatman password on RegattaHub's site (outside
- *     Harriet's rules); 07:04 extra backup "just in case"; 07:10 portal
+ *     Harriet's rules); 07:04 extra backup "just in case"; 07:08 Harriet
+ *     told the committee the portal is down (true then); 07:10 portal
  *     BACK ONLINE with the boatman password and support2 unchanged
- *     (recovers too soon); 07:12 Harriet told the committee the portal is
- *     down; 07:15 portal offline again on your advice.
+ *     (recovers too soon); 07:15 portal offline again on your advice.
  *   The exported rows held names, email addresses, phone numbers and
  *     emergency contacts.
  *   Backups: Fri 01:00, Sat 01:00 (the newest from before the first guess
@@ -70,6 +71,7 @@ const RESPONSE_LOG: LogLine[] = [
     note: "That junk was the record of what the attacker did. Harriet said to keep every log and delete nothing without asking.",
     clue: "Ask what that log held, and what Harriet's email says about logs.",
   },
+  { time: "Sat 06:50", text: "Rhys · took the portal offline, on your call", note: "Nobody can use the guessed password or support2 while the way in is still open. Taking it offline deletes nothing." },
   { time: "Sat 06:52", text: "Rhys · copied the sign-in log and the admin log to the evidence drive, noting who copied them and when", note: "Preserving the evidence, with a note of who handled it and when. Exactly right." },
   {
     time: "Sat 06:55",
@@ -86,6 +88,7 @@ const RESPONSE_LOG: LogLine[] = [
     clue: "Ask whose site this is, and what Harriet's email says about it.",
   },
   { time: "Sat 07:04", text: "Rhys · ran an extra backup of the portal \"just in case\"", note: "Running a backup harms nothing. Which backup to restore from is a separate question." },
+  { time: "Sat 07:08", text: "Harriet · told the committee the portal is down while the team works on it", note: "True at the time: the portal had been offline since 06:50. Keeping the club informed is ordinary and sensible." },
   {
     time: "Sat 07:10",
     text: "Rhys · put the portal back online so members could enter the regatta, with the boatman password and support2 still as they were",
@@ -93,7 +96,6 @@ const RESPONSE_LOG: LogLine[] = [
     note: "The guessed password still worked and the attacker's own account was still there. Recovering before eradicating opens the door again.",
     clue: "Check what had and had not been fixed by this time.",
   },
-  { time: "Sat 07:12", text: "Harriet · told the committee the portal is down while the team works on it", note: "Keeping the club informed. Ordinary and sensible." },
   { time: "Sat 07:15", text: "Rhys · took the portal offline again, on your advice", note: "Back to a safe state until the way in is closed." },
 ];
 
