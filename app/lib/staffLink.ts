@@ -1,5 +1,5 @@
 import type { LearnerOrgKind } from "@prisma/client";
-import { schoolMail, SCHOOLS_EMAIL } from "./schoolMail";
+import { schoolMail, SCHOOLS_EMAIL, SCHOOLS_FROM } from "./schoolMail";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
 import { teacherWelcome } from "./schoolWelcome";
@@ -220,7 +220,7 @@ async function sendJoinWelcome(args: { userId: string; target: StaffLinkTarget; 
     const user = await prisma.user.findUnique({ where: { id: args.userId }, select: { email: true } });
     if (!user?.email) return;
     const mail = teacherWelcome({ schoolName: args.target.orgName, kind: args.target.kind, origin: args.origin });
-    await sendEmail({ to: user.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: SCHOOLS_EMAIL });
+    await sendEmail({ to: user.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: SCHOOLS_EMAIL, from: SCHOOLS_FROM });
   } catch (err) {
     console.error("[schools/staff-link] welcome email failed", err instanceof Error ? err.message : err);
   }
@@ -243,5 +243,5 @@ async function sendStaffLinkConfirm(args: { to: string; orgName: string; kind: L
     after: `If this was not you, ignore this email and nothing happens. Anything we can help with, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.`,
   });
   const text = `You asked to join ${args.orgName} on AlgorithmX as a ${role}.\n\nFinish joining (works for 24 hours): ${args.link}\n\nIf this was not you, ignore this email and nothing happens.\n`;
-  return sendEmail({ to: args.to, subject: `Confirm you are joining ${args.orgName} on AlgorithmX`, html, text, replyTo: SCHOOLS_EMAIL });
+  return sendEmail({ to: args.to, subject: `Confirm you are joining ${args.orgName} on AlgorithmX`, html, text, replyTo: SCHOOLS_EMAIL, from: SCHOOLS_FROM });
 }
