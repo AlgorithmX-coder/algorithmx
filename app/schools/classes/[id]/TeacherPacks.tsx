@@ -17,24 +17,30 @@ import "../../packs/packs.css";
  * named from the same registries the courses play from.
  */
 
+/** Above this many packs the list folds away behind one line, so a class
+ * page with a whole course of packs stays short. */
+const FOLD_AFTER = 3;
+
 /** The teacher pack panel, or nothing for a course without packs. */
 export function TeacherPackPanel({ courseSlug }: { courseSlug: string }) {
   const course = packCourseFor(courseSlug);
   const packs = course ? packsFor(course) : [];
   if (packs.length === 0) return null;
-  return (
-    <section className="sp-panel sp-pk" aria-labelledby="sp-pk-h">
-      <h2 id="sp-pk-h">{packs.length === 1 ? "Teacher pack" : "Teacher packs"}</h2>
-      <p className="lede">Everything you need to run the lesson, ready to read on screen or print.</p>
+  /* When every pack is described the same way, say it once, not on every row. */
+  const shared = packs.every((p) => p.summary === packs[0].summary) ? packs[0].summary : null;
+  const many = packs.length > FOLD_AFTER;
+  const rows = (
+    <ol className="sp-pk-list" data-many={many ? "" : undefined}>
       {packs.map((p) => (
-        <div key={`${p.course}-${p.n}`} className="sp-pk-row">
+        <li key={`${p.course}-${p.n}`} className="sp-pk-row">
           <div className="t">
             <b>{p.title}</b>
-            <small>{p.summary}</small>
+            {!shared && <small>{p.summary}</small>}
           </div>
           <div className="sp-pk-acts">
             <Link href={packHref(p)} className="sp-btn" data-kind="ghost">
-              Open the pack{SP_GO}
+              {many ? "Teacher pack" : "Open the pack"}
+              {SP_GO}
             </Link>
             {p.resources && (
               <Link href={`${packHref(p)}?doc=resources`} className="sp-btn" data-kind="ghost">
@@ -42,8 +48,27 @@ export function TeacherPackPanel({ courseSlug }: { courseSlug: string }) {
               </Link>
             )}
           </div>
-        </div>
+        </li>
       ))}
+    </ol>
+  );
+  return (
+    <section className="sp-panel sp-pk" aria-labelledby="sp-pk-h">
+      <h2 id="sp-pk-h">{packs.length === 1 ? "Teacher pack" : "Teacher packs"}</h2>
+      <p className="lede">
+        Everything you need to run the lesson, ready to read on screen or print.
+        {shared && <> {shared}</>}
+      </p>
+      {many ? (
+        <details className="sp-pk-fold">
+          <summary>
+            Show all {packs.length} packs, one for every {course === "heroes" ? "week" : "case"}
+          </summary>
+          {rows}
+        </details>
+      ) : (
+        rows
+      )}
     </section>
   );
 }

@@ -56,6 +56,101 @@ export const PACKS: readonly TeacherPack[] = [
     load: () => import("./content/heroes-01").then((m) => m.default),
     resources: { pages: 6, load: () => import("./content/heroes-01-resources").then((m) => m.default) },
   },
+  {
+    course: "heroes", n: 2, title: "Week 2: Private Info, Guard Your Secrets", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-02").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-02-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 3, title: "Week 3: Stranger Danger, Friend or Foe?", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-03").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-03-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 4, title: "Week 4: Scams and Tricks, Real or Fake?", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-04").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-04-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 5, title: "Week 5: Cyberbullying, Words Have Power", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-05").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-05-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 6, title: "Week 6: Gaming Safety, Defend Your Game Zone", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-06").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-06-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 7, title: "Week 7: In-Game Spending, The Gem Bucks Trap", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-07").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-07-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 8, title: "Week 8: Photos & Videos, Think Before You Share", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-08").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-08-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 9, title: "Week 9: Apps & Downloads, Spot the Fakes", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-09").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-09-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 10, title: "Week 10: Videos & Channels, Escape the Rabbit Hole", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-10").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-10-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 11, title: "Week 11: Something Wrong? Emergency Protocol", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-11").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-11-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 12, title: "Week 12: Digital Footprint, Tracks in the Snow", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-12").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-12-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 13, title: "Week 13: Screen Time, Balance Your Power", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-13").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-13-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 14, title: "Week 14: Smart Devices, Who's Listening?", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-14").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-14-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 15, title: "Week 15: AI & Chatbots, Robot or Real?", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-15").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-15-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 16, title: "Week 16: QR Codes & Links, Don't Take the Bait", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-16").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-16-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 17, title: "Week 17: Social Media, The Profile Shield", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-17").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-17-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 18, title: "Week 18: Sharing Devices, Lock Before You Leave", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-18").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-18-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 19, title: "Week 19: Protecting Family, Family Firewall", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-19").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-19-resources").then((m) => m.default) },
+  },
+  {
+    course: "heroes", n: 20, title: "Week 20: Graduation Day, The Final Mission", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/heroes-20").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/heroes-20-resources").then((m) => m.default) },
+  },
   { course: "explorers", n: 1, title: "Case 001: Phishing", summary: SUMMARY, pages: 11, load: () => import("./content/explorers-01").then((m) => m.default) },
 ];
 
