@@ -192,7 +192,7 @@ export const EXT11: ExtensionDef = {
           ],
           hints: [
             "Real services live in system folders with clear names, and started when the server did. Look for the program that is odd on all three.",
-            "One program runs from /tmp with a hidden name (it starts with a dot) and started on Tuesday night, not Sunday. Compare its start time with the plugin upload in the log.",
+            "One program runs from /tmp with a hidden name (it starts with a dot) and started early on Tuesday, not Sunday. Compare its start time with the plugin upload in the log.",
           ],
         },
         {
@@ -275,7 +275,7 @@ export const EXT11: ExtensionDef = {
           title: "The finding",
           prompt: "Pick one sentence for each slot. The finding builds as you go. Ottilie's scope, from her email: Declan's fingerprinted copies only, nothing changed on them, the live portal left alone, and no address contacted or scanned.",
           to: "Ottilie Vance, Space Manager, Quarry Lane Makerspace",
-          subject: "Finding: what happened to the booking portal on Tuesday night",
+          subject: "Finding: what happened to the booking portal early on Tuesday",
           greeting: "Hi Ottilie,",
           signoff: "Lead operator, {callsign}",
           slots: [

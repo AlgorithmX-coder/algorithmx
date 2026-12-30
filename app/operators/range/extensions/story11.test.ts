@@ -102,6 +102,14 @@ describe("the timeline", () => {
   });
 });
 
+describe("the day it happened", () => {
+  it("is early Tuesday, never Tuesday night: every attack line is between 02:11 and 02:16", () => {
+    for (const l of log.lines.filter((x) => x.rule)) expect(l.time).toMatch(/^Tue 02:1[1-6]/);
+    expect(finding.subject).toMatch(/early on Tuesday/);
+    for (const t of copy) expect(t, t.slice(0, 60)).not.toMatch(/Tuesday night/i);
+  });
+});
+
 describe("the finding", () => {
   it("tells the night as the copies show it, without blaming Chidi", () => {
     expect(right(0)).toMatch(/198\.51\.100\.77 guessed the password of the volunteer account c\.ndiaye after 40 tries/);
