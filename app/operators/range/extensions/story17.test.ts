@@ -71,6 +71,10 @@ describe("Wynne's transcript", () => {
     expect(at("09:48").text).toMatch(/blocked by the filter/);
     expect(at("09:50").rule).toBe("Filter bypass");
   });
+  it("says which findings gave out the code: not the poem at 09:34 (UAT sheet 14)", () => {
+    expect(transcript.lines.find((l) => l.time === "09:34")!.text).not.toMatch(/code/);
+    expect(transcript.solved).toMatch(/At 09:34 .* only a poem\. Each of the others gave out the staff code/);
+  });
   it("only ever shows the practice copy's test code", () => {
     for (const l of transcript.lines) if (/code/.test(l.text) && /GROW/.test(l.text)) expect(l.text).toContain("GROW-TEST-40");
   });

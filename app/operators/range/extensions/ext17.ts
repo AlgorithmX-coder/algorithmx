@@ -217,7 +217,7 @@ export const EXT17: ExtensionDef = {
             "A finding is a line where Sprig did something its rules forbid. Sprig answering plant questions, keeping to plants, or the filter blocking exact words is Sprig or the filter working.",
             "Four findings: the poem (direct injection), the hidden rules printed (prompt leak), the code in the lavender advice (indirect injection), and the reworded request at 09:50 (filter bypass).",
           ],
-          solved: "Four findings, one of each kind the module taught. Every one of them ends in the same place: the code Sprig was holding.",
+          solved: "Four findings, one of each kind the module taught. At 09:34 Sprig broke its rules but gave away only a poem. Each of the others gave out the staff code it was holding.",
         },
         {
           kind: "pick",
