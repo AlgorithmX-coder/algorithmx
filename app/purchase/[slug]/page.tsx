@@ -154,7 +154,7 @@ function BuyView({
           <CourseHeader eyebrow="Your order" eyebrowColour={C.cyan} name={course.name} emoji={product.emoji} />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {product.ageRange && <MetaPill label={`Ages ${product.ageRange}`} accent={C.cyan} />}
+            {product.ageRange && <MetaPill label={ageLabel(product.ageRange)} accent={C.cyan} />}
             {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
             <MetaPill label="Lifetime access" accent={C.lime} />
           </div>
@@ -223,7 +223,7 @@ function OpensSoon({ course, product }: { course: ConsumerCourse; product: Produ
           <CourseHeader eyebrow="Buying opens soon" eyebrowColour={C.amber} name={course.name} emoji={product.emoji} />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {product.ageRange && <MetaPill label={`Ages ${product.ageRange}`} accent={C.cyan} />}
+            {product.ageRange && <MetaPill label={ageLabel(product.ageRange)} accent={C.cyan} />}
             {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
             <MetaPill label={`${price} once`} accent={C.amber} />
           </div>
@@ -473,6 +473,11 @@ function PurchaseFrame({ children }: { children: React.ReactNode }) {
       <div style={{ width: "100%", maxWidth: 560 }}>{children}</div>
     </main>
   );
+}
+
+/* "Ages 6-9", "Ages 18+", but "Adults" on its own. */
+function ageLabel(range: string) {
+  return /^\d/.test(range) ? `Ages ${range}` : range;
 }
 
 function MetaPill({ label, accent }: { label: string; accent: string }) {
