@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { preload } from "react-dom";
 import { reduced } from "@/app/components/home-holo/fx";
 import { AXP } from "./content";
 
-/* The Cyber Pro landing film, in its own band under the hero. The player
+/* The Cyber Pro landing film, in the hero's right-hand column. The player
  * follows the Cyber Ops reel (app/ops/console/OpsConsole.tsx): a 16:9 box
  * with a poster, a Play with sound / Mute button and a small badge in the
- * window bar. Because the film sits below the fold it waits until it is
- * scrolled into view, then runs as a muted inline loop. Play with sound
+ * window bar. It runs as a muted inline loop while it is in view: straight
+ * away on a desktop, once scrolled to on a phone. Play with sound
  * restarts it from the top once through with sound; a sound run that reaches
- * the end drops back to the muted loop. A muted loop pauses while the band is
+ * the end drops back to the muted loop. A muted loop pauses while the film is
  * out of view. If even a muted play is refused, or the visitor prefers
  * reduced motion, a play button shows instead. The page's pause control
  * stops and restarts the film. Scoped under .pr9a (pro-ember.css). */
@@ -19,6 +20,8 @@ const d = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export default function ProFilm({ still }: { still: boolean }) {
   const F = AXP.film, V = F.video, S = F.sound;
+  /* the poster is above the fold, so fetch it with the page */
+  preload(V.poster, { as: "image", fetchPriority: "high" });
   const ref = useRef<HTMLVideoElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [needsTap, setNeedsTap] = useState(false);
@@ -64,7 +67,7 @@ export default function ProFilm({ still }: { still: boolean }) {
   };
 
   /* reduced motion: no autoplay, a play button instead. Otherwise play the
-     muted loop while the band is on screen and pause it when it leaves. */
+     muted loop while the film is on screen and pause it when it leaves. */
   useEffect(() => {
     if (reduced()) {
       calmRef.current = true;
@@ -98,28 +101,22 @@ export default function ProFilm({ still }: { still: boolean }) {
   }, [still]);
 
   return (
-    <div className="pr9a-wrap">
-      <div className="pr9a-filmhd">
-        <span className="pr9a-cmd" data-reveal>{F.eyebrow}</span>
-        <h2 data-reveal style={d(1)}>{F.h2}</h2>
-      </div>
-      <div className="pr9a-win pr9a-filmwin" data-reveal style={d(2)}>
-        <div className="bar"><i /><i /><i /><span>{F.titleBar}</span><em>{F.badge}</em></div>
-        <div className="vid" ref={boxRef}>
-          <video ref={ref} src={V.src} poster={V.poster} muted playsInline preload="metadata" aria-label={V.ariaLabel} onEnded={onEnded} />
-          {needsTap && (
-            <button type="button" className="play" aria-label={S.play} onClick={() => { playWithSound().catch(() => setNeedsTap(true)); }}>
-              <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
-            </button>
-          )}
-          <button type="button" className="snd" aria-pressed={sound} onClick={toggleSound}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 9h4l5-4v14l-5-4H4z" />
-              {sound ? <path d="M17 9l5 6 M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12" />}
-            </svg>
-            <span>{sound ? S.mute : S.on}</span>
+    <div className="pr9a-win pr9a-filmwin" id={F.anchorId} data-reveal style={d(2)}>
+      <div className="bar"><i /><i /><i /><span>{F.titleBar}</span><em>{F.badge}</em></div>
+      <div className="vid" ref={boxRef}>
+        <video ref={ref} src={V.src} poster={V.poster} muted playsInline preload="metadata" aria-label={V.ariaLabel} onEnded={onEnded} />
+        {needsTap && (
+          <button type="button" className="play" aria-label={S.play} onClick={() => { playWithSound().catch(() => setNeedsTap(true)); }}>
+            <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
           </button>
-        </div>
+        )}
+        <button type="button" className="snd" aria-pressed={sound} onClick={toggleSound}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            {sound ? <path d="M17 9l5 6 M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12" />}
+          </svg>
+          <span>{sound ? S.mute : S.on}</span>
+        </button>
       </div>
     </div>
   );
