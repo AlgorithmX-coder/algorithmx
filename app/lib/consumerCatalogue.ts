@@ -44,7 +44,7 @@ export interface ConsumerCourse {
 
 export const CONSUMER_CATALOGUE: readonly ConsumerCourse[] = [
   { slug: "cyber-heroes", name: "Cyber Heroes", pence: 9900, landing: "/cyberheroes", signUp: "/cyberheroes/signup", signIn: "/cyberheroes/login", home: "/dashboard", line: "Twenty weeks of cyber safety missions for ages 6 to 9.", workplace: false },
-  { slug: "cyberexplorers", name: "Cyber Explorers", pence: 9900, landing: "/cyberexplorers", signUp: "/cyberexplorers/signup", signIn: "/cyberexplorers/login", home: "/explorers", line: "Narrated cyber safety adventures for ages 9 to 12.", workplace: false },
+  { slug: "cyberexplorers", name: "Cyber Explorers", pence: 9900, landing: "/cyberexplorers", signUp: "/cyberexplorers/signup", signIn: "/cyberexplorers/login", home: "/explorers", line: "Narrated cyber safety adventures for ages 10 to 13.", workplace: false },
   { slug: "cyberstart", name: "Cyber Ops", pence: 9900, landing: "/ops", signUp: "/ops/signup", signIn: "/ops/login", home: "/operators/portfolio", line: "Hands-on cyber security operations for teenagers.", workplace: false },
   { slug: "cyberstart-pro", name: "Cyber Pro", pence: 9900, landing: "/pro", signUp: "/pro/signup", signIn: "/pro/login", home: "/pro/course", line: "The adult cyber security course, from first principles to the real tools.", workplace: false },
   { slug: "desk-ready", name: "Desk Ready", pence: 2900, landing: "/desk-ready", signUp: "/desk-ready/signup", signIn: "/desk-ready/login", home: "/desk-ready/course", line: "The everyday computer skills every office job expects.", workplace: false },

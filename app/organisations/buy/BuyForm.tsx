@@ -126,7 +126,7 @@ export default function BuyForm({ blocks0, vatPercent, intro, after }: { blocks0
             </div>
 
             <p className="odk-note">
-              Paid by card through Stripe. Your VAT invoice comes from Stripe straight after. Places never
+              Paid by card through Stripe. Your invoice comes from Stripe straight after. Places never
               expire. A place is one young person on one course: it follows them, so moving them between
               groups on that course costs nothing, and starting them on a second course uses another
               place. Need an invoice instead, or buying for a school? Write to{" "}
@@ -164,7 +164,7 @@ export default function BuyForm({ blocks0, vatPercent, intro, after }: { blocks0
             {busy ? "Taking you to payment…" : <>{`Pay ${money(quote.gross)}`}<ArrowIcon /></>}
           </button>
           {error && <p className="odk-err" role="alert">{error}</p>}
-          <p className="odk-secure"><LockIcon /><span>Paid by card through Stripe. Your VAT invoice comes from Stripe straight after.</span></p>
+          <p className="odk-secure"><LockIcon /><span>Paid by card through Stripe. Your invoice comes from Stripe straight after.</span></p>
         </section>
 
         <section className="odk-card" data-rise style={{ "--d": ".32s" } as React.CSSProperties}>
