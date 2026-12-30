@@ -54,7 +54,7 @@ const LOG: LogLine[] = [
     note: "Capitals, small letters and digits, no spaces: the shape of base64, even with no = on the end. It reads straight back, with no key, to copperleaf-courier:Petal-Route-47, a courier login and password. The comment saying encrypted is the bug.",
     clue: "Look at which characters it uses. Would reading it back need any key at all?",
   },
-  { time: "3", text: "ADMIN_PASSWORD=$2b$12$Wq3vLmN8cRt2YpK7dHs0Ae   # hashed", note: "It starts with $2b$: a bcrypt hash, one-way, slow and salted. That is the right tool for a password the shop only ever checks." },
+  { time: "3", text: "ADMIN_PASSWORD=$2b$12$RErH3JaTl0a1BbpIN5zmNej2l9evh7a6YKL7RlTWVZgFMf4maAoxy   # hashed", note: "It starts with $2b$: a bcrypt hash, one-way, slow and salted. That is the right tool for a password the shop only ever checks." },
   { time: "4", text: "PRICE_LIST_SHA256=6dc1ed3fb243c2eced0f9e7243dd79a0517fa9ad6162e5bec4fbe85a17e6305f   # checksum of the price list download", note: "64 hex characters: a SHA-256 checksum, so customers can check the price list download is untouched. A checksum is meant to be public, and nothing secret is inside it." },
   {
     time: "5",

@@ -82,7 +82,8 @@ describe("the settings file", () => {
     expect(line(6).note).toContain("Staff wifi: Tilly-Stars-19");
   });
   it("the fine lines are a bcrypt hash, a 64-hex checksum and a key in the key manager", () => {
-    expect(value(3)).toMatch(/^\$2b\$12\$/);
+    expect(value(3)).toMatch(/^\$2b\$12\$[./A-Za-z0-9]{53}$/);
+    expect(value(3)).toHaveLength(60);
     expect(value(4)).toMatch(/^[0-9a-f]{64}$/);
     expect(line(8).text).toMatch(/key held in the key manager/);
     expect(line(9).text).toMatch(/same folder/);
