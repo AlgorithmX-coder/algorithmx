@@ -15,16 +15,17 @@ import { checkLineLabel } from "./wording";
 import { useKeep, useKeepActive } from "../keep";
 import { shuffle } from "../Engagement";
 import type { BucketKey, EvidenceDoc, ExtensionPart, Hints as HintPair, PickOption, ReflectionQuestion } from "./types";
-import { markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, type IndexPicks } from "./marking";
+import { dealSeats, markBuckets, markCompose, markLog, markOrder, markPickAll, moveCard, pickAllMessage, reflectionScore, reveal, scrambledOrder, seatRight, type IndexPicks } from "./marking";
 
 const BUCKETS: BucketKey[] = ["in", "out", "ask"];
 const LETTER = (i: number) => String.fromCharCode(65 + i);
 
 /** Option indexes in a kept shuffled order (see Engagement useShuffled: drawn on
- *  first render in the saved player, which never renders on the server). */
-function useOrder(n: number, key: string): number[] {
+ *  first render in the saved player, which never renders on the server).
+ *  `arrange` may adjust a fresh order before it is kept. */
+function useOrder(n: number, key: string, arrange: (order: number[]) => number[] = (o) => o): number[] {
   const live = useKeepActive();
-  const [order] = useKeep<number[]>(key, () => (live ? shuffle(Array.from({ length: n }, (_, i) => i)) : Array.from({ length: n }, (_, i) => i)));
+  const [order] = useKeep<number[]>(key, () => (live ? arrange(shuffle(Array.from({ length: n }, (_, i) => i))) : Array.from({ length: n }, (_, i) => i)));
   return useMemo(() => {
     const fits = order.length === n && new Set(order).size === n && order.every((i) => Number.isInteger(i) && i >= 0 && i < n);
     return fits ? order : Array.from({ length: n }, (_, i) => i);
@@ -501,6 +502,8 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
   const [picks, setPicks] = useKeep<IndexPicks<number>>("picks", {});
   const [checked, setChecked] = useKeep("checked", false);
   const [solved, setSolved] = useKeep("solved", false);
+  // Where the right line sits in each slot: dealt once for the whole note, so no letter runs.
+  const [seats] = useKeep<number[]>("seats", () => dealSeats(part.slots.map((s) => s.options.length)));
   const m = markCompose(part.slots, picks);
   function check() {
     setChecked(true);
@@ -518,6 +521,7 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
             index={si}
             label={s.label}
             options={s.options}
+            seat={seats[si]}
             picked={picks[String(si)]}
             mark={solved ? "right" : checked && m.wrong.includes(si) ? "wrong" : undefined}
             locked={solved}
@@ -581,8 +585,9 @@ function ComposeSurface({ part, n, callsign, onSolved }: { part: Extract<Extensi
   );
 }
 
-function SlotPicker({ index, label, options, picked, mark, locked, onPick }: { index: number; label: string; options: PickOption[]; picked: number | undefined; mark?: "right" | "wrong"; locked: boolean; onPick: (i: number) => void }) {
-  const order = useOrder(options.length, `slot${index}-order`);
+function SlotPicker({ index, label, options, seat, picked, mark, locked, onPick }: { index: number; label: string; options: PickOption[]; seat: number; picked: number | undefined; mark?: "right" | "wrong"; locked: boolean; onPick: (i: number) => void }) {
+  const right = options.findIndex((o) => o.correct);
+  const order = useOrder(options.length, `slot${index}-order`, (o) => seatRight(o, right, seat));
   const o = Number.isInteger(picked) ? options[picked as number] : undefined;
   return (
     <div className="oxt-slot" data-mark={mark}>

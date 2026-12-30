@@ -100,6 +100,17 @@ describe("the report and the reflection", () => {
       expect(seen).toContain(fact);
     }
   });
+  it("cannot be guessed by length: the right line is the longest in a third of the slots at most, and the shortest in none", () => {
+    const longest = report.slots.filter((s) => {
+      const r = s.options.find((o) => o.correct)?.text.length ?? 0;
+      return s.options.every((o) => o.correct || o.text.length < r);
+    });
+    expect(longest.length).toBeLessThanOrEqual(2);
+    for (const s of report.slots) {
+      const r = s.options.find((o) => o.correct)?.text.length ?? 0;
+      expect(s.options.some((o) => !o.correct && o.text.length < r), s.label).toBe(true);
+    }
+  });
   it("recaps what stages 2 and 3 found before the report", () => {
     const groups = stageRecap(ext, 3).map((g) => g.items.join(" ")).join(" ");
     for (const fact of ["j.pryce@kestrelferries.range", "rota-test.kestrelferries.range", "intranet-2019.kestrelferries.range", "Rhys Avery"]) expect(groups).toContain(fact);

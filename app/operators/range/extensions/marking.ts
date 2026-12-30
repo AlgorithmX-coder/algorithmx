@@ -96,6 +96,34 @@ export function scrambledOrder(n: number, random: () => number = Math.random): n
   return idx.reverse();
 }
 
+/** Which place (A, B, C...) the right line takes in each slot of a note, dealt
+ *  so every place is used about equally and never follows a pattern. Shuffling
+ *  each slot on its own could land the right line on A four slots running
+ *  (UAT sheet 14). `sizes` is how many options each slot has. */
+export function dealSeats(sizes: readonly number[], random: () => number = Math.random): number[] {
+  const mix = <T,>(a: readonly T[]): T[] => {
+    const r = [...a];
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [r[i], r[j]] = [r[j], r[i]];
+    }
+    return r;
+  };
+  const most = Math.max(1, ...sizes);
+  const seats: number[] = [];
+  while (seats.length < sizes.length) seats.push(...mix(Array.from({ length: most }, (_, i) => i)));
+  return mix(seats.slice(0, sizes.length)).map((s, i) => s % Math.max(1, sizes[i]));
+}
+
+/** The same option order with option `right` moved to place `seat`. */
+export function seatRight(order: readonly number[], right: number, seat: number): number[] {
+  const at = order.indexOf(right);
+  if (at < 0 || !Number.isInteger(seat) || seat < 0 || seat >= order.length) return [...order];
+  const r = [...order];
+  [r[at], r[seat]] = [r[seat], r[at]];
+  return r;
+}
+
 /** Move one card up (-1) or down (+1) in the order. Out-of-range moves change nothing. */
 export function moveCard(order: readonly number[], pos: number, dir: -1 | 1): number[] {
   const to = pos + dir;
