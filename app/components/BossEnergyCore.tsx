@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canShow3D } from "@/app/lib/safe3d";
 
 /**
  * BossEnergyCore - a 3D energy reactor sitting behind the boss-battle
@@ -269,6 +270,9 @@ function EnergyBeams() {
 
 /* ───────────────────────── BOSS ENERGY CORE ───────────────────── */
 export default function BossEnergyCore() {
+  // No 3D in this browser: the glow drawn behind this piece stands in for it.
+  const [has3D] = useState(canShow3D);
+  if (!has3D) return null;
   return (
     <Canvas
       dpr={[1, 2]}

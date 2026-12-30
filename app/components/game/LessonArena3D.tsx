@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { getQualitySettings } from "@/app/lib/gameEngine";
+import { rendererOrNull } from "@/app/lib/safe3d";
 
 export interface LessonArena3DProps {
   width: number;
@@ -661,11 +662,17 @@ export default function LessonArena3D({
     camera.position.set(0, 2.5, 7);
     camera.lookAt(0, 0.8, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    // No 3D in this browser: leave the backdrop empty. The lesson's own
+    // themed background shows instead, and every screen works as usual.
+    const renderer = rendererOrNull(
+      () =>
+        new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+          powerPreference: "high-performance",
+        })
+    );
+    if (!renderer) return;
     // Align with the shared adaptive-quality dpr cap so low-power
     // devices render the backdrop at 1x while high-end stays at 2x.
     renderer.setPixelRatio(
