@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T11:18:26.958Z",
+  "generatedAt": "2026-12-30T16:23:55.679Z",
   "model": "eleven_v4",
   "voiceSettings": {
     "stability": 0.6,
@@ -44252,14 +44252,14 @@
       "file": "/audio/voice/3334c732fbca85c7.mp3"
     },
     {
-      "key": "d43f5c816fcd0df5",
+      "key": "7bcaa5302a962571",
       "speaker": "adam",
       "voice": "Emma (Kids Educator)",
-      "text": "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
+      "text": "Marble run video: so tricky to build, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you.",
       "lines": [
-        "Marble run video: took all afternoon, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you."
+        "Marble run video: so tricky to build, watch the jump at the end! What does it show? A marble run you built. Is there a where? No place in it. Is there a when? No time in it. Who else is in it? Nobody else, just you."
       ],
-      "file": "/audio/voice/d43f5c816fcd0df5.mp3"
+      "file": "/audio/voice/7bcaa5302a962571.mp3"
     },
     {
       "key": "b848224b5a444d73",
