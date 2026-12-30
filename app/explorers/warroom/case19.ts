@@ -242,7 +242,7 @@ export const case19War: WarCase = {
     /* 5 · harvest & spread */
     {
       n: 5,
-      title: "Stage four: harvest & spread",
+      title: "Stages four and five: harvest & spread",
       goal: "They steal, then pivot to your contacts. Spotting it fast limits the damage.",
       journalNote: "Once they're in, they don't just take, they use your account to cast the net wider. The fastest response shrinks the damage the most. Spotting it quickly is what limits how far it spreads. If you ever see your own account send something you didn't, act immediately.",
       board: "STAGE · HARVEST",

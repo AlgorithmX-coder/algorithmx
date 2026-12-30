@@ -1,4 +1,4 @@
-/* Case 008 Extension: Too Perfect (Cyber Explorers, ages 11-14).
+/* Case 008 Extension: Too Perfect (Cyber Explorers, ages 10-13).
  *
  * Optional, about 16 minutes, offered once Case 008 (Catfish) is closed.
  * GHOSTWRITER is writing again: a pen pal called Mara, perfect for Tilly in

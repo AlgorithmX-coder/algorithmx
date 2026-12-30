@@ -500,7 +500,7 @@ export const mission03: MissionManifest = {
   incident: {
     title: "Ten Thousand Doors",
     phases: 3,
-    phaseNames: ["Read the rig's queue", "Cut the master key", "Hold the wall"],
+    phaseNames: ["The doors", "Cut the master key", "Hold the wall"],
     component: Mission03Incident,
   },
 

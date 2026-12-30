@@ -1,4 +1,4 @@
-/* Case 013 Extension: Side Door Sweep (Cyber Explorers, ages 11-14).
+/* Case 013 Extension: Side Door Sweep (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 013 (Backdoors) is closed.
  * Dylan's password is strong, so SKELETON KEY has gone looking for side

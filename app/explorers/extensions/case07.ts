@@ -1,4 +1,4 @@
-/* Case 007 Extension: Borrowed Hands (Cyber Explorers, ages 11-14).
+/* Case 007 Extension: Borrowed Hands (Cyber Explorers, ages 10-13).
  *
  * Optional, about 16 minutes, offered once Case 007 (Account Takeover) is
  * closed. MIMIC is wearing a new face: Ava's real PixelPlay account, and it

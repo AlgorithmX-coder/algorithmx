@@ -1,4 +1,4 @@
-/* Case 014 Extension: Unwrapped (Cyber Explorers, ages 11-14).
+/* Case 014 Extension: Unwrapped (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 014 (Trojan) is closed.
  * GHOSTWRITER is wrapping presents again, and Noah's new tablet is full of

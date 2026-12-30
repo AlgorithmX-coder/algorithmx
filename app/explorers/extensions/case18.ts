@@ -1,4 +1,4 @@
-/* Case 018 Extension: The Small Ask (Cyber Explorers, ages 11-14).
+/* Case 018 Extension: The Small Ask (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 018 (Black Hat) is closed.
  * The recruiter is fishing again, and this time he's watching Omar. Entirely

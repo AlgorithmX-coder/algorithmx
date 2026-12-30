@@ -1,4 +1,4 @@
-/* Case 015 Extension: Frame Job (Cyber Explorers, ages 11-14).
+/* Case 015 Extension: Frame Job (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 015 (Spoofing) is closed.
  * MIMIC has built a new hall of mirrors, and Hannah keeps getting sent into

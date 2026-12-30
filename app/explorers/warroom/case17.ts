@@ -258,7 +258,7 @@ export const case17War: WarCase = {
       practice: [
         {
           t: "choose",
-          prompt: "A screenshot of a tweet is going round, but you can't find the actual tweet anywhere. What's the smart read?",
+          prompt: "A screenshot of a post is going round, but you can't find the actual post anywhere. What's the smart read?",
           options: [
             { label: "Treat it as unproven, no original means no proof", outcome: "good", then: [{ t: "wren", text: "Exactly. A screenshot with no findable original is one of the oldest tricks, because screenshots are trivial to fake. No source means no belief. You keep it in the unproven pile.", voice: "/audio/wren/m17w-s5-ok.mp3" }] },
             { label: "Believe it, screenshots don't lie", outcome: "bad", then: [{ t: "wren", text: "Screenshots are some of the easiest things to fake, because anyone can edit text into one. Find the original or don't believe it. Try again.", voice: "/audio/wren/m17w-s5-bad.mp3" }] },

@@ -1,4 +1,4 @@
-/* Case 020 Extension: The Last Board (Cyber Explorers, ages 11-14).
+/* Case 020 Extension: The Last Board (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 020 (Signal Zero) is
  * closed. The finale, so like the case it teaches nothing new: one last
@@ -27,8 +27,8 @@
  *   account, the old one hacked; sign in at the link to move your case files
  *   across; send the code that comes to your phone; before midnight, or the
  *   coordinator's people wipe them; don't mention this to anyone at ARC.
- *   True but no proof 2: congratulations on closing all twenty cases; your
- *   new rank came through today. Doc 2, the trainees' group chat the same
+ *   True but no proof 2: congratulations on closing Case 020; your Case 020
+ *   debrief came through today. Doc 2, the trainees' group chat the same
  *   evening, with a link (ultra-rewards-desk.net/claim). Bait 3: every agent
  *   who closed Case 020 wins a GameHub gift card, claim at the link before
  *   midnight; a quiz asking for your birthday and first pet's name; a
@@ -104,9 +104,9 @@ export const CASE20_EXTENSION: ExplorersExtension = {
           link: "ultra-rewards-desk.net/files",
           lines: [
             { id: "new", text: "It's WREN. I'm on a new account, because my old one was hacked.", tell: true, why: "A new account is the oldest cover there is. Anyone can claim to be anyone. Check another way, through ARC itself." },
-            { id: "cases", text: "Congratulations on closing all twenty cases.", why: "True, and that's the trap. Real details lower your guard, but they prove nothing about who sent them." },
+            { id: "cases", text: "Congratulations on closing Case 020.", why: "True, and that's the trap. Real details lower your guard, but they prove nothing about who sent them." },
             { id: "sign", text: "Sign in at the link to move your case files across.", tell: true, why: "A sign-in link, from a new account. Never sign in from a link. Go to the real app yourself." },
-            { id: "rank", text: "Your new rank came through today.", why: "True again. Knowing things about you isn't the same as being someone you trust." },
+            { id: "rank", text: "Your Case 020 debrief came through today.", why: "True again. Knowing things about you isn't the same as being someone you trust." },
             { id: "code", text: "Then send me the code that comes to your phone.", tell: true, why: "A code is a key. Nobody real ever asks for it, not even WREN." },
             { id: "clock", text: "Do it before midnight, or the coordinator's people wipe them.", tell: true, why: "Fear and a clock, together. The rush is there to stop you checking." },
             { id: "secret", text: "Don't mention this to anyone at ARC. They're being watched.", tell: true, why: "Secrecy cuts you off from the people who would check. That's a lever, not a reason." },

@@ -1,4 +1,4 @@
-/* Case 019 Extension: Break the Chain (Cyber Explorers, ages 11-14).
+/* Case 019 Extension: Break the Chain (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 019 (Attack Chain) is
  * closed. A new campaign is running, and Tom's football team is its target.

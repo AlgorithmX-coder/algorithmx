@@ -96,7 +96,7 @@ export const mission01VoiceScripts = {
   "/audio/wren/m01-c-sender-b4.mp3":
     "[warm] Never trust the name on its own. Peel it back, read the real address, and only then decide.",
   "/audio/wren/m01-c3-chk1-ok.mp3":
-    "[warm] Exactly. The display name is a costume. The real address, apple-account.ru, gives it away.",
+    "[warm] Exactly. The display name is a costume. The real address, apple-account.net, gives it away.",
   "/audio/wren/m01-c3-chk2-ok.mp3":
     "[warm] That's the rule. Names and logos are easy to fake. The real address tells the truth.",
   "/audio/wren/m01-c-sender-play.mp3":

@@ -76,7 +76,7 @@ export const mission14: MissionManifest = {
         prediction: {
           question: "A torch app asks for your contact list. Why?",
           options: [
-            "Flashlights get lonely too",
+            "Torches get lonely too",
             "It's free because your data is the price",
             "It's a harmless glitch",
           ],

@@ -1,4 +1,4 @@
-/* Case 006 Extension: Sweet Talk (Cyber Explorers, ages 11-14).
+/* Case 006 Extension: Sweet Talk (Cyber Explorers, ages 10-13).
  *
  * Optional, about 16 minutes, offered once Case 006 (Social Engineering) is
  * closed. SIREN works on Omar's GameHub squad, the Night Owls, sweetly and

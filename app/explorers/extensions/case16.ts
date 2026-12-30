@@ -1,4 +1,4 @@
-/* Case 016 Extension: Off the Market (Cyber Explorers, ages 11-14).
+/* Case 016 Extension: Off the Market (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 016 (Data Brokers) is
  * closed. PACKRAT is shopping again, and Jamie's trail is on his list.

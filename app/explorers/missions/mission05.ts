@@ -154,7 +154,7 @@ export const mission05: MissionManifest = {
             { id: "u2", displayName: "GameHub Support", address: "support@gamehub-verify.net", real: false, why: "Friendly name, but the address is a random 'verify' site, not gamehub.com. A costume." },
             { id: "u3", displayName: "GameHub Security Team", address: "no-reply@gamehub-security.info", real: false, why: "'gamehub-security dot info' is a look-alike bolted on. The real one is just gamehub.com." },
             { id: "u4", displayName: "GameHub", address: "noreply@gamehub.com", real: true, why: "Real domain, gamehub.com, under an official-looking name. Genuine." },
-            { id: "u5", displayName: "GameHub Rewards", address: "team@gamehub.account-fix.ru", real: false, why: "The real domain here is 'account-fix dot ru', with gamehub only pasted in front. Fake." },
+            { id: "u5", displayName: "GameHub Rewards", address: "team@gamehub.account-fix.net", real: false, why: "The real domain here is 'account-fix dot net', with gamehub only pasted in front. Fake." },
           ],
           doneLine: "Names are costumes, and addresses are fingerprints. Two of those were really GameHub. The other three were PHANTOM HOOK, wearing GameHub's name tag.",
           doneAudio: "/audio/wren/m05-c2-review.mp3",
@@ -203,7 +203,7 @@ export const mission05: MissionManifest = {
             { id: "qr1", displayName: "Canteen top-up (on the wall by the hall)", address: "pay.myschool.com/canteen", real: true, why: "Scans to the school's own real website, myschool.com. Genuine." },
             { id: "qr2", displayName: "Canteen top-up (sticker on the machine)", address: "canteen-pay-verify.net", real: false, why: "A random 'verify' site stuck over the real one. The classic QR swap." },
             { id: "qr3", displayName: "URGENT: re-verify your canteen account", address: "myschool-canteen-secure.info", real: false, why: "Urgent, plus a look-alike domain. Your school never says 'urgent, re-verify'." },
-            { id: "qr4", displayName: "Lunch balance top-up", address: "myschool.canteen-topup.ru", real: false, why: "The real domain is 'canteen-topup dot ru'. Nothing to do with your school. Fake." },
+            { id: "qr4", displayName: "Lunch balance top-up", address: "myschool.canteen-topup.net", real: false, why: "The real domain is 'canteen-topup dot net'. Nothing to do with your school. Fake." },
           ],
           doneLine: "Only the one on the wall went to the school's real site. The three stickers were PHANTOM HOOK, pasted over the top. Never trust a square blind.",
           doneAudio: "/audio/wren/m05-c3-review.mp3",
@@ -462,7 +462,7 @@ export const mission05: MissionManifest = {
   incident: {
     title: "The Flood",
     phases: 3,
-    phaseNames: ["Hold the queue", "Find the spear", "Trace the data"],
+    phaseNames: ["The wall", "The spear", "The source"],
     component: Mission05Incident,
   },
 

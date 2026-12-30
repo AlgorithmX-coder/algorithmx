@@ -438,7 +438,7 @@ export const case12Console: ConsoleCase = {
             ask: {
               prompt: "PACKRAT captured YOUR real login too, but it's gibberish. Why?",
               options: [
-                { label: "The padlock sealed it, encrypted end to end", outcome: "good" },
+                { label: "The padlock sealed it on its way to the site", outcome: "good" },
                 { label: "You typed too fast for it to read", outcome: "bad", then: [{ t: "sys", text: "PACKRAT: he captured every byte, he just can't decode them" }] },
                 { label: "PACKRAT left already", outcome: "bad", then: [{ t: "sys", text: "PACKRAT: still capturing, still reading gibberish" }] },
               ],

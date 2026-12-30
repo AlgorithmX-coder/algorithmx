@@ -1,4 +1,4 @@
-/* Case 017 Extension: Read Sideways (Cyber Explorers, ages 11-14).
+/* Case 017 Extension: Read Sideways (Cyber Explorers, ages 10-13).
  *
  * Optional, about 15 minutes, offered once Case 017 (Deepfake) is closed.
  * GHOSTWRITER's mill is turning again, and Grace's school is right in its

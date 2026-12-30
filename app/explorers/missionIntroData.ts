@@ -562,7 +562,7 @@ export const mission19Intro: MissionIntroData = {
     "Stage one: recon",
     "Stage two: the lure",
     "Stage three: access",
-    "Stage four: harvest & spread",
+    "Stages four and five: harvest & spread",
     "Defence in depth",
     "Take command",
   ],
