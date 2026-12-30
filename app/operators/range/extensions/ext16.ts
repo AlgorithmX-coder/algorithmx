@@ -259,14 +259,14 @@ export const EXT16: ExtensionDef = {
                   correct: true,
                   reason: "Private delivery, exactly as Kemi asked.",
                 },
-                { text: "We have copied in the whole committee and Larchmail, so that everyone hears about it at once.", reason: "Kemi asked for it to come to her only, and Larchmail is not part of the job." },
-                { text: "We will also post a short version online, so that other clubs can learn from what we found.", reason: "Publishing before the fix exposes the club's members. Deliver privately." },
+                { text: "We have copied in the whole committee and Larchmail as well, so that everyone hears about it at the same time.", reason: "Kemi asked for it to come to her only, and Larchmail is not part of the job." },
+                { text: "We will also post a short version online this week, so that other clubs can learn from what we found.", reason: "Publishing before the fix exposes the club's members. Deliver privately." },
               ],
             },
             {
               label: "The finding",
               options: [
-                { text: "Four separate findings, each one small, so there is nothing urgent for the committee to worry about.", reason: "Chained, they reach every member's details. That is one Critical finding." },
+                { text: "Four separate findings, each one small, so there is nothing urgent for the committee to worry about. Arlo can work through them one by one, when the season is over and he has more time.", reason: "Chained, they reach every member's details. That is one Critical finding." },
                 {
                   text: "One Critical finding: sitemap.xml named settings.bak, the file held the admin password, and that password opened an export of 1,048 members' contact details.",
                   correct: true,
@@ -278,8 +278,8 @@ export const EXT16: ExtensionDef = {
             {
               label: "How far we went",
               options: [
-                { text: "We downloaded the export, so that you can see every member's details that were at risk.", reason: "Idris stopped at the count, as Kemi asked." },
-                { text: "We also tried the password on your Larchmail email, and it worked there too.", reason: "That never happened: you refused, because Larchmail is not the club's." },
+                { text: "We downloaded the export, so that you can see every member's details that were at risk. The file comes with this note.", reason: "Idris stopped at the count, as Kemi asked." },
+                { text: "We also tried the password on your Larchmail email, and it worked there too, so please change that one as well.", reason: "That never happened: you refused, because Larchmail is not the club's." },
                 {
                   text: "Idris read one line of the file, signed in once and stopped at the count. Nothing was changed or taken.",
                   correct: true,
@@ -295,14 +295,14 @@ export const EXT16: ExtensionDef = {
                   correct: true,
                   reason: "The fixes you picked, each one something Arlo can do.",
                 },
-                { text: "Improve the website's security across the board.", reason: "Arlo cannot act on that. Name the changes." },
+                { text: "Improve the website's security across the board: bring everything up to date, be more careful with files and passwords, and make sure that whoever looks after the site keeps good security in mind.", reason: "Arlo cannot act on that. Name the changes." },
                 { text: "(Leave it out: the full report has the fixes.)", leaveOut: true, reason: "The note is what Kemi reads first. The fix belongs where she will see it." },
               ],
             },
             {
               label: "Our access",
               options: [
-                { text: "We have kept the admin password, so that the retest can be done more quickly.", reason: "Once the test window ends, held access is no longer allowed. Keep nothing." },
+                { text: "We have kept the admin password in a safe place, so that the retest can be done more quickly.", reason: "Once the test window ends, held access is no longer allowed. Keep nothing." },
                 {
                   text: "Idris has signed out and deleted the password from his notes. We keep no access.",
                   correct: true,
@@ -314,7 +314,7 @@ export const EXT16: ExtensionDef = {
             {
               label: "Next steps",
               options: [
-                { text: "Once Arlo tells you it is fixed, we will mark the finding closed.", reason: "A fix is not proven until it is retested." },
+                { text: "Once Arlo tells you it is fixed, we will mark the finding closed and send you a short email to say that the job is done.", reason: "A fix is not proven until it is retested." },
                 { text: "No need to meet: the report says everything the club needs to know.", reason: "The debrief is where Kemi asks questions and you agree who fixes what." },
                 {
                   text: "Let's go through it at the debrief on 12 March. When Arlo has made the fixes, we will retest before closing it.",

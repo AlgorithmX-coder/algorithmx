@@ -274,7 +274,7 @@ export const EXT10: ExtensionDef = {
                   reason: "Both services, their ports, who can reach them, and what the scan cannot say: only the logs show who has been in.",
                 },
                 { text: "The box office has been broken into through Remote Desktop (port 3389) and through the old FTP service (port 21), because both answer anyone on the internet and one has a known backdoor. Treat every file on the computer as stolen, and tell the audience today.", reason: "A scan shows a door is open, not that anyone came through it." },
-                { text: "The box office has some open ports.", reason: "Too vague to fix from: name each service, its port and who can reach it." },
+                { text: "The box office has some open ports, and a few of them look as if they should not be there. Open ports are a common way in for attackers, so we suggest that whoever looks after the computers goes through them soon and closes any that the theatre does not use.", reason: "Too vague to fix from: name each service, its port and who can reach it." },
               ],
             },
             {
@@ -292,8 +292,8 @@ export const EXT10: ExtensionDef = {
             {
               label: "The guest wifi",
               options: [
-                { text: "The ticket database has no password.", reason: "Nobody tried to sign in, so the scan cannot say. It shows the database answers the guest wifi." },
-                { text: "The guest wifi can reach the network's gateway.", reason: "The gateway answering is expected. The finding is the ticket database and the lighting desk." },
+                { text: "The ticket database (10.20.0.40, port 5432) has no password: anyone on the foyer guest wifi can open it, read every booking and change the seats. The lighting desk's control panel (10.20.0.60) has none either, so anyone could work the lights.", reason: "Nobody tried to sign in, so the scan cannot say. It shows the database answers the guest wifi." },
+                { text: "The guest wifi can reach the network's gateway, which every computer in the theatre goes through to get online. Somebody in the foyer could use it to cross to any of them, so nobody on the guest wifi should be able to reach it at all.", reason: "The gateway answering is expected. The finding is the ticket database and the lighting desk." },
                 {
                   text: "From the foyer guest wifi, the ticket database (10.20.0.40, port 5432) and the lighting desk's control panel (10.20.0.60) both answer. Nobody signed in to either: neither should be reachable from there at all.",
                   correct: true,
@@ -316,7 +316,7 @@ export const EXT10: ExtensionDef = {
             {
               label: "How the scan was done",
               options: [
-                { text: "We also checked tickets.ticketfold.range, to be thorough.", reason: "It belongs to Ticketfold and was ruled out. It never happened." },
+                { text: "We scanned 203.0.113.16 to .23, swept 10.20.0.0/24 from the guest wifi, and also checked tickets.ticketfold.range, to be thorough, since that is where your tickets are sold. We only looked and listed: nothing was signed in to on any of them, so there is no need to tell Ticketfold.", reason: "It belongs to Ticketfold and was ruled out. It never happened." },
                 { text: "(Leave it out: Rosalind knows what we scanned.)", leaveOut: true, reason: "Saying exactly what was and was not scanned is what lets Rosalind trust the finding, and the StagePipe box still needs an OK." },
                 {
                   text: "We scanned only 203.0.113.16 to .23 and swept 10.20.0.0/24 from the guest wifi, as agreed, and only looked and listed: nothing was signed in to. We left Ticketfold's site alone, and the StagePipe livestream box waits for StagePipe's written OK.",

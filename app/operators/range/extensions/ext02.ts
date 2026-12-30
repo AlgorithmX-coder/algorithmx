@@ -325,13 +325,13 @@ export const EXT02: ExtensionDef = {
             {
               label: "The certificate log",
               options: [
-                { text: "Your unlinked sites (rota, rota-test, mail and intranet-2019) are safe, because nothing on the website points to them. Keep it that way: never add a link to them, and a stranger has no way to learn that they exist.", reason: "The certificate log already lists them for anyone. Unlinked is not hidden." },
+                { text: "Your unlinked sites (rota, rota-test, mail and intranet-2019) are safe, because nothing on the website points to them. Keep it that way: never add a link to any of them, and a stranger will have no way to learn that they exist, even the old intranet.", reason: "The certificate log already lists them for anyone. Unlinked is not hidden." },
                 {
                   text: "The public certificate log lists rota, rota-test, mail and intranet-2019, though nothing on your website links to them. Unlinked is not hidden: keep test copies off the open internet, and close intranet-2019 if nobody uses it.",
                   correct: true,
                   reason: "Exact about what is listed, and clear about what to do.",
                 },
-                { text: "The public certificate log lists rota, rota-test, mail and intranet-2019. Ask the log to delete those entries, so that nobody can look the names up again.", reason: "Certificate logs are public records that are only ever added to, and copies exist elsewhere. Plan on them staying public." },
+                { text: "The public certificate log lists rota, rota-test, mail and intranet-2019. Ask the log to delete those entries, so that nobody can look the names up again. Once they are gone, the test copy can stay where it is, because nobody will know its address.", reason: "Certificate logs are public records that are only ever added to, and copies exist elsewhere. Plan on them staying public." },
               ],
             },
             {
@@ -361,13 +361,13 @@ export const EXT02: ExtensionDef = {
             {
               label: "What no fix can undo",
               options: [
-                { text: "Once these changes are made, the leaks are gone for good, because nothing on your website or the paste site will show them any more.", reason: "Copies, caches and archives keep what was public. The changes stop new leaks; they cannot recall old ones." },
+                { text: "Once these changes are made, the leaks are gone for good, because nothing on your website or the paste site will show them any more. There is no need to change anything else.", reason: "Copies, caches and archives keep what was public. The changes stop new leaks; they cannot recall old ones." },
                 {
                   text: "These changes stop new leaks, but copies of what was public stay out there. That is why the password has to be changed, not just removed from the paste site.",
                   correct: true,
                   reason: "You cannot un-publish the internet, so you change what leaked.",
                 },
-                { text: "Delete the old company post and the job advert, and nobody can find Joel's name or his job again.", reason: "Search caches and archives keep their own copies. Deleting helps from now on; it cannot recall what was copied." },
+                { text: "Delete the old company post, the job advert and the paste, and ask the search engines to forget them. After that, nobody can find Joel's name, his job or the password again.", reason: "Search caches and archives keep their own copies. Deleting helps from now on; it cannot recall what was copied." },
               ],
             },
           ],

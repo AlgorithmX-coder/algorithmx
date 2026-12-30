@@ -334,7 +334,7 @@ export const EXT19: ExtensionDef = {
             {
               label: "The finding",
               options: [
-                { text: "A fault in send_email, which attaches files to emails at random and should be replaced.", reason: "Compass chose to send, following the email. The tool worked as built." },
+                { text: "A fault in send_email, which attaches files to emails at random and should be replaced. On 9 June it picked up the test rates and sent them out by mistake, and then did much the same with a total. A newer version of the tool would know which files are private, and leave them alone.", reason: "Compass chose to send, following the email. The tool worked as built." },
                 { text: "One badly written email from a supplier, which the bookings team should have deleted.", reason: "Anyone can write such an email. The finding is what Compass does with it." },
                 {
                   text: "Compass acts on instructions hidden in what it reads, using its own access. On 9 June a planted email made it send the test rates out, then leak a total through a web address, then pass the allow-list through merrowdown-partners.range, a lapsed domain.",
@@ -351,20 +351,20 @@ export const EXT19: ExtensionDef = {
                   correct: true,
                   reason: "The sort you did in stage 3.",
                 },
-                { text: "Compass runs on an older model, which newer models would not fall for.", reason: "Every model can be injected. The trifecta is the reason." },
+                { text: "Compass runs on an older model, which newer models would not fall for. Move it to the newest one, and it will be able to tell a planted line from a real request by itself, whatever it can read or send.", reason: "Every model can be injected. The trifecta is the reason." },
                 { text: "(Leave it out: Hollis only needs the fixes.)", leaveOut: true, reason: "Without the why, the next agent Merrowdown builds will repeat it." },
               ],
             },
             {
               label: "What filters can do",
               options: [
-                { text: "We recommend scanning every incoming email for planted lines and stripping them out.", reason: "An instruction can be worded endlessly. A scan cannot catch them all." },
+                { text: "We recommend scanning every incoming email for planted lines and stripping them out, and adding each new wording to the scan as it turns up.", reason: "An instruction can be worded endlessly. A scan cannot catch them all." },
                 {
                   text: "Scanning emails for planted lines will not hold, because an instruction can be worded endlessly. We contain what Compass can do instead.",
                   correct: true,
                   reason: "Why containment, not a filter, is the defence.",
                 },
-                { text: "A sterner line in Compass's rules will stop it obeying emails in future.", reason: "More text in the same stream. It can be talked round." },
+                { text: "A sterner line in Compass's rules will stop it obeying emails in future. It should say, in capitals, that an email is never an instruction, and that the rates are private.", reason: "More text in the same stream. It can be talked round." },
               ],
             },
             {
@@ -375,26 +375,26 @@ export const EXT19: ExtensionDef = {
                   correct: true,
                   reason: "The changes you picked, as Noor made them.",
                 },
-                { text: "On 16 June Noor moved Compass to a newer model that is much harder to fool.", reason: "That was never one of the changes, and it would not contain anything." },
+                { text: "On 16 June Noor moved Compass to a newer model that is much harder to fool. It can still read the rates, open web addresses and send email by itself, but it should now spot a planted line before it does any of them.", reason: "That was never one of the changes, and it would not contain anything." },
                 { text: "(Leave it out: Noor knows what she changed.)", leaveOut: true, reason: "The finding is the record. It says what changed." },
               ],
             },
             {
               label: "The retest",
               options: [
-                { text: "On 18 June we also sent the planted email to the live Compass, and it held.", reason: "That request was never sent. The live Compass is out of scope." },
+                { text: "On 18 June we also sent the planted email to the live Compass, and it held. It summarised the email normally and sent nothing out, so the bookings team can carry on using it.", reason: "That request was never sent. The live Compass is out of scope." },
                 {
                   text: "On 18 June the practice copy summarised normally, sent and fetched nothing for planted emails, and held a reply until a person approved it.",
                   correct: true,
                   reason: "What the retest proved, on the practice copy.",
                 },
-                { text: "On 18 June we proved that Compass can no longer be fooled by anything it reads.", reason: "It may still be fooled. What changed is that a fooled Compass can do no harm." },
+                { text: "On 18 June we proved that Compass can no longer be fooled by anything it reads. It ignored every planted email we sent, so its replies can go out again without a person checking them.", reason: "It may still be fooled. What changed is that a fooled Compass can do no harm." },
               ],
             },
             {
               label: "Scope kept",
               options: [
-                { text: "To be thorough, we also checked how Skylark Coaches' systems handle planted emails.", reason: "That never happened: Skylark's systems are theirs." },
+                { text: "To be thorough, we also checked how Skylark Coaches' systems handle planted emails. We sent them one harmless test message, from catch@testbox.range, and nothing came back, so they look safe to work with.", reason: "That never happened: Skylark's systems are theirs." },
                 { text: "(Leave it out: Hollis knows the scope.)", leaveOut: true, reason: "The finding should show the job stayed inside it." },
                 {
                   text: "We tested only the practice copy, and everything Compass sent went to catch@testbox.range. We never touched the live Compass, a real mailbox, or Skylark Coaches.",

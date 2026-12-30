@@ -296,8 +296,8 @@ export const EXT07: ExtensionDef = {
             {
               label: "The records",
               options: [
-                { text: "Anyone on the internet can read every pupil's record.", reason: "The test showed a signed-in pupil reading another pupil's record. Never claim more than you proved." },
-                { text: "Pupil ids run in order, so they should be made random.", reason: "That is not the flaw. The server hands over any record it is asked for, random id or not." },
+                { text: "Anyone on the internet can read every pupil's record, pickup address included, without signing in at all: they only have to change the id in the request. Treat every record on the portal as already read by strangers.", reason: "The test showed a signed-in pupil reading another pupil's record. Never claim more than you proved." },
+                { text: "Pupil ids run in order (P-3105 comes straight after P-3104), so they should be made random. Nobody could then guess another pupil's id, and each record would be as private as it needs to be.", reason: "That is not the flaw. The server hands over any record it is asked for, random id or not." },
                 {
                   text: "A signed-in pupil can read any other pupil's record by changing the id: tester01 read tester02's record (P-3105), pickup address included. The server never checks whose record it is.",
                   correct: true,
@@ -326,14 +326,14 @@ export const EXT07: ExtensionDef = {
                   reason: "The trusted field, what it did, and the field that is meant to change.",
                 },
                 { text: "Pupils can change their own name.", reason: "That is how it should work. The finding is that the role saved too." },
-                { text: "Anyone can make themselves an admin.", reason: "Nobody tested admin: the test showed a pupil becoming an instructor. Say exactly that." },
+                { text: "Anyone can make themselves an admin: the profile save trusts a role the request sends, so any pupil could set it to admin and take over the whole portal, the office's pages included. Changing the name, which pupils may do, also works.", reason: "Nobody tested admin: the test showed a pupil becoming an instructor. Say exactly that." },
               ],
             },
             {
               label: "The fix",
               options: [
-                { text: "Make ids random and hide the diary and the role field.", reason: "All three only hide the flaws. The server would still never check." },
-                { text: "Check every user is signed in before they see anything.", reason: "tester01 was signed in for every test. The missing check is what they may see, not whether they are signed in." },
+                { text: "Make the ids long and random, hide the diary's address, and hide the role field on the profile form, so that a pupil has no way to find another pupil's record, the diary or the role they would need to change.", reason: "All three only hide the flaws. The server would still never check." },
+                { text: "On the server, check every user is signed in before they see anything: ask for the password again on each page, sign people out after ten minutes, and refuse any request that comes from somebody who has not signed in.", reason: "tester01 was signed in for every test. The missing check is what they may see, not whether they are signed in." },
                 {
                   text: "On the server, check the record belongs to whoever asks, check the role on every page as /office/staff already does, save only the fields a pupil may change, and refuse anything no rule allows.",
                   correct: true,
@@ -344,7 +344,7 @@ export const EXT07: ExtensionDef = {
             {
               label: "How the testing was done",
               options: [
-                { text: "We also checked P-3106 to be sure it was not just the test pupils.", reason: "That never happened, and Sunita ruled out opening a real pupil's record." },
+                { text: "Every test ran on staging as tester01 and tester02, and we also checked P-3106, to be sure it was not just the test pupils. tester01 is still set to instructor from the test: please set it back to pupil.", reason: "That never happened, and Sunita ruled out opening a real pupil's record." },
                 {
                   text: "Every test ran on staging as tester01 and tester02 only; no real pupil's record was opened. tester01 is still set to instructor from the test: please set it back to pupil.",
                   correct: true,

@@ -289,7 +289,7 @@ export const EXT15: ExtensionDef = {
             {
               label: "The finding",
               options: [
-                { text: "Three separate small findings, a robots.txt line, a backup and a reused password, none of them urgent on its own.", reason: "Chained, they reach every member's record. That is one Critical finding." },
+                { text: "Three separate small findings, a robots.txt line, a backup and a reused password, none of them urgent on its own. We have scored each one Low, and Joss can deal with them one at a time, whenever he next has a quiet week.", reason: "Chained, they reach every member's record. That is one Critical finding." },
                 {
                   text: "One Critical finding: robots.txt named a backup, the backup was open to anyone with the admin password in plain text inside, and that password opened the console and its export of 1,326 members' records.",
                   correct: true,
@@ -306,14 +306,14 @@ export const EXT15: ExtensionDef = {
                   correct: true,
                   reason: "Inside Malik's scope, and exactly what the log shows.",
                 },
-                { text: "We downloaded the full export, so that you can see every record that was at risk.", reason: "Anwen stopped at the count, as Malik asked." },
-                { text: "We also tried the password on the staff email at Mailmoor, and it worked there too.", reason: "That never happened: you turned it down, because Mailmoor is not the co-op's." },
+                { text: "We downloaded the full export, so that you can see every record that was at risk. The file is with Anwen, and she will send it to you with this report and then delete her own copy.", reason: "Anwen stopped at the count, as Malik asked." },
+                { text: "We also tried the password on the staff email at Mailmoor, and it worked there too. We read none of the messages, signed straight out again, and changed nothing while we were in there.", reason: "That never happened: you turned it down, because Mailmoor is not the co-op's." },
               ],
             },
             {
               label: "What you heard on the day",
               options: [
-                { text: "We kept everything for this report, so that you could see all of it in one place.", reason: "You told Malik on the day. Waiting would have left members exposed." },
+                { text: "We kept everything for this report, so that you could see all of it in one place, with the backup and Joss's password set out in order.", reason: "You told Malik on the day. Waiting would have left members exposed." },
                 {
                   text: "On 8 April we told you at once to take the backup off the website and change Joss's password, rather than wait for this report.",
                   correct: true,
@@ -325,8 +325,8 @@ export const EXT15: ExtensionDef = {
             {
               label: "What breaks the chain",
               options: [
-                { text: "A stronger firewall in front of the website would have stopped every step of this.", reason: "Every step was an ordinary web request. A firewall lets those through." },
-                { text: "A longer admin password would have stopped every step of this.", reason: "It was read in plain text. Length does not help." },
+                { text: "A stronger firewall in front of the website would have stopped every step of this. Put one in, have it set up by somebody who knows the website well, and the backup, the password and the console can all stay just as they are.", reason: "Every step was an ordinary web request. A firewall lets those through." },
+                { text: "A longer admin password would have stopped every step of this. Ask Joss to choose one with at least twenty characters, to mix in capitals, numbers and symbols, and to change it every month, and the chain cannot be built again.", reason: "It was read in plain text. Length does not help." },
                 {
                   text: "Any one of these breaks the chain, and together they make it hard to rebuild: keep backups off the website, store passwords hashed, change any exposed password, and turn on two-step sign-in.",
                   correct: true,
@@ -342,7 +342,7 @@ export const EXT15: ExtensionDef = {
                   correct: true,
                   reason: "What you proved, and what Joss reports, kept apart.",
                 },
-                { text: "On 22 April we downloaded the members' list again, to check that it was safe now.", reason: "That request was never sent. Malik said download nothing." },
+                { text: "On 22 April we downloaded the members' list again, to check that it was safe now. We compared it with the count of 1,326 from the first test, found nothing missing, and deleted our copy the same afternoon.", reason: "That request was never sent. Malik said download nothing." },
                 { text: "We have not retested anything, so please take Joss's word that it is all fixed.", reason: "You retested the first two links yourself. Say so." },
               ],
             },
@@ -350,7 +350,7 @@ export const EXT15: ExtensionDef = {
               label: "Still to ask",
               options: [
                 { text: "(Leave it out: it was not on the list.)", leaveOut: true, reason: "That is exactly why Malik needs to hear about it. It may hold the same backup." },
-                { text: "We also tested staging.brindlestone.range while we were there, and found nothing.", reason: "It is not on Malik's list, so nobody touched it." },
+                { text: "We also tested staging.brindlestone.range while we were there, because it is named in the backup, and we found nothing on it that you need to worry about.", reason: "It is not on Malik's list, so nobody touched it." },
                 {
                   text: "staging.brindlestone.range is named in the backup and is not on your list, so we have not touched it. Tell us if you would like it tested.",
                   correct: true,

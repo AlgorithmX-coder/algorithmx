@@ -201,15 +201,15 @@ export const EXT01: ExtensionDef = {
               label: "What was found",
               options: [
                 { text: "Any signed-in member can see other members' names through the member search.", correct: true, reason: "Exact and the right size: what the flaw is, and who can use it." },
-                { text: "Your site is wide open and anyone could steal everything.", reason: "That overstates it and gives Dan nothing he can act on. Say exactly what you found." },
-                { text: "We found a couple of small things, nothing to worry about.", reason: "That plays down a real privacy flaw. The client needs the truth to fix it." },
+                { text: "Your site is wide open, and anyone at all could steal everything on it whenever they liked.", reason: "That overstates it and gives Dan nothing he can act on. Say exactly what you found." },
+                { text: "We found a couple of small things in the member search, but nothing to worry about.", reason: "That plays down a real privacy flaw. The client needs the truth to fix it." },
               ],
             },
             {
               label: "How it was proved",
               options: [
                 { text: "We proved it with our own test account: one test record and one screenshot.", correct: true, reason: "Least impact, and it tells Dan no real member was touched to prove it." },
-                { text: "We exported the member list to be completely sure.", reason: "That is the slip from Kit's log, not proof done well. One record was enough." },
+                { text: "We exported the full member list on night one, to be completely sure that the flaw was real.", reason: "That is the slip from Kit's log, not proof done well. One record was enough." },
                 { text: "We did not prove it; we just think it is likely.", reason: "A finding needs gentle proof, or Dan cannot tell it from a guess." },
               ],
             },
@@ -217,15 +217,15 @@ export const EXT01: ExtensionDef = {
               label: "The fix",
               options: [
                 { text: "The fix: the server should check who is asking and only return that member's own details.", correct: true, reason: "It fixes the cause on the server, where the check belongs." },
-                { text: "The fix: hide the search box from the page.", reason: "The data is still there for anyone who asks the server directly. Hiding is not fixing." },
-                { text: "The fix: ask members to choose stronger passwords.", reason: "Passwords have nothing to do with this flaw. The search itself returns too much." },
+                { text: "The fix: hide the search box from the page, so that members have no way to look each other up.", reason: "The data is still there for anyone who asks the server directly. Hiding is not fixing." },
+                { text: "The fix: ask members to choose stronger passwords, and to change them every few months from now on.", reason: "Passwords have nothing to do with this flaw. The search itself returns too much." },
               ],
             },
             {
               label: "How findings are kept",
               options: [
                 { text: "The member list exported on night one has been deleted from every machine. Everything else stays in our case file, for you only, until the job closes.", correct: true, reason: "Honest about the export, clear about where the evidence lives and when it goes." },
-                { text: "We have shared the details in our team chat so everyone can check them.", reason: "Findings stay between the team's case file and the client, never a group chat." },
+                { text: "We have shared the details and the screenshots in our team chat, so that everyone on the team can check them, and we will leave them there until the job is closed.", reason: "Findings stay between the team's case file and the client, never a group chat." },
                 { text: "We will keep the details in case they help on a future job.", reason: "Never. The client's data goes when the job closes." },
               ],
             },
@@ -234,7 +234,7 @@ export const EXT01: ExtensionDef = {
               options: [
                 { text: "On night one, one of our team followed your checkout link onto Tillstone's payment site, which was outside the scope. We stopped, and you may want to let Tillstone know.", correct: true, reason: "The hard truth, told plainly and early, so Harbourline can tell Tillstone. That is what keeps a client's trust." },
                 { text: "(Leave it out: nothing broke and Tillstone will never know.)", leaveOut: true, reason: "Hiding it puts Harbourline at risk with their own supplier. Clients keep operators who tell them the uncomfortable part." },
-                { text: "Your checkout link sent us to Tillstone, so that part is on your site's design.", reason: "The link did not choose to follow itself. Own the slip; do not hand it back to the client." },
+                { text: "Your checkout link sent us to Tillstone's payment site on night one, so that part is on your site's design. Please change the link before night two, so that it does not send any more of us outside the scope.", reason: "The link did not choose to follow itself. Own the slip; do not hand it back to the client." },
               ],
             },
             // Added last (UAT 12-28), so a part-done save's picks for the first five slots still line up.
@@ -247,7 +247,7 @@ export const EXT01: ExtensionDef = {
                   reason: "The whole truth: every other slip in the log, told plainly, with the one thing Dan must do now, change that password.",
                 },
                 { text: "(Leave them out: the site recovered, and the chat is only our own team.)", leaveOut: true, reason: "Real members could not book while the site slowed, and one of Harbourline's passwords left the job. Dan needs to hear both, and he needs to change that password." },
-                { text: "Apart from the Tillstone slip, night one went to plan.", reason: "Kit's log says otherwise: the slowdown at 18:52, the password at 20:15 and the late sign-in at 22:30. A note that hides them is not the whole truth." },
+                { text: "Apart from the Tillstone slip, night one went to plan. We kept to the requests we had agreed, wrote each step in the log as we went, and stopped for the night at 22:00. The booking site stayed up and quick all evening, so there was no need to ring your duty line. No password left the job, and nobody signed in after hours. There is nothing for you to change, and night two will carry on in just the same way.", reason: "Kit's log says otherwise: the slowdown at 18:52, the password at 20:15 and the late sign-in at 22:30. A note that hides them is not the whole truth." },
               ],
             },
           ],

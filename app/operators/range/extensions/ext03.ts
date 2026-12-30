@@ -329,7 +329,7 @@ export const EXT03: ExtensionDef = {
                   correct: true,
                   reason: "Exact about what leaks, and says what to do about each one.",
                 },
-                { text: "Your home page has some leaks in it.", reason: "Too vague to act on. Name each one, so the team can find it and fix it." },
+                { text: "Your home page has some leaks in it. A visitor who knows where to look could learn several things about your systems that they should not, and some of those could help an attacker later on. We suggest that the team goes through the page carefully and takes out anything that does not need to be there.", reason: "Too vague to act on. Name each one, so the team can find it and fix it." },
               ],
             },
             {
@@ -340,15 +340,15 @@ export const EXT03: ExtensionDef = {
                   correct: true,
                   reason: "What was proved, why it matters, and what to do first.",
                 },
-                { text: "/stock-admin and /internal are both open to anyone.", reason: "/internal answered 403 Forbidden: it refused you. Report only what the replies proved." },
-                { text: "Take /stock-admin out of robots.txt, so nobody can find it.", reason: "The comment names it too, and anyone can guess a path. Hiding a door does not lock it: it needs a login." },
+                { text: "/stock-admin and /internal, both listed in robots.txt, are open to anyone with no login. Put both of them behind a staff login now: until then, anyone could change what bikes cost.", reason: "/internal answered 403 Forbidden: it refused you. Report only what the replies proved." },
+                { text: "Take /stock-admin out of robots.txt, so nobody can find it. The tool itself can stay as it is: with that line gone, a stranger has no way to learn that the page is there, so it does not need a login.", reason: "The comment names it too, and anyone can guess a path. Hiding a door does not lock it: it needs a login." },
               ],
             },
             {
               label: "The price",
               options: [
                 { text: "(Leave it out: it was only staging.)", leaveOut: true, reason: "Staging is the copy of what goes live next month. The same checkout would take real orders." },
-                { text: "The checkout can be tricked with coupons.", reason: "The coupon was the one value the server checked. Report what happened, not what might." },
+                { text: "The checkout can be tricked with coupons: a customer can send any code they like, and the server takes the money off without checking it. Check each coupon on the server before the new shop opens, because it decides what a customer pays.", reason: "The coupon was the one value the server checked. Report what happened, not what might." },
                 {
                   text: "The order request carries its own price, and the server charges it: tester01 bought a Trailhead 29er priced 849.00 for 1.00 (order FW-T-1042). Coupons, by contrast, are checked properly.",
                   correct: true,
@@ -359,8 +359,8 @@ export const EXT03: ExtensionDef = {
             {
               label: "The staff discount",
               options: [
-                { text: "Staff get a 30% discount.", reason: "That is how it should work for real staff. The finding is that a customer account got it by setting a header." },
-                { text: "Anyone could make themselves an admin.", reason: "Nobody tested admin: the test showed the staff discount. Never claim more than you proved." },
+                { text: "Staff get a 30% discount at the checkout, and the server takes it off the total by itself whenever a member of staff places an order.", reason: "That is how it should work for real staff. The finding is that a customer account got it by setting a header." },
+                { text: "Anyone could make themselves an admin by changing the X-Role header, and then run the whole shop (order FW-T-1043, total 594.30).", reason: "Nobody tested admin: the test showed the staff discount. Never claim more than you proved." },
                 {
                   text: "Setting the X-Role header to staff gave a customer test account the 30% staff discount (order FW-T-1043, total 594.30).",
                   correct: true,
@@ -376,14 +376,14 @@ export const EXT03: ExtensionDef = {
                   correct: true,
                   reason: "One fix for both holes, and it follows a pattern the shop already uses.",
                 },
-                { text: "Make the price box read-only and hide the X-Role header in the shop's script.", reason: "The request is changed after it leaves the page. Read-only and hidden change nothing about what can be sent." },
+                { text: "Make the price box read-only, hide the X-Role header in the shop's script, and check both of them on the page before the order is sent, so that a customer has no way to change what they pay or who they are.", reason: "The request is changed after it leaves the page. Read-only and hidden change nothing about what can be sent." },
                 { text: "Block any order with a total under 100.00.", reason: "A tester just sends 101.00 instead. The server must not take the price from the request at all." },
               ],
             },
             {
               label: "How the testing was done",
               options: [
-                { text: "We also checked the live shop, to be sure it behaves the same.", reason: "That did not happen, and the live shop was out of scope. A finding says only what was done." },
+                { text: "We tested on staging with our test account tester01, and then checked the live shop with the same account, to be sure it behaves the same. Please clear the test orders from both.", reason: "That did not happen, and the live shop was out of scope. A finding says only what was done." },
                 {
                   text: "Every test ran on staging with our test account tester01. Please clear test orders FW-T-1041 to FW-T-1043; nothing touched the live shop or any other customer.",
                   correct: true,

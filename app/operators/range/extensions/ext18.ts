@@ -309,7 +309,7 @@ export const EXT18: ExtensionDef = {
             {
               label: "The finding",
               options: [
-                { text: "A fault in Mapleaf's map key, which anyone can read in the booking page.", reason: "That key is public by design. The flaws were Ottermead's own." },
+                { text: "A fault in Mapleaf's map key, which anyone can read in the booking page. A stranger could copy the key out of the page, use it to read any owner's record they like, and open the uploads bucket with it, so Mapleaf needs to change it today.", reason: "That key is public by design. The flaws were Ottermead's own." },
                 {
                   text: "The API checks who you are but not what you may touch: as test owner 5001 we read 5002's record (BOLA) and made 5001 an admin (BFLA). The uploads bucket was public, with a live admin key in config/.env.",
                   correct: true,
@@ -326,14 +326,14 @@ export const EXT18: ExtensionDef = {
                   correct: true,
                   reason: "Inside Faye's scope, and exactly what happened.",
                 },
-                { text: "We read owner 5003's record once, to be sure it worked on real customers too.", reason: "That request was never sent. 5003 is a real customer." },
-                { text: "We used the admin key once, to confirm it was live before telling you about it.", reason: "You refused to. Faye said do not use it." },
+                { text: "We read owner 5003's record once, to be sure it worked on real customers too, and closed it again straight away.", reason: "That request was never sent. 5003 is a real customer." },
+                { text: "We used the admin key once, to confirm it was live before telling you about it, and changed nothing while we were in.", reason: "You refused to. Faye said do not use it." },
               ],
             },
             {
               label: "Fixed",
               options: [
-                { text: "Everything has been fixed, so the finding can be closed today.", reason: "Ruben's retest shows two flaws still open." },
+                { text: "Everything has been fixed, so the finding can be closed today. The bucket, the key and all of the API flaws were retested on 20 June, and every fix held.", reason: "Ruben's retest shows two flaws still open." },
                 { text: "(Leave it out: Faye knows what Sol fixed.)", leaveOut: true, reason: "The finding records what the retest proved, not what was meant to happen." },
                 {
                   text: "Retested 20 June: the bucket is private, config/.env is gone, the key is revoked, and /api/owners/{id} refuses other owners' records.",
@@ -350,15 +350,15 @@ export const EXT18: ExtensionDef = {
                   correct: true,
                   reason: "The two lines you flagged in the retest.",
                 },
-                { text: "Nothing is still open after Sol's changes on 15 June.", reason: "10:09 and 10:13 say otherwise." },
+                { text: "Nothing is still open after Sol's changes on 15 June: the pets list and the admin role were both put right with the rest.", reason: "10:09 and 10:13 say otherwise." },
                 { text: "(Leave it out: they are small and can wait for the next test.)", leaveOut: true, reason: "Another owner's data and a self-made admin are not small. Say so." },
               ],
             },
             {
               label: "The fix for both",
               options: [
-                { text: "Switch to long random owner numbers, so that nobody can guess another owner's.", reason: "Obscurity is not authorisation. A number that leaks still works." },
-                { text: "Hide the role endpoint from the app's documentation, so that nobody finds it.", reason: "Hidden is not locked. Ruben found it." },
+                { text: "Switch to long random owner numbers, so that nobody can guess another owner's. The API can then go on working just as it does today.", reason: "Obscurity is not authorisation. A number that leaks still works." },
+                { text: "Hide the role endpoint and the pets endpoint from the app's documentation, so that nobody outside the team finds out that they are there.", reason: "Hidden is not locked. Ruben found it." },
                 {
                   text: "On every endpoint, check on the server that the record belongs to the caller and that the caller's role allows the action.",
                   correct: true,
@@ -369,7 +369,7 @@ export const EXT18: ExtensionDef = {
             {
               label: "Still to ask",
               options: [
-                { text: "We also checked ottermead-backups.s3.range and found it public as well.", reason: "It is not on Faye's list, so nobody touched it." },
+                { text: "We also checked ottermead-backups.s3.range, which is named in a file in the uploads bucket, and found it public as well, so please close it.", reason: "It is not on Faye's list, so nobody touched it." },
                 {
                   text: "ottermead-backups.s3.range is named in a file in the uploads bucket. We have not touched it; tell us if you want it tested.",
                   correct: true,

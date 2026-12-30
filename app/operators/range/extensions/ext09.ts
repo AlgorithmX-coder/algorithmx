@@ -328,15 +328,15 @@ export const EXT09: ExtensionDef = {
                   correct: true,
                   reason: "What the table shows, and why the matching pair matters, without claiming any password.",
                 },
-                { text: "Every member's password could be cracked in seconds.", reason: "The bcrypt rows would not fall in seconds. Report what the table shows, row by row." },
-                { text: "test-ben and test-dee use a common password.", reason: "Nobody knows what their password is. Matching hashes prove they chose the same one, nothing more." },
+                { text: "Every member's password could be cracked in seconds: all three kinds of hash in the members table, MD5, SHA-256 and bcrypt, fall to a fast computer in no time. Treat every password as already known, and tell every member so today.", reason: "The bcrypt rows would not fall in seconds. Report what the table shows, row by row." },
+                { text: "test-ben and test-dee have identical hashes, so they must both use a common password, one from the top of a published list. Tell them which one it is likely to be, and ask every other member whether they have used it as well, because one guess opens both accounts.", reason: "Nobody knows what their password is. Matching hashes prove they chose the same one, nothing more." },
               ],
             },
             {
               label: "The sign-up",
               options: [
                 { text: "The sign-up form is broken and should be taken down.", reason: "It works; it stores passwords badly. Say what it stores and what to change." },
-                { text: "The sign-up form stores passwords safely, because it hashes them.", reason: "A fast hash with no salt is not safe storage: tester01 and tester02 got the same hash for the same password." },
+                { text: "The sign-up form stores passwords safely, because it hashes them with SHA-256 and never keeps the password itself. tester01 and tester02 got the same stored hash for the same password, which shows that it works the same way every time.", reason: "A fast hash with no salt is not safe storage: tester01 and tester02 got the same hash for the same password." },
                 {
                   text: "The sign-up form stores a fast SHA-256 hash with no salt: tester01 and tester02 got the same stored hash for the same password. It also accepted letmein123, a password on every common-password list.",
                   correct: true,
@@ -347,13 +347,13 @@ export const EXT09: ExtensionDef = {
             {
               label: "The reset page",
               options: [
-                { text: "(Leave it out: the reset page is fine.)", leaveOut: true, reason: "Telling Kofi the reset page already gets it right shows him the fix is one he has already built." },
+                { text: "(Leave it out: the reset page is fine, and a finding should only list the things that need to be put right.)", leaveOut: true, reason: "Telling Kofi the reset page already gets it right shows him the fix is one he has already built." },
                 {
                   text: "The reset page already stores bcrypt hashes, salted and slow, which is the right way to do it.",
                   correct: true,
                   reason: "What already works, which the fix can copy.",
                 },
-                { text: "The reset page uses bcrypt, which is too slow and should be changed to SHA-256.", reason: "Slow is the point. bcrypt is the right choice; the sign-up form should match it." },
+                { text: "The reset page uses bcrypt, which is too slow and should be changed to SHA-256, to match the sign-up form.", reason: "Slow is the point. bcrypt is the right choice; the sign-up form should match it." },
               ],
             },
             {
@@ -371,7 +371,7 @@ export const EXT09: ExtensionDef = {
             {
               label: "How the testing was done",
               options: [
-                { text: "We confirmed test-ben's password by trying a few common ones.", reason: "That never happened, and Imogen ruled out trying any password against any account." },
+                { text: "We read the test copy, signed up tester01 and tester02 on staging, and confirmed test-ben's password by trying a few common ones, so that you can see how weak it is. Please delete tester01 and tester02.", reason: "That never happened, and Imogen ruled out trying any password against any account." },
                 { text: "(Leave it out: Imogen knows the scope.)", leaveOut: true, reason: "Saying no password was tried and no member was touched is what lets Imogen trust the finding, and the test accounts still need deleting." },
                 {
                   text: "We read the test copy and signed up only tester01 and tester02 on staging. We tried no password against any account and touched no real member. Please delete tester01 and tester02.",

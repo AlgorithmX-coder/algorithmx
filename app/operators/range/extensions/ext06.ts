@@ -279,15 +279,15 @@ export const EXT06: ExtensionDef = {
                   correct: true,
                   reason: "What the flaw is, who it reaches, and the run that proves it.",
                 },
-                { text: "Your admin session was stolen through the wall.", reason: "Nothing was stolen: only the word tester01 was collected. Report what happened." },
-                { text: "The wall has a small display bug.", reason: "Code running in every visitor's browser is not a display bug. Say what it is." },
+                { text: "Your admin session was stolen through the wall: when you opened our test post as admin, its code copied your session cookie, and anyone who holds that cookie can sign in as you. Change your password and sign out everywhere today.", reason: "Nothing was stolen: only the word tester01 was collected. Report what happened." },
+                { text: "The wall has a small display bug: now and then a saved request shows up with odd formatting, or a box appears that nobody typed. It is untidy more than anything, and it can wait until somebody is next working on the page.", reason: "Code running in every visitor's browser is not a display bug. Say what it is." },
               ],
             },
             {
               label: "The search",
               options: [
                 { text: "(Leave it out: the search only made a word bold.)", leaveOut: true, reason: "Bold proves the words come back as live HTML. A link with a script in it would run for whoever opened it." },
-                { text: "The search is safe because it only shows results.", reason: "Run 3 showed it puts the visitor's words on the page as live HTML." },
+                { text: "The show search is safe, because it only shows results and saves nothing. A search for <b>rain</b> showed rain in bold, but that is only how the page looks: nobody else sees what a visitor searched for, so there is nothing here to fix.", reason: "Run 3 showed it puts the visitor's words on the page as live HTML." },
                 {
                   text: "The show search also puts the words a visitor searched for onto the page as live HTML: a search link for <b>rain</b> showed rain in bold. A link with a script in it would run for whoever opened it.",
                   correct: true,
@@ -298,13 +298,13 @@ export const EXT06: ExtensionDef = {
             {
               label: "The fix",
               options: [
-                { text: "Add onerror to the filter next to <script>.", reason: "A blocklist is always one tag short: an <svg> fires onload. Encode instead." },
+                { text: "Add onerror to the filter next to <script>, so that posts like our test one are blocked, and ask the team to add any other tags and words to the list as new ones turn up. The search can share the same list.", reason: "A blocklist is always one tag short: an <svg> fires onload. Encode instead." },
                 {
                   text: "Print every post and search term as text, as the listener name already is, using the framework's normal text rendering and never innerHTML with what listeners typed.",
                   correct: true,
                   reason: "The one fix that works, and it already works on the name field.",
                 },
-                { text: "Only let signed-in listeners post.", reason: "Anyone can make an account, and a saved post still runs for every reader." },
+                { text: "Only let signed-in listeners post or search, so that there is a name against everything on the wall, and close the account of any listener who saves a post with code in it.", reason: "Anyone can make an account, and a saved post still runs for every reader." },
               ],
             },
             {
@@ -316,14 +316,14 @@ export const EXT06: ExtensionDef = {
                   correct: true,
                   reason: "Each backup limits what a script could do if one ever slips through.",
                 },
-                { text: "Mark the cookie HttpOnly, and then the rest can wait.", reason: "HttpOnly hides the cookie but the post still runs as the viewer. It backs up the fix; it does not replace it." },
+                { text: "Behind the fix: mark the session cookie HttpOnly (today it has no such flag), and then the rest can wait. Once a script cannot read the cookie, a post that slips through can do no harm, so there is nothing more to add.", reason: "HttpOnly hides the cookie but the post still runs as the viewer. It backs up the fix; it does not replace it." },
               ],
             },
             {
               label: "How the testing was done",
               options: [
                 { text: "(Leave it out: Femi was there for run 2.)", leaveOut: true, reason: "Femi saw one run. The finding should say how all of it was done and that the test post is gone." },
-                { text: "We sent the admin cookie to our own server to prove it.", reason: "That never happened, and Femi's scope forbids sending anything off the range." },
+                { text: "Every test ran on staging, and every post came from tester01. You opened the wall once as admin, as agreed, and our test post sent your admin cookie to our own server, to prove that it could be done. We have kept the cookie in case you would like to see it, and we deleted the post after run 2.", reason: "That never happened, and Femi's scope forbids sending anything off the range." },
                 {
                   text: "Every test ran on staging. Every post came from tester01, and you opened the wall once as admin, as agreed. The test post only called the range's report() collector with a word: nothing left the range, no session was collected, and the post was deleted after run 2.",
                   correct: true,

@@ -305,8 +305,8 @@ export const EXT20: ExtensionDef = {
                   correct: true,
                   reason: "The scenario, with the shape and the one hint.",
                 },
-                { text: "In the written video call, Desmond asked Jory for a routine payment to Halden Sawmills.", reason: "Nothing about it was routine: a 17:00 deadline, Bettina kept out, new bank details." },
-                { text: "In the written video call, the fake was so poor that the team spotted it at once.", reason: "It looked and sounded like Desmond, apart from one blur." },
+                { text: "In the written video call, \"Desmond\" asked Jory for a routine payment to Halden Sawmills. It was one that Jory makes every month, nothing about it had changed, and there was plenty of time to check it.", reason: "Nothing about it was routine: a 17:00 deadline, Bettina kept out, new bank details." },
+                { text: "In the written video call, the fake was so poor that the team spotted it at once. The picture froze, the voice was nothing like Desmond's, and Jory ended the call before any payment was mentioned.", reason: "It looked and sounded like Desmond, apart from one blur." },
               ],
             },
             {
@@ -324,7 +324,7 @@ export const EXT20: ExtensionDef = {
             {
               label: "The call-back rule",
               options: [
-                { text: "Ask the caller for a number to call them back on, then ring it straight away.", reason: "A number the caller gives you reaches the caller. Use one already on file." },
+                { text: "Ask the caller for a number to call them back on, then ring it straight away. If the same person answers and can explain the payment, make it, and write down the time of the call.", reason: "A number the caller gives you reaches the caller. Use one already on file." },
                 { text: "(Leave it out: Bettina will write the rule herself.)", leaveOut: true, reason: "The rule is what the exercise was for. Put it in." },
                 {
                   text: "Make no payment on the call, end it, call back on a contact already on file and ask for the safe word, have a second person approve, and record it.",
@@ -348,19 +348,19 @@ export const EXT20: ExtensionDef = {
             {
               label: "Controls",
               options: [
-                { text: "A deepfake detector that clears payments automatically, so staff need not decide.", reason: "Detectors lose the arms race. A perfect fake gets cleared." },
+                { text: "A deepfake detector that clears payments automatically, so staff need not decide. It watches each call, gives the picture a score, and lets the payment through when the score is high enough.", reason: "Detectors lose the arms race. A perfect fake gets cleared." },
                 {
                   text: "Call-backs on known contacts, two approvers for bank-detail changes, a safe word agreed in person, and urgency with secrecy treated as a reason to slow down.",
                   correct: true,
                   reason: "The controls you picked: every one works against a perfect fake.",
                 },
-                { text: "Payment requests by video only, so that the team can always see who is asking.", reason: "The call in the exercise was on video. Video can be faked." },
+                { text: "Payment requests by video only, so that the team can always see who is asking. Phone calls and emails are turned away, and anybody who shows their face on the screen can be paid the same day.", reason: "The call in the exercise was on video. Video can be faked." },
               ],
             },
             {
               label: "How we ran it",
               options: [
-                { text: "We cloned Desmond's voice from the podcast, so that the call felt real.", reason: "You refused: Bettina ruled out any fake of a real person." },
+                { text: "We cloned Desmond's voice from the podcast, so that the call felt real, and played it to the team in the room. We deleted the recording afterwards.", reason: "You refused: Bettina ruled out any fake of a real person." },
                 {
                   text: "Everything was written on paper. We made no recording or fake of anyone, moved no money, and contacted nobody outside the room.",
                   correct: true,
