@@ -3,7 +3,7 @@
  * course (see app/lib/teacherPackAccess.ts).
  *
  * A pack is one or two documents. The teacher pack runs the lesson; a pack
- * may also carry a resource pack (worksheet, group game, answers), the
+ * may also carry a resource pack (worksheet, group activity, answers), the
  * printed extra work for schools and educational organisations. Both are
  * served from the same page behind the same check.
  *
@@ -47,8 +47,7 @@ export interface TeacherPack extends PackDocument {
   resources?: PackDocument;
 }
 
-const SUMMARY = "A 1-hour lesson plan, with a club extension for 2-hour sessions.";
-const SUMMARY_WITH_RESOURCES = "A 1-hour lesson plan, plus a resource pack of worksheets and a group game for extra time.";
+const SUMMARY_WITH_RESOURCES = "A 1-hour lesson plan, plus a resource pack of worksheets and a group activity for extra time.";
 
 export const PACKS: readonly TeacherPack[] = [
   {
@@ -151,7 +150,106 @@ export const PACKS: readonly TeacherPack[] = [
     load: () => import("./content/heroes-20").then((m) => m.default),
     resources: { pages: 6, load: () => import("./content/heroes-20-resources").then((m) => m.default) },
   },
-  { course: "explorers", n: 1, title: "Case 001: Phishing", summary: SUMMARY, pages: 11, load: () => import("./content/explorers-01").then((m) => m.default) },
+  {
+    course: "explorers", n: 1, title: "Case 001: Phishing", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-01").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-01-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 2, title: "Case 002: Too Good To Be True", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-02").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-02-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 3, title: "Case 003: The Guessing Game", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-03").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-03-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 4, title: "Case 004: The Puzzle You Posted", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-04").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-04-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 5, title: "Case 005: Signal Storm", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-05").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-05-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 6, title: "Case 006: Social Engineering", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-06").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-06-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 7, title: "Case 007: Account Takeover", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-07").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-07-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 8, title: "Case 008: Catfish", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-08").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-08-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 9, title: "Case 009: The Long Con", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-09").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-09-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 10, title: "Case 010: Vishing", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-10").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-10-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 11, title: "Case 011: Two-Factor, The Master Key", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-11").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-11-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 12, title: "Case 012: Man in the Middle, Unreadable", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-12").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-12-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 13, title: "Case 013: Backdoors", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-13").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-13-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 14, title: "Case 014: Trojan, The Update Trap", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-14").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-14-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 15, title: "Case 015: Spoofing, The Real Site", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-15").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-15-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 16, title: "Case 016: Data Brokers", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-16").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-16-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 17, title: "Case 017: Deepfake", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-17").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-17-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 18, title: "Case 018: Black Hat", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-18").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-18-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 19, title: "Case 019: Attack Chain", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-19").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-19-resources").then((m) => m.default) },
+  },
+  {
+    course: "explorers", n: 20, title: "Case 020: Signal Zero", summary: SUMMARY_WITH_RESOURCES, pages: 4,
+    load: () => import("./content/explorers-20").then((m) => m.default),
+    resources: { pages: 6, load: () => import("./content/explorers-20-resources").then((m) => m.default) },
+  },
 ];
 
 export function isPackCourse(v: unknown): v is PackCourse {

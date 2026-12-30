@@ -6,7 +6,7 @@ import { packDocFrom, packDocument } from "@/app/lib/teacherPacks";
  * A teacher pack's document on its own: the finished A4 document and nothing
  * else, so the pack page can show it in a frame and print exactly its pages.
  * The teacher pack by default; ?doc=resources for the pack's resource pack
- * (worksheet, group game, answers), when it has one.
+ * (worksheet, group activity, answers), when it has one.
  *
  * Packs are paid content, so the document is never a public file. It is
  * handed out here, per request, after the same check the pack page makes

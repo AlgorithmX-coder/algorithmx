@@ -102,9 +102,10 @@ describe("GET /schools/packs/[course]/[n]/document", () => {
     expect((await get("heroes", "1", "?doc=resources")).status).toBe(404);
   });
 
-  it("refuses a resource pack that does not exist, and serves the teacher pack for any other ?doc=", async () => {
+  it("serves a resource pack when asked, and the teacher pack for any other ?doc=", async () => {
     h.school = school(["SECONDARY"]);
-    expect((await get("explorers", "1", "?doc=resources")).status).toBe(404);
+    expect(await (await get("explorers", "1", "?doc=resources")).text()).toContain("Cyber Explorers Case 001 resource pack");
+    expect(await (await get("explorers", "1")).text()).toContain("Cyber Explorers Case 001 teacher pack");
     h.school = school(["PRIMARY"]);
     expect(await (await get("heroes", "1", "?doc=nonsense")).text()).toContain("Cyber Heroes Week 1 teacher pack");
   });

@@ -34,7 +34,10 @@ describe("teacher pack registry", () => {
     const heroes = findPack("heroes", "1")!;
     expect(packDocument(heroes, "teacher")).toBe(heroes);
     expect(packDocument(heroes, "resources")).toBe(heroes.resources);
-    expect(packDocument(findPack("explorers", "1")!, "resources")).toBeNull();
+    const explorers = findPack("explorers", "1")!;
+    expect(packDocument(explorers, "resources")).toBe(explorers.resources);
+    // A lesson with no resource pack answers null, never the teacher pack twice.
+    expect(packDocument({ ...explorers, resources: undefined }, "resources")).toBeNull();
   });
 
   const DOCS = PACKS.flatMap((p) => [
