@@ -441,3 +441,15 @@ describe("Case 009 extension (Strings Attached)", () => {
     expect(who.context!.lines.join(" ")).toMatch(/joined the server a month ago/);
   });
 });
+
+describe("Case 011 extension (Double Locked)", () => {
+  it("counts forty passwords for forty accounts all the way through, the master key on top (UAT sheet 15)", () => {
+    const ext = EXPLORERS_EXTENSIONS[11];
+    expect(JSON.stringify(ext)).not.toMatch(/thirty|\b39\b/i);
+    const vault = ext.stages[1];
+    if (vault.kind !== "verdict") throw new Error("stage 2 is a verdict stage");
+    expect(vault.context!.lines[0]).toMatch(/forty accounts/);
+    expect(vault.items.map((i) => i.evidence!.meta)).toEqual(["SLOT 1 · THE MASTER KEY", "SLOT 2 · THE FORTY PASSWORDS", "SLOT 3 · WHERE THEY LIVE"]);
+    expect(vault.solved).toMatch(/forty different passwords/);
+  });
+});
