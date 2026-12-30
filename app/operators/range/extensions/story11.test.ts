@@ -96,8 +96,22 @@ describe("the timeline", () => {
     const inOrder = [...timeline.cards].sort((a, b) => a.step - b.step).map((c) => c.tag.split(" · ")[0]);
     expect(inOrder).toEqual(["02:11:40", "02:13:12", "02:13:40", "02:14:05", "02:15:30", "02:15:31"]);
   });
-  it("has every time it needs in the recap on stage 3", () => {
-    const recap = stageRecap(ext, 2).flatMap((g) => g.items).join("\n");
+  it("is worked out, not copied: the recap above it never lists the events or their times (UAT sheet 14)", () => {
+    const groups = stageRecap(ext, 2);
+    expect(groups.map((g) => g.title)).not.toContain(log.title);
+    const recap = groups.flatMap((g) => g.items).join("\n");
+    for (const t of ["02:11:40", "02:13:12", "02:13:40", "02:14:05", "02:15:30"]) expect(recap, t).not.toContain(t);
+    for (const h of timeline.hints) expect(h).not.toMatch(/\d\d:\d\d/);
+  });
+  it("gives each card the clue that fixes its place", () => {
+    const at = (n: number) => timeline.cards.find((c) => c.step === n)!.text;
+    expect(at(1)).toMatch(/One guess works/);
+    expect(at(2)).toMatch(/^Now signed in/);
+    expect(at(3)).toMatch(/^From the members list/);
+    expect(at(4)).toMatch(/^With the details already taken/);
+  });
+  it("has its times back in the recap on stage 4", () => {
+    const recap = stageRecap(ext, 3).flatMap((g) => g.items).join("\n");
     for (const t of ["02:11:40", "02:13:12", "02:13:40", "02:14:05", "02:15:30", "02:15:31"]) expect(recap, t).toContain(t);
   });
 });

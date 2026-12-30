@@ -222,25 +222,25 @@ export const EXT11: ExtensionDef = {
     {
       title: "Build the timeline",
       minutes: 8,
-      summary: "Put the night's six events in order from the times in the recap, then stop Declan destroying the evidence.",
-      goal: "Stage 3 · Build the timeline. Put the night's events in the order they happened, using the times in the recap. Then answer Declan before he cleans up.",
+      summary: "Put the night's six events in order by working out what each one needed first, then stop Declan destroying the evidence.",
+      goal: "Stage 3 · Build the timeline. Put the night's events in the order they happened, by working out what each one needed first. Then answer Declan before he cleans up.",
       parts: [
         {
           kind: "order",
           id: "timeline",
           title: "The night, in order",
-          prompt: "Ottilie wants the night in order. Put the six events in the order they happened, first at the top. Every time you need is in the recap above.",
+          prompt: "Ottilie wants the night in order. Put the six events in the order they happened, first at the top. Work it out from what each one needed before it could happen: the log's times come back when your order is right.",
           cards: [
-            { text: "The attacker exports every member's details", step: 3, tag: "02:14:05 · takes the data" },
+            { text: "From the members list, the attacker exports every member's details", step: 3, tag: "02:14:05 · takes the data" },
             { text: "Someone at 198.51.100.77 tries password after password for c.ndiaye", step: 0, tag: "02:11:40 · guessing" },
             { text: "A hidden program, /tmp/.qs, starts running as the web server's user", step: 5, tag: "02:15:31 · the implant runs" },
-            { text: "The attacker opens the members list", step: 2, tag: "02:13:40 · looks around" },
-            { text: "The attacker uploads a plugin, qs-helper.zip", step: 4, tag: "02:15:30 · leaves a way back" },
+            { text: "Now signed in, the attacker opens the members list", step: 2, tag: "02:13:40 · looks around" },
+            { text: "With the details already taken, the attacker uploads a plugin, qs-helper.zip", step: 4, tag: "02:15:30 · leaves a way back" },
             { text: "One guess works, and the attacker is signed in as c.ndiaye", step: 1, tag: "02:13:12 · the way in" },
           ],
           hints: [
-            "Each event has a time in the recap: the log lines carry theirs, and the hidden program's start time is in the program you picked.",
-            "Guessing at 02:11:40, the sign-in at 02:13:12, the members list at 02:13:40, the export at 02:14:05, the plugin at 02:15:30, and the hidden program one second later.",
+            "Ask of each event what had to come first. Nobody can open the members list before they are in, and something had to put the hidden program there.",
+            "It starts with the guessing and ends with the hidden program, one second after the plugin. In between, a guess had to work before the list could be opened, and the list had to be open before it could be exported.",
           ],
           solved: "From the first guess to a program left running, in a few minutes in the middle of the night, and each step explains the next.",
         },
@@ -445,5 +445,6 @@ export const EXT11: ExtensionDef = {
       "Ottilie has to tell 1,240 members their details were taken. What should that message say, and what should it leave out?",
     ],
   },
-  recap: { title: "What you have found so far", stage: [0, 1, 2] },
+  // The log's lines are already in time order, so they stay off the timeline stage.
+  recap: { title: "What you have found so far", stage: [0, 1, 2], skip: [{ stage: 0, on: 2 }] },
 };
