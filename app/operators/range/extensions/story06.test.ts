@@ -78,6 +78,17 @@ describe("the page", () => {
   });
 });
 
+describe("Jonah's question about line 06", () => {
+  it("is not answered by anything the learner has just been shown", () => {
+    const shown = [page.solved, line("06")?.note ?? "", ...page.lines.map((l) => l.clue ?? "")].join("\n");
+    expect(shown).not.toMatch(/encoded|&lt;|as text|already handled|already done right/);
+    expect(part("pick", "name").options.find((o) => o.correct)?.text).toMatch(/encoded as &lt;i&gt;/);
+  });
+  it("asks why, since the page has already marked the line fine", () => {
+    expect(part("pick", "name").prompt).toMatch(/Why is that one fine/);
+  });
+});
+
 describe("Jonah's notes", () => {
   it("number their runs 1 to 3, and every run the copy names is in them", () => {
     const nums = notes.flatMap((l) => l.match(/^Run (\d+)/)?.[1] ?? []).map(Number);
