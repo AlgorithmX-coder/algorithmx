@@ -131,6 +131,9 @@ describe("the fixes", () => {
     for (const s of allStrings(fixes)) expect(s).not.toMatch(/used once|expir|10 minutes|old code/i);
     expect(part("pick", "reset").options.find((o) => o.correct)?.text).toBe("Used once, and expiring in 10 minutes");
   });
+  it("say who works the check-code out, and that no secret is used", () => {
+    expect(fixes.items.find((i) => /check-code/.test(i.label))).toMatchObject({ bucket: "out", label: expect.stringMatching(/browser works out.*no secret key/) });
+  });
   it("and the finding names the same fix for each", () => {
     expect(right(0)).toMatch(/one reply for both/i);
     expect(right(2)).toMatch(/long random id/);
