@@ -39,6 +39,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     second after the upload: the implant.
  *   Indicators: 198.51.100.77, /tmp/.qs, qs-helper.zip. Not indicators:
  *     any c.ndiaye sign-in, the 03:00 backup, any www process, any /tmp file.
+ *   What to do now ends with the people affected: tell the 1,240 members, and
+ *     check whether it must be reported to the ICO within 72 hours.
  *   Nothing in the copies names who is behind 198.51.100.77. */
 
 const LOG: LogLine[] = [
@@ -330,12 +332,12 @@ export const EXT11: ExtensionDef = {
             {
               label: "What to do now",
               options: [
-                { text: "Delete the plugin and /tmp/.qs and put the portal back online today.", reason: "That destroys the evidence and leaves the guessed password working." },
+                { text: "Delete the plugin and /tmp/.qs, restart the server and put the portal back online today, so that members can book again as soon as possible. The program will be gone and the server will be quick again, so there is nothing to tell the 1,240 members, nothing to report to anybody, and no need to change c.ndiaye's password.", reason: "That destroys the evidence, leaves the guessed password working, and keeps the people affected in the dark." },
                 { text: "(Leave it out: Declan has it in hand.)", leaveOut: true, reason: "Declan was about to delete the evidence and restart the portal. The order of the clean-up matters." },
                 {
-                  text: "Keep the server offline until the plugin and /tmp/.qs are copied and fingerprinted, then remove them, reset c.ndiaye's password, limit failed sign-ins so guessing is stopped, and tell the 1,240 members what was taken.",
+                  text: "Keep the server offline until the plugin and /tmp/.qs are copied and fingerprinted, then remove them, reset c.ndiaye's password and limit failed sign-ins. Tell the 1,240 members what was taken, and check today whether it must be reported to the ICO within 72 hours.",
                   correct: true,
-                  reason: "Preserve, clean up, close the way in, and tell the people affected.",
+                  reason: "Preserve, clean up, close the way in, tell the people affected, and check the reporting duty. The ICO is the UK's data protection regulator: a breach of personal details must reach it within 72 hours of being found, unless it is unlikely to put people at risk.",
                 },
               ],
             },
@@ -353,8 +355,8 @@ export const EXT11: ExtensionDef = {
             },
           ],
           hints: [
-            "Ottilie needs the night in order with the evidence for it, who it points to and what it cannot say, what was taken, and the clean-up in the right order. Never blame a person the evidence does not point to.",
-            "In each slot pick the line that sticks to the copies: the timeline, the account versus the address, the export without card numbers, the address, file and plugin to look for, preserve then clean up, and the copies left unchanged.",
+            "Ottilie needs the night in order with the evidence for it, who it points to and what it cannot say, what was taken, the clean-up in the right order, and who has to be told. Never blame a person the evidence does not point to.",
+            "In each slot pick the line that sticks to the copies: the timeline, the account versus the address, the export without card numbers, the address, file and plugin to look for, preserve then clean up then who to tell, and the copies left unchanged.",
           ],
           solved: "That is a finding Ottilie can act on and Chidi can read without being blamed for something he did not do.",
         },

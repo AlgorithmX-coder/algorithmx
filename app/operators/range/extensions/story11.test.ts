@@ -121,6 +121,7 @@ describe("the finding", () => {
   it("lists the same indicators, preserves before cleaning up, and keeps to the copies", () => {
     expect(right(3)).toMatch(/198\.51\.100\.77.*\/tmp\/\.qs.*qs-helper\.zip/);
     expect(right(4)).toMatch(/copied and fingerprinted, then remove them, reset c\.ndiaye's password/);
+    expect(right(4)).toMatch(/Tell the 1,240 members what was taken, and check today whether it must be reported to the ICO within 72 hours/);
     expect(right(5)).toMatch(/only on Declan's fingerprinted copies/);
     expect(right(5)).toMatch(/did not touch the live portal or contact any address/);
   });
