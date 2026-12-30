@@ -18,7 +18,7 @@ export function Welcome({ mod, onStart }: { mod: ModuleDefV2; onStart: () => voi
         <div className="dr2-hero-text">
           <div className="dr2-hero-kicker">
             <span className="dr2-hero-dot" aria-hidden />
-            {mod.partLabel} <span aria-hidden>·</span> Module {mod.number}
+            {mod.partLabel}, Module {mod.number}
           </div>
           <h1 className="dr2-hero-title">{mod.title}</h1>
           <p className="dr2-hero-tag">{w.tag}</p>
@@ -27,7 +27,7 @@ export function Welcome({ mod, onStart }: { mod: ModuleDefV2; onStart: () => voi
               Start <Arrow />
             </Btn>
             <span className="dr2-hero-meta">
-              {mod.lessons.length} short lessons <span aria-hidden>·</span> about {mod.lessons.reduce((n, l) => n + l.minutes, 0)} minutes
+              {mod.lessons.length} short lessons, about {mod.lessons.reduce((n, l) => n + l.minutes, 0)} minutes
             </span>
           </div>
         </div>

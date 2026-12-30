@@ -91,8 +91,8 @@ describe("practice chip", () => {
   });
 
   it("lets a practice set its own chip", () => {
-    const own = { model: "answers-and-marks" as const, chip: () => "Practice copy · real details in [brackets]" };
-    expect(chipFor(sample("loop"), own)).toBe("Practice copy · real details in [brackets]");
+    const own = { model: "answers-and-marks" as const, chip: () => "Practice copy, real details in [brackets]" };
+    expect(chipFor(sample("loop"), own)).toBe("Practice copy, real details in [brackets]");
   });
 });
 
@@ -103,7 +103,7 @@ describe("the AI Fluent library's practices", () => {
     expect(chipFor(sample("loop", { bracketCheck: true }))).toBe(OWN_WORK_CHIP);
     expect(chipFor(sample("loop"))).toBe(MADE_UP_CHIP);
     const own = practicesOf(401).find((p) => p.kind === "loop")!;
-    expect(chipFor(own)).toBe("Practice copy · [brackets], not real details");
+    expect(chipFor(own)).toBe("Practice copy, [brackets] not real details");
     for (const n of [101, 102]) for (const p of practicesOf(n).filter((x) => x.kind === "loop")) expect(chipFor(p)).toBe(MADE_UP_CHIP);
   });
 

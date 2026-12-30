@@ -130,7 +130,7 @@ export default function Shell({ mod, earlier = NONE, office }: { mod: ModuleDefV
   }, [atWrap, mod.id]);
 
   const beat = beats[at];
-  const where = beat.kind === "learn" || beat.kind === "do" || beat.kind === "check" ? `Lesson ${beat.lesson + 1} of ${mod.lessons.length} · ${beatName(beat)}` : beatName(beat);
+  const where = beat.kind === "learn" || beat.kind === "do" || beat.kind === "check" ? `Lesson ${beat.lesson + 1} of ${mod.lessons.length}, ${beatName(beat)}` : beatName(beat);
 
   const slim = ready && beat.kind === "do";
   const progress = (

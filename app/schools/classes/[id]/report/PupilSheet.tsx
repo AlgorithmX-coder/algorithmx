@@ -60,20 +60,20 @@ export default function PupilSheet({
           <span className="lock" aria-hidden="true"><CourseLockup id={courseLook(klass.courseSlug).lockup} tone="sand" size={0.95} /></span>
         </div>
         <p className="eyebrow">
-          {orgName} &middot; {w.person} progress report
+          {orgName}, {w.person} progress report
         </p>
         <h1>{pupil.fullName}</h1>
         <p className="meta">
           <b>{klass.className}</b>
           {klass.yearGroup ? `, ${w.yearLabel.toLowerCase()} ${klass.yearGroup}` : ""}
-          {" · "}
+          {", "}
           <b>{klass.courseName}</b>
           <br />
           {"Printed "}
           {DAY(printedOn)}
           {pupil.lastSeen ? (
             <>
-              {" · Last worked on "}
+              {", last worked on "}
               <b>{DAY(pupil.lastSeen)}</b>
             </>
           ) : null}
@@ -139,7 +139,7 @@ export default function PupilSheet({
                 <b>Week {wk.week}</b>
                 <span>
                   {SAID[wk.state]}
-                  {wk.state === "done" && wk.stars > 0 ? ` · ${wk.stars} star${wk.stars === 1 ? "" : "s"}` : ""}
+                  {wk.state === "done" && wk.stars > 0 ? `, ${wk.stars} star${wk.stars === 1 ? "" : "s"}` : ""}
                 </span>
               </li>
             ))}
@@ -180,7 +180,7 @@ export default function PupilSheet({
           AlgorithmX does not hold those.
         </p>
         <p>
-          {orgName} &middot; {klass.className} &middot; {klass.courseName} &middot; AlgorithmX
+          {orgName}, {klass.className}, {klass.courseName} by AlgorithmX
         </p>
       </div>
     </div>

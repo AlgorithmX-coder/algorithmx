@@ -138,7 +138,7 @@ export function replyEmail(args: { body: string; theirMessage: string; sentOn: D
   const quoteBlock = quoted
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;"><tr>
    <td bgcolor="#080c15" style="background:#080c15;border:1px solid #182236;border-left:3px solid #6a5cff;border-radius:10px;padding:14px 18px;">
-    <div style="font-family:${MONO};font-size:11px;line-height:1.5;letter-spacing:2px;color:#8d9bff;margin-bottom:6px;">YOUR ENQUIRY &middot; ${esc(day.toUpperCase())}</div>
+    <div style="font-family:${MONO};font-size:11px;line-height:1.5;letter-spacing:2px;color:#8d9bff;margin-bottom:6px;">YOUR ENQUIRY, ${esc(day.toUpperCase())}</div>
     <div style="font-family:${SANS};font-size:14px;line-height:1.55;color:#a9b6cf;word-break:break-word;overflow-wrap:anywhere;">${esc(quoted).replace(/\n/g, "<br>")}</div>
    </td></tr></table>`
     : "";
@@ -157,7 +157,7 @@ export function replyEmail(args: { body: string; theirMessage: string; sentOn: D
   </tr></table>
   ${quoteBlock}
  </td></tr>
- <tr><td align="center" style="padding:20px 10px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:#62708c;">AlgorithmX &middot; Cyber security and AI training for schools and companies<br><a href="${SITE}" style="color:#7fdcec;text-decoration:none;">algorithmx.io</a></td></tr>
+ <tr><td align="center" style="padding:20px 10px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:#62708c;">AlgorithmX, cyber security and AI training for schools and companies<br><a href="${SITE}" style="color:#7fdcec;text-decoration:none;">algorithmx.io</a></td></tr>
 </table>
 </td></tr></table>
 </body>

@@ -342,7 +342,7 @@ export async function sendCertificateEmail(args: { to: string; brand: string; co
   const course = { brand: args.brand, name: args.courseName, doneName: args.doneName };
   const page = args.page;
   const where = args.where ?? "";
-  const heading = args.heading ?? `You are ${course.doneName}, ${args.holder}.`;
+  const heading = args.heading ?? `You are ${course.doneName}, ${args.holder}`;
   const completed = args.completed ?? `You completed every module of ${course.name}${where}`;
   const html = `
     <div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#14161d;max-width:560px;margin:0 auto;padding:24px">

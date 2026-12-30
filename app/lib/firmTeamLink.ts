@@ -167,7 +167,7 @@ export async function notifySeatsFull(args: { orgId: string; origin: string; now
   const team = `${args.origin}/cyber-secured/admin`;
   const taken = seatsTakenLine(org.seatsPurchased);
   const mail = teamEmail({
-    heading: `Someone could not join ${org.name}: the seats have run out.`,
+    heading: `Someone could not join ${org.name}: the seats have run out`,
     paras: [
       `Someone has just opened your team link for ${CYBER_SECURED_NAME}, but could not join. ${taken} We have asked them to come to you.`,
       `To let them in, buy more seats (use this address at checkout and they are added to ${org.name}), or free a seat on your team page by removing someone who has left.`,
@@ -273,7 +273,7 @@ export async function remindNotJoined(args: { orgId: string; firmName: string; e
     }
     await hit(rateKey("team-remind", `${args.orgId}:${to}`), REMIND_RULES.perAddress);
     const mail = teamEmail({
-      heading: `${args.adminName} has saved you a seat on ${CYBER_SECURED_NAME}.`,
+      heading: `${args.adminName} has saved you a seat on ${CYBER_SECURED_NAME}`,
       paras: [
         `${args.firmName} has given everyone a seat on ${CYBER_SECURED_NAME}, and yours is still waiting. It opens ${liveTrackNames()}, and you can stop and resume whenever suits.`,
         "Open the link, create an account with this address (or sign in), answer one question about your job and you are in.",

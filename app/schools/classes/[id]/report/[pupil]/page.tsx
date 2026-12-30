@@ -61,7 +61,7 @@ export default async function PupilReportPage({ params }: { params: Promise<{ id
           </Link>
           <span className="sp-eyebrow">
             <i />
-            <span>{school.orgName}</span> &middot; <b>Report</b>
+            <span>{school.orgName},</span> <b>Report</b>
           </span>
           <h1>{pupil.fullName}</h1>
           <div className="sp-chips">

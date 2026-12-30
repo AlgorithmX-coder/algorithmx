@@ -425,7 +425,7 @@ export function DoIt({ lesson, index, total, office, onNext }: { lesson: Lesson;
         <aside className="dr2-rail" aria-label="Help with this step">
           <div className="dr2-rail-head">
             <div className="dr2-eyebrow">
-              Lesson {index + 1} of {total} <span aria-hidden>·</span> Do it
+              Lesson {index + 1} of {total}, Do it
             </div>
             <div className="dr2-rail-title">{lesson.title}</div>
             <div className="dr2-rail-format">{lesson.doIt.format}</div>

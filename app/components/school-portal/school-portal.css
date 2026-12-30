@@ -127,8 +127,7 @@
 .sp-back svg { width: 15px; height: 15px; }
 .sp-eyebrow { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 9px; font: 700 12px/1.5 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--acc); max-width: 100%; }
 .sp-eyebrow > span { text-transform: none; letter-spacing: 0.02em; font-size: 13.5px; overflow-wrap: anywhere; }
-.sp-eyebrow i { font-style: normal; width: auto; }
-.sp-eyebrow i::before { content: "//"; letter-spacing: 0.1em; }
+.sp-eyebrow i { display: none; }
 .sp-eyebrow b { font-weight: 700; }
 .sp-head h1 { font: 700 clamp(36px, 4.4vw, 54px)/1.02 var(--disp); letter-spacing: -0.025em; color: var(--ink); margin: 0; padding-bottom: 0.06em; overflow-wrap: anywhere; }
 .sp-lockline { display: inline-flex; }

@@ -58,7 +58,7 @@ const MANIFESTS: Partial<Record<number, ModuleManifest>> = {
 };
 
 /* A manifest as the learner meets it: its place from the list, and the
- * intro's eyebrow ("Module 5 of 7 · about 20 minutes") built from the list,
+ * intro's eyebrow ("Module 5 of 7, about 20 minutes") built from the list,
  * so the running order is written down once. Made once per module, so the
  * same object comes back every time. */
 const PLACED = new Map<number, ModuleManifest>();
@@ -67,7 +67,7 @@ function placed(m: ModuleManifest): ModuleManifest {
   if (hit) return hit;
   const place = placeOf(m.n);
   const row = MODULE_LIST.find((x) => x.n === m.n);
-  const eyebrow = `Module ${place} of ${MODULE_LIST.length} · about ${row?.minutes ?? m.minutes} minutes`;
+  const eyebrow = `Module ${place} of ${MODULE_LIST.length}, about ${row?.minutes ?? m.minutes} minutes`;
   const learn = m.learn.map((L, i) => (i === 0 && L.kind === "intro" ? { ...L, eyebrow } : L));
   const out: ModuleManifest = { ...m, place, learn };
   PLACED.set(m.n, out);

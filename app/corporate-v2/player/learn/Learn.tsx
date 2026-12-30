@@ -8,6 +8,7 @@ import { SoftwareLearnPlaceholder } from "./Placeholders";
 import FlipList from "@/app/corporate-v2/modules/cyber-toggles/FlipList";
 import ToolFactsBlock from "@/app/corporate-v2/modules/fluent-library/ToolFactsBlock";
 import ApprovalFigure from "@/app/corporate-v2/modules/cleared-m6/ApprovalFigure";
+import { eyebrowText } from "@/app/corporate-v2/shell/eyebrowText";
 import type { LearnCoach, LearnVerdict } from "./types";
 
 export type { LearnCoach, SoftwareLearnProps } from "./types";
@@ -117,7 +118,7 @@ export function Card({ c, t, layout, n }: { c: LearnCard; t: (s: string) => stri
         <div className="cvp-card-head">
           {n !== undefined && <span className="cvp-card-n" aria-hidden="true">{n}</span>}
           <h2 className="cvp-card-title">{t(c.title)}</h2>
-          {c.tag && <span className="cvp-card-tag">{t(c.tag)}</span>}
+          {c.tag && <span className="cvp-card-tag">{eyebrowText(t(c.tag))}</span>}
         </div>
         {c.rows ? (
           <div className="cvp-card-rows">
@@ -163,7 +164,7 @@ export function Card({ c, t, layout, n }: { c: LearnCard; t: (s: string) => stri
 
 export function learnView({ L, part, parts, firm, names, t, st, setSt, next, learnerName, tool, coach, setCoach, sim }: Ctx): LearnView {
   const lastPart = part === parts - 1;
-  const eyebrow = t(L.eyebrow) + (parts > 1 ? ` · ${part + 1} of ${parts}` : "");
+  const eyebrow = eyebrowText(t(L.eyebrow)) + (parts > 1 ? `, ${part + 1} of ${parts}` : "");
   const sw = softwareKind(L);
 
   if (sw) {

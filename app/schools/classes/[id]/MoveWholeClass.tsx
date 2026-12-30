@@ -58,7 +58,7 @@ export default function MoveWholeClass({
             return {
               value: o.toClassId,
               disabled: !o.affordable,
-              label: `${o.toClassName} · ${course}${
+              label: `${o.toClassName} on ${course}${
                 o.placesNeeded === 0 ? ", no extra places" : `, uses ${places(o.placesNeeded)}`
               }${o.affordable ? "" : " (not enough places left)"}`,
               title: `Move ${who} from ${plan.fromClassName} to ${o.toClassName}?`,

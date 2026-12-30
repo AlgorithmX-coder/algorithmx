@@ -19,7 +19,7 @@ describe("AI Cleared Module 7, Meetings, voices and fakes", () => {
   it("numbers every module out of the full list on its first screen", () => {
     MODULE_LIST.forEach((m, i) => {
       const intro = getModule(m.n)!.learn[0];
-      expect(intro.kind === "intro" && intro.eyebrow.startsWith(`Module ${i + 1} of ${MODULE_LIST.length} ·`)).toBe(true);
+      expect(intro.kind === "intro" && intro.eyebrow.startsWith(`Module ${i + 1} of ${MODULE_LIST.length},`)).toBe(true);
     });
   });
 

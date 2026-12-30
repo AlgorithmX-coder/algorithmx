@@ -76,7 +76,7 @@ export function schoolMail(m: {
     <tr><td bgcolor="${BAND}" style="background:${BAND};background-image:linear-gradient(${BAND},${BAND});border-radius:24px 24px 0 0;padding:25px 38px 19px 32px"><a href="${SITE}/schools" style="text-decoration:none;color:#eaf1ff;font:700 15px/1.3 ${MONO};letter-spacing:2px"><img src="${LOGO}" width="212" height="52" alt="CYBER SCHOOL by AlgorithmX" style="display:block;border:0;width:212px;height:52px"></a></td></tr>
     <tr><td style="height:5px;line-height:5px;font-size:0;background:#0a9cc0;background-image:linear-gradient(90deg,#0a9cc0 0%,#7c5cff 52%,#e01fb8 100%)">&nbsp;</td></tr>
     <tr><td style="background:#ffffff;border:1px solid #c9d2e0;border-top:0;border-radius:0 0 24px 24px;padding:38px 38px 32px">
-      <p style="margin:0 0 14px;font:700 11px/1.4 ${MONO};letter-spacing:2px;color:#0a7085;text-transform:uppercase">// ${m.eyebrow}</p>
+      <p style="margin:0 0 14px;font:700 11px/1.4 ${MONO};letter-spacing:2px;color:#0a7085;text-transform:uppercase">${m.eyebrow}</p>
       <h1 style="margin:0 0 18px;font:700 31px/1.12 'Space Grotesk',${FONT};letter-spacing:-.6px;color:#0b1020">${m.headline}</h1>
       ${m.body.map((b) => p(b)).join("")}
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 24px"><tr><td style="border-radius:999px;background:#0a7085"><a href="${m.link}" style="display:inline-block;padding:17px 32px;font:600 16px/1 ${FONT};color:#ffffff;text-decoration:none;border-radius:999px">${m.button}</a></td></tr></table>
@@ -88,7 +88,7 @@ export function schoolMail(m: {
         .join("")}
       ${p(m.after, 14, "#4f5a6c")}
     </td></tr>
-    <tr><td style="padding:20px 6px 0;font:400 12.5px/1.6 ${FONT};color:#5b6578">Cyber School by AlgorithmX &middot; <a href="${SITE}/schools" style="color:#0a7085">algorithmx.io/schools</a></td></tr>
+    <tr><td style="padding:20px 6px 0;font:400 12.5px/1.6 ${FONT};color:#5b6578">Cyber School by AlgorithmX at <a href="${SITE}/schools" style="color:#0a7085">algorithmx.io/schools</a></td></tr>
   </table>
 </td></tr></table>
 </body>

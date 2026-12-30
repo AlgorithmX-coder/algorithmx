@@ -176,7 +176,7 @@ export function passwordResetTemplate(args: {
             <tr>
               <td style="padding:18px 32px;background:rgba(8,10,22,0.6);border-top:1px solid rgba(125,240,255,0.12);">
                 <p style="margin:0;font-size:12px;color:rgba(197,205,240,0.55);">
-                  AlgorithmX &middot; <a href="https://algorithmx.io" style="color:#7df0ff;text-decoration:none;">algorithmx.io</a>
+                  AlgorithmX at <a href="https://algorithmx.io" style="color:#7df0ff;text-decoration:none;">algorithmx.io</a>
                 </p>
               </td>
             </tr>
@@ -238,7 +238,7 @@ export function signupCodeTemplate(args: { code: string; expiryMinutes: number; 
       <p style="margin:0 0 14px;font:400 15px/1.6 ${FONT};color:#2b3346">It works for <b>${expiryMinutes} minutes</b>. We will never ask you for it by phone or message, so do not share it with anyone.</p>
       <p style="margin:0;font:400 14px/1.6 ${FONT};color:#4f5a6c">${ignore}</p>
     </td></tr>
-    <tr><td style="padding:18px 6px 0;font:400 12.5px/1.6 ${FONT};color:#5b6578">AlgorithmX &middot; <a href="https://algorithmx.io" style="color:#0a7085">algorithmx.io</a></td></tr>
+    <tr><td style="padding:18px 6px 0;font:400 12.5px/1.6 ${FONT};color:#5b6578">AlgorithmX at <a href="https://algorithmx.io" style="color:#0a7085">algorithmx.io</a></td></tr>
   </table>
 </td></tr></table>
 </body>

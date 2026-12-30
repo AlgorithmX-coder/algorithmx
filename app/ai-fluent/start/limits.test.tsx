@@ -21,7 +21,7 @@ function picker(picks: number[], marks = {}, editing = true) {
 }
 const cardOf = (html: string, n: number) => {
   const title = modules.find((m) => m.n === n)!.title;
-  const i = html.indexOf(`${title} · `);
+  const i = html.indexOf(`${title}, <span`);
   const start = html.lastIndexOf("<button", i);
   return html.slice(start, html.indexOf("</button>", i));
 };

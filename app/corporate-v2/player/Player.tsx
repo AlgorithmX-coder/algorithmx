@@ -143,7 +143,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
   /* A library module (101 and up) written for one part of the UK, or teaching
    * a feature not on every plan, says so on its first Learn screen. */
   const libNote = course === "ai-fluent" && manifest.n > 100 ? moduleNotes(libraryModule(manifest.n)).join(" ") : "";
-  const modPre = modLabel ? `${modLabel} · ` : "";
+  const modPre = modLabel ? `${modLabel}, ` : "";
 
   /* Where the learner starts: the live route's resume point, or a dev
    * preview's phase. */
@@ -674,7 +674,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const c = practiceCoach;
     coach = (
       <Coach
-        eyebrow={c?.eyebrow ?? `Practise · ${practiseSub(pr)}`}
+        eyebrow={c?.eyebrow ?? `Practise: ${practiseSub(pr)}`}
         label={kindLabel}
         title={c?.title ?? manifest.title}
         task={c?.task}
@@ -707,7 +707,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
     const whyInCoach = course === "ai-cleared";
     /* The coach carries where you are (its title says the item number); the
      * question page shows only the question. */
-    const eyebrow = `${isFinal ? "Final assessment" : "Prove"} · pass at ${manifest.passMark}`;
+    const eyebrow = `${isFinal ? "Final assessment" : "Prove"}, pass at ${manifest.passMark}`;
     where = `${modPre}${isFinal ? "Final assessment" : "Prove"} ${screen.i + 1} of ${proveSet.length}`;
     if (sim) {
       const tl = TOOLS[sim.tool];
@@ -844,7 +844,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
       <article className="cvp-page" data-result={passed ? "pass" : "fail"}>
         <div className="cvp-page-in">
           <span className="cvp-stamp" data-pass={passed ? "true" : "false"}>{stamp}</span>
-          <div className="cvp-eyebrow">{modPre}{manifest.title}</div>
+          <div className="cvp-eyebrow">{modLabel ? `${modLabel}: ` : ""}{manifest.title}</div>
           <h1 className="cvp-h1">{passed ? (course === "ai-cleared" && !isFinal && !addon ? "Cleared, " : "Done, ") : "Not yet, "}{correct} of {proveSet.length}</h1>
           <p className="cvp-lead">{lead}</p>
           {certReady && (
@@ -899,7 +899,7 @@ export default function Player({ manifest, track, firm, firmTool, accountTool, a
             <>
               <div className="cvp-label cvp-meter-label">{`Progress through ${courseDef.name}`}</div>
               <div className="cvp-meter"><i style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} /></div>
-              <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" || library ? "" : ` · ${TRACK_LABEL[track]} track`}</div>
+              <div className="cvp-meter-sub">{doneCount} of {total} modules{course === "cyber-awareness" || library ? "" : `, ${TRACK_LABEL[track]} track`}</div>
             </>
           )}
         </div>
