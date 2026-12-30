@@ -431,3 +431,13 @@ describe("Case 003 extension (The Long Night)", () => {
     expect(st.solved).toMatch(/six weak ones changed/);
   });
 });
+
+describe("Case 009 extension (Strings Attached)", () => {
+  it("has the account join as long ago as its messages to Ruby go back (UAT sheet 15)", () => {
+    const [who, farm] = EXPLORERS_EXTENSIONS[9].stages;
+    if (who.kind !== "verdict" || farm.kind !== "sort") throw new Error("stages 1 and 2");
+    const weeks = farm.items.filter((i) => i.meta?.includes("sunny_sparrow")).map((i) => Number(i.meta!.match(/WEEK (\d)/)![1]));
+    expect([Math.min(...weeks), Math.max(...weeks)]).toEqual([1, 4]);
+    expect(who.context!.lines.join(" ")).toMatch(/joined the server a month ago/);
+  });
+});
