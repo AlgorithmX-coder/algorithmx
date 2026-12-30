@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EXTENSIONS } from "./index";
 import { stageRecap } from "./recap";
+import { ExtensionPartView } from "./surfaces";
 import type { ExtensionPart } from "./types";
 
 /* The Module 5 extension's story holds together (standard, rules 1 to 6):
@@ -53,14 +54,15 @@ describe("Leo's code", () => {
   it("numbers its lines in order", () => {
     expect(code.lines.map((l) => l.time)).toEqual(code.lines.map((_, i) => String(i + 1).padStart(2, "0")));
   });
-  it("indents the lines inside each function, and the player keeps the indent", () => {
+  it("indents the lines inside each function, and the player shows the indent", () => {
     let inside = false;
     for (const l of code.lines) {
       if (l.text === "}") inside = false;
       expect(l.text.startsWith("  "), l.text).toBe(inside);
       if (l.text.startsWith("function")) inside = true;
     }
-    expect(readFileSync(join(__dirname, "extension.css"), "utf8")).toMatch(/\.oxt-ln \.tx \{[^}]*white-space: pre-wrap/);
+    const html = renderToStaticMarkup(createElement(ExtensionPartView, { part: code, n: "1 of 2", callsign: "OSPREY", onSolved: () => {} }));
+    expect(html.match(/class="tx" style="padding-left:2ch"/g)).toHaveLength(code.lines.filter((l) => l.text.startsWith("  ")).length);
   });
   it("has five problems, each with a clue, and joins input into SQL in exactly two places", () => {
     const slips = code.lines.filter((l) => l.rule);

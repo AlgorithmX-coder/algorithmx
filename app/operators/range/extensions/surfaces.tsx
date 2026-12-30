@@ -354,7 +354,8 @@ function LogSurface({ part, n, onSolved }: { part: Extract<ExtensionPart, { kind
           return (
             <div key={i} className="oxt-ln" data-flag={state} data-mark={wrong ? "wrong" : undefined}>
               <span className="ts">{ln.time}</span>
-              <span className="tx">{ln.text}</span>
+              {/* A line of code keeps its indent, and so does the part of it that wraps. */}
+              <span className="tx" style={/^ +/.test(ln.text) ? { paddingLeft: `${ln.text.search(/\S/)}ch` } : undefined}>{ln.text}</span>
               <button type="button" className="fl" aria-pressed={on} disabled={solved} onClick={() => toggle(i)} aria-label={/^\d+$/.test(ln.time) ? `${on ? "Unflag" : "Flag"} line ${ln.time}` : `${on ? "Unflag" : "Flag"} the ${ln.time} line`}>
                 {solved ? (ln.rule ? (on ? "⚑ caught" : "⚑ shows it too") : "✓ fine") : on ? "⚑ flagged" : "flag"}
               </button>
