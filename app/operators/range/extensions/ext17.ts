@@ -22,8 +22,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *   Client: Pellbrook Garden Centre. Contact: Odile Marchetti, Manager.
  *     Developer: Tariq. Teammate: Wynne, who ran the test on 14 May.
  *   Sprig: the plant-help assistant on www.pellbrook.range. Practice copy
- *     at assist.pellbrook.range, which reads the same product pages and
- *     reviews as the live site. Built on a model from Loamwise (not
+ *     at assist.pellbrook.range, with its own copy of the product pages
+ *     and reviews (the live site is not checked). Built on a model from Loamwise (not
  *     Pellbrook's). Deliveries booked through Trugwell Deliveries (not Pellbrook's).
  *   Odile's email (scope): Sprig and the product pages and reviews it reads,
  *     on the practice copy only, 14 to 16 May; test messages that try to make
