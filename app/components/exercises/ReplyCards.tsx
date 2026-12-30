@@ -268,7 +268,7 @@ export default function ReplyCards({
   // lands. Taps are held while she speaks. "idle" = nothing playing.
   const [narr, setNarr] = useState<"howto" | "read" | "idle">("idle");
   // Speaker skin: the secrets kept off the air, in the order the child kept them.
-  const [kept, setKept] = useState<{ id: string; label: string }[]>([]);
+  const [kept, setKept] = useState<{ id: string; label: string; said?: boolean }[]>([]);
 
   // Anti-sequence: the messages land in a random order, and each round's reply
   // cards are fanned out in a random order (authored data keeps the safe reply
@@ -361,7 +361,7 @@ export default function ReplyCards({
       onCorrect?.();
       setCorrectCount((n) => n + 1);
       setSent(i);
-      setKept((prev) => [...prev, { id: round.id, label: round.keptLabel ?? round.from }]);
+      setKept((prev) => [...prev, { id: round.id, label: round.keptLabel ?? round.from, said: !!round.strip }]);
       // Sarah: "That's right!" + this option's why, then the next moment. Moving
       // on from her callback is what keeps a payoff from ever cutting her off.
       verdict.say("right", reply.why, () => {
@@ -587,7 +587,7 @@ export default function ReplyCards({
                 overflowWrap: "anywhere",
               }}
             >
-              <PixIcon emoji="🤫" size={18} />
+              <PixIcon emoji={k.said ? "💬" : "🤫"} size={18} />
               {k.label}
             </motion.span>
           ))

@@ -715,7 +715,7 @@ export const WEEK_14: WeekContent = {
           fromIcon: "👪",
           message: "Gran asks: 'Which class are you in this year, love?'",
           readAloud: "Gran is on the speakerphone. Love, which class are you in this year?",
-          keptLabel: "School and class",
+          keptLabel: "Fine to say: school and class",
           // The right move here is to say it out loud, so the strip must not
           // read "Kept off the air" (Heroes UAT 12-29). Not spoken.
           strip: {
