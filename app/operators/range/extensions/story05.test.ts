@@ -114,6 +114,17 @@ describe("the fixes", () => {
   });
 });
 
+describe("the read-only accounts", () => {
+  it("never cut the staff sign-in off from the staff table it reads", () => {
+    expect(codeText).toMatch(/function staffLogin[\s\S]*FROM staff/);
+    for (const t of copy) if (/account that can only read/.test(t) && !/^Once|^If either/.test(t)) expect(t).toMatch(/sign-in its own that can only read the staff table/);
+    for (const t of copy) expect(t).not.toMatch(/connect the website as an account/i);
+    const seatbelt = fixes.items.find((i) => /only read/.test(i.label));
+    expect(seatbelt?.bucket).toBe("ask");
+    expect(right(2)).toMatch(/staff sign-in its own/);
+  });
+});
+
 describe("the finding", () => {
   it("never claims the sign-in was tested", () => {
     expect(right(3)).toMatch(/not tested yet/);

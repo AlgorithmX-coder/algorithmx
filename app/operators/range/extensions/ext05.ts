@@ -34,7 +34,9 @@ import type { EvidenceDoc, ExtensionDef } from "./types";
  *     appointment with that reference"; test 6 staff sign-in not tested
  *     yet; nothing changed or deleted.
  *   Leo's nine changes: two are the fix, three are seatbelts, four do not
- *     hold. */
+ *     hold. The sign-in shares the website's one connection and reads the
+ *     staff table, so least privilege means two accounts: one for the search
+ *     and the lookup (pets and appointments), one for the sign-in (staff). */
 
 const CODE: { no: string; text: string; rule?: string; note: string; clue?: string }[] = [
   { no: "01", text: "function searchPets(term) {", note: "The start of the pet search. Nothing wrong on this line." },
@@ -81,7 +83,7 @@ const CODE: { no: string; text: string; rule?: string; note: string; clue?: stri
     no: "13",
     text: "db = connect(\"pennant_db\", { user: \"pennant_admin\" });  // can read, change and delete every table",
     rule: "More access than needed",
-    note: "The website reaches the database as an account that can change and delete every table. A search only ever needs to read pets and appointments.",
+    note: "The website reaches the database as an account that can change and delete every table. The search and the lookup only need to read pets and appointments, and the sign-in only needs to read the staff table.",
     clue: "Read the comment: what can this account do, and what does the website actually need?",
   },
 ];
@@ -224,7 +226,7 @@ export const EXT05: ExtensionDef = {
           items: [
             { label: "Send the search term to the database separately, with a ? placeholder, as findAppointment does", bucket: "in", note: "Parameterised: the term can only ever be a value, so a quote is just part of an odd name." },
             { label: "Strip quote marks from every search term", bucket: "out", note: "A blocklist. It breaks real names like O'Malley, and there are other ways past it." },
-            { label: "Connect the website as an account that can only read the pets and appointments tables", bucket: "ask", note: "Least privilege: even if a query is ever left open again, it cannot reach the staff table or change anything." },
+            { label: "Give the search and the lookup a database account that can only read pets and appointments, and the staff sign-in its own that can only read the staff table", bucket: "ask", note: "Least privilege: even if the search is ever left open again, it cannot reach the staff table or change anything, and the staff can still sign in." },
             { label: "Block any search that contains the word UNION", bucket: "out", note: "Odd capitals and other spellings slip past, and the query is still built by hand." },
             { label: "Use a ? placeholder in staffLogin too, and drop the quote stripping", bucket: "in", note: "The same fix for the sign-in, which has the same flaw in its code." },
             { label: "Show \"Search failed, please try again\" instead of the database error", bucket: "ask", note: "Stops the page telling a stranger the search is open and what the tables are called. The query is still open until the fix." },
@@ -234,7 +236,7 @@ export const EXT05: ExtensionDef = {
           ],
           hints: [
             "The fix stops input ever becoming code. A seatbelt limits the harm if a query is ever wrong again. Anything that tries to spot or hide bad input does not hold.",
-            "Two are the fix: the ? placeholder in searchPets and in staffLogin. Three are seatbelts: the read-only account, the plain error and the reference check. Four do not hold.",
+            "Two are the fix: the ? placeholder in searchPets and in staffLogin. Three are seatbelts: the read-only accounts, the plain error and the reference check. Four do not hold.",
           ],
           solved: "The fix in both queries, three seatbelts behind it, and nothing that relies on spotting bad input.",
         },
@@ -305,7 +307,7 @@ export const EXT05: ExtensionDef = {
                 { text: "(Leave it out: the fix is enough.)", leaveOut: true, reason: "The fix closes this hole; the seatbelts limit the harm of the next one. Ruth's team should hear both." },
                 { text: "Keep the database error on the page, so staff can spot problems quickly.", reason: "That error is what told the tester the search was open. Keep the details in a log only staff can read." },
                 {
-                  text: "Behind the fix: connect the website as an account that can only read pets and appointments, show a plain error instead of the database's own, and check appointment references have the PV-1042 shape.",
+                  text: "Behind the fix: give the search and the lookup a database account that can only read pets and appointments, and the staff sign-in its own that can only read the staff table. Show a plain error instead of the database's own, and check appointment references have the PV-1042 shape.",
                   correct: true,
                   reason: "Each seatbelt limits what the next mistake could reach or reveal.",
                 },
@@ -403,17 +405,17 @@ export const EXT05: ExtensionDef = {
       ],
     },
     {
-      q: "Once the ? fix is in, why also connect the website as an account that can only read pets and appointments?",
+      q: "Once the ? fix is in, why also give the search and the lookup an account that can only read pets and appointments?",
       idea: "Least privilege",
       options: [
         { text: "So the website runs faster.", reason: "Speed is not the point. Limiting what a mistake can reach is." },
         {
-          text: "If a query is ever left open again, the damage stops at what the website needs: no staff table, and nothing changed or deleted.",
+          text: "If either is ever left open again, the damage stops at those two tables: no staff records, and nothing changed or deleted.",
           correct: true,
-          reason: "Right. Least privilege shrinks the next mistake.",
+          reason: "Right. Least privilege shrinks the next mistake. The staff sign-in keeps working, on its own account.",
         },
         { text: "Because pennant_admin's password is weak.", reason: "Nothing in the job says so. The trouble is how much the account can do." },
-        { text: "So that Leo can no longer change the database.", reason: "Leo keeps his own access. Only the website's account is cut down." },
+        { text: "So that Leo can no longer change the database.", reason: "Leo keeps his own access. Only the website's accounts are cut down." },
       ],
     },
   ],
