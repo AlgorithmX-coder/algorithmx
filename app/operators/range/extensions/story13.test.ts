@@ -141,10 +141,14 @@ describe("the note", () => {
   it("recommends exactly the layers picked in stage 4", () => {
     const picked = layers.options.filter((o) => o.correct).map((o) => o.text);
     expect(picked).toHaveLength(4);
-    for (const k of [/SPF, DKIM and DMARC/, /out of band/, /report button/, /two-step sign-in/i]) {
+    for (const k of [/SPF, DKIM and DMARC/, /out of band/, /report button/, /two-step sign-in/i, /staff training|train the staff/i]) {
       expect(right(5)).toMatch(k);
       expect(picked.some((p) => k.test(p)), String(k)).toBe(true);
     }
+  });
+  it("holds the training Esme is told is in it (UAT sheet 14)", () => {
+    expect(test.options.find((o) => o.correct)!.text).toMatch(/Training is in our note/);
+    expect(right(5)).toMatch(/train the staff on the tells/);
   });
   it("has the facts it needs in the recap before stage 4", () => {
     const recap = stageRecap(ext, 3).flatMap((g) => g.items).join("\n");

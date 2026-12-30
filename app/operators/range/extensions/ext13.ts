@@ -57,7 +57,8 @@ import type { EvidenceDoc, ExtensionDef, LogLine } from "./types";
  *     staff to see who falls for it: refused, analysis only.
  *   The layered defence: SPF, DKIM and DMARC for thistlecombebakery.range;
  *     a rule that money, bank-detail and password requests are checked out
- *     of band; a report button with no blame; two-step sign-in. */
+ *     of band; short staff training on the tells, with a report button and no
+ *     blame; two-step sign-in. */
 
 const IT_EMAIL: LogLine[] = [
   {
@@ -292,16 +293,16 @@ export const EXT13: ExtensionDef = {
           prompt: "Tobias has listed seven changes. Pick every one that belongs in a layered defence for the bakery.",
           options: [
             { text: "Set up SPF, DKIM and DMARC, so nobody can send email pretending to be from thistlecombebakery.range", correct: true, reason: "It blocks spoofed bakery addresses before they reach anyone." },
-            { text: "Tell staff to be more careful from now on", reason: "Vague worry is not a control. Concrete rules, tools and training are." },
+            { text: "Tell staff to be more careful from now on, and to think twice about anything that looks odd to them", reason: "Vague worry is not a control. Concrete rules, tools and training are." },
             { text: "A rule that any payment, bank-detail change or password request is checked out of band first", correct: true, reason: "The habit that beats the con that gets through, however good it looks." },
             { text: "Reply to any odd email to ask whether it is genuine", reason: "That asks the attacker, who controls the thread." },
-            { text: "A one-click report button, and no blame for anyone who reports a mistake", correct: true, reason: "People who feel safe reporting do it fast, and fast reporting turns a click into a non-event." },
+            { text: "Short staff training on the tells, with a one-click report button and no blame for mistakes", correct: true, reason: "Training lowers the clicks. People who feel safe reporting do it fast, and fast reporting turns a click into a non-event." },
             { text: "Name anyone who clicks a fake link at the next team meeting", reason: "Blame makes people hide mistakes, so they are found late." },
             { text: "Two-step sign-in on every staff email account", correct: true, reason: "A phished password alone would no longer open the mailbox." },
           ],
           hints: [
             "A layered defence has concrete parts: something that blocks fake senders, a rule for risky requests, a way to report, and a backstop if a password is stolen. Vague worry, replying and blame are not layers.",
-            "Four belong: SPF, DKIM and DMARC; the out-of-band rule; the report button with no blame; and two-step sign-in.",
+            "Four belong: SPF, DKIM and DMARC; the out-of-band rule; training and a report button, with no blame; and two-step sign-in.",
           ],
         },
         {
@@ -378,11 +379,11 @@ export const EXT13: ExtensionDef = {
               label: "What to change",
               options: [
                 {
-                  text: "Set up SPF, DKIM and DMARC, make a rule that payments, bank changes and password requests are checked out of band, add a report button with no blame, and turn on two-step sign-in.",
+                  text: "Set up SPF, DKIM and DMARC, make a rule that payments, bank changes and password requests are checked out of band, train the staff on the tells, add a report button with no blame, and turn on two-step sign-in.",
                   correct: true,
                   reason: "The layered defence you chose in this stage.",
                 },
-                { text: "Tell the staff to be more careful, and name anyone who clicks a fake link at the next meeting.", reason: "Vague worry and blame. Neither is a layer of defence." },
+                { text: "Tell the staff to be more careful from now on, name anyone who clicks a fake link at the next team meeting so that the others learn from it, and ask for a written explanation from anybody who does it a second time that year.", reason: "Vague worry and blame. Neither is a layer of defence." },
                 { text: "Reply to any odd email to check it is genuine before anyone at the bakery acts on it.", reason: "That asks the attacker. Check out of band." },
               ],
             },
