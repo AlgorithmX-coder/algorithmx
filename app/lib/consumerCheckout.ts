@@ -169,6 +169,26 @@ async function enrolIndividual(userId: string, productId: string, slug: string):
 }
 
 /**
+ * Someone who holds one of the three workplace courses in their own right
+ * (bought, or given by staff) but has no enrolment to play it on, such as a
+ * course staff granted by hand. Gives them the enrolment a buyer gets, so
+ * what they hold opens instead of sending them round the buy page. Access
+ * that came with an organisation (BUNDLE) is enrolled by the organisation's
+ * own pages, never here. True when it enrolled them.
+ */
+export async function enrolHeldWorkplace(userId: string, slug: string): Promise<boolean> {
+  const course = consumerCourse(slug);
+  if (!userId || !course?.workplace) return false;
+  const held = await prisma.entitlement.findFirst({
+    where: { userId, product: { slug: course.slug }, source: { in: ["PURCHASE", "MANUAL"] } },
+    select: { productId: true },
+  });
+  if (!held) return false;
+  await enrolIndividual(userId, held.productId, course.slug);
+  return true;
+}
+
+/**
  * Tester period (TESTER_FREE_ACCESS in app/lib/launchSwitch.ts): a signed-in
  * adult who opens AI Cleared, AI Fluent or Cyber Awareness without a seat
  * or a purchase is given it, as requireCourse gives the other courses: a

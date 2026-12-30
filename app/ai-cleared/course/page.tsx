@@ -7,15 +7,16 @@ import { AI_CLEARED_SLUG, DB_TO_TRACK, FIRM_ORG, firstNameOf, getEnrolments } fr
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { ADDON_LIST, MODULE_LIST, getModule } from "../manifests";
 import ConsoleHome from "../ConsoleHome";
-import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
+import { enrolHeldWorkplace, testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
+import { workplaceDenied } from "@/app/lib/courseAccess";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { getAiTool } from "@/app/lib/aiTool";
 
 /* /ai-cleared/course: the AI Cleared course home, as /desk-ready/course is
  * Desk Ready's. /ai-cleared itself is the course landing for everyone
  * (owner, 2026-12-07). Signed out, the sign-in door; staff, firm admins and
- * firm members are sent on first, as before; a seatless individual gets the
- * tester grant while it is on, and the landing's buy offer otherwise. */
+ * firm members are sent on first, as before; a seatless individual is
+ * sent to the buy page (workplaceDenied in app/lib/courseAccess.ts). */
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -41,8 +42,9 @@ export default async function AiClearedCourse() {
   /* Anyone at a firm without this enrolment yet: the portal enrols them. */
   if ((!entitled || !enrolment) && fluent && !isIndividualLearnersOrg(fluent.org)) redirect("/cyber-secured");
   if (!entitled || !enrolment) {
+    if (entitled && (await enrolHeldWorkplace(userId, AI_CLEARED_SLUG))) redirect("/ai-cleared/course");
     if (await testerEnrolWorkplace(userId, AI_CLEARED_SLUG)) redirect("/ai-cleared/course");
-    redirect("/ai-cleared");
+    redirect(await workplaceDenied(userId, AI_CLEARED_SLUG));
   }
   /* The first time in, ask which AI tool they use; every practice runs on
    * it (owner 2026-12-09). The picker saves it and comes back here. */
