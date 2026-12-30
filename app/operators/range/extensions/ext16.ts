@@ -247,7 +247,7 @@ export const EXT16: ExtensionDef = {
           title: "The note with the report",
           prompt: "Pick one sentence for each slot. The note goes with the report. From Kemi's email: send the report to her only, change or delete nothing, take no members' details, leave Larchmail alone, and the debrief is on 12 March.",
           to: "Kemi Lawal, Chair, Hollowmere Swimming Club",
-          subject: "Your engagement report: one Critical finding",
+          subject: "Your engagement report: four findings, one of them Critical",
           greeting: "Hi Kemi,",
           signoff: "Lead operator, {callsign}",
           slots: [
@@ -264,15 +264,15 @@ export const EXT16: ExtensionDef = {
               ],
             },
             {
-              label: "The finding",
+              label: "The findings",
               options: [
-                { text: "Four separate findings, each one small, so there is nothing urgent for the committee to worry about. Arlo can work through them one by one, when the season is over and he has more time.", reason: "Chained, they reach every member's details. That is one Critical finding." },
+                { text: "Four separate findings, each one small: an old settings file, lesson bookings that other members can see, reset links that stay open and a version number in the footer. There is nothing urgent for the committee to worry about, so Arlo can work through them one by one, when the season is over and he has more time.", reason: "One of the four is far from small. The settings file started a chain that reaches every member's details: that is Critical, and it comes first." },
                 {
-                  text: "One Critical finding: sitemap.xml named settings.bak, the file held the admin password, and that password opened an export of 1,048 members' contact details.",
+                  text: "Four findings, worst first. Critical: sitemap.xml named settings.bak, and the admin password in it opened an export of 1,048 members' contact details. High: a member can read another member's lesson bookings. Medium: password-reset links never expire. Low: the footer shows the booking software's exact version.",
                   correct: true,
-                  reason: "The whole chain, in order, scored by where it ends.",
+                  reason: "Every finding, in the order you scored them, with the whole chain at the top.",
                 },
-                { text: "One High finding, scored down a band because the club is run by volunteers.", reason: "The score follows what the chain reaches, not who runs the club." },
+                { text: "Four findings, the worst of them High: we scored the chain down a band because the club is run by volunteers.", reason: "The score follows what the chain reaches, not who runs the club." },
               ],
             },
             {
@@ -291,7 +291,7 @@ export const EXT16: ExtensionDef = {
               label: "The fix",
               options: [
                 {
-                  text: "Delete settings.bak and /old-site/, take the line out of sitemap.xml, change the admin password and any account that shared it, and turn on two-step sign-in.",
+                  text: "Fix the Critical one first: delete settings.bak and /old-site/, take the line out of sitemap.xml, change the admin password and any account that shared it, and turn on two-step sign-in.",
                   correct: true,
                   reason: "The fixes you picked, each one something Arlo can do.",
                 },
@@ -317,7 +317,7 @@ export const EXT16: ExtensionDef = {
                 { text: "Once Arlo tells you it is fixed, we will mark the finding closed and send you a short email to say that the job is done.", reason: "A fix is not proven until it is retested." },
                 { text: "No need to meet: the report says everything the club needs to know.", reason: "The debrief is where Kemi asks questions and you agree who fixes what." },
                 {
-                  text: "Let's go through it at the debrief on 12 March. When Arlo has made the fixes, we will retest before closing it.",
+                  text: "Let's go through it at the debrief on 12 March. When Arlo has made the fixes, we will retest before closing them.",
                   correct: true,
                   reason: "A debrief, then a retest: the professional close.",
                 },
@@ -325,8 +325,8 @@ export const EXT16: ExtensionDef = {
             },
           ],
           hints: [
-            "Kemi needs to know the report is for her only, what the finding is, how far you went, the fix, that you hold no access, and what happens next.",
-            "Pick the lines that stick to the notes and to Kemi's email: to her only, one Critical chain, stopped at the count, the fixes you chose, nothing kept, a debrief then a retest.",
+            "Kemi needs to know the report is for her only, what was found, how far you went, the fix, that you hold no access, and what happens next.",
+            "Check the findings against the order you put them in at stage 2: is each one there, with its own score? For how far you went, compare with Idris's notes. For the fix, leave out anything Arlo would have to ask about. For what happens next, look for a date in Kemi's email.",
           ],
           solved: "A note Kemi can act on: private, honest, specific, and with nothing kept.",
         },
@@ -408,7 +408,7 @@ export const EXT16: ExtensionDef = {
   debrief: {
     flag: "flag{the_report_is_the_job}",
     summary:
-      "You rebuilt the chain from Idris's notes, refused to try the password on Larchmail, scored four findings honestly and kept the chain Critical, put the finding in the order a report runs, chose fixes Arlo can act on, sent Kemi a private note that keeps no access, and kept the finding open until it is retested.",
+      "You rebuilt the chain from Idris's notes, refused to try the password on Larchmail, scored four findings honestly and kept the chain Critical, put the finding in the order a report runs, chose fixes Arlo can act on, sent Kemi a private note that covers all four findings and keeps no access, and kept the finding open until it is retested.",
     talk: [
       "Kemi asked for a softer score. How would you explain a Critical finding to a volunteer committee without frightening them?",
       "Which of the four fixes would you ask Arlo to do first, and why?",

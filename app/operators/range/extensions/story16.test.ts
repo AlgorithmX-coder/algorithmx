@@ -103,10 +103,17 @@ describe("the report", () => {
 describe("the note and the close", () => {
   it("is private, tells the chain and how far the team went, and keeps no access", () => {
     expect(right("Who it goes to")).toMatch(/to you only, as you asked/);
-    expect(right("The finding")).toMatch(/One Critical finding: sitemap\.xml named settings\.bak.*1,048 members' contact details/);
+    expect(right("The findings")).toMatch(/Critical: sitemap\.xml named settings\.bak.*1,048 members' contact details/);
     expect(right("How far we went")).toMatch(/stopped at the count\. Nothing was changed or taken/);
     expect(right("Our access")).toMatch(/We keep no access/);
     expect(right("Next steps")).toMatch(/debrief on 12 March.*retest before closing/);
+  });
+  it("covers every finding from stage 2, in the order the learner scored them", () => {
+    const note = right("The findings");
+    const at = [...ladder.cards].sort((a, b) => a.step - b.step).map((c) => note.indexOf(`${c.tag}: `));
+    expect(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1]))).toBe(true);
+    for (const k of [/lesson bookings/, /reset links never expire/, /footer.*exact version/]) expect(note).toMatch(k);
+    expect(cover.subject).toMatch(/four findings, one of them Critical/);
   });
   it("closes the finding only after a retest", () => {
     expect(rightOf("close")).toMatch(/^Not yet\. We will retest/);
