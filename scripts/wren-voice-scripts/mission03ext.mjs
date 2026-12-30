@@ -100,7 +100,7 @@ export const mission03extVoiceScripts = {
   "/audio/wren/m03-ext-s2-profile-4.mp3":
     "[warm] Mango is safe here because it's random, not because it's a fruit.",
   "/audio/wren/m03-ext-s2-famous-no.mp3":
-    "[warm] Not quite. Longer isn't everything. Read the note under each key before you choose.",
+    "[warm] Not quite. Longer isn't everything. One of the keys has a note under it. Read that before you choose.",
   "/audio/wren/m03-ext-s2-famous-1.mp3":
     "[warm] Repeating a word adds a little, not a lot. The bigger problem is the whole line.",
   "/audio/wren/m03-ext-s2-famous-2.mp3":

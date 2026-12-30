@@ -229,7 +229,7 @@ export const CASE03_EXTENSION: ExplorersExtension = {
             { text: "badger-quilt-ember-stone", correct: true, mono: true },
             { text: "shine-on-shine-on-tonight", note: "the chorus of a hit song everyone knows", mono: true },
           ],
-          hint: "Not quite. Longer isn't everything. Read the note under each key before you choose.",
+          hint: "Not quite. Longer isn't everything. One of the keys has a note under it. Read that before you choose.",
           reasons: [
             { text: "Repeating a word makes the other key twice as weak", why: "Repeating a word adds a little, not a lot. The bigger problem is the whole line." },
             { text: "Songs are too long to make good passwords", why: "Length isn't the problem here. The problem is that everyone knows it." },

@@ -396,3 +396,16 @@ describe("Case 002 extension (The Golden Ticket)", () => {
     expect(st.solved).not.toMatch(/safe/);
   });
 });
+
+describe("Case 003 extension (The Long Night)", () => {
+  const ext = EXPLORERS_EXTENSIONS[3];
+  it("only sends the learner to a note that is on screen (UAT sheet 14)", () => {
+    const st = ext.stages[1];
+    if (st.kind !== "verdict") throw new Error("stage 2 is a verdict stage");
+    for (const it of st.items.filter((i) => /note/.test(i.hint))) {
+      const notes = it.choices.filter((c) => c.note).length;
+      expect(notes).toBe(1);
+      expect(it.hint).toMatch(/One of the keys has a note/);
+    }
+  });
+});
