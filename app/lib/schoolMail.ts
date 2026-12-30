@@ -20,6 +20,11 @@ const FONT = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
  *  schoolOps.ts, reads it from one place. */
 export const SCHOOLS_EMAIL = "admissions@algorithmx.co.uk";
 
+/** Who school emails come FROM (owner, 2026-12-30: "sent from admissions").
+ *  Same verified domain as the site's support@ sender. Every other email
+ *  (sign-up codes, courses, password resets) stays on support@. */
+export const SCHOOLS_FROM = `AlgorithmX <${SCHOOLS_EMAIL}>`;
+
 /** A picture of a real screen, served from public/schools/email/. */
 export interface MailShot {
   /** File name in public/schools/email/, without .png. */

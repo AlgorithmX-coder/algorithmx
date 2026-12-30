@@ -1,5 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
-import { SCHOOLS_EMAIL } from "./schoolMail";
+import { SCHOOLS_EMAIL, SCHOOLS_FROM } from "./schoolMail";
 import { leadWelcome, teacherWelcome } from "./schoolWelcome";
 import { sendEmail } from "@/app/lib/resend";
 import { opsAlert } from "@/app/lib/opsAlert";
@@ -362,7 +362,7 @@ export async function sendTeacherInvite(args: { to: string; token: string; schoo
   const mail = args.colleague
     ? teacherWelcome({ schoolName: args.schoolName, kind: args.kind, origin: args.origin, joinLink: link })
     : leadWelcome({ schoolName: args.schoolName, kind: args.kind, seats: args.seats, trialDays: args.trialDays, link, origin: args.origin });
-  return sendEmail({ to: args.to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: SCHOOLS_EMAIL });
+  return sendEmail({ to: args.to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: SCHOOLS_EMAIL, from: SCHOOLS_FROM });
 }
 
 /**
@@ -396,5 +396,5 @@ export async function sendPlacesAdded(args: {
       <p style="font-size:13.5px;color:#5b6572;line-height:1.5;margin:14px 0 0">Your VAT invoice comes from Stripe separately. Anything else, write to <a href="mailto:${SCHOOLS_EMAIL}" style="color:#0a7085">${SCHOOLS_EMAIL}</a>.</p>
     </div>`;
   const text = `${added} for ${args.orgName}.\n\nYour payment has cleared and the places are on your account already. ${args.orgName} now holds ${args.total} place(s) in total.\n\nSee your places: ${link}\n\nYour VAT invoice comes from Stripe separately. Anything else, write to ${SCHOOLS_EMAIL}.\n`;
-  return sendEmail({ to: args.to, subject: `${added} for ${args.orgName}`, html, text, replyTo: SCHOOLS_EMAIL });
+  return sendEmail({ to: args.to, subject: `${added} for ${args.orgName}`, html, text, replyTo: SCHOOLS_EMAIL, from: SCHOOLS_FROM });
 }

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   member: null as null | { role: string },
-  sent: [] as { to: string; subject: string; html: string }[],
+  sent: [] as { to: string; subject: string; html: string; from?: string; replyTo?: string }[],
   failSend: false,
   upserts: 0,
 }));
@@ -23,7 +23,7 @@ vi.mock("@/app/lib/prisma", () => ({
   },
 }));
 vi.mock("@/app/lib/resend", () => ({
-  sendEmail: async (m: { to: string; subject: string; html: string }) => {
+  sendEmail: async (m: { to: string; subject: string; html: string; from?: string; replyTo?: string }) => {
     if (h.failSend) throw new Error("mail down");
     h.sent.push(m);
     return { ok: true };
@@ -46,6 +46,8 @@ describe("joining by the teacher link", () => {
     expect(h.sent[0].to).toBe("new.teacher@oakfield.test");
     expect(h.sent[0].subject).toContain("Welcome to AlgorithmX at Oakfield Primary");
     expect(h.sent[0].html).toContain("https://algorithmx.io/schools/classes");
+    expect(h.sent[0].from).toBe("AlgorithmX <admissions@algorithmx.co.uk>");
+    expect(h.sent[0].replyTo).toBe("admissions@algorithmx.co.uk");
   });
 
   it("still joins when the email cannot be sent", async () => {

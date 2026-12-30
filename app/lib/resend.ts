@@ -39,6 +39,9 @@ export interface SendOptions {
   text?: string;
   /** Reply-to override (defaults to FROM_ADDRESS). */
   replyTo?: string;
+  /** Sender override, for an email that should come from another address on
+   *  the same verified domain (school emails come from admissions@). */
+  from?: string;
 }
 
 /**
@@ -64,7 +67,7 @@ export async function sendEmail(opts: SendOptions): Promise<{ id: string | null 
     // eslint-disable-next-line no-console
     console.log(`  To:      ${opts.to}`);
     // eslint-disable-next-line no-console
-    console.log(`  From:    ${FROM_ADDRESS}`);
+    console.log(`  From:    ${opts.from ?? FROM_ADDRESS}`);
     // eslint-disable-next-line no-console
     console.log(`  Subject: ${opts.subject}`);
     // eslint-disable-next-line no-console
@@ -73,7 +76,7 @@ export async function sendEmail(opts: SendOptions): Promise<{ id: string | null 
   }
 
   const { data, error } = await client.emails.send({
-    from: FROM_ADDRESS,
+    from: opts.from ?? FROM_ADDRESS,
     to: opts.to,
     subject: opts.subject,
     html: opts.html,
