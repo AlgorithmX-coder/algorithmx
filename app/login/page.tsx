@@ -89,7 +89,7 @@ function LoginPageInner() {
     { text: "Secure session", icon: TRUST_ICON.key },
     { text: "UK GDPR aligned", icon: TRUST_ICON.shield },
   ] : [
-    ...(forCourse ? [] : [{ text: "Six streams. One key." }]),
+    ...(forCourse ? [] : [{ text: "Every course, one key" }]),
     { text: "Encrypted", icon: TRUST_ICON.lock },
     { text: "Secure session", icon: TRUST_ICON.key },
     { text: "One hub", icon: TRUST_ICON.hub },

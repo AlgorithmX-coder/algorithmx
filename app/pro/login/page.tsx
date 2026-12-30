@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CourseAuthPage from "@/app/components/course-auth/CourseAuthPage";
 
 export const metadata: Metadata = {
-  title: "Log in · Cyber Pro | AlgorithmX",
+  title: "Log in | Cyber Pro | AlgorithmX",
 };
 
 export default function Page() {

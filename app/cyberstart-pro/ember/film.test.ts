@@ -24,8 +24,8 @@ describe("/pro landing film", () => {
 
   it("labels the film and its window", () => {
     expect(F.video.ariaLabel).toBe("Cyber Pro film");
-    expect(F.titleBar).toBe("Cyber Pro · the film");
-    expect(F.badge).toBe("Film · 0:32");
+    expect(F.titleBar).toBe("Cyber Pro: the film");
+    expect(F.badge).toBe("Film, 0:32");
     expect(F.sound).toEqual({ on: "Play with sound", mute: "Mute", play: "Play the film with sound" });
     expect(F.anchorId).toBe("film");
   });
@@ -40,7 +40,7 @@ describe("/pro landing film", () => {
 
   it("heads the lab band without repeating the lab's own footer", () => {
     const T = AXP.tryLab;
-    expect(`${T.h2Plain} ${T.h2Accent}`).toBe("Try a real lab. Right now.");
+    expect(`${T.h2Plain} ${T.h2Accent}`).toBe("Try a real lab right now");
     expect(T.eyebrow).toBe("try it");
     expect(T.sub).toBe("Type a password and watch how fast it falls.");
     expect(AXP.passwordLab.footer.text).toContain("All 22 are hands-on");

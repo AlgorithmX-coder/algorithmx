@@ -528,7 +528,7 @@ export default function ExplorersPage() {
       ? {
           ext,
           done: extDone.has(ext.caseNo),
-          nextCase: hasNext ? `${caseLabel(ext.caseNo + 1)} · ${CASES[activeIdx + 1].title}` : undefined,
+          nextCase: hasNext ? `${caseLabel(ext.caseNo + 1)}: ${CASES[activeIdx + 1].title}` : undefined,
           onOpen: () => { refreshStatus(); setActive(null); setActiveExt(ext.caseNo); },
         }
       : undefined;
@@ -650,7 +650,7 @@ export default function ExplorersPage() {
             mode={mode}
             onExit={() => { refreshStatus(); setActiveExt(null); }}
             onNextCase={next ? () => { refreshStatus(); openCase(next); } : undefined}
-            nextCaseLabel={next ? `${caseLabel(ext.caseNo + 1)} · ${next.title}` : undefined}
+            nextCaseLabel={next ? `${caseLabel(ext.caseNo + 1)}: ${next.title}` : undefined}
             onFinished={(n) => setExtDone((s) => new Set(s).add(n))}
             // Reopened after finishing, it opens on "What you proved" (UAT
             // 2026-12-28), unless the learner just chose to start it again.
@@ -685,10 +685,10 @@ export default function ExplorersPage() {
   const continueLabel = !nextCase
     ? "ALL CASES SOLVED"
     : status[nextCase.id] === "IN PROGRESS"
-      ? `CONTINUE · ${nextCase.caseNumber}`
+      ? `CONTINUE ${nextCase.caseNumber}`
       : closedCount === 0
-        ? `START · ${nextCase.caseNumber}`
-        : `NEXT · ${nextCase.caseNumber}`;
+        ? `START ${nextCase.caseNumber}`
+        : `NEXT: ${nextCase.caseNumber}`;
 
   /* The first screen (landing lab round 6, homes-a explorers v1): a RESUME
    * plate for the next case, the big CONTINUE, the Watchlist and a 20-case
@@ -759,7 +759,7 @@ export default function ExplorersPage() {
         <header className="ch6-chrome wrap" data-rise style={{ "--i": 0 } as CSSVars}>
           <CourseHomeLockup mark={<ExplorersMark />} lead="CYBER" accent="EXPLORERS" label="Cyber Explorers by AlgorithmX" />
           <div className="ch6-chrome-r">
-            <span className="ch6-who"><i className="dot" aria-hidden="true" /><span className="hide">Agent ·&nbsp;</span><b>{rank.current.name}</b></span>
+            <span className="ch6-who"><i className="dot" aria-hidden="true" /><span className="hide">Agent:&nbsp;</span><b>{rank.current.name}</b></span>
             <CourseSignOut course="cyberexplorers" className="ch6-link">Sign out</CourseSignOut>
             <CourseHomePause />
           </div>
@@ -771,8 +771,8 @@ export default function ExplorersPage() {
               <i className="ch6-corner tl" aria-hidden="true" /><i className="ch6-corner tr" aria-hidden="true" /><i className="ch6-corner bl" aria-hidden="true" /><i className="ch6-corner br" aria-hidden="true" />
               <div className="ch6-tbar">
                 <span className="tdot" style={{ background: "#ff5f56" }} /><span className="tdot" style={{ background: "#ffbd2e" }} /><span className="tdot" style={{ background: "#27c93f" }} />
-                <span className="tname">ARC · MISSION BOARD</span>
-                <span className="tstat"><i aria-hidden="true" />SECURE · ENCRYPTED</span>
+                <span className="tname">ARC MISSION BOARD</span>
+                <span className="tstat"><i aria-hidden="true" />SECURE AND ENCRYPTED</span>
               </div>
               <div className="ch6-grid">
                 <div>
@@ -790,14 +790,14 @@ export default function ExplorersPage() {
                         <span className="ch6-glyph" style={{ borderColor: nextAccent, color: nextAccent, boxShadow: `0 0 16px ${nextAccent}55` }}><CaseGlyph id={nextCase.id} size={30} color={nextAccent} /></span>
                         <div style={{ minWidth: 0 }}>
                           <div className="ch6-next-title">{nextCase.title}</div>
-                          <div className="ch6-next-sub">{TOPICS[nextCase.id] ?? ""} · Villain: <b>{nextCase.actor.codename}</b></div>
+                          <div className="ch6-next-sub">{TOPICS[nextCase.id] ?? ""}, villain: <b>{nextCase.actor.codename}</b></div>
                         </div>
                         <span className="ch6-gauge" style={{ background: `conic-gradient(${nextAccent} ${nb.sev * 20}%,rgba(255,255,255,.12) 0)` }} role="img" aria-label={`Threat level ${nb.sev} of 5`}><i>{nb.sev}/5</i></span>
                       </div>
                       <div className="ch6-next-meta">
-                        <span>Block <b>{pad2(nb.n)}</b> · <b>{nb.closed}/{nb.total}</b> closed</span>
+                        <span>Block <b>{pad2(nb.n)}</b>, <b>{nb.closed}/{nb.total}</b> closed</span>
                         <span><b>{closedCount}/{CASES.length}</b> cases solved</span>
-                        {lastClosed && <span>Last closed: <b>{lastClosed.caseNumber} · {lastClosed.title}</b></span>}
+                        {lastClosed && <span>Last closed: <b>{lastClosed.caseNumber}: {lastClosed.title}</b></span>}
                       </div>
                     </div>
                   )}
@@ -936,7 +936,7 @@ export default function ExplorersPage() {
                           {extFinished ? (
                             <><span className="pl" aria-hidden="true">{"✓"}</span>Extension done</>
                           ) : (
-                            <><span className="pl" aria-hidden="true">+</span>Extension · optional</>
+                            <><span className="pl" aria-hidden="true">+</span>Extension, optional</>
                           )}
                           <span className="t">{cardExt.title}</span>
                         </button>

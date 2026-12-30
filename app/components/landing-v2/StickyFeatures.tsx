@@ -86,7 +86,7 @@ export default function StickyFeatures() {
               maxWidth: "16ch",
             }}
           >
-            A real curriculum, taught the way kids actually want to learn.
+            A real curriculum, taught the way kids actually want to learn
           </h2>
 
           <ul

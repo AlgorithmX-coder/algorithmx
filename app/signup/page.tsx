@@ -179,7 +179,7 @@ function SignupPageInner() {
     { text: "Secure session", icon: TRUST_ICON.key },
     { text: "UK GDPR aligned", icon: TRUST_ICON.shield },
   ] : [
-    ...(forCourse ? [] : [{ text: "Six streams. One key." }]),
+    ...(forCourse ? [] : [{ text: "Every course, one key" }]),
     { text: "Encrypted", icon: TRUST_ICON.lock },
     { text: "Family safe", icon: TRUST_ICON.person },
     { text: "UK GDPR aligned", icon: TRUST_ICON.shield },
@@ -220,7 +220,6 @@ function SignupPageInner() {
           </p>
           <p className="fra-legal">
             <a href="/terms">Terms</a>
-            <span aria-hidden="true"> · </span>
             <a href="/privacy">Privacy</a>
           </p>
         </>

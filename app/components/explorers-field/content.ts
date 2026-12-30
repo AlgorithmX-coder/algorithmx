@@ -30,19 +30,19 @@ export const CX = {
       { label: "For parents", href: "#parents" },
       { label: "Log in", href: LOGIN },
     ],
-    enrol: `Enrol · ${PRICE}`,
+    enrol: `Enrol for ${PRICE}`,
   },
 
   /* the "Case board" hero (owner approved, Dec 2026): chips, headline, lead,
      two buttons, the YLEA chip; the film on the right in the dark screen */
   hero: {
-    chips: { live: "Recruiting now", rest: ["Ages 10 to 13", "20 missions · about an hour each"] },
+    chips: { live: "Recruiting now", rest: ["Ages 10 to 13", "20 missions, about an hour each"] },
     h1: "Raise a",
-    h1Em: "cyber-smart kid.",
+    h1Em: "cyber-smart kid",
     lead: "Cyber Explorers teaches 10 to 13s to outsmart scams, deepfakes and hackers.",
-    primary: `Enrol now · ${PRICE}`,
+    primary: `Enrol now for ${PRICE}`,
     secondary: { label: "Meet the six hackers", href: "#crew" },
-    screen: { title: "arc@secure · the film", duration: "1:16", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
+    screen: { title: "arc@secure: the film", duration: "1:16", net: "ARC secure net", play: "Play the trailer", sound: "Play with sound", mute: "Mute" },
     video: {
       src: "/explorers/trailer-cyberexplorers.mp4",
       poster: "/explorers/trailer-poster.jpg",
@@ -60,8 +60,8 @@ export const CX = {
   crew: {
     id: "crew",
     tagline: "Who your child is up against",
-    h2: "Six hackers.",
-    h2Em: "Your child unmasks every one.",
+    h2: "Six hackers,",
+    h2Em: "and your child unmasks every one",
     sub: "Each one is a real internet threat in a story costume.",
     filePrefix: "File",
     missionPrefix: "Mission",
@@ -78,8 +78,8 @@ export const CX = {
 
   demo: {
     tagline: "The change you'll see",
-    h2: "Same kid.",
-    h2Em: "Different reflexes.",
+    h2: "Same kid,",
+    h2Em: "different reflexes",
     evidence: "Evidence 01",
     instruction: "Tap the 3 tells",
     sender: "GameHub Rewards",
@@ -96,8 +96,8 @@ export const CX = {
   course: {
     id: "course",
     tagline: "What your child gets",
-    h2: "They don't just learn it.",
-    h2Em: "They get recruited.",
+    h2: "They don't just learn it,",
+    h2Em: "they get recruited",
     sub: "Twenty story missions with a mentor in their ear, and a certificate at the end.",
     recruit: {
       img: "/explorers/alex-recruit-v2.webp",
@@ -118,7 +118,7 @@ export const CX = {
     id: "parents",
     tagline: "What you get as a parent",
     h2: "Visibility, safety, and",
-    h2Em: "a kid who talks about it.",
+    h2Em: "a kid who talks about it",
     pledges: [
       { icon: "M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5z", t: "Defence-first, by design", p: "They counter attacks. They never write or send one." },
       { icon: "M6 5h4v14H6z M14 5h4v14h-4z", t: "Sessions end on purpose", p: `No autoplay, no "one more", no countdown pressure.` },
@@ -128,19 +128,19 @@ export const CX = {
 
   faq: {
     tagline: "Questions",
-    h2: "Questions, answered.",
+    h2: "Questions, answered",
     items: [
       { q: "Is Cyber Explorers right for my child's age?", a: "It's built for ages 10 to 13, the years kids get their first phone, first accounts and first group chats. The tone is a professional field unit that takes them seriously: no cartoons, no baby-talk, no horror." },
       { q: "Is this teaching my kid to hack?", a: "It's teaching your kid to think like the person who stops the hack. Explorers analyse, anticipate and counter attacks; they never create them." },
       { q: "How much time does it take?", a: "One mission a week, 45 to 60 minutes, with save-and-resume at any point. The course is 20 missions across four clearance blocks." },
-      { q: "My kid says they already know about scams.", a: `Most kids can recite "don't click suspicious links". Very few can tell you why gamehub.support-verify.net isn't GameHub. Explorers teaches the mechanism, not the slogan.` },
+      { q: "My kid says they already know about scams", a: `Most kids can recite "don't click suspicious links". Very few can tell you why gamehub.support-verify.net isn't GameHub. Explorers teaches the mechanism, not the slogan.` },
       { q: "What if my child loses interest?", a: "Every mission is a complete case with a real ending: no cliffhanger traps, no daily-streak guilt. A child who takes a break picks up exactly where they left off." },
     ],
   },
 
   price: {
-    once: "Once. Lifetime access.",
-    h2: "One price. Lifetime access.",
+    once: "Once, with lifetime access",
+    h2: "One price, lifetime access",
     bullets: [
       "All 20 missions, every incident, the full dossier archive",
       "An accredited certificate when they finish",
@@ -148,14 +148,14 @@ export const CX = {
       "No subscription, no in-app purchases, ever",
       "Any modern browser, nothing to install",
     ],
-    primary: `Enrol now · ${PRICE}`,
+    primary: `Enrol now for ${PRICE}`,
     login: "Already enrolled? Log in",
   },
 
   /* The live footer, word for word (#1154); only its look changes. */
   footer: {
     copyrightPrefix: "© ",
-    copyrightSuffix: " ALGORITHMX · CYBER EXPLORERS",
+    copyrightSuffix: " ALGORITHMX, CYBER EXPLORERS",
     legal: "AlgorithmX Limited. Company 17266946, registered in England and Wales. Registered office: 301b Uppingham Road, Leicester LE5 4DG.",
     ariaLabel: "Footer",
     links: [

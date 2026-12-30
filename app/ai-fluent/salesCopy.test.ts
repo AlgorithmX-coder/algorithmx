@@ -84,7 +84,7 @@ describe("AI Fluent sales copy", () => {
     expect(DOOR_SIDE.fluent.facts[1]).toEqual([fluentLeastShort, "at least, to finish"]);
     expect(SECURED_SIDE.tracks.find((s) => s.key === "fluent")!.count).toBe(`${fluentModuleCount} modules`);
     const card = AX.streams.workplace.firm.find((t) => t.label === "Fluent")!;
-    expect(card.ages).toBe(`FIRMS · ${fluentModuleCount} MODULES`);
+    expect(card.ages).toBe(`FIRMS, ${fluentModuleCount} MODULES`);
     expect(card.items.map((i) => i[0])).toEqual(["MODULE 2", "MODULE 3", "MODULE 4", "MODULE 5"]);
   });
 

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { AXS } from "./content";
 import { reduced } from "@/app/components/home-holo/fx";
 
-/* The holographic accent: "teach themselves." is drawn from ~1,500
+/* The holographic accent: "teach themselves" is drawn from ~1,500
  * coloured points, sampled from an offscreen canvas in the page's own font,
  * that fly in and settle into the crisp gradient type. The real text stays
  * in the DOM for reading and assistive tech (the accent span fades in as the

@@ -228,7 +228,7 @@ export default function DoorShell({
               <span>{DOOR_ICON.shield}{trust[1]}</span>
               <span>{trust[2]}</span>
             </div>
-            <p className="r8-legal"><Link href="/terms">Terms</Link><span aria-hidden="true"> · </span><Link href="/privacy">Privacy</Link></p>
+            <p className="r8-legal"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></p>
           </section>
         </div>
       </main>

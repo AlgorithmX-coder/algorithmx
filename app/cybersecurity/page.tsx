@@ -69,10 +69,10 @@ const TRACK_STATUS_OVERRIDES: Record<string, "ACTIVE" | "COMING_SOON"> = {
 
 /* Feature tag shown under the chips. */
 const TRACK_KICKERS: Record<string, string> = {
-  "cyber-heroes": "Animation-led · Adam & Layla",
-  cyberexplorers: "Story-driven · Agent WREN vs SIREN",
-  cyberstart: "Hands-on · a live cyber range",
-  "cyberstart-pro": "Career-grade · pen-testing",
+  "cyber-heroes": "Animation-led with Adam & Layla",
+  cyberexplorers: "Story-driven: Agent WREN vs SIREN",
+  cyberstart: "Hands-on in a live cyber range",
+  "cyberstart-pro": "Career-grade pen-testing",
 };
 
 /* Spec chips on the two older-age cards. */

@@ -169,7 +169,7 @@
 .fra-sub{overflow-wrap:anywhere}
 .fra[data-mode="signup"] .fra-form.fra-form-one{display:block}
 .fra-input.fra-code{font-family:var(--fra-mono-f);font-size:24px;font-weight:700;letter-spacing:.38em;text-align:center;padding:0 0 0 .38em;height:60px}
-.fra-switch .code-dot{margin:0 5px}
+.fra-switch .code-dot{margin:0 8px}
 .fra-switch .code-link{background:none;border:0;cursor:pointer;font:inherit;color:var(--fra-teal);font-weight:700;padding:2px 3px;border-radius:5px}
 .fra-switch .code-link:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
 .fra-switch .code-link:disabled{opacity:.6;cursor:default}
@@ -191,6 +191,7 @@
 .fra-switch a:hover{text-decoration-color:currentColor}
 .fra-legal{text-align:center;margin:12px 0 0;font-size:12px;color:var(--fra-body);opacity:0;animation:fra-rise .9s var(--fra-ease) .78s forwards}
 .fra-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.fra-legal a + a{margin-left:16px}
 
 /* the trust line under the console */
 .fra-trust{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:18px auto 0;font-family:var(--fra-gmono-f);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--fra-label);

@@ -15,7 +15,7 @@ const KEY = (
 );
 
 const TRUST: TrustItem[] = [
-  { text: "Six streams. One key." },
+  { text: "Every course, one key" },
   { text: "Encrypted", icon: TRUST_ICON.lock },
   { text: "Secure reset", icon: TRUST_ICON.key },
 ];

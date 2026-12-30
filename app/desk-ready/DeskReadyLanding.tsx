@@ -387,11 +387,11 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
             <div className="dr-hero-grid" data-hero={hero}>
               <div className="dr-hero">
                 <FadeUp>
-                  <p style={sectionMarkBare} className="dr-hero-eyebrow">{"// Desk skills · Email, Excel, files and AI"}</p>
+                  <p style={sectionMarkBare} className="dr-hero-eyebrow">Desk skills: Email, Excel, files and AI</p>
                 </FadeUp>
                 <FadeUp delay={0.06}>
                   <h1 className="dr-h1">
-                    The computer skills every desk job <span className="dr-grad-night">expects.</span>
+                    The computer skills every desk job <span className="dr-grad-night">expects</span>
                   </h1>
                 </FadeUp>
                 <FadeUp delay={0.12}>
@@ -439,9 +439,9 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         <section id="who" className="dr-section">
           <div className="dr-who">
             <FadeUp>
-              <p style={sectionMark}>{"// Who it is for"}</p>
+              <p style={sectionMark}>Who it is for</p>
               <h2 style={h2}>
-                Whether you are new to the desk <em className="dr-em">or already at one.</em>
+                Whether you are new to the desk <em className="dr-em">or already at one</em>
               </h2>
               <p style={lede}>
                 Nobody sits you down and shows you this. Most people pick it up as they go, and it shows in the gaps. Desk Ready makes the fundamentals second nature, wherever you are starting from.
@@ -488,9 +488,9 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         <section id="learn" className="dr-section">
           <span className="dr-glow dr-glow-violet" aria-hidden />
           <FadeUp>
-            <p style={sectionMark}>{"// What you learn"}</p>
+            <p style={sectionMark}>What you learn</p>
             <h2 style={h2}>
-              Fourteen modules, <span className="dr-grad">everything a desk job asks of you.</span>
+              Fourteen modules, <span className="dr-grad">everything a desk job asks of you</span>
             </h2>
             <p style={lede}>Six parts in the order you need them. Start at the beginning, or skip what you already know.</p>
           </FadeUp>
@@ -505,10 +505,10 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                     <header className="dr-part-head">
                       <span className="dr-part-titles">
                         <span className="dr-part-tag">
-                          {p.label}
+                          {p.label},
                           <span className="dr-part-count">
                             {" "}
-                            · {p.modules.length} {p.modules.length === 1 ? "module" : "modules"}
+                            {p.modules.length} {p.modules.length === 1 ? "module" : "modules"}
                           </span>
                         </span>
                         <h3>{p.title}</h3>
@@ -551,9 +551,9 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         <section id="how" className="dr-section">
           <FadeUp>
             <div className="dr-how-head">
-              <p style={sectionMark}>{"// How it works"}</p>
+              <p style={sectionMark}>How it works</p>
               <h2 style={h2}>
-                Ten minutes at a time, <em className="dr-em">at your kitchen table.</em>
+                Ten minutes at a time, <em className="dr-em">at your kitchen table</em>
               </h2>
               <p style={lede}>Learn in the evening, on a lunch break, whenever suits you. Stop any time and carry on where you left off.</p>
             </div>
@@ -569,11 +569,11 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
           <FadeUp>
             <div className="dr-buy">
               <div className="dr-buy-left">
-                <p style={{ ...sectionMark, background: "rgba(255,255,255,0.12)", boxShadow: "none" }}>{"// Price"}</p>
+                <p style={{ ...sectionMark, background: "rgba(255,255,255,0.12)", boxShadow: "none" }}>Price</p>
                 <h2 style={{ ...h2, color: "#ffffff" }}>
-                  One price.
+                  One price,
                   <br />
-                  <em className="dr-em dr-em-night">Yours for life.</em>
+                  <em className="dr-em dr-em-night">yours for life</em>
                 </h2>
                 <div className="dr-amount">
                   <b>

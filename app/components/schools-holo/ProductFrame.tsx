@@ -149,7 +149,7 @@ function ClassConsole({ d }: { d: ConsoleData }) {
           <b>{avg}<small>%</small></b>
         </div>
         <div className="tcttl">
-          <div className="k">{d.course} · module {d.unitN} of {d.unitOf}</div>
+          <div className="k">{d.course}, module {d.unitN} of {d.unitOf}</div>
           <h4>{d.unit}</h4>
           <div className="mods" aria-hidden="true">{Array.from({ length: d.unitOf }, (_, i) => <i key={i} className={i + 1 < d.unitN ? "d" : i + 1 === d.unitN ? "c" : ""} />)}</div>
         </div>
@@ -157,7 +157,7 @@ function ClassConsole({ d }: { d: ConsoleData }) {
       </div>
       <div className="tcgrid">
         <div className="roster">
-          <div className="k">Roster · {n} of {n} shown</div>
+          <div className="k">Roster, {n} of {n} shown</div>
           <ul>
             {d.pupils.map(([name, pct]) => {
               const lit = Math.round((pct / 100) * SEGS);

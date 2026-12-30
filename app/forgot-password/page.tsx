@@ -68,7 +68,7 @@ export default function ForgotPasswordPage() {
       error={sent ? "" : error}
       school={forSchool ? { head: <>Back in, in <em>a minute</em></>, sub: "Your classes and everything in them are exactly where you left them." } : undefined}
       trust={[
-        ...(forSchool ? [] : [{ text: "Six streams. One key." }]),
+        ...(forSchool ? [] : [{ text: "Every course, one key" }]),
         { text: "Encrypted", icon: TRUST_ICON.lock },
         { text: "Secure reset", icon: TRUST_ICON.key },
       ]}

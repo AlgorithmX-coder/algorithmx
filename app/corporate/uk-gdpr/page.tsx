@@ -24,8 +24,8 @@ export const metadata: Metadata = {
 export default function UkGdprPage() {
   return (
     <CorporateSubpage
-      eyebrow="// Regulation · UK GDPR and the ICO"
-      title={<>What the ICO expects <span className="corp-sub-grad">when staff use AI.</span></>}
+      eyebrow="Regulation: UK GDPR and the ICO"
+      title={<>What the ICO expects <span className="corp-sub-grad">when staff use AI</span></>}
       lede="The UK has no AI literacy statute yet. It does have UK GDPR, and the Information Commissioner's Office treats client or employee data pasted into an unapproved AI tool the way it treats any other loss of control over personal data. These are the duties that already apply to a firm whose staff use Copilot, ChatGPT, Gemini or Claude."
       asOf="26 September 2026"
       sections={[

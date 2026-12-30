@@ -39,7 +39,7 @@ describe("/pro Ember Console content", () => {
     const r = moduleReadout(AXP.journey.defaultModule);
     expect(r.n).toBe("09");
     expect(r.title).toBe("Web attacks & the OWASP Top 10");
-    expect(r.actLabel).toBe("ACT 2 · MODULES 6 TO 11");
+    expect(r.actLabel).toBe("ACT 2: MODULES 6 TO 11");
     expect(moduleReadout(20).act.badge).toBe("A4");
   });
 

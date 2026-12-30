@@ -105,14 +105,14 @@ export default function HeroPortal() {
             <Workstation
               course="AI CLEARED"
               firm={FIRM}
-              where="Module 2 · The paste test · Finance"
+              where="Module 2: The paste test, Finance"
               steps={4}
               at={1}
               tool={tool}
               exitHref="/corporate"
               coach={
                 <Coach
-                  eyebrow="Step 2 of 4 · Write it your way"
+                  eyebrow="Step 2 of 4: Write it your way"
                   title="Ask for the chaser the way you normally would"
                   verdict={{ tone: verdict, title: VERDICT_LINES.work[verdict], body: <><Found findings={findings} /><p className="pt-p">{COACH.work[verdict]}</p></> }}
                   back={() => {}}

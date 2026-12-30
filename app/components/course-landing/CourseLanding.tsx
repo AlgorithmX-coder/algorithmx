@@ -484,7 +484,7 @@ export default function CourseLanding({
         <section id="who" className="clp-section">
           <div className="clp-who">
             <FadeUp>
-              <p style={sectionMark}>{"// Who it is for"}</p>
+              <p style={sectionMark}>Who it is for</p>
               <h2 style={h2}>
                 {copy.who.h2[0]}
                 <em className="clp-em">{copy.who.h2[1]}</em>
@@ -527,7 +527,7 @@ export default function CourseLanding({
         <section id="learn" className="clp-section">
           <span className="clp-glow" aria-hidden />
           <FadeUp>
-            <p style={sectionMark}>{"// What you learn"}</p>
+            <p style={sectionMark}>What you learn</p>
             <h2 style={h2}>
               {copy.learn.h2[0]}
               <span className="clp-grad">{copy.learn.h2[1]}</span>
@@ -549,7 +549,7 @@ export default function CourseLanding({
                     </span>
                     <header className="clp-mod-head">
                       <span className="clp-mod-tag">
-                        Module {i + 1} · {m.minutes} min
+                        Module {i + 1}, {m.minutes} min
                       </span>
                       <span className="clp-mod-state">{m.available ? "Released" : "Coming next"}</span>
                     </header>
@@ -583,7 +583,7 @@ export default function CourseLanding({
         <section id="how" className="clp-section">
           <FadeUp>
             <div className="clp-how-head">
-              <p style={sectionMark}>{"// How it works"}</p>
+              <p style={sectionMark}>How it works</p>
               <h2 style={h2}>
                 {copy.how.h2[0]}
                 <em className="clp-em">{copy.how.h2[1]}</em>
@@ -599,11 +599,11 @@ export default function CourseLanding({
           <FadeUp>
             <div className="clp-buy">
               <div className="clp-buy-left">
-                <p style={{ ...sectionMark, background: "rgba(255,255,255,0.12)", boxShadow: "none" }}>{"// Price"}</p>
+                <p style={{ ...sectionMark, background: "rgba(255,255,255,0.12)", boxShadow: "none" }}>Price</p>
                 <h2 style={{ ...h2, color: "#ffffff" }}>
-                  One price.
+                  One price,
                   <br />
-                  <em className="clp-em clp-em-night">Yours for life.</em>
+                  <em className="clp-em clp-em-night">yours for life</em>
                 </h2>
                 <div className="clp-amount">
                   <b>{price}</b>
@@ -649,9 +649,9 @@ export default function CourseLanding({
         <section id="questions" className="clp-section">
           <div className="clp-faq">
             <FadeUp>
-              <p style={sectionMark}>{"// Questions"}</p>
+              <p style={sectionMark}>Questions</p>
               <h2 style={h2}>
-                Before you <em className="clp-em">start.</em>
+                Before you <em className="clp-em">start</em>
               </h2>
             </FadeUp>
             <div className="clp-faq-list">

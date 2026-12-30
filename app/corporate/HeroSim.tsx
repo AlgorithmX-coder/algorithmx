@@ -75,7 +75,6 @@ export default function HeroSim({ baseHeight = BASE_H }: { baseHeight?: number }
         <span className="corp-hs-firm">
           <KestrelMark />
           <b>{FIRM}</b>
-          <span className="corp-hs-sep" aria-hidden>·</span>
           <span>practice tenant</span>
         </span>
         <span className="corp-hs-chip">Module 1</span>
@@ -99,7 +98,6 @@ export default function HeroSim({ baseHeight = BASE_H }: { baseHeight?: number }
         .corp-hs-dots i:nth-child(1) { background: #ff5f57; } .corp-hs-dots i:nth-child(2) { background: #febc2e; } .corp-hs-dots i:nth-child(3) { background: #28c840; }
         .corp-hs-firm { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; font-family: var(--lv2-font-mono); font-size: 11.5px; color: rgba(17,22,38,0.7); background: rgba(255,253,248,0.7); border-radius: 8px; padding: 4px 11px 4px 6px; }
         .corp-hs-firm b { color: #14161d; font-weight: 700; letter-spacing: 0.02em; }
-        .corp-hs-sep { opacity: 0.5; }
         .corp-hs-chip { font-family: var(--lv2-font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #0a7085; border: 1px solid rgba(10,112,133,0.45); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
         .corp-hs-host { position: relative; overflow: hidden; background: #ffffff; }
         .corp-hs-host :global(.sim-copilot) { border: none !important; border-radius: 0 !important; height: 100%; min-height: 0 !important; }

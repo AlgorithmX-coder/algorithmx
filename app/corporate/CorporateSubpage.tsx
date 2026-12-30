@@ -23,7 +23,7 @@ export default function CorporateSubpage({
   lede,
   sections,
   maps,
-  mapsHeading = "// Where Cyber Secured fits",
+  mapsHeading = "Where Cyber Secured fits",
   asOf,
 }: {
   eyebrow: string;

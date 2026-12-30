@@ -54,7 +54,7 @@ export const AX = {
   },
   "hero": {
     "headlineLead": "Cyber and AI skills for ",
-    "headlineAccent": "people, schools and companies.",
+    "headlineAccent": "people, schools and companies",
     "subLead": "AI is rewriting every job. ",
     "subPunch": "Be the one who is ready.",
     "sub": "Hands-on cyber and AI skills from age 6 to adulthood. You learn by doing real projects, never by watching videos.",
@@ -86,13 +86,13 @@ export const AX = {
         "secure": "ALL SYSTEMS SECURE",
         "analysing": "ANALYSING"
       },
-      "sys": "SYS-07 · SHIELDS UP",
+      "sys": "SYS-07 SHIELDS UP",
       "deckBadge": "AlgorithmX",
-      "deckModel": "MODEL AX-26 · DESIGNED BY ALGORITHMX LABS"
+      "deckModel": "MODEL AX-26, DESIGNED BY ALGORITHMX LABS"
     }
   },
   "accreditations": {
-    "kicker": "// CERTIFIED, ACCREDITED, ALIGNED AND BACKED",
+    "kicker": "CERTIFIED, ACCREDITED, ALIGNED AND BACKED",
     "items": [
       {
         "logo": "/logos/cyber-essentials.png",
@@ -142,9 +142,9 @@ export const AX = {
         "label": "of UK children have experienced harm online",
         "chip": [
           "9–17s",
-          "UK · 2026"
+          "UK, 2026"
         ],
-        "source": "SOURCE: INTERNET MATTERS · PULSE 2026",
+        "source": "SOURCE: INTERNET MATTERS, PULSE 2026",
         "accent": "#c0157f",
         "spark": [
           3,
@@ -186,7 +186,7 @@ export const AX = {
           "↑ +6%",
           "year on year"
         ],
-        "source": "SOURCE: ITJOBSWATCH · 2026",
+        "source": "SOURCE: ITJOBSWATCH, 2026",
         "accent": "#8a5400",
         "spark": [
           2,
@@ -208,19 +208,19 @@ export const AX = {
     }
   },
   "streams": {
-    "kicker": "8 COURSES · LIVE NOW",
+    "kicker": "8 COURSES LIVE NOW",
     "title": "Courses that keep you ",
-    "titleAccent": "one step ahead.",
+    "titleAccent": "one step ahead",
     "intro": "Eight courses across cybersecurity and workplace skills. Every one is built on real projects, from a six year old’s first safe password to an adult’s first job in tech.",
     "cyber": {
-      "tag": "AX // CYBER.SEC",
-      "meta": "ENC:256 · STATUS:SECURE · TRACKS:4/4",
+      "tag": "AX CYBER.SEC",
+      "meta": "ENC:256 STATUS:SECURE TRACKS:4/4",
       "name": "Cybersecurity",
-      "ages": "AGES 6 → ADULT · ALL 4 TRACKS LIVE",
+      "ages": "AGES 6 → ADULT, ALL 4 TRACKS LIVE",
       "blurb": "From spotting scams at age 6 to real security skills that keep growing into adulthood. Online safety is the gateway skill.",
       "badge": "ALIGNED WITH UK’S NATIONAL CYBER SECURITY CENTRE",
       "badgeLogo": "/logos/ncsc.svg",
-      "accBadge": "YLEA AND CPD ACCREDITED · CERTIFICATE ON COMPLETION",
+      "accBadge": "YLEA AND CPD ACCREDITED, CERTIFICATE ON COMPLETION",
       "cta": "View streams",
       "href": "/cybersecurity",
       "tracks": [
@@ -336,13 +336,13 @@ export const AX = {
       "more": "PLUS MANY MORE"
     },
     "workplace": {
-      "tag": "AX // WORK.SKILLS",
-      "meta": "STATUS:LIVE · TRACKS:4/4",
+      "tag": "AX WORK.SKILLS",
+      "meta": "STATUS:LIVE TRACKS:4/4",
       "name": "Workplace Skills",
-      "ages": "ADULTS · 4 TRACKS LIVE",
+      "ages": "ADULTS, 4 TRACKS LIVE",
       "blurb": "The fundamentals every desk job runs on: email, spreadsheets, files and AI, practised in a pretend office, plus the AI and cyber training firms give every seat.",
       "badge": "PRACTISE IN A PRETEND OUTLOOK, EXCEL AND DESKTOP",
-      "accBadge": "CPD ACCREDITED · CERTIFICATE ON COMPLETION",
+      "accBadge": "CPD ACCREDITED, CERTIFICATE ON COMPLETION",
       "cta": "View streams",
       "href": "/workplace-skills",
       "live": {
@@ -350,7 +350,7 @@ export const AX = {
         "label": "Ready",
         "accent": "#7fb2ff",
         "verb": "PRACTISE",
-        "ages": "ADULTS · 14 MODULES",
+        "ages": "ADULTS, 14 MODULES",
         "status": "LIVE",
         "href": "/desk-ready",
         "items": [
@@ -378,7 +378,7 @@ export const AX = {
           "label": "Fluent",
           "accent": "#8b7bff",
           "verb": "GET WORK DONE",
-          "ages": `FIRMS · ${fluentModuleCount} MODULES`,
+          "ages": `FIRMS, ${fluentModuleCount} MODULES`,
           "status": "LIVE",
           "href": "/ai-fluent",
           "items": FLUENT_ITEMS
@@ -388,7 +388,7 @@ export const AX = {
           "label": "Cleared",
           "accent": "#2bbdd0",
           "verb": "USE AI SAFELY",
-          "ages": `FIRMS · ${clearedModuleCount} MODULES`,
+          "ages": `FIRMS, ${clearedModuleCount} MODULES`,
           "status": "LIVE",
           "href": "/ai-cleared",
           "items": CLEARED_ITEMS,
@@ -399,7 +399,7 @@ export const AX = {
           "label": "Awareness",
           "accent": "#f06ab8",
           "verb": "SPOT THE SCAM",
-          "ages": "FIRMS · 8 MODULES",
+          "ages": "FIRMS, 8 MODULES",
           "status": "LIVE",
           "href": "/cyber-awareness",
           "items": [
@@ -426,12 +426,12 @@ export const AX = {
     },
     "roadmap": {
       "kicker": "NEW STREAMS BEING LAUNCHED THIS YEAR",
-      "titleAccent": "Five new streams.",
-      "titleTail": " Releasing soon.",
+      "titleAccent": "Five new streams",
+      "titleTail": ", releasing soon",
       "sub": "Every card below is a real stream in development, locked and encrypted until launch day.",
       "label": "UNLOCKS SOON",
-      "line": "> UNLOCKS IN 2027_",
-      "classified": "// CLASSIFIED",
+      "line": "UNLOCKS IN 2027",
+      "classified": "CLASSIFIED",
       "cards": [
         {
           "accent": "#3a9fff"
@@ -453,7 +453,7 @@ export const AX = {
   },
   "toolkit": {
     "kicker": "THE REAL TOOLKIT",
-    "title": "Learn the technology the industry runs on.",
+    "title": "Learn the technology the industry runs on",
     "sub": "CURRICULUM BUILT AROUND TOOLS FROM",
     "logos": [
       {
@@ -508,7 +508,7 @@ export const AX = {
   },
   "faq": {
     "kicker": "QUESTIONS",
-    "title": "Before you start.",
+    "title": "Before you start",
     "sub": "Everything people usually ask before getting started.",
     "items": [
       {

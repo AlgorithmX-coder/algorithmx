@@ -87,7 +87,7 @@ export default function SampleLessonPreview() {
             marginBottom: 14,
           }}
         >
-          ▸ Try it · 60 seconds
+          ▸ Try it, 60 seconds
         </span>
         <h2 className="text-3xl sm:text-4xl font-black text-white mb-3">
           Play a <span style={{ background: GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>real mission</span> right now
@@ -210,7 +210,7 @@ export default function SampleLessonPreview() {
                       textTransform: "uppercase",
                     }}
                   >
-                    Week 1 · Case 3 · CyberScanner
+                    Week 1, Case 3: CyberScanner
                   </span>
                 </div>
                 <h3

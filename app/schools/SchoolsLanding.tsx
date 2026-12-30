@@ -130,7 +130,7 @@ const PILLARS = [
     title: "Independent by design",
     accent: "#0a7085",
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 14v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="13" width="4" height="7" rx="1.5" /><rect x="17" y="13" width="4" height="7" rx="1.5" /></svg>,
-    points: ["Every instruction is spoken and captioned", "Pupils resume from the exact screen they left", "Wrong answers get a reason and another go", "Zero lesson prep. Zero marking."],
+    points: ["Every instruction is spoken and captioned", "Pupils resume from the exact screen they left", "Wrong answers get a reason and another go", "Zero lesson prep, zero marking"],
   },
   {
     title: "Safe by default",
@@ -297,11 +297,11 @@ export default function SchoolsLanding() {
 
                     The badge comes off here alone: the section eyebrows
                     below keep theirs. See sectionMarkBare. */}
-                <p style={sectionMarkBare}>{"// British curriculum · Schools worldwide"}</p>
+                <p style={sectionMarkBare}>British curriculum for schools worldwide</p>
               </FadeUp>
               <FadeUp delay={0.06}>
                 <h1 className="sch-h1">
-                  Cybersecurity lessons your pupils <span className="sch-grad">teach themselves.</span>
+                  Cybersecurity lessons your pupils <span className="sch-grad">teach themselves</span>
                 </h1>
               </FadeUp>
               <FadeUp delay={0.12}>
@@ -347,9 +347,9 @@ export default function SchoolsLanding() {
           <FadeUp>
             <div className="sch-reach">
               <div>
-                <p style={eyebrow}>{"// One build, every time zone"}</p>
+                <p style={eyebrow}>One build, every time zone</p>
                 <h2 style={h2}>
-                  Teach it in London. <span className="sch-grad">Teach it worldwide.</span>
+                  Teach it in London, <span className="sch-grad">teach it worldwide</span>
                 </h2>
                 <p style={{ ...lede, maxWidth: 620 }}>
                   Built to the British curriculum and taught far beyond Britain. One build serves every site from the edge, so the same week, the same safeguarding and the same teacher dashboard open in a browser tab wherever your classroom is.
@@ -363,7 +363,7 @@ export default function SchoolsLanding() {
         <section id="phase" className="sch-section">
           <span className="sch-glow sch-glow-amber" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// Step one · Pick your phase"}</p>
+            <p style={eyebrow}>Step one: pick your phase</p>
             <h2 style={h2}>Which <span className="sch-grad">school</span> are you?</h2>
             <p style={lede}>Choose once. Every screen and example on this page follows.</p>
           </FadeUp>
@@ -388,7 +388,7 @@ export default function SchoolsLanding() {
                     <span className="sch-phase-body">
                       <span className="sch-phase-head">
                         <span className="sch-phase-label">{ph.label}</span>
-                        <span className="sch-phase-years">{ph.years} · {ph.ages}</span>
+                        <span className="sch-phase-years">{ph.years}, {ph.ages}</span>
                       </span>
                       <span className="sch-phase-headline">{ph.headline}</span>
                       <span className="sch-phase-courses">
@@ -416,8 +416,8 @@ export default function SchoolsLanding() {
         <section id="product" className="sch-section">
           <span className="sch-glow sch-glow-cyan" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// Inside the platform · "}{info.label}</p>
-            <h2 style={h2}>See the learning platform, <span className="sch-grad">not a brochure.</span></h2>
+            <p style={eyebrow}>{"Inside the platform: "}{info.label}</p>
+            <h2 style={h2}>See the learning platform, <span className="sch-grad">not a brochure</span></h2>
             <p style={lede}>
               Four screens captured straight from the live product, as a pupil sees it, and two showing what teachers get. Pick a step, or open any screen full size.
             </p>
@@ -432,8 +432,8 @@ export default function SchoolsLanding() {
         {/* HOW IT RUNS ────────────────────────────────────── */}
         <section id="how" className="sch-section">
           <FadeUp>
-            <p style={eyebrow}>{"// Running in your school within a week"}</p>
-            <h2 style={h2}>Four steps. <span className="sch-grad">Half of them are ours.</span></h2>
+            <p style={eyebrow}>Running in your school within a week</p>
+            <h2 style={h2}>Four steps, <span className="sch-grad">and half of them are ours</span></h2>
           </FadeUp>
           <div className="sch-grid-4" style={{ marginTop: 36 }}>
             {STEPS.map((s, i) => (
@@ -456,8 +456,8 @@ export default function SchoolsLanding() {
         <section id="classroom" className="sch-section">
           <span className="sch-glow sch-glow-violet" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// Built for a room of thirty"}</p>
-            <h2 style={h2}>Independent by design. <span className="sch-grad">Safe by default.</span></h2>
+            <p style={eyebrow}>Built for a room of thirty</p>
+            <h2 style={h2}>Independent by design, <span className="sch-grad">safe by default</span></h2>
             <p style={lede}>Thirty pupils, one adult, fifty minutes. Every part of the platform is built around that room.</p>
           </FadeUp>
           <div className="sch-grid-3" style={{ marginTop: 36 }}>
@@ -481,7 +481,7 @@ export default function SchoolsLanding() {
                     the label cannot go on saying "four" after a course is
                     added or withdrawn. It was saying four at the moment
                     Cyber Pro came out of the picker. */}
-                <p className="sch-marks-label">{`// One platform, ${COURSE_COUNT} courses`}</p>
+                <p className="sch-marks-label">{`One platform, ${COURSE_COUNT} courses`}</p>
                 <ul className="sch-marks-row">
                   {COURSE_MARKS.map((m) => (
                     /* Same links as the homepage chips, from the same map. */
@@ -503,8 +503,8 @@ export default function SchoolsLanding() {
           <div className="sch-grid-2" style={{ alignItems: "stretch" }}>
             <FadeUp>
               <div>
-                <p style={eyebrow}>{"// What your school receives"}</p>
-                <h2 style={h2}>Everything your <span className="sch-grad">school receives.</span></h2>
+                <p style={eyebrow}>What your school receives</p>
+                <h2 style={h2}>Everything your <span className="sch-grad">school receives</span></h2>
                 <p style={lede}>Please get in touch to find out about the onboarding process. We&rsquo;ll take you from the first conversation to the first lesson.</p>
                 <ul className="sch-receive">{RECEIVE.map((r) => <li key={r}>{r}</li>)}</ul>
               </div>
@@ -512,7 +512,7 @@ export default function SchoolsLanding() {
             <FadeUp delay={0.08}>
               <div className="sch-card sch-pilot">
                 <span className="sch-chip sch-chip-live">No cost</span>
-                <h3>See it with a real class first.</h3>
+                <h3>See it with a real class first</h3>
                 <p>Book a walkthrough and we will show you the lessons, the teacher view and the reporting, on your screen, with time for your questions.</p>
                 <ul>
                   <li>A run through a real lesson, start to finish</li>
@@ -529,8 +529,8 @@ export default function SchoolsLanding() {
         <section id="questions" className="sch-section">
           <span className="sch-glow sch-glow-lime" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// Before you ask"}</p>
-            <h2 style={h2}>Questions <span className="sch-grad">heads ask.</span></h2>
+            <p style={eyebrow}>Before you ask</p>
+            <h2 style={h2}>Questions <span className="sch-grad">heads ask</span></h2>
           </FadeUp>
           <FadeUp delay={0.08}>
             <div className="sch-faq-grid">
@@ -549,7 +549,7 @@ export default function SchoolsLanding() {
           <div className="sch-grid-2 sch-grid-2-form">
             <FadeUp>
               <div>
-                <p style={eyebrow}>{"// Get in touch"}</p>
+                <p style={eyebrow}>Get in touch</p>
                 <h2 style={h2}>Thinking of <span className="sch-grad">registering?</span></h2>
                 <p style={lede}>
                   We&rsquo;ll explain the onboarding process, from the agreement to the first lesson, and reply within two working days. We bring the processing agreement and a data-protection summary to the first conversation so your DPO has what they need.

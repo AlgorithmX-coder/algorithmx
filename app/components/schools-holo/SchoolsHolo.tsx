@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { Children, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BrandCube from "@/app/components/BrandCube";
 import CourseLockup, { COURSE_HREF } from "@/app/components/CourseLockup";
@@ -40,8 +40,7 @@ function Icon({ name, size = 16, sw = 2 }: { name: IconName; size?: number; sw?:
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>;
 }
 
-/* the cleaner look (owner 12-24): a section label drops its "// " code prefix */
-const Pill = ({ children }: { children: React.ReactNode }) => <span className="pill">{Children.map(children, (c) => (typeof c === "string" ? c.replace(/^\/\/\s*/, "") : c))}</span>;
+const Pill = ({ children }: { children: React.ReactNode }) => <span className="pill">{children}</span>;
 
 function Grad({ h, span }: { h: string; span: string }) {
   const [a, b, c] = splitHeadline(h, span);
@@ -287,7 +286,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
                     <button key={p} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className={on ? "on" : ""}
                       style={{ "--a": c.accent } as React.CSSProperties}
                       onClick={() => choosePhase(p)} onKeyDown={(e) => onRadioKey(e, PHASE_LIST, phase, choosePhase, ".pswitch [role=radio]")}>
-                      <span className="pl">{c.label}</span><span className="py">{c.years} · {c.ages}</span>
+                      <span className="pl">{c.label}</span><span className="py">{c.years}, {c.ages}</span>
                     </button>
                   );
                 })}
@@ -304,7 +303,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
                       <span className="cart"><img src={k.art.src} alt="" style={{ objectPosition: k.art.position }} /><span className="scan" aria-hidden="true" /></span>
                       <span className="cbody">
                         <span className="ck"><CourseLockup id={k.lockup} size={0.78} tone="sand" /><span className="st live">Live</span></span>
-                        <span className="cy">{k.years} · {k.ages}</span>
+                        <span className="cy">{k.years}, {k.ages}</span>
                         <span className="cn">{k.note}</span>
                         <span className="sel">{on ? PH.selectLabel.selected : PH.selectLabel.unselected}<Icon name="arrow" size={14} sw={2.2} /></span>
                       </span>
@@ -362,7 +361,7 @@ export default function SchoolsHolo({ hero = "e" }: { hero?: SchoolsHeroVisual }
             </article>
           ))}</div>
           <div className="marksBand glass" data-reveal>
-            <span className="lab">{CL.marks.label.replace(/^\/\/\s*/, "")}</span>
+            <span className="lab">{CL.marks.label}</span>
             {CL.marks.courses.map((c) => <a className="cmark" key={c.id} href={COURSE_HREF[c.id]} style={{ "--c": c.accent } as React.CSSProperties}><CourseLockup id={c.id} size={0.78} tone="sand" /><span className="ages">{c.ages}</span></a>)}
           </div>
         </section>

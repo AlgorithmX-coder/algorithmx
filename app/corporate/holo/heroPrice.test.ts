@@ -17,7 +17,7 @@ describe("corporate hero price", () => {
   it("shows the price in the hero, linked to the pricing band", () => {
     expect(block).toContain("£69");
     expect(block).toContain("per person, per year");
-    expect(block).toContain("one seat · all three courses");
+    expect(block).toContain("one seat, all three courses");
     expect(block).toContain(`href="#${AXC.pricing.id}"`);
     expect(block).toContain('aria-label="£69 per person, per year. See pricing"');
   });

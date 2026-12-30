@@ -91,11 +91,11 @@ export const AXC = {
     }
   },
   hero: {
-    eyebrow: "// Cyber Secured · One seat, three courses",
-    headline: "Attacks change daily. Train your staff to stop them.",
+    eyebrow: "Cyber Secured: one seat, three courses",
+    headline: "Attacks change daily, so train your staff to stop them",
     headlineParts: {
-      plain: "Attacks change daily. ",
-      gradient: "Train your staff to stop them."
+      plain: "Attacks change daily, ",
+      gradient: "so train your staff to stop them"
     },
     lede: "Cyber Secured is one seat per person that opens three courses from day one: AI Cleared to use AI tools safely, AI Fluent to get real work out of them, and Cyber Awareness to spot the attacks aimed at staff. Built on real, reported incidents, with every completion on your team register.",
     ledeBold: [
@@ -120,7 +120,7 @@ export const AXC = {
     price: {
       amount: SEAT_PRICE,
       unit: SEAT_UNIT,
-      line: "one seat · all three courses",
+      line: "one seat, all three courses",
       href: "#pricing",
       ariaLabel: `${SEAT_PRICE} ${SEAT_UNIT}. See pricing`
     },
@@ -149,7 +149,6 @@ export const AXC = {
       ariaLabel: "The course's Copilot practice window, tailored to Kestrel Mutual",
       windowBar: {
         firm: "Kestrel Mutual",
-        separator: "·",
         tenant: "practice tenant",
         chip: "Module 1"
       },
@@ -189,7 +188,7 @@ export const AXC = {
           ],
           accountInitial: "A",
           accountName: "Amara",
-          accountLine: "Kestrel Mutual · work account",
+          accountLine: "Kestrel Mutual work account",
           tenantBadge: "Practice tenant"
         },
         topBar: {
@@ -216,7 +215,7 @@ export const AXC = {
     }
   },
   proof: {
-    eyebrow: "// Certified, accredited, aligned and backed",
+    eyebrow: "Certified, accredited, aligned and backed",
     ariaLabel: "Accreditations",
     marks: [
       {
@@ -258,11 +257,11 @@ export const AXC = {
   },
   courses: {
     id: "courses",
-    eyebrow: "// One seat, three courses",
-    headline: "Three courses. One seat opens them all.",
+    eyebrow: "One seat, three courses",
+    headline: "Three courses, and one seat opens them all",
     headlineParts: {
-      plain: "Three courses. ",
-      gradient: "One seat opens them all."
+      plain: "Three courses, ",
+      gradient: "and one seat opens them all"
     },
     lede: "Everyone you give a seat to can start any of the three on day one, in any order, at their own pace. A good start is AI Cleared and Cyber Awareness for everyone, then AI Fluent for the people who use AI most. All three run in the browser on invented data, and every module finished shows on your register.",
     metaLabels: {
@@ -342,11 +341,11 @@ export const AXC = {
   },
   attacks: {
     id: "attacks",
-    eyebrow: "// Why it keeps up",
-    headline: "Built on real attacks. Kept current as they change.",
+    eyebrow: "Why it keeps up",
+    headline: "Built on real attacks, kept current as they change",
     headlineParts: {
-      plain: "Built on real attacks. ",
-      gradient: "Kept current as they change."
+      plain: "Built on real attacks, ",
+      gradient: "kept current as they change"
     },
     lede: "Cyber Awareness teaches from incidents reported in public, with the published source linked on screen so staff can read it for themselves. Three of the cases your staff will meet:",
     sourceLabel: "As reported by",
@@ -414,11 +413,11 @@ export const AXC = {
   },
   how: {
     id: "how",
-    eyebrow: "// Running in your company the same day",
-    headline: "Four steps. Live the same day.",
+    eyebrow: "Running in your company the same day",
+    headline: "Four steps, live the same day",
     headlineParts: {
-      plain: "Four steps. ",
-      gradient: "Live the same day."
+      plain: "Four steps, ",
+      gradient: "live the same day"
     },
     lede: "Seats the day your invoice is paid, one invite for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.",
     photo: {
@@ -458,11 +457,11 @@ export const AXC = {
   },
   included: {
     id: "included",
-    eyebrow: "// With every seat",
-    headline: "One clear rule for every AI tool. Evidence you can show.",
+    eyebrow: "With every seat",
+    headline: "One clear rule for every AI tool, and evidence you can show",
     headlineParts: {
-      plain: "One clear rule for every AI tool. ",
-      gradient: "Evidence you can show."
+      plain: "One clear rule for every AI tool, ",
+      gradient: "and evidence you can show"
     },
     lede: "Ready the day you buy, and kept current with the threats. Every course teaches one clear rule that works in Copilot, ChatGPT, Claude and Gemini alike: work data goes into the account your company gave you, and staff still get the result. The register shows who has finished what, and the content is revised as the tools and the attacks change.",
     pillars: [
@@ -514,11 +513,11 @@ export const AXC = {
   },
   pricing: {
     id: "pricing",
-    eyebrow: "// Pricing",
-    headline: "One seat per person. All three courses included.",
+    eyebrow: "Pricing",
+    headline: "One seat per person, all three courses included",
     headlineParts: {
-      plain: "One seat per person. ",
-      gradient: "All three courses included."
+      plain: "One seat per person, ",
+      gradient: "all three courses included"
     },
     lede: "Per person, per year. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register and each quarterly Threat Briefing the day it is released.",
     unit: SEAT_UNIT,
@@ -567,11 +566,11 @@ export const AXC = {
   },
   faq: {
     id: "questions",
-    eyebrow: "// Before you ask",
-    headline: "Questions companies ask.",
+    eyebrow: "Before you ask",
+    headline: "Questions companies ask",
     headlineParts: {
       plain: "Questions ",
-      gradient: "companies ask."
+      gradient: "companies ask"
     },
     items: [
       {
@@ -610,7 +609,7 @@ export const AXC = {
   },
   enquiry: {
     id: "enquiry",
-    eyebrow: "// Get in touch",
+    eyebrow: "Get in touch",
     headline: "Thinking of securing your company?",
     headlineParts: {
       plain: "Thinking of ",
@@ -725,7 +724,7 @@ export const AXC = {
       genericError: "Something went wrong. Please try again.",
       success: {
         eyebrow: "Received",
-        headingTemplate: "Thanks, {firstName}.",
+        headingTemplate: "Thanks, {firstName}",
         bodyTemplate: "We’ll reply to {email} within two working days with next steps for {company}."
       }
     }

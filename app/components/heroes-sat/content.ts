@@ -20,9 +20,9 @@ export const AXH = {
       { id: "unlock", label: "Pricing" },
     ],
     login: { label: "Log In", href: "/cyberheroes/login" },
-    enrol: { label: "Enrol · £99", href: ENROL },
+    enrol: { label: "Enrol for £99", href: ENROL },
     burger: { ariaLabelClosed: "Menu", ariaLabelOpen: "Close menu" },
-    mobileSheet: { ariaLabel: "Menu", login: "Log In", enrol: "Enrol Now · £99" },
+    mobileSheet: { ariaLabel: "Menu", login: "Log In", enrol: "Enrol Now for £99" },
   },
 
   hero: {
@@ -33,12 +33,12 @@ export const AXH = {
     /* The live page types this as one line: "20 weeks. 40+ missions. Lifetime
      * access, no subscriptions." The concept splits it at its full stops into
      * three stickers: same words, same order. */
-    price: ["20 weeks.", "40+ missions.", "Lifetime access, no subscriptions."],
+    price: ["20 weeks", "40+ missions", "Lifetime access, no subscriptions"],
     trustLine: ["AlgorithmX certificates", "GDPR compliant"],
     ncsc: { text: "Aligned with UK’s National Cyber Security Centre", logo: "/logos/ncsc.svg", logoAlt: "National Cyber Security Centre" },
-    honestLine: { check: "✓", text: "Built by parents, for parents. UK-based." },
+    honestLine: { check: "✓", text: "Built in the UK by parents, for parents" },
     ctas: [
-      { label: "Enrol Now · £99", href: ENROL },
+      { label: "Enrol Now for £99", href: ENROL },
       { label: "See How It Works", href: "#how" },
     ],
     counters: [
@@ -82,7 +82,7 @@ export const AXH = {
         "Parent progress dashboard",
         "One-time payment, no subscriptions",
       ],
-      cta: { label: "Enrol Now to Unlock · £99", arrow: "→", href: ENROL },
+      cta: { label: "Enrol Now to Unlock for £99", arrow: "→", href: ENROL },
     },
   },
 
@@ -138,12 +138,12 @@ export const AXH = {
   ],
 
   devices: {
-    eyebrow: "Anywhere · Anytime",
+    eyebrow: "Anywhere, Anytime",
     h2Lead: "Works on",
     h2Accent: "Laptop & Tablet",
     sub: "Laptop and tablet. Same lesson, same progress, picked up anywhere - kids start in the morning on a tablet and finish on a laptop after school.",
-    laptop: { image: "/characters/heroic.png", alt: "Cyber Heroes lesson on a laptop", caption: "▸ Boss Battle · Week 1" },
-    tablet: { image: "/characters/adam-layla-hacked.png", alt: "Cyber Heroes lesson on a tablet", caption: "▸ Story · The Hack" },
+    laptop: { image: "/characters/heroic.png", alt: "Cyber Heroes lesson on a laptop", caption: "▸ Boss Battle, Week 1" },
+    tablet: { image: "/characters/adam-layla-hacked.png", alt: "Cyber Heroes lesson on a tablet", caption: "▸ Story: The Hack" },
     footline: "Progress, badges, and certificates sync automatically - your child picks up exactly where they left off.",
   },
 
@@ -167,8 +167,8 @@ export const AXH = {
     h2Accent: "Cyber Hero",
     h2Tail: "?",
     sub: "Join families across the UK giving their children the online safety skills they'll carry for life.",
-    button: { label: "Enrol Now · £99", href: ENROL },
-    fine: "One-time payment · Instant access · Lifetime updates",
+    button: { label: "Enrol Now for £99", href: ENROL },
+    fine: "One-time payment, instant access and lifetime updates",
   },
 
   footer: {

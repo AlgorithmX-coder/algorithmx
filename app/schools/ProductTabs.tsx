@@ -186,7 +186,7 @@ function TeacherMock({ phase }: { phase: Phase }) {
       <div className="sch-mock-main">
         <div className="sch-mock-title">
           <div>
-            <span className="sch-mock-eyebrow">{course} · {unit}</span>
+            <span className="sch-mock-eyebrow">{course}, {unit}</span>
             <h4>Class {cls}</h4>
             <span className="sch-mock-course">
               <span className="sch-mock-course-track" aria-hidden>
@@ -244,7 +244,7 @@ function CurriculumMock({ phase }: { phase: Phase }) {
       <div className="sch-mock-main" style={{ padding: "18px 20px" }}>
         <div className="sch-mock-title">
           <div>
-            <span className="sch-mock-eyebrow">{PHASES[phase].courses[0].name} · {phase === "primary" ? "Lessons 1 to 6" : "Cases 1 to 6"}</span>
+            <span className="sch-mock-eyebrow">{PHASES[phase].courses[0].name}: {phase === "primary" ? "Lessons 1 to 6" : "Cases 1 to 6"}</span>
             <h4>Curriculum map</h4>
           </div>
           {/* the one thing a head of computing came to this screen for */}

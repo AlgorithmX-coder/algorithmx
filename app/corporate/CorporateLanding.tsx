@@ -365,11 +365,11 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
           <div className="corp-hero-grid">
             <div className="corp-hero">
               <FadeUp>
-                <p style={sectionMarkBare} className="corp-hero-eyebrow">{"// Cyber Secured · One seat, three courses"}</p>
+                <p style={sectionMarkBare} className="corp-hero-eyebrow">Cyber Secured: one seat, three courses</p>
               </FadeUp>
               <FadeUp delay={0.06}>
                 <h1 className="corp-h1">
-                  Attacks change daily. <span className="corp-grad corp-grad-night">We have your firm covered.</span>
+                  Attacks change daily, <span className="corp-grad corp-grad-night">and we have your firm covered</span>
                 </h1>
               </FadeUp>
               <FadeUp delay={0.12}>
@@ -409,8 +409,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
         <section id="courses" className="corp-section">
           <span className="corp-glow corp-glow-amber" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// One seat, three courses"}</p>
-            <h2 style={h2}>Three courses. <span className="corp-grad">One seat opens them all.</span></h2>
+            <p style={eyebrow}>One seat, three courses</p>
+            <h2 style={h2}>Three courses, <span className="corp-grad">and one seat opens them all</span></h2>
             <p style={lede}>Everyone you give a seat to can start any of the three on day one, in any order, at their own pace. A good start is AI Cleared and Cyber Awareness for everyone, then AI Fluent for the people who use AI most. All three run in the browser on invented data, and every module finished shows on your register.</p>
           </FadeUp>
           <div className="corp-courses">
@@ -456,8 +456,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
         <section id="attacks" className="corp-section">
           <span className="corp-glow corp-glow-cyan" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// Why it keeps up"}</p>
-            <h2 style={h2}>Built on real attacks. <span className="corp-grad">Kept current as they change.</span></h2>
+            <p style={eyebrow}>Why it keeps up</p>
+            <h2 style={h2}>Built on real attacks, <span className="corp-grad">kept current as they change</span></h2>
             <p style={lede}>Cyber Awareness teaches from incidents reported in public, with the published source linked on screen so staff can read it for themselves. Three of the cases your staff will meet:</p>
           </FadeUp>
           <div className="corp-grid-3 corp-incidents" style={{ marginTop: 36 }}>
@@ -493,8 +493,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
           <div className="corp-how-head">
             <FadeUp>
               <div>
-                <p style={eyebrow}>{"// Running in your firm the same day"}</p>
-                <h2 style={h2}>Four steps. <span className="corp-grad">Live the same day.</span></h2>
+                <p style={eyebrow}>Running in your firm the same day</p>
+                <h2 style={h2}>Four steps, <span className="corp-grad">live the same day</span></h2>
                 <p style={lede}>Seats the moment payment clears, one invite for each person, short modules that save on every screen, and a register that turns completion into something you can hand to an auditor.</p>
               </div>
             </FadeUp>
@@ -524,8 +524,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
         <section id="included" className="corp-section">
           <span className="corp-glow corp-glow-violet" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// With every seat"}</p>
-            <h2 style={h2}>One habit for every AI tool. <span className="corp-grad">Evidence you can show.</span></h2>
+            <p style={eyebrow}>With every seat</p>
+            <h2 style={h2}>One habit for every AI tool, <span className="corp-grad">and evidence you can show</span></h2>
             <p style={lede}>Ready the day you buy, and kept current with the threats. Every course teaches one habit that works in Copilot, ChatGPT, Claude and Gemini alike: company data never goes in, and staff still get the result. The register shows who has finished what, and the content is revised as the tools and the attacks change.</p>
           </FadeUp>
           <div className="corp-grid-4 corp-pillars" style={{ marginTop: 36 }}>
@@ -546,8 +546,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
         <section id="pricing" className="corp-section">
           <span className="corp-glow corp-glow-cyan" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// Pricing"}</p>
-            <h2 style={h2}>One seat per person. <span className="corp-grad">All three courses included.</span></h2>
+            <p style={eyebrow}>Pricing</p>
+            <h2 style={h2}>One seat per person, <span className="corp-grad">all three courses included</span></h2>
             <p style={lede}>Per person, per year. Every seat opens AI Cleared, AI Fluent and Cyber Awareness, with the team register, the free policy and each quarterly Threat Briefing the day it is released.</p>
           </FadeUp>
           <div className="corp-packs" style={{ marginTop: 36 }}>
@@ -588,8 +588,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
         {/* FREE POLICY ────────────────────────────────────── */}
         <section id="policy" className="corp-section">
           <FadeUp>
-            <p style={eyebrow}>{"// Free · Your AI use policy"}</p>
-            <h2 style={h2}>Six answers. <span className="corp-grad">A policy your firm can adopt today.</span></h2>
+            <p style={eyebrow}>Free: your AI use policy</p>
+            <h2 style={h2}>Six answers, <span className="corp-grad">and a policy your firm can adopt today</span></h2>
             <p style={lede}>Every firm needs one before the first member of staff opens Copilot. Answer six questions and the policy writes itself, in plain English, with your tools, your data rules and your contact in it. Download the PDF or email yourself a copy, free.</p>
             <p className="corp-reg-line">
               <span>Two duties already apply. Read them in plain English:</span>
@@ -603,8 +603,8 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
         <section id="questions" className="corp-section">
           <span className="corp-glow corp-glow-lime" aria-hidden />
           <FadeUp>
-            <p style={eyebrow}>{"// Before you ask"}</p>
-            <h2 style={h2}>Questions <span className="corp-grad">firms ask.</span></h2>
+            <p style={eyebrow}>Before you ask</p>
+            <h2 style={h2}>Questions <span className="corp-grad">firms ask</span></h2>
           </FadeUp>
           <FadeUp delay={0.08}>
             <div className="corp-faq-grid">
@@ -623,7 +623,7 @@ export default function CorporateLanding({ checkoutLive = false }: { checkoutLiv
           <div className="corp-grid-2 corp-grid-2-form">
             <FadeUp>
               <div>
-                <p style={eyebrow}>{"// Get in touch"}</p>
+                <p style={eyebrow}>Get in touch</p>
                 <h2 style={h2}>Thinking of <span className="corp-grad">securing your firm?</span></h2>
                 <p style={lede}>
                   Tell us your headcount and the tools in use. We walk you through a module on your screen, show how staff go from their invite to the first finished course, and reply within two working days.

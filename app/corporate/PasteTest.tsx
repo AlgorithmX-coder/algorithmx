@@ -124,7 +124,7 @@ export default function PasteTest({ tone = "sand" }: { tone?: "sand" | "night" }
     <div className={night ? "corp-pt corp-pt-night" : "corp-pt"} aria-label="The paste test, a live example from the course">
       <div className="corp-pt-bar">
         <span className="corp-pt-dots" aria-hidden><i /><i /><i /></span>
-        <span className="corp-pt-url">copilot · marlow fenwick llp · practice tenant</span>
+        <span className="corp-pt-url">copilot: marlow fenwick llp practice tenant</span>
         <span className="corp-pt-chip">Module 2</span>
       </div>
 

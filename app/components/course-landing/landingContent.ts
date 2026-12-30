@@ -113,8 +113,8 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     },
     photo: { jpg: "/corporate/desk-row.jpg", webp: "/corporate/desk-row.webp", position: "70% center" },
     hero: {
-      eyebrow: "// AI at work · What is safe to paste",
-      h1: ["Use AI at work with ", "confidence."],
+      eyebrow: "AI at work: what is safe to paste",
+      h1: ["Use AI at work with ", "confidence"],
       lead: `teaches you what is safe to type into an AI tool and into which account, how to get the result you need when the data cannot go in, and how to check what comes back. You practise inside a copy of the tool you already use, on invented data, in ${clearedCountWord} short modules.`,
       trust: [`${ClearedCountWord} modules, ${clearedLength}`, "A live AI sandbox"],
       caption: "The course you learn on. It runs in your browser.",
@@ -146,7 +146,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     who: {
-      h2: ["Whether you use AI every day ", "or you are about to start."],
+      h2: ["Whether you use AI every day ", "or you are about to start"],
       lede: "AI tools are now part of ordinary office work. AI Cleared shows you what each account can take, whether it is the Copilot your workplace licenses or the tool you prefer on your own account, and how to get the result either way.",
       fact: {
         big: "4",
@@ -176,7 +176,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     learn: {
-      h2: [`${ClearedCountWord} modules, `, "everything you need to use AI safely."],
+      h2: [`${ClearedCountWord} modules, `, "everything you need to use AI safely"],
       lede: `In the order you need them, ${clearedModuleRange} minutes each. Every module but the last ends with five questions, and four right completes it. The last ends with ten, and eight right completes the course.`,
       finale: {
         tag: "The final check",
@@ -185,7 +185,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
     },
     how: {
-      h2: [`${clearedModuleRange} minutes at a time, `, "in a real AI tool."],
+      h2: [`${clearedModuleRange} minutes at a time, `, "in a real AI tool"],
       lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
       steps: [
         {
@@ -265,8 +265,8 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     },
     photo: { jpg: "/corporate/aisle.jpg", webp: "/corporate/aisle.webp", position: "62% center" },
     hero: {
-      eyebrow: "// AI at work · Prompting and workflows",
-      h1: ["Get real work done ", "with AI."],
+      eyebrow: "AI at work: prompting and workflows",
+      h1: ["Get real work done ", "with AI"],
       lead: `starts with ${fluentCoreWord} core modules on asking, giving the tool the right material, checking and handing over a whole job. Then you pick at least ${fluentPickWord} more from ${FLUENT_SALES.choosable} by the work you do. You keep a playbook of the prompts that worked.`,
       trust: [`${fluentModuleCount} short modules, ${fluentLeastLength}`, "A prompt playbook to keep"],
       caption: "The course you learn on. It runs in your browser.",
@@ -298,7 +298,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     who: {
-      h2: ["For everyone who uses AI at work ", "and wants more from it."],
+      h2: ["For everyone who uses AI at work ", "and wants more from it"],
       lede: "Used like a search box, an AI tool fills every gap with an average. AI Fluent shows you how to brief it like a colleague, so the first reply is close and the next one is right.",
       fact: {
         big: String(fluentModuleCount),
@@ -328,7 +328,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     learn: {
-      h2: [`${FluentCoreWord} core modules, then your pick, `, "then your own job."],
+      h2: [`${FluentCoreWord} core modules, then your pick, `, "then your own job"],
       lede: `The ${fluentCoreWord} core modules first, then at least ${fluentPickWord} you pick by the work you do, then a real piece of your own work. Each module takes ${fluentModuleRange} minutes, and each before the last ends with five questions.`,
       finale: {
         tag: "The final task",
@@ -337,7 +337,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       },
     },
     how: {
-      h2: ["One short module at a time, ", "on the tasks you already do."],
+      h2: ["One short module at a time, ", "on the tasks you already do"],
       lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
       steps: [
         {
@@ -413,8 +413,8 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
     },
     photo: { jpg: "/corporate/blue-hour.jpg", position: "55% center" },
     hero: {
-      eyebrow: "// Cyber security · Scams and phishing",
-      h1: ["Spot the scam ", "before it lands."],
+      eyebrow: "Cyber security: scams and phishing",
+      h1: ["Spot the scam ", "before it lands"],
       lead: "teaches you to recognise the attacks aimed at people rather than systems, from phishing and fake invoices to copied voices. Every module is taught from real, reported cases and practised on an invented working day.",
       trust: ["Eight modules, about 2 hours", "Real, reported cases"],
       caption: "The course you learn on. It runs in your browser.",
@@ -446,7 +446,7 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     who: {
-      h2: ["For anyone with an inbox, ", "a phone and a password."],
+      h2: ["For anyone with an inbox, ", "a phone and a password"],
       lede: "Most attacks start with a person, so the training does too. Cyber Awareness builds the habits that stop a scam, whatever your job.",
       fact: {
         big: "85%",
@@ -477,11 +477,11 @@ export const LANDING: Record<LandingSlug, LandingCopy> = {
       ],
     },
     learn: {
-      h2: ["Eight modules, ", "the attacks aimed at people."],
+      h2: ["Eight modules, ", "the attacks aimed at people"],
       lede: "Each about fifteen minutes, taught from real cases with the published source on screen. Every module ends with five questions, and four right completes it.",
     },
     how: {
-      h2: ["Fifteen minutes at a time, ", "on an invented working day."],
+      h2: ["Fifteen minutes at a time, ", "on an invented working day"],
       lede: "Every module runs in three parts: Learn, Practise and Prove. Take it in sittings; every module you finish is saved.",
       steps: [
         {

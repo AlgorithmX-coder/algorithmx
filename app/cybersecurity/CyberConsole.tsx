@@ -84,11 +84,11 @@ export default function CyberConsole({ tracks }: { tracks: CatalogueTrack[] }) {
           <div className="wrap cmdgrid">
             <div className="brief">
               <Link className="back" href="/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>Back to home</Link>
-              <div className="eyebrow"><i />{"// Cybersecurity · 4 tracks · Ages 6 to 18+"}</div>
-              <h1 className="h" id="cy7-h1">Cybersecurity for <span className="acc">every age.</span></h1>
+              <div className="eyebrow"><i />Cybersecurity: 4 tracks for ages 6 to 18+</div>
+              <h1 className="h" id="cy7-h1">Cybersecurity for <span className="acc">every age</span></h1>
               <p className="sub">From spotting scams at age 6 to portfolio-grade pen-testing at 18+. Four tracks, one subject, one continuous arc.</p>
 
-              <div className="lvhead" aria-hidden="true"><span>{"// SELECT A LEVEL"}</span><i /></div>
+              <div className="lvhead" aria-hidden="true"><span>SELECT A LEVEL</span><i /></div>
               <div className="levels" role="tablist" aria-label="Cybersecurity tracks by age" aria-orientation="vertical">
                 {tracks.map((t, i) => {
                   const look = LOOK[t.slug];
@@ -154,7 +154,7 @@ export default function CyberConsole({ tracks }: { tracks: CatalogueTrack[] }) {
           <div className="wrap trustrow">
             {/* Aligned with the NCSC (alignment, not endorsement). The crest is white artwork, so its plate stays dark. */}
             <span className="ncsc">Aligned with UK&rsquo;s National Cyber Security Centre<i /><img src="/logos/ncsc.svg" alt="National Cyber Security Centre" /></span>
-            <span className="accline"><img src="/logos/ylea-accredited-course-cpd26-126.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course-cpd26-803.webp" alt="CPD Accredited Course" />Every course YLEA or CPD accredited · Certificate on completion</span>
+            <span className="accline"><img src="/logos/ylea-accredited-course-cpd26-126.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course-cpd26-803.webp" alt="CPD Accredited Course" />Every course YLEA or CPD accredited, certificate on completion</span>
             <button className="motion" type="button" aria-pressed={paused} aria-label={paused ? "Play motion" : "Pause motion"} onClick={() => setPaused((p) => !p)}>
               <span className="ring">
                 <svg className="pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>

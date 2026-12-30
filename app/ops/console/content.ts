@@ -39,10 +39,10 @@ export const AXO = {
     chips: [
       { text: "Recruitment open", open: true },
       { text: "Ages 14 to 17", open: false },
-      { text: "20 modules · about an hour each", open: false },
+      { text: "20 modules, about an hour each", open: false },
     ],
-    h1Line1: "Get recruited.",
-    h1Accent: "Do the real work.",
+    h1Line1: "Get recruited,",
+    h1Accent: "do the real work",
     lead: "Cyber Ops hires you as a junior security operator. Break into real targets and defend against real attacks, inside a walled range.",
     leadBold: "You leave with a portfolio and a certificate.",
     buttons: [
@@ -51,7 +51,7 @@ export const AXO = {
     ],
     note: "The top tier of AlgorithmX, after Cyber Heroes and Cyber Explorers.",
     media: {
-      titleBar: { title: "opr@range · the reel", badge: "Film · 0:34" },
+      titleBar: { title: "opr@range: the reel", badge: "Film, 0:34" },
       video: {
         src: "/ops/cyberops-trailer.mp4",
         poster: "/ops/cyberops-poster.jpg",
@@ -64,12 +64,12 @@ export const AXO = {
 
   range: {
     eyebrow: "what you actually do",
-    h2: "A walled range. Real tools.",
-    h2Accent: "Real targets.",
+    h2: "A walled range, real tools and",
+    h2Accent: "real targets",
     lead: "Every module hands you a client engagement. Your payloads actually run. Nothing ever leaves your browser.",
     stepsAriaLabel: "The five steps of an engagement",
     terminal: {
-      title: "opr@range · engagement E-05",
+      title: "opr@range: engagement E-05",
       sandbox: "Sandbox:",
       sealed: "sealed",
       noRoute: "No route to the real internet",
@@ -110,14 +110,14 @@ export const AXO = {
 
   curriculum: {
     eyebrow: "the curriculum",
-    h2: "Twenty modules. Attacker, then defender,",
-    h2Accent: "then the AI frontier.",
+    h2: "Twenty modules: attacker, then defender,",
+    h2Accent: "then the AI frontier",
     /* the stage bar; grid widths follow the module counts (11, 3, 2, 4) */
     arcs: [
-      { kind: "attack", label: "01 to 11 · Learn to break in", tag: "Attacker" },
-      { kind: "defend", label: "12 to 14 · The role flip", tag: "Defender" },
-      { kind: "capstone", label: "15 to 16 · Capstone", tag: "Capstone" },
-      { kind: "ai", label: "17 to 20 · AI frontier", tag: "AI frontier" },
+      { kind: "attack", label: "01 to 11: Learn to break in", tag: "Attacker" },
+      { kind: "defend", label: "12 to 14: The role flip", tag: "Defender" },
+      { kind: "capstone", label: "15 to 16: Capstone", tag: "Capstone" },
+      { kind: "ai", label: "17 to 20: AI frontier", tag: "AI frontier" },
     ] as ReadonlyArray<{ kind: ArcKind; label: string; tag: string }>,
     modules: [
       { title: "Rules of Engagement", arc: "attack" },
@@ -150,7 +150,7 @@ export const AXO = {
   outcome: {
     eyebrow: "what you leave with",
     h2: "A portfolio,",
-    h2Accent: "not a sticker.",
+    h2Accent: "not a sticker",
     lead: "Every engagement produces a real finding, written up the way a professional would. Show it to a teacher, a UCAS statement or a first employer.",
     ranks: [
       { name: "Junior", width: "64%", pct: "64%", active: true },
@@ -162,10 +162,10 @@ export const AXO = {
       stamp: "Filed to portfolio",
       severity: "High",
       cvss: "CVSS 8.1",
-      id: "F-1 · E-05",
+      id: "F-1, E-05",
       title: "Authentication bypass via SQL injection",
       fields: [
-        { label: "Target", value: "tgt-04.range.lab · POST /login", kind: "mono" },
+        { label: "Target", value: "tgt-04.range.lab, POST /login", kind: "mono" },
         { label: "Impact", value: "A crafted value in the email field logs in as any account, including admin, with no password.", kind: "text" },
         { label: "Remediation", value: "Use a parameterized query: email = $1, [email]", kind: "fix" },
       ],
@@ -174,8 +174,8 @@ export const AXO = {
 
   safety: {
     eyebrow: "for parents",
-    h2: "Real skills.",
-    h2Accent: "Zero real risk.",
+    h2: "Real skills,",
+    h2Accent: "zero real risk",
     lead: "The reason it’s safe is architecture, not promises.",
     cards: [
       { icon: "range", title: "A walled range", body: "Every target is a fake system that runs inside the browser. Nothing can reach a real computer." },
@@ -187,7 +187,7 @@ export const AXO = {
 
   faq: {
     eyebrow: "questions",
-    h2: "Straight answers.",
+    h2: "Straight answers",
     items: [
       { q: "Is this teaching my child to hack?", a: "Yes, and that’s the point. You cannot defend what you don’t understand. Cyber Ops teaches real offensive technique against fake targets in a sealed range, then turns your child around to defend and disclose.", openByDefault: true },
       { q: "Is it actually safe and legal?", a: "Completely. Every target is simulated inside the browser with no route to any real system, and every engagement starts by signing an authorization scope: the exact habit that keeps real professionals on the right side of the law.", openByDefault: false },
@@ -198,7 +198,7 @@ export const AXO = {
 
   cta: {
     eyebrow: "enlist",
-    h2: "The range is open.",
+    h2: "The range is open",
     lead: "Create an operator account and take the first engagement today. Twenty modules, one payment, a portfolio at the end.",
     buttons: [
       { label: "Sign up", href: ENROL, style: "primary" },

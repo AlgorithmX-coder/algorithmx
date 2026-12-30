@@ -305,7 +305,7 @@ export default function MissionShowcase({
             className="inline-flex items-center gap-2 font-black px-7 py-3.5 rounded-full text-[15px] transition-all"
             style={{ background: btnGrad, boxShadow: btnGlow, color: "#fff", textDecoration: "none", textShadow: "0 1px 6px rgba(80,20,0,0.45)" }}
           >
-            Enrol Now to Unlock · £99
+            Enrol Now to Unlock for £99
             <span aria-hidden>→</span>
           </a>
         </div>

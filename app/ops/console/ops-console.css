@@ -30,7 +30,6 @@
 .op9 h2{font-size:clamp(28px,3.5vw,44px);line-height:1.08}
 .op9 h1 mark,.op9 h2 mark{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .op9-cmd{font:600 12px var(--mono);letter-spacing:.04em;color:var(--vio);display:block;margin-bottom:12px}
-.op9-cmd::before{content:"$ ";color:var(--cy)}
 .op9-sub{font-size:18px;max-width:58ch;margin:14px 0 0}
 .op9-sub.flat{margin-top:0}
 .op9-center{text-align:center}

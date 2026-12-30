@@ -89,7 +89,7 @@ describe("AI Cleared sales facts", () => {
 
   it("set the AI Cleared tag and module list on the homepage", () => {
     const card = AX.streams.workplace.firm.find((t) => t.label === "Cleared");
-    expect(card?.ages).toBe(`FIRMS · ${clearedModuleCount} MODULES`);
+    expect(card?.ages).toBe(`FIRMS, ${clearedModuleCount} MODULES`);
     /* every module, in the order and with the place the course gives it, so no "plus many more" */
     expect(card?.items).toEqual(CLEARED_SALES.shown.map((n, i) => [`MODULE ${i + 1}`, MODULE_LIST.find((m) => m.n === n)?.title]));
     expect(card?.items).toHaveLength(clearedModuleCount);

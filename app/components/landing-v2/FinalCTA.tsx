@@ -82,7 +82,7 @@ export default function FinalCTA() {
                   marginBottom: 14,
                 }}
               >
-                // BEGIN TRANSMISSION
+                BEGIN TRANSMISSION
               </p>
               <h2
                 style={{
@@ -156,7 +156,7 @@ export default function FinalCTA() {
                   textTransform: "uppercase",
                 }}
               >
-                One-time payment · Lifetime access
+                One-time payment, lifetime access
               </p>
               <p style={{ marginTop: 10, fontSize: 12 }}>
                 <a

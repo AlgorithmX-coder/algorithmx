@@ -109,7 +109,7 @@ export default function HowItWorks() {
         <FadeUp delay={0.05}>
           <h2 style={{ fontFamily: "var(--lv2-font-display)", fontSize: "clamp(30px, 4.4vw, 56px)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, margin: "18px 0 0" }}>
             How it{" "}
-            <span style={{ background: "linear-gradient(90deg,#36d6ff,#a98bff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>works.</span>
+            <span style={{ background: "linear-gradient(90deg,#36d6ff,#a98bff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>works</span>
           </h2>
         </FadeUp>
         {/* (Sub-line removed 2026-07-17 — it restated what the five step
@@ -207,7 +207,7 @@ export default function HowItWorks() {
               <Icon name="shieldStar" size={22} color="#a96bff" />
               <span style={{ fontSize: 14.5, lineHeight: 1.5, color: "rgba(232,237,255,0.72)", textAlign: "left" }}>
                 Every step unlocks new skills, badges and real-world confidence.{" "}
-                <span style={{ display: "block", fontWeight: 700, background: "linear-gradient(90deg,#36d6ff,#a98bff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>Your journey. Your pace. Your future.</span>
+                <span style={{ display: "block", fontWeight: 700, background: "linear-gradient(90deg,#36d6ff,#a98bff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>Your journey, your pace, your future</span>
               </span>
             </span>
           </div>

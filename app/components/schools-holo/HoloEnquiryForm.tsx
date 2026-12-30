@@ -94,7 +94,7 @@ export default function HoloEnquiryForm({ defaultPhase }: { defaultPhase: "prima
     return (
       <div className="glass success" role="status">
         <div className="eyeb">Received</div>
-        <h3>Thanks, {f.name.trim().split(" ")[0]}.</h3>
+        <h3>Thanks, {f.name.trim().split(" ")[0]}</h3>
         <p>Our onboarding officer will be in touch at {f.email} within two working days with next steps for {f.school.trim()}.</p>
       </div>
     );

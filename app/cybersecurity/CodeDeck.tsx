@@ -21,11 +21,11 @@ import { setupHiDpiCanvas } from "@/app/lib/gameEngine/canvas";
 
 export type Script = { file: string; ok: string; lines: string[] };
 const SCRIPTS: Script[] = [
-  { file: "scan.py", ok: "scan complete · 2 open ports", lines: ["# port scan, lab range only", "import socket", "for port in range(20, 1024):", "    s = socket.socket()", "    s.settimeout(0.2)", "    if s.connect_ex((host, port)) == 0:", "        print(f\"open {port}\")", "    s.close()"] },
-  { file: "auth.ts", ok: "build passed · 48/48 tests", lines: ["// session check", "const ok = await verify(token, {", "  issuer: \"algorithmx.io\",", "  maxAge: \"15m\",", "});", "if (!ok) throw new AuthError(401);", "session.rotate();"] },
+  { file: "scan.py", ok: "scan complete, 2 open ports", lines: ["# port scan, lab range only", "import socket", "for port in range(20, 1024):", "    s = socket.socket()", "    s.settimeout(0.2)", "    if s.connect_ex((host, port)) == 0:", "        print(f\"open {port}\")", "    s.close()"] },
+  { file: "auth.ts", ok: "build passed, 48/48 tests", lines: ["// session check", "const ok = await verify(token, {", "  issuer: \"algorithmx.io\",", "  maxAge: \"15m\",", "});", "if (!ok) throw new AuthError(401);", "session.rotate();"] },
   { file: "terminal", ok: "firewall rule added", lines: ["$ nmap -sV 10.0.4.12", "PORT     STATE  SERVICE", "22/tcp   open   ssh", "443/tcp  open   https", "8080/tcp closed http-proxy", "$ sudo ufw deny 8080/tcp", "Rule added"] },
-  { file: "login.sql", ok: "parameterised · no injection", lines: ["-- one query, bound values", "SELECT id FROM users", " WHERE email = $1", "   AND pw_hash = crypt($2, pw_hash)", " LIMIT 1;"] },
-  { file: "policy.yaml", ok: "policy valid · 0 warnings", lines: ["# access policy", "password:", "  min_length: 12", "  require_mfa: true", "  rotate_days: 90", "phishing:", "  quarantine: auto", "  report_to: soc"] },
+  { file: "login.sql", ok: "parameterised, no injection", lines: ["-- one query, bound values", "SELECT id FROM users", " WHERE email = $1", "   AND pw_hash = crypt($2, pw_hash)", " LIMIT 1;"] },
+  { file: "policy.yaml", ok: "policy valid, 0 warnings", lines: ["# access policy", "password:", "  min_length: 12", "  require_mfa: true", "  rotate_days: 90", "phishing:", "  quarantine: auto", "  report_to: soc"] },
   { file: "verify.go", ok: "integrity ok", lines: ["// checksum before install", "sum := sha256.Sum256(file)", "if hex(sum) != expected {", "    log.Fatal(\"tampered\")", "}", "fmt.Println(\"integrity ok\")"] },
 ];
 const KW = /^(import|for|in|range|if|const|await|throw|new|return|SELECT|FROM|WHERE|AND|LIMIT|true|false|func|log|fmt|print|open|closed|auto|session|socket|sudo)$/;
