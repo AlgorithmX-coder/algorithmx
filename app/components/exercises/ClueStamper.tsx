@@ -128,6 +128,11 @@ export interface ClueStamperProps {
    *  entry keeps its default ("WHEN did it join?" and so on). Used for the
    *  row's visible question and its aria-label. */
   rowLabels?: Partial<Record<"when" | "who" | "how" | "what", string>>;
+  /** The four fixed rows' icons (PixIcon emoji), per row id (either skin), for
+   *  a week whose row questions the skin's own icons do not fit. A row with no
+   *  entry keeps the skin's icon, so a week without this looks exactly as
+   *  before. Paint only, never spoken. */
+  rowIcons?: Partial<Record<"when" | "who" | "how" | "what", string>>;
   /** The instruction strip above the commit button. Default "Read all four ·
    *  tap a sneaky clue to stamp it · tap again to lift it · then close the case". */
   boardPrompt?: string;
@@ -221,6 +226,7 @@ export default function ClueStamper({
   fakeToast = "CASE CLOSED: FAKE!",
   wrongTitle = "Check your stamps again!",
   rowLabels,
+  rowIcons,
   boardPrompt = DEFAULT_BOARD_PROMPT,
   caughtLabel = DEFAULT_CAUGHT,
   completeTitle = "Every case closed!",
@@ -273,16 +279,17 @@ export default function ClueStamper({
   const finished = idx >= shownCases.length;
   const c = shownCases[idx];
   // The fixed rows for this case: order and ids never change; the question
-  // text takes a `rowLabels` override and the icon follows the skin.
+  // text takes a `rowLabels` override and the icon follows the skin, unless
+  // the week gives the row its own icon (`rowIcons`).
   const rows = useMemo(
     () =>
       CLUE_ROWS.map((r) => ({
         ...r,
-        icon: photo ? PHOTO_ROW_ICONS[r.id] : r.icon,
+        icon: rowIcons?.[r.id] ?? (photo ? PHOTO_ROW_ICONS[r.id] : r.icon),
         label: rowLabels?.[r.id] ?? r.label,
         clue: c?.clues.find((x) => x.id === r.id),
       })),
-    [c, photo, rowLabels],
+    [c, photo, rowLabels, rowIcons],
   );
   const wantIds = useMemo(() => new Set((c?.clues ?? []).filter((x) => x.isRedFlag).map((x) => x.id)), [c]);
   const isFake = wantIds.size > 0;

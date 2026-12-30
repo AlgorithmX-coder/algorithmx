@@ -123,6 +123,9 @@ export const WEEK_18_EXTENSION: HeroesExtension = {
           how: "Is it locked?",
           what: "Password saved?",
         },
+        // The photo skin's own icons (family, pin, globe, thumbs-up) are for
+        // Week 8's photo questions; these four fit a screen left behind.
+        rowIcons: { when: "🚪", who: "👤", how: "🔒", what: "🔑" },
         boardPrompt: "Read all four · tap a row left open to stamp it · tap again to lift it · then finish the check",
         caughtLabel: { one: "screen left open", many: "screens left open" },
         threat: {

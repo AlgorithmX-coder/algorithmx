@@ -2985,6 +2985,9 @@ export type ScreenDef = (
       skin?: "profile" | "photo";
       /** Row question per fixed id (Week 8 asks photo questions instead of profile ones). */
       rowLabels?: Partial<Record<"when" | "who" | "how" | "what", string>>;
+      /** Row icon (PixIcon emoji) per fixed id, when the skin's icons do not fit the
+       *  week's row questions. A row with no entry keeps the skin's icon. Never spoken. */
+      rowIcons?: Partial<Record<"when" | "who" | "how" | "what", string>>;
     }
   | {
       /**

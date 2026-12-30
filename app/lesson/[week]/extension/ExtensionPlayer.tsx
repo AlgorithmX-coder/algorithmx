@@ -479,6 +479,7 @@ function Challenge({ screen, onDone }: { screen: ChallengeScreen; onDone: () => 
         <ClueStamper
           skin={screen.skin}
           rowLabels={screen.rowLabels}
+          rowIcons={screen.rowIcons}
           cases={screen.cases}
           hints={screen.hints}
           introTitle={screen.introTitle}

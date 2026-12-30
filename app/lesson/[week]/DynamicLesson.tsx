@@ -2056,6 +2056,7 @@ function DynamicLessonInner({
             <ClueStamper
               skin={def.skin}
               rowLabels={def.rowLabels}
+              rowIcons={def.rowIcons}
               cases={def.cases}
               hints={def.hints}
               introTitle={def.introTitle}
