@@ -521,6 +521,17 @@ export default function ExplorersPage() {
       if (active.block === 4) return <WarRoomMissionIntro data={missionIntro} onBegin={onBeginBrief} />;
       return <MissionIntro data={missionIntro} onBegin={onBeginBrief} />;
     }
+    // A case with an optional extension offers it at case close, beside
+    // moving on (owner ruling: one extension per case, offered as a choice).
+    const ext = extensionForCase(caseNumberOf(active.id));
+    const extension = ext
+      ? {
+          ext,
+          done: extDone.has(ext.caseNo),
+          nextCase: hasNext ? `${caseLabel(ext.caseNo + 1)} · ${CASES[activeIdx + 1].title}` : undefined,
+          onOpen: () => { refreshStatus(); setActive(null); setActiveExt(ext.caseNo); },
+        }
+      : undefined;
     // Block 2 cases run in THE PHONE, not the Signal Room engine.
     const phoneCase = PHONE_CASES[active.id];
     if (phoneCase) {
@@ -529,6 +540,7 @@ export default function ExplorersPage() {
           key={active.id}
           phoneCase={phoneCase}
           save={scriptSave}
+          extension={extension}
           autostart={!!missionIntro}
           onExit={() => { refreshStatus(); setActive(null); }}
           onNextCase={hasNext ? () => { refreshStatus(); openCase(CASES[activeIdx + 1]); } : undefined}
@@ -543,6 +555,7 @@ export default function ExplorersPage() {
           key={active.id}
           consoleCase={consoleCase}
           save={scriptSave}
+          extension={extension}
           autostart={!!missionIntro}
           onExit={() => { refreshStatus(); setActive(null); }}
           onNextCase={hasNext ? () => { refreshStatus(); openCase(CASES[activeIdx + 1]); } : undefined}
@@ -565,6 +578,7 @@ export default function ExplorersPage() {
             key={active.id}
             warCase={warCase}
             save={scriptSave}
+            extension={extension}
             autostart={!!missionIntro}
             onExit={() => { refreshStatus(); setActive(null); }}
             onNextCase={hasNext ? () => { refreshStatus(); openCase(CASES[activeIdx + 1]); } : undefined}
@@ -585,17 +599,6 @@ export default function ExplorersPage() {
         </>
       );
     }
-    // A case with an optional extension offers it at case close, beside
-    // moving on (owner ruling: one extension per case, offered as a choice).
-    const ext = extensionForCase(caseNumberOf(active.id));
-    const extension = ext
-      ? {
-          ext,
-          done: extDone.has(ext.caseNo),
-          nextCase: hasNext ? `${caseLabel(ext.caseNo + 1)} · ${CASES[activeIdx + 1].title}` : undefined,
-          onOpen: () => { refreshStatus(); setActive(null); setActiveExt(ext.caseNo); },
-        }
-      : undefined;
     return (
       <MissionRuntime
         key={active.id}

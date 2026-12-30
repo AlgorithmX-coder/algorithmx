@@ -18,6 +18,8 @@ import { playBGM, stopBGM } from "@/app/lib/sounds";
 import { caseNumberFrom, markCaseComplete, saveFinishedCase } from "../engine/caseProgress";
 import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { ClosingCeremony } from "../engine/closingCeremony";
+import type { CaseExtensionOffer } from "../engine/MissionRuntime";
+import CaseFinishChoice from "../extensions/CaseFinishChoice";
 import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
 import { CaseJournal } from "../engine/CaseJournal";
 import { ETHICS_LINE, ETHICS_VOICE } from "../engine/ethicsLine";
@@ -117,7 +119,7 @@ type Dock =
 type Header = { who: string; sub: string };
 const WREN_HEADER: Header = { who: "WREN", sub: "in your ear" };
 
-export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, autostart }: { consoleCase: ConsoleCase; save: CaseSave<ScriptSnap>; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
+export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, autostart, extension }: { consoleCase: ConsoleCase; save: CaseSave<ScriptSnap>; onExit?: () => void; onNextCase?: () => void; autostart?: boolean; extension?: CaseExtensionOffer }) {
   useArrowAdvance(); // ArrowRight: fast-forward through narration for UAT
   const fast = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("fast") === "1"; // tester speed-up, dev builds only
   // Carry on (CaseResumeGate): the saved frame. Read once; the player opens
@@ -479,7 +481,7 @@ export default function ConsoleRuntime({ consoleCase, save, onExit, onNextCase, 
         ) : phase === "test" ? (
           <TestView test={consoleCase.test} voiceOn={voiceOn} acc={acc} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, consoleCase.test.questions.length))} onPass={() => { markCaseComplete(consoleCase.id); cur.stop(); save.clear(); void saveFinishedCase(caseNumberFrom(consoleCase.caseNumber), 100); setPhase("debrief"); }} />
         ) : phase === "debrief" ? (
-          <Debrief data={consoleCase.debrief} acc={acc} caseId={consoleCase.id} xp={100} reduced={!!reduce} onExit={onExit} onNext={onNextCase} />
+          <Debrief data={consoleCase.debrief} acc={acc} caseId={consoleCase.id} xp={100} reduced={!!reduce} onExit={onExit} onNext={onNextCase} extension={extension} />
         ) : (
           <>
             <div ref={workRef} className="cn-work" style={{ flex: "1 1 auto", overflowY: "auto", padding: "16px 15px 10px", display: "flex", flexDirection: "column", gap: 4 }}>
@@ -853,7 +855,7 @@ function BootScreen({ title, caseNumber, open, acc, onBoot }: { title: string; c
   );
 }
 
-function Debrief({ data, acc, caseId, xp, reduced, onExit, onNext }: { data: ConsoleCase["debrief"]; acc: string; caseId: string; xp: number; reduced: boolean; onExit?: () => void; onNext?: () => void }) {
+function Debrief({ data, acc, caseId, xp, reduced, onExit, onNext, extension }: { data: ConsoleCase["debrief"]; acc: string; caseId: string; xp: number; reduced: boolean; onExit?: () => void; onNext?: () => void; extension?: CaseExtensionOffer }) {
   const [revealed, setRevealed] = useState(false);
   return (
     // SAFE_CENTER, not justifyContent:"center": centring a scrolling column
@@ -879,7 +881,12 @@ function Debrief({ data, acc, caseId, xp, reduced, onExit, onNext }: { data: Con
         signoff="Case logged, systems secure. ARC out."
         onStamp={() => setRevealed(true)}
       />
-      {revealed && (
+      {/* A case with an extension offers the choice, as in Cases 1-5: move on,
+          or solidify everything you've learnt (app/explorers/extensions). */}
+      {revealed && extension && (
+        <CaseFinishChoice ext={extension.ext} done={extension.done} nextCase={extension.nextCase} onNextCase={onNext} onExtension={extension.onOpen} onExit={onExit} />
+      )}
+      {revealed && !extension && (
         <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
           <button className="cn-btn" onClick={onExit} style={{ flex: 1, fontFamily: MONO, fontWeight: 700, fontSize: 13.5, color: C.ink, background: C.chip, border: `1px solid ${C.chipedge}`, borderRadius: R.btn, padding: "12px", cursor: "pointer" }}>[ Back to map ]</button>
           {onNext && <button className="cn-btn" onClick={onNext} style={{ flex: 1, fontFamily: MONO, fontWeight: 700, fontSize: 13.5, color: C.page, background: acc, border: 0, borderRadius: R.btn, padding: "12px", cursor: "pointer" }}>[ Next case → ]</button>}

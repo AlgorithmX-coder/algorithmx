@@ -22,6 +22,8 @@ import { playBGM, stopBGM } from "@/app/lib/sounds";
 import { caseNumberFrom, markCaseComplete, saveFinishedCase } from "../engine/caseProgress";
 import { ScriptCursor, ordersFor, testLabel, type CaseSave, type CaseStage, type ScriptSnap, type TestSnap } from "../engine/caseSave";
 import { ClosingCeremony } from "../engine/closingCeremony";
+import type { CaseExtensionOffer } from "../engine/MissionRuntime";
+import CaseFinishChoice from "../extensions/CaseFinishChoice";
 import { LEVERS, type LeverId, type PhoneAppKind, type PhoneCase, type PhoneStep, type PhoneTest, type TagSegment } from "./case06";
 import { addJournalEntry, clearJournal, loadJournal, restoreJournal, type JournalEntry } from "../engine/journal";
 import { CaseJournal } from "../engine/CaseJournal";
@@ -113,7 +115,7 @@ type Dock =
   | { type: "composer" }
   | null;
 
-export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, autostart }: { phoneCase: PhoneCase; save: CaseSave<ScriptSnap>; onExit?: () => void; onNextCase?: () => void; autostart?: boolean }) {
+export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, autostart, extension }: { phoneCase: PhoneCase; save: CaseSave<ScriptSnap>; onExit?: () => void; onNextCase?: () => void; autostart?: boolean; extension?: CaseExtensionOffer }) {
   useArrowAdvance(); // ArrowRight: fast-forward through narration for UAT
   // Fast test mode (?fast=1): skip the narrator wait so the owner can click
   // through quickly. Real users never set it, so the anti-skip stays on.
@@ -586,7 +588,7 @@ export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, auto
           ) : phase === "test" ? (
             <TestView test={phoneCase.test} voiceOn={voiceOn} initial={resume?.test} onProgress={(t) => cur.saveTest(t, testLabel(t, phoneCase.test.questions.length))} onPass={() => { markCaseComplete(phoneCase.id); cur.stop(); save.clear(); void saveFinishedCase(caseNumberFrom(phoneCase.caseNumber), 100); setPhase("debrief"); }} />
           ) : phase === "debrief" ? (
-            <Debrief data={phoneCase.debrief} caseId={phoneCase.id} xp={100} reduced={!!reduce} voiceOn={voiceOn} onExit={onExit} onNext={onNextCase} />
+            <Debrief data={phoneCase.debrief} caseId={phoneCase.id} xp={100} reduced={!!reduce} voiceOn={voiceOn} onExit={onExit} onNext={onNextCase} extension={extension} />
           ) : (
             <>
               {/* chat header */}
@@ -1102,7 +1104,7 @@ function LockScreen({ caseNumber, open, title, onOpen }: { caseNumber: string; o
   );
 }
 
-function Debrief({ data, caseId, xp, reduced, voiceOn, onExit, onNext }: { data: PhoneCase["debrief"]; caseId: string; xp: number; reduced: boolean; voiceOn: boolean; onExit?: () => void; onNext?: () => void }) {
+function Debrief({ data, caseId, xp, reduced, voiceOn, onExit, onNext, extension }: { data: PhoneCase["debrief"]; caseId: string; xp: number; reduced: boolean; voiceOn: boolean; onExit?: () => void; onNext?: () => void; extension?: CaseExtensionOffer }) {
   const [revealed, setRevealed] = useState(false);
   // The closing title ("You made it through the night.") is written as WREN
   // speaking to the player, but was shown as silent text — no case had a
@@ -1140,7 +1142,12 @@ function Debrief({ data, caseId, xp, reduced, voiceOn, onExit, onNext }: { data:
         signoff="Nice work tonight, Agent. I'm always in your ear if a message like this shows up again."
         onStamp={() => setRevealed(true)}
       />
-      {revealed && (
+      {/* A case with an extension offers the choice, as in Cases 1-5: move on,
+          or solidify everything you've learnt (app/explorers/extensions). */}
+      {revealed && extension && (
+        <CaseFinishChoice ext={extension.ext} done={extension.done} nextCase={extension.nextCase} onNextCase={onNext} onExtension={extension.onOpen} onExit={onExit} />
+      )}
+      {revealed && !extension && (
         <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
           <button className="ph-btn" onClick={onExit} style={{ flex: 1, fontFamily: UI, fontWeight: 700, fontSize: 14, color: C.ink, background: C.chip, border: `1px solid ${C.chipedge}`, borderRadius: 999, padding: "12px", cursor: "pointer" }}>Back to map</button>
           {onNext && <button className="ph-btn" onClick={onNext} style={{ flex: 1, fontFamily: UI, fontWeight: 700, fontSize: 14, color: C.page, background: C.pink, border: 0, borderRadius: 999, padding: "12px", cursor: "pointer" }}>Next case →</button>}
