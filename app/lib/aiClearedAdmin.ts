@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
 import { sendEmail } from "@/app/lib/resend";
+import { ADMISSIONS_FROM } from "@/app/lib/mailSenders";
 import { DB_TO_TRACK, FIRM_ORG, TRACK_TO_DB } from "@/app/lib/aiCleared";
 import { moduleListFor } from "@/app/lib/courseModules";
 import { modulesProgress } from "@/app/lib/courseProgress";
@@ -401,7 +402,9 @@ export async function sendAdminWelcome(args: { to: string; token: string; firmNa
     `4. KEEPING TRACK\n- Your team page shows who is invited, started and finished, and when they were last active.\n- Download the register as a CSV at any time.\n- Everyone who finishes a course gets a certificate.`,
     `5. HELP\nNeed more seats, or stuck? Reply to this email, or write to ${args.staffName}${args.staffEmail ? ` (${args.staffEmail})` : ""}.`,
   ].join("\n\n") + "\n";
-  return sendEmail({ to: args.to, subject: `${CYBER_SECURED_NAME} is ready for ${args.firmName}: ${seatLine}`, html, text, replyTo: args.staffEmail ?? undefined });
+  /* From admissions@, like the school welcome (owner, 2026-12-30). Replies
+     still go to the staff member who set the company up. */
+  return sendEmail({ to: args.to, subject: `${CYBER_SECURED_NAME} is ready for ${args.firmName}: ${seatLine}`, html, text, replyTo: args.staffEmail ?? undefined, from: ADMISSIONS_FROM });
 }
 
 function teamLinkBlock(teamLink: string): { html: string; text: string } {
