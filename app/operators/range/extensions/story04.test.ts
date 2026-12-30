@@ -127,6 +127,10 @@ describe("the fixes", () => {
     expect(fixes.prompt).toMatch(/ten changes/);
     expect(fixes.items).toHaveLength(10);
   });
+  it("leave part 2's answer for part 2: nothing in the sort says single use or an expiry", () => {
+    for (const s of allStrings(fixes)) expect(s).not.toMatch(/used once|expir|10 minutes|old code/i);
+    expect(part("pick", "reset").options.find((o) => o.correct)?.text).toBe("Used once, and expiring in 10 minutes");
+  });
   it("and the finding names the same fix for each", () => {
     expect(right(0)).toMatch(/one reply for both/i);
     expect(right(2)).toMatch(/long random id/);
@@ -146,7 +150,7 @@ describe("the finding", () => {
   });
   it("has the facts it needs in the recap before stage 4", () => {
     const recap = stageRecap(ext, 3).flatMap((g) => g.items).join("\n");
-    for (const fact of ["10:02:10", "10:02:31", "10:06:40", "10:12:18", "10:24:03", "RST-5521", "random id", "used once"]) expect(recap, fact).toContain(fact);
+    for (const fact of ["10:02:10", "10:02:31", "10:06:40", "10:12:18", "10:24:03", "RST-5521", "random id", "Used once"]) expect(recap, fact).toContain(fact);
   });
 });
 

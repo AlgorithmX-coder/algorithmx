@@ -234,7 +234,7 @@ export const EXT04: ExtensionDef = {
             { label: "Lock an account for good after a few wrong passwords, until the member rings the desk", bucket: "ask", note: "Anyone could lock every member out on purpose, just by typing wrong passwords at their emails." },
             { label: "Make the cookie a long random id, and keep each member's role on the server", bucket: "in", note: "There is nothing in the cookie to edit: the server looks the role up itself, every time." },
             { label: "Add a check-code to the cookie that the app works out from the role", bucket: "out", note: "If the app in the browser can work the check-code out, so can anyone editing the cookie. Without a secret only the server holds, it proves nothing." },
-            { label: "Make reset codes long and random, used once, and expiring in 10 minutes", bucket: "in", note: "Nobody can work out the next code from their own, and an old code is useless." },
+            { label: "Make reset codes long and random, instead of running in order", bucket: "in", note: "Nobody can work out the next code from their own." },
             { label: "Take the Forgot password link off the home page", bucket: "out", note: "The reset still answers anyone who finds it, and members who forget their password get stuck." },
             { label: "Email members their password when they ask for a reset", bucket: "ask", note: "It cannot work with bcrypt hashes, which cannot be turned back into passwords, and it would put a live password in an inbox." },
           ],
@@ -250,7 +250,7 @@ export const EXT04: ExtensionDef = {
           title: "What the reset still needs",
           prompt: "Owen's new reset codes will be long and random. What else must they be, so a code cannot be used by the wrong person later?",
           options: [
-            { text: "Used once, and expiring within minutes", correct: true, reason: "A code that stops working after one use and a few minutes leaves nothing to find in an old email." },
+            { text: "Used once, and expiring in 10 minutes", correct: true, reason: "A code that stops working after one use, or after 10 minutes, leaves nothing to find in an old email." },
             { text: "Shown on screen as soon as someone asks for a reset, so members need not check their email", reason: "Then whoever asks for a reset sees the code, for anyone's account. It must go only to the member's own inbox." },
             { text: "The same for each member every time, so they can remember it", reason: "A code that never changes is just a second password, and any old email gives it away." },
           ],
