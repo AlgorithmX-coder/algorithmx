@@ -14,12 +14,16 @@
  * source of truth and the browser's copy as a cache
  * (app/explorers/engine/accountProgress.ts).
  *
+ * A case is saved only for someone who holds Cyber Explorers, as the course
+ * pages ask (courseHolder.ts).
+ *
  * Every action is best-effort and never throws: a failed save must not stop
  * the case.
  */
 
 import { createHash } from "node:crypto";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressService";
 import { isFinishUnit, listFinishes, mergeExplorers, recordFinish } from "@/app/lib/courseFinish";
@@ -64,6 +68,7 @@ export async function saveExplorersProgress(
     if (!isFinishUnit(caseNumber)) return { ok: false, skipped: "bad-case" };
     const userId = await signedInUser();
     if (!userId) return { ok: false, skipped: "no-user" };
+    if (!(await holdsCourse(userId, SLUG))) return { ok: false, skipped: "not-held" };
     const xp = cleanCaseXp(opts.xp);
     const childProfileId = await resolveActiveChildProfileId(userId);
 
@@ -138,6 +143,7 @@ export async function importExplorersFinishes(cases: { caseNumber: number; xp: n
   try {
     const userId = await signedInUser();
     if (!userId) return EMPTY;
+    if (!(await holdsCourse(userId, SLUG))) return EMPTY;
     const learner = (await resolveActiveChildProfileId(userId)) ?? "";
     const seen = new Set<number>();
     for (const c of Array.isArray(cases) ? cases.slice(0, 20) : []) {

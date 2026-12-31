@@ -8,7 +8,10 @@ const m = vi.hoisted(() => ({
   made: null as null | { serial: string; completedAt: Date; issuedAt: Date; course: string; userId: string },
   creates: [] as unknown[],
   failNextCreate: false,
+  holds: true,
 }));
+/* Who holds a course is courseHolder.test.ts; here the learner does unless a test says not. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => m.holds) }));
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     courseCertificate: {
@@ -49,6 +52,7 @@ beforeEach(() => {
   m.made = null;
   m.creates = [];
   m.failNextCreate = false;
+  m.holds = true;
   vi.clearAllMocks();
 });
 
@@ -83,6 +87,16 @@ describe("score and expiry", () => {
 
 describe("issuing", () => {
   const three = { userId: "u1", edition: 3, modules: finishedRows };
+
+  it("is first made only for someone who holds the course; once made it always opens", async () => {
+    m.holds = false;
+    expect(await libraryCertificateFor(three)).toBeNull();
+    expect(m.creates).toHaveLength(0);
+    m.holds = true;
+    const made = await libraryCertificateFor(three);
+    m.holds = false;
+    expect((await libraryCertificateFor(three))?.serial).toBe(made?.serial);
+  });
 
   it("an edition 3 learner who finished the library gets it once", async () => {
     const first = await libraryCertificateFor(three);

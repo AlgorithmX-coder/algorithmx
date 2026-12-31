@@ -17,10 +17,11 @@
  * nothing filed before the account copy existed is lost.
  *
  * The learner is resolved from the session, so nothing identifying is ever
- * trusted from the client.
+ * trusted from the client. Only an account holding Cyber Ops can file.
  */
 
 import { auth } from "@/app/lib/auth";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { upsertProgress, resolveActiveChildProfileId } from "@/app/lib/progressService";
 import { rankFor, type RankStatus } from "@/app/lib/opsRank";
@@ -59,7 +60,7 @@ export type FileEngagementInput = {
 
 export type FileEngagementResult =
   | { ok: true; totalRep: number; rank: RankStatus }
-  | { ok: false; reason: "unauthenticated" | "invalid" | "error" };
+  | { ok: false; reason: "unauthenticated" | "invalid" | "forbidden" | "error" };
 
 function cleanCallsign(raw: string): string {
   return (typeof raw === "string" ? raw : "").trim().toUpperCase().slice(0, 14) || "OPERATOR";
@@ -84,6 +85,7 @@ export async function fileEngagement(input: FileEngagementInput): Promise<FileEn
   }
 
   try {
+    if (!(await holdsCourse(userId, PRODUCT_SLUG))) return { ok: false, reason: "forbidden" };
     const childProfileId = await resolveActiveChildProfileId(userId);
     const rep = Number.isFinite(input.rep) && input.rep > 0 ? Math.min(Math.trunc(input.rep), REP_CAP) : 0;
     // The learner-facing "module" is stored in the shared Progress.week column.

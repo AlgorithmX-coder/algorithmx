@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { anthropicClient, safeErrorMessage } from "@/app/lib/anthropicClient";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { ReplyGate } from "@/app/lib/replyGate";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { getModule } from "@/app/ai-cleared/manifests";
@@ -13,7 +14,7 @@ import { scriptedReply, voiceFor } from "@/app/ai-cleared/engine/voices";
  * The assistant answers the prompt as sent, in the simulator's voice,
  * streamed back as chunked plain text (the client appends chunks to the
  * bubble). A refusal or an outage becomes the scripted reply, never a
- * blank bubble. Nothing is stored. */
+ * blank bubble. For someone who holds AI Cleared. Nothing is stored. */
 
 export const runtime = "nodejs";
 /* A long reply streams for well under a minute; this stops the platform
@@ -41,6 +42,7 @@ const TEXT_HEADERS = {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, "ai-cleared"))) return Response.json({ error: NOT_YOUR_COURSE }, { status: 403 });
   if ((await modelAllowance(session.user.id)).over) return Response.json({ error: ALLOWANCE_MESSAGE }, { status: 429 });
 
   const parsed = Body.safeParse(await req.json().catch(() => null));

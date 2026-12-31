@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { clearDeskOffice, DESK_ITEM, DESK_OFFICE_MAX_BYTES, getDeskOffice, saveDeskOffice } from "@/app/lib/deskProgress";
 
 /* One Desk Ready office job's pretend office, so a signed-in learner can
@@ -11,6 +12,8 @@ import { clearDeskOffice, DESK_ITEM, DESK_OFFICE_MAX_BYTES, getDeskOffice, saveD
  *   GET    -> { state, signedIn }, state null when nothing is saved
  *   PUT    { state }  save the office (replaces what was there)
  *   DELETE            forget it ("Start the job again")
+ *
+ * PUT and DELETE are for an account that holds Desk Ready.
  *
  * The state holds emails the learner wrote, so it is checked for shape and
  * size, never logged, and the route is on Sentry's private-text list. */
@@ -48,6 +51,7 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
   const job = await jobOf(ctx);
   if (!session?.user?.id) return Response.json({ ok: false }, { status: 401 });
   if (!job) return Response.json({ ok: false }, { status: 404 });
+  if (!(await holdsCourse(session.user.id, "desk-ready"))) return Response.json({ ok: false }, { status: 403 });
   const text = await req.text().catch(() => "");
   if (text.length > DESK_OFFICE_MAX_BYTES) return Response.json({ ok: false }, { status: 413 });
   let body: unknown = null;
@@ -66,5 +70,6 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
   const job = await jobOf(ctx);
   if (!session?.user?.id) return Response.json({ ok: false }, { status: 401 });
   if (!job) return Response.json({ ok: false }, { status: 404 });
+  if (!(await holdsCourse(session.user.id, "desk-ready"))) return Response.json({ ok: false }, { status: 403 });
   return Response.json({ ok: await clearDeskOffice(session.user.id, job) });
 }

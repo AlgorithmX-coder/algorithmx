@@ -9,7 +9,7 @@
 import type { FileEngagementResult } from "@/app/lib/opsPortfolio.actions";
 
 /** Failures that another try cannot fix. */
-const FINAL = new Set(["unauthenticated", "invalid"]);
+const FINAL = new Set(["unauthenticated", "invalid", "forbidden"]);
 
 export async function fileWithRetry(
   send: () => Promise<FileEngagementResult>,

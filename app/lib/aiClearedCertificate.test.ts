@@ -9,6 +9,8 @@ const db = vi.hoisted(() => ({
   enrolment: { findUnique: vi.fn() },
   certificate: { create: vi.fn() },
 }));
+/* The learner holds the course; who does not is app/lib/courseHolderRoutes.test.ts. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => true) }));
 vi.mock("@/app/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/app/lib/resend", () => ({ sendEmail: vi.fn() }));
 

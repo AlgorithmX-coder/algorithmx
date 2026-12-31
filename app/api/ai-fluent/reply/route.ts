@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { anthropicClient, safeErrorMessage } from "@/app/lib/anthropicClient";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { ReplyGate } from "@/app/lib/replyGate";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { manifestFor } from "@/app/lib/courseModules";
@@ -17,7 +18,7 @@ import { moduleAllowed } from "@/app/lib/fluentLibrary";
  * the conversation so far and the practice's material in front of it,
  * streamed back as chunked plain text. A refusal or an outage becomes the
  * reply written for that turn of the practice (fluentTurnReply), never a
- * blank bubble. Nothing is stored.
+ * blank bubble. For someone who holds AI Fluent. Nothing is stored.
  *
  * Every send runs the practice data check first (app/lib/practiceDataCheck):
  * the new prompt and the learner's earlier turns. The assistant turns in
@@ -58,6 +59,7 @@ function materialText(doc: AttachedDocument): string {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, "ai-fluent"))) return Response.json({ error: NOT_YOUR_COURSE }, { status: 403 });
   if ((await modelAllowance(session.user.id)).over) return Response.json({ error: ALLOWANCE_MESSAGE }, { status: 429 });
 
   const parsed = Body.safeParse(await req.json().catch(() => null));

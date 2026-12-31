@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { sendEmail } from "@/app/lib/resend";
 import { COURSES, isCourseSlug, type CertifiedCourseSlug } from "@/app/ai-cleared/engine/courses";
 import type { CertificateSheet } from "@/app/lib/nightCertificate";
@@ -291,6 +292,9 @@ export async function issueCertificate(enrolmentId: string): Promise<IssueResult
   const course = isCourseSlug(enrolment.product.slug) ? COURSES[enrolment.product.slug] : null;
   if (!course?.certificate || !course.serialPrefix) return { ok: false, reason: "not-issued" };
   if (!enrolment.completedAt) return { ok: false, reason: "not-complete" };
+  /* The first issue is for someone who holds the course; one already issued
+     was handed back above and always opens. */
+  if (!(await holdsCourse(enrolment.userId, enrolment.product.slug))) return { ok: false, reason: "not-found" };
   const prefix = course.serialPrefix;
   const issuedAt = new Date();
   const expiresAt = new Date(issuedAt);

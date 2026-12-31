@@ -15,6 +15,8 @@ const m = vi.hoisted(() => ({
   progressRows: [] as { week: number; screen: number; xp: number; completedAt: Date | null }[],
 }));
 
+/* The learner holds the course; who does not is app/lib/courseHolderRoutes.test.ts. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => true) }));
 vi.mock("@/app/lib/auth", () => ({ auth: m.auth }));
 vi.mock("@/app/lib/progressService", () => ({
   upsertProgress: m.upsertProgress,

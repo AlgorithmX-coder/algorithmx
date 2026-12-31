@@ -13,6 +13,8 @@ const m = vi.hoisted(() => ({
   updateMany: vi.fn(),
   deleteMany: vi.fn(),
 }));
+/* The learner holds the course; who does not is app/lib/courseHolderRoutes.test.ts. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => true) }));
 vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => m.session) }));
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
@@ -158,18 +160,19 @@ describe("saving", () => {
 
 describe("editing and deleting", () => {
   it("edits only a note the learner owns", async () => {
+    m.findFirst.mockResolvedValue({ ...row(), enrolment: { product: { slug: "ai-fluent" } } });
     const res = await PATCH(req("PATCH", { id: "n1", body: "Changed", userId: "u2" }));
     expect(res.status).toBe(200);
     expect(m.updateMany).toHaveBeenCalledWith({ where: { id: "n1", userId: "u1" }, data: { body: "Changed" } });
     expect(m.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "n1", userId: "u1" } }));
   });
 
-  it("another learner's note: not found, and nothing read back", async () => {
-    m.updateMany.mockResolvedValue({ count: 0 });
+  it("another learner's note: not found, and nothing written", async () => {
+    m.findFirst.mockResolvedValue(null);
     const res = await PATCH(req("PATCH", { id: "note-of-u2", body: "Hijack" }));
     expect(res.status).toBe(404);
-    expect(m.updateMany).toHaveBeenCalledWith({ where: { id: "note-of-u2", userId: "u1" }, data: { body: "Hijack" } });
-    expect(m.findFirst).not.toHaveBeenCalled();
+    expect(m.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "note-of-u2", userId: "u1" } }));
+    expect(m.updateMany).not.toHaveBeenCalled();
   });
 
   it("an edit is held to the same rules", async () => {
