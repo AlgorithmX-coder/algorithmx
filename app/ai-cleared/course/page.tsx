@@ -71,6 +71,7 @@ export default async function AiClearedCourse() {
       complete={!!enrolment.completedAt}
       isAdmin={!!adminRow}
       isStaff={staff}
+      individual={isIndividualLearnersOrg(enrolment.org)}
       tool={tool}
       addons={addons}
     />

@@ -7,6 +7,7 @@ import { AWARENESS_MODULE_LIST } from "../manifests";
 import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
 import { enrolHeldWorkplace, testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
 import { workplaceDenied } from "@/app/lib/courseAccess";
+import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 
 /* /cyber-awareness/course: the Cyber Awareness course home, as
  * /desk-ready/course is Desk Ready's. /cyber-awareness itself is the course
@@ -51,6 +52,7 @@ export default async function CyberAwarenessCourse() {
       modules={modules}
       resumeN={resume?.n ?? null}
       complete={!!enrolment.completedAt}
+      individual={isIndividualLearnersOrg(enrolment.org)}
     />
   );
 }

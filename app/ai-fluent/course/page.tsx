@@ -104,6 +104,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
       trackLocked={!!enrolment.trackChangedAt}
       isAdmin={!!adminRow}
       isStaff={staff}
+      individual={isIndividualLearnersOrg(enrolment.org)}
       playbookCount={playbookCount}
       tool={tool}
       library={library ? { changeHref: "/ai-fluent/start?step=work" } : undefined}
