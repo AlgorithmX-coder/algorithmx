@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { AI_FLUENT_SLUG } from "@/app/lib/aiCleared";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
@@ -31,6 +32,7 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ ok: false, error: "Sign in first." }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, AI_FLUENT_SLUG))) return Response.json({ ok: false, error: NOT_YOUR_COURSE }, { status: 403 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false, error: "Bad request." }, { status: 400 });
   const b = parsed.data;

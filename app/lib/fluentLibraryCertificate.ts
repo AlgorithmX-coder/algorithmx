@@ -1,4 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { CERTIFICATE_MONTHS, enrolmentCertificateSheet, makeSerial } from "@/app/lib/aiClearedCertificate";
 import { editionTwoComplete, hasEarlierCourseCertificate } from "@/app/ai-fluent/library/editions";
 import { FINISH_MODULE, libraryModule } from "@/app/ai-fluent/library/catalogue";
@@ -83,6 +84,8 @@ export async function libraryCertificateFor(e: LibraryEnrolment): Promise<Librar
   if (made) return asCertificate(made, e.modules);
   const finishedAt = libraryFinishedOn(e.modules);
   if (!finishedAt) return null;
+  /* The first issue is for someone who holds the course; one already made always opens. */
+  if (!(await holdsCourse(e.userId, "ai-fluent"))) return null;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const c = await prisma.courseCertificate.create({ data: { userId: e.userId, course: LIBRARY_CERT_COURSE, serial: makeSerial(LIBRARY_CERT_PREFIX), completedAt: finishedAt } });

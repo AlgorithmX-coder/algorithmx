@@ -23,8 +23,12 @@ const m = vi.hoisted(() => ({
   desk: {} as Record<string, { itemId: string; completedAt: Date }[]>,
   certs: [] as Row[],
   staff: new Set<string>(),
+  /* accounts that do not hold a course, "user:product" */
+  without: new Set<string>(),
 }));
 
+/* Who holds a course is courseHolder.test.ts; here everyone does unless a test says not. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async (userId: string, slug: string) => !m.without.has(`${userId}:${slug}`)) }));
 vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => m.session) }));
 vi.mock("@/app/lib/resend", () => ({ sendEmail: vi.fn(async () => ({ id: "e" })) }));
 vi.mock("@/app/lib/opsAlert", () => ({ opsAlert: vi.fn() }));
@@ -102,6 +106,32 @@ describe("/api/course-certificate", { timeout: 120_000 }, () => {
     m.desk = {};
     m.certs = [];
     m.staff = new Set(["teacher@school1"]);
+    m.without = new Set();
+  });
+
+  it("the first certificate is made only for someone who holds the course", async () => {
+    m.progress.adult = allDone();
+    m.without = new Set(["adult:cyberstart-pro"]);
+    expect((await get("course=pro")).status).toBe(404);
+    expect(m.certs).toHaveLength(0);
+    m.without = new Set();
+    expect((await get("course=pro")).status).toBe(200);
+    expect(m.certs).toHaveLength(1);
+  });
+
+  it("a certificate already issued always opens, with the same serial", async () => {
+    m.certs = [{ userId: "adult", course: "pro", serial: "AXP-ABCD-1234", completedAt: finished, issuedAt: finished }];
+    m.without = new Set(["adult:cyberstart-pro"]);
+    const res = await get("course=pro");
+    expect(res.status).toBe(200);
+    expect(await pdfText(res)).toContain("AXP-ABCD-1234");
+  });
+
+  it("a teacher prints for a pupil who holds the course: it is the pupil's, not the teacher's, that counts", async () => {
+    m.session = { user: { id: "teacher" } };
+    m.progress.pupil = allDone();
+    m.without = new Set(["teacher:cyberstart-pro"]);
+    expect((await get("course=pro&childProfileId=kid1")).status).toBe(200);
   });
 
   it("signed out: 401", async () => {

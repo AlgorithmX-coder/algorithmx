@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { getEnrolment, recordAttempt, saveScreen } from "@/app/lib/aiCleared";
 import { moduleAllowed } from "@/app/lib/fluentLibrary";
 
@@ -9,7 +10,8 @@ import { moduleAllowed } from "@/app/lib/fluentLibrary";
  * a module on every screen change, and a sandbox attempt (verdict and
  * class counts; on Fluent the rubric verdict and score too). The enrolment
  * is resolved from the session and the course field, never from the body's
- * ids, and the prompt text is never accepted here. */
+ * ids, and the prompt text is never accepted here. Saved only for someone
+ * who holds the course (courseHolder.ts). */
 
 const Course = z.enum(["ai-cleared", "ai-fluent", "cyber-awareness"]).optional();
 
@@ -51,6 +53,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
 
   const b = parsed.data;
+  if (!(await holdsCourse(session.user.id, b.course ?? "ai-cleared"))) return Response.json({ error: NOT_YOUR_COURSE }, { status: 403 });
   const enrolment = await getEnrolment(session.user.id, b.course ?? "ai-cleared");
   if (!enrolment) return Response.json({ error: "No enrolment." }, { status: 403 });
   /* Only a module this learner's course has, on AI Fluent for their edition. */

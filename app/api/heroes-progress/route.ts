@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import {
   resetWeekProgress,
   resolveActiveChildProfileId,
@@ -19,6 +20,9 @@ import { heroesWeekChangedSince } from "@/app/lib/heroesContentChanged";
  * does not change between deploys, and navigator.sendBeacon can reach it as
  * the page closes. The child is always the account's active child, resolved
  * here from the session: the body names only the week, never a child.
+ *
+ * Only for an account that holds Cyber Heroes, as the lesson page asks
+ * (courseHolder.ts); without it the answer is 403, which the lesson drops.
  *
  * POST  { week, screen, stars, xp, completed }  saves (every value is
  *       max-merged, so a repeat or an older save can never lower anything)
@@ -46,6 +50,7 @@ async function activeChild(request: Request): Promise<{ userId: string; childPro
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+  if (!(await holdsCourse(userId, PRODUCT_SLUG))) return NextResponse.json({ error: NOT_YOUR_COURSE }, { status: 403, headers: NO_STORE });
   const childProfileId = await resolveActiveChildProfileId(userId);
   if (!childProfileId) return NextResponse.json({ error: "No child profile" }, { status: 404, headers: NO_STORE });
   return { userId, childProfileId };

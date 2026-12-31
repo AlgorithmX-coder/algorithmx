@@ -98,7 +98,7 @@ async function finishWithRetry(week: number): Promise<FinishHeroesExtensionResul
     if (i > 0) await new Promise((r) => setTimeout(r, 1200 * i));
     try {
       last = await finishHeroesExtension(week);
-      if (last.ok || last.reason === "unauthenticated" || last.reason === "invalid") return last;
+      if (last.ok || last.reason === "unauthenticated" || last.reason === "invalid" || last.reason === "forbidden") return last;
     } catch {
       last = null;
     }

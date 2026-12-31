@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * instead, matched to the kind. Prisma and the enrolment are mocked. */
 
 const m = vi.hoisted(() => ({ count: vi.fn(async () => 0), create: vi.fn(async () => ({ id: "p1" })) }));
+/* The learner holds the course; who does not is app/lib/courseHolderRoutes.test.ts. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => true) }));
 vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => ({ user: { id: "u1" } })) }));
 vi.mock("@/app/lib/prisma", () => ({ prisma: { playbookEntry: { count: m.count, create: m.create, deleteMany: vi.fn() } } }));
 vi.mock("@/app/lib/aiCleared", async (importOriginal) => ({

@@ -18,6 +18,8 @@ const state = vi.hoisted(() => ({
 }));
 const db = vi.hoisted(() => ({ enrolment: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn(async () => ({ count: 0 })) }, moduleProgress: { deleteMany: vi.fn(), updateMany: vi.fn() } }));
 
+/* The learner holds the course; who does not is app/lib/courseHolderRoutes.test.ts. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => true) }));
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("@/app/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/app/lib/auth", () => ({ auth: async () => state.session }));

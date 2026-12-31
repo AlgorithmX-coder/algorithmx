@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { getEnrolment, TRACK_TO_DB } from "@/app/lib/aiCleared";
 import { TRACKS } from "@/app/ai-cleared/engine/types";
@@ -18,6 +19,7 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
 
+  if (!(await holdsCourse(session.user.id, parsed.data.course ?? "ai-cleared"))) return Response.json({ error: NOT_YOUR_COURSE }, { status: 403 });
   const enrolment = await getEnrolment(session.user.id, parsed.data.course ?? "ai-cleared");
   if (!enrolment) return Response.json({ error: "No enrolment." }, { status: 403 });
   if (enrolment.trackChangedAt) return Response.json({ error: "Your desk has already been changed once. Ask your admin for another change." }, { status: 409 });

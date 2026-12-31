@@ -39,7 +39,7 @@ export async function saveFinishedCase(caseNumber: number, xp: number): Promise<
     try {
       const res = await saveExplorersProgress(caseNumber, { completed: true, xp, screen: 99 });
       if (res.ok) return true;
-      if (res.skipped === "no-user" || res.skipped === "bad-case") return false;
+      if (res.skipped === "no-user" || res.skipped === "not-held" || res.skipped === "bad-case") return false;
     } catch {
       /* offline or a server error: try again */
     }

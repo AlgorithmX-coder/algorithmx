@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { getEnrolment, TOOL_TO_DB } from "@/app/lib/aiCleared";
 import { moduleAllowed } from "@/app/lib/fluentLibrary";
@@ -19,7 +20,8 @@ function ownWork(manifest: ModuleManifest | null | undefined): boolean {
  * DELETE /api/ai-fluent/playbook  { id }
  * The one place the platform stores text a learner wrote: their own
  * prompt from a practice, on their Fluent enrolment. Nothing from the
- * tool's reply is ever accepted here. */
+ * tool's reply is ever accepted here. Saving is for someone who holds AI
+ * Fluent; removing your own entry is always allowed. */
 
 const Save = z.object({
   /* Any whole number here; whether this learner's edition has it is checked below. */
@@ -37,6 +39,7 @@ const MAX_ENTRIES = 60;
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, "ai-fluent"))) return Response.json({ error: NOT_YOUR_COURSE }, { status: 403 });
   const parsed = Save.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request." }, { status: 400 });
   const enrolment = await getEnrolment(session.user.id, "ai-fluent");
