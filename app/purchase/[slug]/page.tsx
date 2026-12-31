@@ -80,13 +80,13 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
   const owned = await hasEntitlement(userId, course.slug);
 
   if (status === "success") {
-    if (owned) return <SuccessView course={course} product={product} />;
+    if (owned) return <SuccessView course={course} product={product} email={session.user.email ?? ""} />;
     /* Back from Stripe, webhook not landed yet: wait for it. Anything else
        (a typed URL, a cancelled payment) goes back to the buy page. */
     if (sessionId && !(await consumerPurchaseRecorded(sessionId, userId))) {
       /* The page asks again every few seconds; once the payment is old
          enough for the webhook to be late, this asks Stripe itself. */
-      if ((await fulfilIfWebhookIsLate(sessionId, userId)) && (await hasEntitlement(userId, course.slug))) return <SuccessView course={course} product={product} />;
+      if ((await fulfilIfWebhookIsLate(sessionId, userId)) && (await hasEntitlement(userId, course.slug))) return <SuccessView course={course} product={product} email={session.user.email ?? ""} />;
       return <Processing course={course} />;
     }
     redirect(here);
@@ -132,6 +132,28 @@ const ERRORS: Record<"consent" | "unavailable", string> = {
 const TICK = (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12.5l4.2 4L19 7" />
+  </svg>
+);
+
+/* The seal over the paid screen: a ring that draws itself round a tick. */
+const SEAL = (
+  <div className="bx-seal-won" aria-hidden="true">
+    <i className="bx-seal-pulse" />
+    <i className="bx-seal-pulse late" />
+    <svg viewBox="0 0 120 120" fill="none">
+      <circle className="orbit" cx="60" cy="60" r="56" strokeWidth="1" strokeDasharray="1.5 9" strokeLinecap="round" />
+      <circle className="track" cx="60" cy="60" r="45" strokeWidth="1.5" />
+      <circle className="ring" cx="60" cy="60" r="45" strokeWidth="2.5" strokeLinecap="round" pathLength="100" transform="rotate(-90 60 60)" />
+      <circle className="core" cx="60" cy="60" r="35" />
+      <path className="tick" d="M44 61.5l11 10.5 21-23" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength="100" />
+      <path className="notch" d="M60 1v7M60 112v7M1 60h7M112 60h7" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  </div>
+);
+
+const ARROW = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );
 
@@ -309,7 +331,7 @@ function Processing({ course }: { course: ConsumerCourse }) {
    STATE 4: success (the entitlement is already written)
    ──────────────────────────────────────────────────────────────────── */
 
-function SuccessView({ course }: { course: ConsumerCourse; product: ProductView }) {
+function SuccessView({ course, email }: { course: ConsumerCourse; product: ProductView; email: string }) {
   const theme = buyTheme(course.slug);
   return (
     <>
@@ -320,13 +342,37 @@ function SuccessView({ course }: { course: ConsumerCourse; product: ProductView 
         title={`${course.name} is yours`}
         sub="Lifetime access starts now. Your receipt is on its way to your inbox."
       >
-        <section data-purchase-state="success" role="status" aria-live="polite" className="bx-order">
+        {SEAL}
+        <section data-purchase-state="success" role="status" aria-live="polite" className="bx-order bx-won">
           <p className="bx-done">
             {TICK}
             <span>Payment received</span>
           </p>
-          <Link href={course.home} className={buttonClass(theme.skin)}>
-            Start {course.name}
+          <dl className="bx-pass">
+            <i className="bx-pass-c tl" aria-hidden="true" />
+            <i className="bx-pass-c tr" aria-hidden="true" />
+            <i className="bx-pass-c bl" aria-hidden="true" />
+            <i className="bx-pass-c br" aria-hidden="true" />
+            <div>
+              <dt>Course</dt>
+              <dd>{course.name}</dd>
+            </div>
+            <div>
+              <dt>Access</dt>
+              <dd>Lifetime</dd>
+            </div>
+            <div>
+              <dt>Certificate</dt>
+              <dd>{theme.seal.label}</dd>
+            </div>
+            <div>
+              <dt>Receipt sent to</dt>
+              <dd className="bx-pass-mail">{email || "your inbox"}</dd>
+            </div>
+          </dl>
+          <Link href={course.home} className={`${buttonClass(theme.skin)} bx-go`}>
+            <span>Start {course.name}</span>
+            {ARROW}
           </Link>
         </section>
       </BuyFrame>
