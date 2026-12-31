@@ -35,6 +35,7 @@ import BuyFrame from "./BuyFrame";
 import { buyTheme } from "./buyTheme";
 import BuyForm from "./BuyForm";
 import AwaitPayment from "./AwaitPayment";
+import PaidScene from "./PaidScene";
 import { startCheckoutAction, staffRetestAction } from "./actions";
 import PlausibleGoal from "@/app/components/PlausibleGoal";
 
@@ -342,7 +343,7 @@ function SuccessView({ course, email }: { course: ConsumerCourse; product: Produ
         title={`${course.name} is yours`}
         sub="Lifetime access starts now. Your receipt is on its way to your inbox."
       >
-        {SEAL}
+        <PaidScene course={theme.key} seal={SEAL} />
         <section data-purchase-state="success" role="status" aria-live="polite" className="bx-order bx-won">
           <p className="bx-done">
             {TICK}
