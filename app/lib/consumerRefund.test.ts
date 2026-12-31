@@ -73,6 +73,13 @@ describe("a refund made in the Stripe dashboard", () => {
     expect(db.entitlement.deleteMany).not.toHaveBeenCalled();
   });
 
+  it("only marks the payment when the account has been deleted", async () => {
+    db.consumerPurchase.findUnique.mockResolvedValue({ ...ROW, userId: null });
+    expect(await consumerChargeRefunded(charge())).toEqual({ slug: "desk-ready", closed: false });
+    expect(db.consumerPurchase.update).toHaveBeenCalled();
+    expect(db.entitlement.deleteMany).not.toHaveBeenCalled();
+  });
+
   it("ignores a payment that is not one of these", async () => {
     db.consumerPurchase.findUnique.mockResolvedValue(null);
     expect(await consumerChargeRefunded(charge())).toBeNull();

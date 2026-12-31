@@ -15,7 +15,7 @@ import type Stripe from "stripe";
 import { prisma } from "@/app/lib/prisma";
 import { getPurchaseAmount, refundPurchase } from "@/app/lib/refund";
 
-type Bought = { id: string; userId: string; slug: string; refundedAt: Date | null };
+type Bought = { id: string; userId: string | null; slug: string; refundedAt: Date | null };
 
 /**
  * Mark a purchase refunded and take away the access it paid for. Progress
@@ -26,6 +26,8 @@ type Bought = { id: string; userId: string; slug: string; refundedAt: Date | nul
 export async function closeRefundedPurchase(p: Bought): Promise<{ closed: boolean }> {
   return prisma.$transaction(async (tx) => {
     if (!p.refundedAt) await tx.consumerPurchase.update({ where: { id: p.id }, data: { refundedAt: new Date() } });
+    /* The account was deleted; only the payment record is left. */
+    if (!p.userId) return { closed: false };
     const another = await tx.consumerPurchase.count({ where: { userId: p.userId, slug: p.slug, refundedAt: null, id: { not: p.id } } });
     if (another > 0) return { closed: false };
     const gone = await tx.entitlement.deleteMany({ where: { userId: p.userId, source: "PURCHASE", product: { slug: p.slug } } });
