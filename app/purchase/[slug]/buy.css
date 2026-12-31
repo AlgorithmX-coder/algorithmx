@@ -80,3 +80,11 @@
   .na1 .bx-summary{padding-right:0;border-right:0;padding-top:20px;border-top:1px solid var(--na1-line)}
   .bx-total strong{font-size:38px}
 }
+
+/* ── after payment: everything centred, on every course ── */
+.na1[data-mode="buy"] .na1-console:has([data-purchase-state="success"]) .na1-head{margin-inline:auto;text-align:center}
+.na1 .na1-console:has([data-purchase-state="success"]) .bx-single{margin-inline:auto}
+.r8d .r8-form:has([data-purchase-state="success"]) > h2,
+.r8d .r8-form:has([data-purchase-state="success"]) > .sub{text-align:center}
+.bx-order[data-purchase-state="success"]{justify-items:center;text-align:center}
+.bx-order[data-purchase-state="success"] .bx-done{justify-content:center}
