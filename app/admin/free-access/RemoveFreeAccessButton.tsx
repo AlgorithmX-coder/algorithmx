@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * The one button on /admin/individuals/free-access. Works only once DELETE
+ * The one button on /admin/free-access. Works only once DELETE
  * has been typed. Sends the people listed on the page, so the server can
  * refuse if the list has changed since it was read.
  */

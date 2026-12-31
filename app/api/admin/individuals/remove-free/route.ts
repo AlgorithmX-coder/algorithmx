@@ -7,7 +7,7 @@ import { opsAlert } from "@/app/lib/opsAlert";
 import { firstNameOf } from "@/app/lib/aiCleared";
 
 /* POST /api/admin/individuals/remove-free: "Remove all free access" from
- * /admin/individuals/free-access. Staff only. The body carries the people
+ * /admin/free-access. Staff only. The body carries the people
  * the staff member saw on the page and the typed confirmation; who is
  * removed is decided again on the server (freeAccessSweep.ts), and nothing
  * happens if that list no longer matches. */

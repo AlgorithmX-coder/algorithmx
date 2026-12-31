@@ -1,7 +1,7 @@
 import { prisma } from "@/app/lib/prisma";
 import { deleteIndividual, sweepActionFor } from "@/app/lib/individualDelete";
 
-/* "Remove all free access" on /admin/individuals/free-access (owner,
+/* "Remove all free access" on /admin/free-access (owner,
  * 2026-12-31). Card checkout is live; everyone given a course free while
  * the site was tested is removed. Who goes and how is decided per person by
  * sweepAction (individualDeleteRule.ts):

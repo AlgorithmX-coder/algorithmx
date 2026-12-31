@@ -2,11 +2,11 @@ import Link from "next/link";
 import { staffPage } from "@/app/lib/staffPage";
 import { auth } from "@/app/lib/auth";
 import { planFreeAccessSweep, planIds, type SweepRow } from "@/app/lib/freeAccessSweep";
-import { IndividualsIcon } from "../../icons";
-import { displayCourseName } from "../../courseNames";
+import { IndividualsIcon } from "../icons";
+import { displayCourseName } from "../courseNames";
 import RemoveFreeAccessButton from "./RemoveFreeAccessButton";
 
-/* /admin/individuals/free-access: everyone who still holds a course they
+/* /admin/free-access: everyone who still holds a course they
  * did not pay for, from the testing period, and the one button that
  * removes it. Nothing changes until the button is pressed. Rules in
  * individualDeleteRule.ts (sweepAction), work in freeAccessSweep.ts. */
