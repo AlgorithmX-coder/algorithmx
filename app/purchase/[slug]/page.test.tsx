@@ -15,6 +15,11 @@ vi.mock("@/app/lib/prisma", () => ({
 vi.mock("@/app/lib/entitlements", () => ({ hasEntitlement: async () => m.owned }));
 vi.mock("@/app/lib/aiClearedStaff", () => ({ isStaffUser: async () => m.staff }));
 vi.mock("@/app/lib/consumerCheckout", () => ({ consumerPurchaseRecorded: async () => false, fulfilIfWebhookIsLate: async () => false }));
+/* The course frames load their fonts through next/font, which only runs inside Next. */
+vi.mock("next/font/google", () => {
+  const font = () => ({ variable: "f", className: "f" });
+  return { Chakra_Petch: font, Fredoka: font, Inter: font, JetBrains_Mono: font, Geist_Mono: font, Space_Grotesk: font };
+});
 vi.mock("./actions", () => ({ startCheckoutAction: async () => {}, staffRetestAction: async () => {} }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {

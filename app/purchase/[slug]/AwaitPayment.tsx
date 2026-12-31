@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CYBER_PALETTE } from "@/app/components/scene/cyberTokens";
 
 /* Back from Stripe a moment before Stripe's confirmation reaches us. Asks
  * the server again every few seconds; the page swaps to the success view
@@ -25,7 +24,7 @@ export default function AwaitPayment() {
 
   if (tries < TRIES) return null;
   return (
-    <p style={{ margin: 0, color: CYBER_PALETTE.amber, fontSize: 14, lineHeight: 1.5, fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+    <p className="bx-alert">
       This is taking longer than usual. Your payment is safe. Refresh this page in a minute, or email support@algorithmx.co.uk and we will open your course for you.
     </p>
   );

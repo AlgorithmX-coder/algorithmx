@@ -53,6 +53,8 @@ export const DOOR_SIDE: Record<DoorCourse, DoorSide> = {
 export const DOOR_PRICE = {
   lead: "One payment, the whole course.",
   rest: "Pay by card after you create your account.",
+  /** On the buy page itself, where the account already exists. */
+  buyRest: "Yours for life. Pay once, by card.",
 } as const;
 
 /** The two tabs above the form, and the trust line under it. */
