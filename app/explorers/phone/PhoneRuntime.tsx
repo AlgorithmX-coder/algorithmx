@@ -356,7 +356,7 @@ export default function PhoneRuntime({ phoneCase, save, onExit, onNextCase, auto
     lastConRef.current = null;
     setHeader(WREN_HEADER);
     await wait(400);
-    push({ id: nextId(), kind: "divider", kicker: "The Boss", title: "The Setup", sub: "One con, no coaching. Prove it.", boss: true });
+    push({ id: nextId(), kind: "divider", kicker: "The Boss", title: b.title ?? "The Setup", sub: "One con, no coaching. Prove it.", boss: true });
     await wait(650);
     push({ id: nextId(), kind: "wren", text: b.intro }); await speak(b.intro, b.introVoice);
     setHeader({ who: b.who, avatar: b.avatar, tag: b.tag, sub: b.sub });

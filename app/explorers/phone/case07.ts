@@ -341,6 +341,7 @@ export const case07Phone: PhoneCase = {
 
   /* ================= BOSS · "Two Best Friends" (blind, no coaching) ================= */
   boss: {
+    title: "Two Best Friends",
     who: "Priya ✨ / Jordan",
     avatar: "★",
     tag: "2 CHATS",

@@ -101,6 +101,8 @@ export interface PhoneSkill {
 
 export interface PhoneBossPhase { name: string; steps: PhoneStep[] }
 export interface PhoneBoss {
+  /** The boss name on the divider ("The Setup", "Caller ID"...). */
+  title?: string;
   who: string;
   avatar: string;
   tag?: string;
@@ -535,6 +537,7 @@ export const case06Phone: PhoneCase = {
 
   /* ================= BOSS · "The Setup" (blind, no coaching) ================= */
   boss: {
+    title: "The Setup",
     who: "Jordan_Security",
     avatar: "J",
     tag: "UNKNOWN",

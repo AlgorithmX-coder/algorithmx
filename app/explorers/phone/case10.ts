@@ -345,6 +345,7 @@ export const case10Phone: PhoneCase = {
 
   /* ================= BOSS · "Caller ID" (blind, no coaching) ================= */
   boss: {
+    title: "Caller ID",
     who: "☎ Mum 💚",
     avatar: "M",
     tag: "INCOMING CALL",
