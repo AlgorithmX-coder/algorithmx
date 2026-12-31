@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { CYBER_GRAD, CYBER_PALETTE, CYBER_SHADOW } from "@/app/components/scene/cyberTokens";
 import { trackGoal } from "@/app/lib/plausible";
+import { WAIVER_TEXT } from "@/app/lib/cancelWaiver";
 
 const C = CYBER_PALETTE;
 
@@ -12,8 +13,8 @@ const C = CYBER_PALETTE;
  * cancellation period only if the buyer asks for that and acknowledges
  * they lose the right to cancel. The tick is required here and checked
  * again on the server, which records the time on the purchase. Wording
- * agreed by the owner, 2026-11-26; do not change it without them. */
-export const WAIVER_TEXT = "Start my course now. I understand I lose my 14-day right to cancel once I start.";
+ * agreed by the owner, 2026-11-26; do not change it without them. The words
+ * live in app/lib/cancelWaiver.ts, which the confirmation email quotes. */
 
 export default function BuyForm({ action, price, course }: { action: (formData: FormData) => void | Promise<void>; price: string; course: string }) {
   const [ticked, setTicked] = useState(false);
