@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { INDIVIDUAL_WORKPLACE_COURSE_PENCE, INDIVIDUAL_WORKPLACE_COURSE_SLUGS, poundsFigure } from "./individualCoursePrice";
 
 describe("individual workplace course price", () => {
-  it("is the owner's figure: 29 pounds, VAT included", () => {
+  it("is the owner's figure: 29 pounds, the whole price", () => {
     expect(INDIVIDUAL_WORKPLACE_COURSE_PENCE).toBe(2900);
     expect(poundsFigure(INDIVIDUAL_WORKPLACE_COURSE_PENCE)).toBe("29");
   });

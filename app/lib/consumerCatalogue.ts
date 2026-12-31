@@ -2,7 +2,8 @@
  * THE CONSUMER PRICE LIST. Every course one person can buy for themselves,
  * what it costs, and where its pages are.
  *
- * Owner, 2026-11-26. Prices include VAT. Each is a one-off payment for
+ * Owner, 2026-11-26. Each is the whole price, with no VAT on it until the
+ * business is registered (vatRegistered.ts): a one-off payment for
  * lifetime access to that one course: one purchase opens one course and
  * nothing else. No bundles, no discounts, no promo codes.
  *
@@ -23,7 +24,7 @@ export interface ConsumerCourse {
   slug: string;
   /** The name a buyer sees on the page and on their receipt. */
   name: string;
-  /** The whole price in pence, VAT included. */
+  /** The whole price in pence: exactly what the card is charged. */
   pence: number;
   /** The course's sales page, where "Back to the course" goes. */
   landing: string;
@@ -72,8 +73,9 @@ export function formatPence(pence: number): string {
 }
 
 /**
- * The VAT already inside a VAT-inclusive price, in pence, rounded to the
- * nearest penny: £99 holds £16.50, £29 holds £4.83.
+ * The VAT inside a VAT-inclusive price, in pence, rounded to the nearest
+ * penny: £99 would hold £16.50, £29 £4.83. For use once VAT_REGISTERED
+ * (vatRegistered.ts) is true; nothing shows it until then.
  */
 export function vatIncludedPence(grossPence: number, percent: number = VAT_PERCENT): number {
   return Math.round((grossPence * percent) / (100 + percent));

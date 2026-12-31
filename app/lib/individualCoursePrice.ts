@@ -1,6 +1,6 @@
 /**
  * What one person pays for one workplace course (AI Cleared, AI Fluent,
- * Cyber Awareness) bought for themselves, in pence, VAT included. A one-off
+ * Cyber Awareness) bought for themselves, in pence: the whole price. A one-off
  * payment for that one course. Owner, 2026-11-26: 29 pounds.
  *
  * The one place this figure lives. The course sign-in and sign-up doors
