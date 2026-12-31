@@ -1,0 +1,82 @@
+/* The buy page inside the course's own frame (BuyFrame.tsx). Colours come
+ * from the frame: the Night Console's --na1-* palette per course, or the
+ * door's --acc / --ink set. Each rule reads the Night value first and falls
+ * back to the door's, so one sheet serves both. */
+
+/* ── the Night Console, widened to two columns ── */
+.na1[data-mode="buy"] .na1-console{width:min(880px,100%);padding:36px 40px 28px}
+.na1[data-mode="buy"] .na1-head{margin-bottom:26px;max-width:560px}
+.na1 .bx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:0}
+.na1 .bx-summary{padding-right:34px;border-right:1px solid var(--na1-line);display:flex;flex-direction:column;gap:18px;
+  opacity:0;animation:na1rise .9s var(--na1-ease) .42s forwards}
+.na1 .bx-pay{padding-left:34px;opacity:0;animation:na1rise .9s var(--na1-ease) .52s forwards}
+.na1[data-mode="buy"] .na1-legal{margin-top:22px}
+.na1 .bx-single{max-width:460px;opacity:0;animation:na1rise .9s var(--na1-ease) .42s forwards}
+
+.na1 .bx-who{margin:0;font-family:var(--na1-label-font,var(--na1-mono));font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--na1-acc)}
+.na1 .bx-points{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+.na1 .bx-points li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--na1-ink)}
+.na1 .bx-points svg{flex:0 0 auto;width:22px;height:22px;padding:4px;margin-top:-1px;border-radius:50%;color:var(--na1-acc);background:rgba(var(--na1-acc-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--na1-acc-rgb),.35)}
+.na1 .bx-seal{margin-top:auto;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:var(--na1-fr);border:1px solid var(--na1-line);background:var(--na1-field)}
+.na1 .bx-seal img{display:block;width:56px;height:56px;flex:0 0 auto}
+.na1 .bx-seal p{margin:0;display:grid;gap:2px}
+.na1 .bx-seal b{font-size:14px;font-weight:700;color:var(--na1-ink)}
+.na1 .bx-seal span{font-family:var(--na1-mono);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--na1-dim)}
+
+/* ── the order: shared by both frames ── */
+.bx-order{display:grid;gap:14px}
+.bx-eyebrow{margin:0;font-family:var(--na1-label-font,var(--na1-mono,var(--mono)));font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--na1-label,var(--muted))}
+.bx-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--na1-line,var(--line));
+  font-size:15.5px;font-weight:600;color:var(--na1-ink,var(--ink))}
+.bx-row span + span{font-family:var(--na1-mono,var(--mono));font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--na1-dim,var(--muted));white-space:nowrap}
+.bx-total{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.bx-total span{font-size:13px;line-height:1.45;color:var(--na1-body,var(--muted))}
+.bx-total b{display:block;font-size:15px;font-weight:700;color:var(--na1-ink,var(--ink))}
+.bx-total strong{font-family:var(--na1-disp,var(--disp));font-weight:700;font-size:44px;line-height:1;letter-spacing:-.02em;color:var(--na1-ink,var(--ink))}
+
+.bx-form{display:grid;gap:14px;margin-top:4px}
+.bx-waiver{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border-radius:var(--na1-fr,12px);cursor:pointer;
+  border:1px solid var(--na1-line2,var(--line));background:var(--na1-field,#f6f8fb);
+  font-size:13.5px;line-height:1.5;color:var(--na1-body,var(--body));transition:border-color .25s,background .25s}
+.bx-waiver:hover{border-color:rgba(var(--na1-acc-rgb,var(--acc-rgb)),.5)}
+.bx-waiver[data-ticked]{border-color:rgba(var(--na1-acc-rgb,var(--acc-rgb)),.75);background:rgba(var(--na1-acc-rgb,var(--acc-rgb)),.07)}
+.bx-waiver input{width:19px;height:19px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--na1-acc,var(--acc));cursor:pointer}
+.bx-paybtn{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.bx-paybtn svg{display:block;flex:0 0 auto}
+/* the Night button rises in with the console; on the buy page it should be there at once with the rest of the order */
+.na1 .bx-pay .na1-btn,.na1 .bx-single .na1-btn{opacity:1;animation:none}
+
+.bx-small{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:var(--na1-dim,var(--muted))}
+.bx-small svg{flex:0 0 auto;margin-top:2px;color:var(--na1-acc,var(--acc))}
+.bx-warn{color:#f5b454}
+.bx-alert{margin:0;padding:11px 13px;border-radius:10px;font-size:13.5px;font-weight:600;line-height:1.45;
+  color:var(--na1-err,#b4233c);background:rgba(var(--na1-err-rgb,220,38,38),.1);border:1px solid rgba(var(--na1-err-rgb,220,38,38),.4)}
+.bx-panel{margin:0;padding:14px 16px;border-radius:var(--na1-fr,12px);border:1px solid var(--na1-line,var(--line));background:var(--na1-field,#f6f8fb);
+  font-size:14.5px;line-height:1.55;color:var(--na1-body,var(--body))}
+.bx-linkbtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
+.na1 a.bx-linkbtn{color:var(--na1-on-acc)}
+.bx-link{display:block;text-align:center;margin-top:16px;font-size:13px;font-weight:700;color:var(--na1-link,var(--acc));text-decoration:none}
+.bx-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+.bx-done{margin:0;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--na1-ok,#15803d)}
+.bx-done svg{width:26px;height:26px;padding:5px;border-radius:50%;background:rgba(var(--na1-ok-rgb,22,163,74),.16);box-shadow:inset 0 0 0 1px rgba(var(--na1-ok-rgb,22,163,74),.45)}
+.bx-wait{display:flex;gap:8px}
+.bx-wait i{width:8px;height:8px;border-radius:50%;background:var(--na1-acc,var(--acc));opacity:.35}
+@media (prefers-reduced-motion:no-preference){
+  .bx-wait i{animation:bxdot 1.2s ease-in-out infinite}
+  .bx-wait i:nth-child(2){animation-delay:.2s}.bx-wait i:nth-child(3){animation-delay:.4s}
+}
+@keyframes bxdot{40%{opacity:1;transform:translateY(-3px)}}
+
+/* ── the door: the order sits in the form column ── */
+.r8d .bx-door{display:block}
+.r8d .bx-door .bx-total strong{font-size:40px}
+
+/* ── small screens: one column, the order first ── */
+@media (max-width:780px){
+  .na1[data-mode="buy"] .na1-console{padding:26px 22px 22px}
+  .na1 .bx-grid{grid-template-columns:1fr;gap:22px}
+  .na1 .bx-pay{padding-left:0;order:-1}
+  .na1 .bx-summary{padding-right:0;border-right:0;padding-top:20px;border-top:1px solid var(--na1-line)}
+  .bx-total strong{font-size:38px}
+}

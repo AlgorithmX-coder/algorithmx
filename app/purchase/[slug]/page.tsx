@@ -31,18 +31,12 @@ import { neverAskedToPay } from "@/app/lib/courseAccess";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import {
-  CYBER_PALETTE,
-  CYBER_GRAD,
-  CYBER_SHADOW,
-} from "@/app/components/scene/cyberTokens";
-import FadeIn from "./FadeIn";
+import BuyFrame from "./BuyFrame";
+import { buyTheme } from "./buyTheme";
 import BuyForm from "./BuyForm";
 import AwaitPayment from "./AwaitPayment";
 import { startCheckoutAction, staffRetestAction } from "./actions";
 import PlausibleGoal from "@/app/components/PlausibleGoal";
-
-const C = CYBER_PALETTE;
 
 export const dynamic = "force-dynamic";
 
@@ -126,6 +120,8 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
 
 /* ─────────────────────────────────────────────────────────────────────
    STATE 1: buy
+   In the course's own frame (buyTheme.ts): what the payment buys on the
+   left, the order and the payment on the right.
    ──────────────────────────────────────────────────────────────────── */
 
 const ERRORS: Record<"consent" | "unavailable", string> = {
@@ -133,9 +129,47 @@ const ERRORS: Record<"consent" | "unavailable", string> = {
   unavailable: "Checkout did not open just then. Please try again in a moment.",
 };
 
+const TICK = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.2 4L19 7" />
+  </svg>
+);
+
+const SHIELD = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2l8 3v6c0 5-3.5 8-8 11-4.5-3-8-6-8-11V5l8-3z M9 12l2 2 4-4" />
+  </svg>
+);
+
+/* The left column on the Night Console: who it is for, what is in it, and
+   the accreditation its certificate carries. */
+function Summary({ course }: { course: ConsumerCourse }) {
+  const theme = buyTheme(course.slug);
+  return (
+    <>
+      <p className="bx-who">{theme.who}</p>
+      <ul className="bx-points">
+        {theme.points.map((p) => (
+          <li key={p}>
+            {TICK}
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="bx-seal">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={theme.seal.src} width={60} height={60} alt="" />
+        <p>
+          <b>{theme.seal.label}</b>
+          <span>certificate</span>
+        </p>
+      </div>
+    </>
+  );
+}
+
 function BuyView({
   course,
-  product,
   email,
   error,
   preview,
@@ -147,64 +181,43 @@ function BuyView({
   preview: boolean;
 }) {
   const price = formatPence(course.pence);
+  const theme = buyTheme(course.slug);
   return (
-    <PurchaseFrame>
-      <FadeIn>
-        <article data-purchase-state="buy" style={cardStyle(C.cyan)}>
-          <CourseHeader eyebrow="Your order" eyebrowColour={C.cyan} name={course.name} emoji={product.emoji} />
+    <BuyFrame skin={theme.skin} course={theme.key} title={theme.title} sub={course.line} summary={<Summary course={course} />}>
+      <article data-purchase-state="buy" className="bx-order">
+        <p className="bx-eyebrow">Your order</p>
+        <div className="bx-row">
+          <span>{course.name}</span>
+          <span>{ageLabel(course.ages)}</span>
+        </div>
+        <div className="bx-total">
+          <span>
+            <b>Total today</b>
+            One payment, lifetime access
+          </span>
+          <strong data-price-pence={course.pence}>{price}</strong>
+        </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <MetaPill label={ageLabel(course.ages)} accent={C.cyan} />
-            {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
-            <MetaPill label="Lifetime access" accent={C.lime} />
-          </div>
-
-          <p style={bodyText}>{course.line}</p>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              justifyContent: "space-between",
-              gap: 12,
-              padding: "16px 18px",
-              borderRadius: 14,
-              background: "rgba(8, 10, 22, 0.4)",
-              border: `1px solid ${C.cyan}1f`,
-            }}
-          >
-            <div style={{ fontFamily: "'DM Sans', system-ui, sans-serif", color: C.text, fontSize: 14, lineHeight: 1.5 }}>
-              One payment, yours for life.
-            </div>
-            <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontWeight: 900, fontSize: 32, color: C.textBright }} data-price-pence={course.pence}>
-              {price}
-            </div>
-          </div>
-
-          {error && (
-            <p role="alert" style={{ ...bodyText, margin: 0, color: C.amber }}>
-              {ERRORS[error]}
-            </p>
-          )}
-
-          <BuyForm action={startCheckoutAction.bind(null, course.slug)} price={price} course={course.slug} />
-
-          <p style={{ ...bodyText, fontSize: 12.5, margin: 0, opacity: 0.8 }}>
-            Payment is handled securely by Stripe. Your receipt goes to {email || "the address on your account"}.
+        {error && (
+          <p role="alert" className="bx-alert">
+            {ERRORS[error]}
           </p>
+        )}
 
-          {preview && (
-            <p data-staff-preview style={{ ...bodyText, fontSize: 12, margin: 0, color: C.amber }}>
-              Staff preview: checkout is open to staff only until launch.
-            </p>
-          )}
+        <BuyForm action={startCheckoutAction.bind(null, course.slug)} price={price} course={course.slug} skin={theme.skin} />
 
-          <Link href={course.landing} style={smallLink}>
-            Back to {course.name}
-          </Link>
-        </article>
-      </FadeIn>
-    </PurchaseFrame>
+        <p className="bx-small">
+          {SHIELD}
+          <span>Payment is handled securely by Stripe. Your receipt goes to {email || "the address on your account"}.</span>
+        </p>
+
+        {preview && (
+          <p data-staff-preview className="bx-small bx-warn">
+            Staff preview: checkout is open to staff only until launch.
+          </p>
+        )}
+      </article>
+    </BuyFrame>
   );
 }
 
@@ -214,35 +227,32 @@ function BuyView({
    the course is told, calmly, that buying is not open yet.
    ──────────────────────────────────────────────────────────────────── */
 
-function OpensSoon({ course, product }: { course: ConsumerCourse; product: ProductView }) {
+function OpensSoon({ course }: { course: ConsumerCourse; product: ProductView }) {
   const price = formatPence(course.pence);
+  const theme = buyTheme(course.slug);
   return (
-    <PurchaseFrame>
-      <FadeIn>
-        <article data-purchase-state="opens-soon" style={cardStyle(C.cyan)}>
-          <CourseHeader eyebrow="Buying opens soon" eyebrowColour={C.amber} name={course.name} emoji={product.emoji} />
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <MetaPill label={ageLabel(course.ages)} accent={C.cyan} />
-            {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
-            <MetaPill label={`${price} once`} accent={C.amber} />
-          </div>
-
-          <p role="status" style={panelText}>
-            We are getting checkout ready. Soon you will be able to buy {course.name} here, once, for {price}. Nothing has been
-            charged and nothing on your account has changed.
-          </p>
-
-          <Link href={course.landing} style={primaryButton}>
-            Back to {course.name}
-          </Link>
-
-          <Link href={CATALOGUE} style={smallLink}>
-            See all courses
-          </Link>
-        </article>
-      </FadeIn>
-    </PurchaseFrame>
+    <BuyFrame
+      skin={theme.skin}
+      course={theme.key}
+      title="Buying opens soon"
+      sub={course.line}
+      summary={<Summary course={course} />}
+      foot={
+        <Link href={CATALOGUE} className="bx-link">
+          See all courses
+        </Link>
+      }
+    >
+      <article data-purchase-state="opens-soon" className="bx-order">
+        <p role="status" className="bx-panel">
+          We are getting checkout ready. Soon you will be able to buy {course.name} here, once, for {price}. Nothing has been
+          charged and nothing on your account has changed.
+        </p>
+        <Link href={course.landing} className={buttonClass(theme.skin)}>
+          Back to {course.name}
+        </Link>
+      </article>
+    </BuyFrame>
   );
 }
 
@@ -251,23 +261,22 @@ function OpensSoon({ course, product }: { course: ConsumerCourse; product: Produ
    ──────────────────────────────────────────────────────────────────── */
 
 function StaffRetest({ course }: { course: ConsumerCourse }) {
+  const theme = buyTheme(course.slug);
   return (
-    <PurchaseFrame>
-      <FadeIn>
-        <section data-purchase-state="staff-retest" style={{ ...cardStyle(C.cyan), textAlign: "center" }}>
-          <h1 style={headline}>Test buying {course.name}</h1>
-          <p style={bodyText}>
-            Staff only. Your account already holds {course.name}. Press the button to take your own tester access off, then you
-            will see the buy page as a new customer does. A course you have paid for is never removed.
-          </p>
-          <form action={staffRetestAction.bind(null, course.slug)}>
-            <button type="submit" style={{ ...primaryButton, border: "none", cursor: "pointer" }}>
-              Remove my tester access and show the buy page
-            </button>
-          </form>
-        </section>
-      </FadeIn>
-    </PurchaseFrame>
+    <BuyFrame
+      skin={theme.skin}
+      course={theme.key}
+      title={`Test buying ${course.name}`}
+      sub="Staff only. Your account already holds this course. Press the button to take your own tester access off, then you will see the buy page as a new customer does. A course you have paid for is never removed."
+    >
+      <section data-purchase-state="staff-retest" className="bx-order">
+        <form action={staffRetestAction.bind(null, course.slug)}>
+          <button type="submit" className={buttonClass(theme.skin)}>
+            Remove my tester access
+          </button>
+        </form>
+      </section>
+    </BuyFrame>
   );
 }
 
@@ -276,18 +285,23 @@ function StaffRetest({ course }: { course: ConsumerCourse }) {
    ──────────────────────────────────────────────────────────────────── */
 
 function Processing({ course }: { course: ConsumerCourse }) {
+  const theme = buyTheme(course.slug);
   return (
-    <PurchaseFrame>
-      <FadeIn>
-        <section data-purchase-state="processing" role="status" aria-live="polite" style={{ ...cardStyle(C.cyan), textAlign: "center" }}>
-          <h1 style={headline}>Setting up {course.name}</h1>
-          <p style={bodyText}>
-            Thank you. Your payment is going through and your course opens here in a few seconds. There is no need to pay again.
-          </p>
-          <AwaitPayment />
-        </section>
-      </FadeIn>
-    </PurchaseFrame>
+    <BuyFrame
+      skin={theme.skin}
+      course={theme.key}
+      title={`Setting up ${course.name}`}
+      sub="Thank you. Your payment is going through and your course opens here in a few seconds. There is no need to pay again."
+    >
+      <section data-purchase-state="processing" role="status" aria-live="polite" className="bx-order">
+        <div className="bx-wait" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <AwaitPayment />
+      </section>
+    </BuyFrame>
   );
 }
 
@@ -295,210 +309,41 @@ function Processing({ course }: { course: ConsumerCourse }) {
    STATE 4: success (the entitlement is already written)
    ──────────────────────────────────────────────────────────────────── */
 
-function SuccessView({ course, product }: { course: ConsumerCourse; product: ProductView }) {
+function SuccessView({ course }: { course: ConsumerCourse; product: ProductView }) {
+  const theme = buyTheme(course.slug);
   return (
-    <PurchaseFrame>
+    <>
       <PlausibleGoal name="Purchase" props={{ course: course.slug }} revenuePence={course.pence} once={`purchase:${course.slug}`} />
-      <FadeIn>
-        <section
-          data-purchase-state="success"
-          role="status"
-          aria-live="polite"
-          style={{ ...cardStyle(C.lime), textAlign: "center", boxShadow: `0 0 32px ${C.lime}33, ${CYBER_SHADOW.cardHero}` }}
-        >
-          <div
-            aria-hidden
-            style={{
-              width: 72,
-              height: 72,
-              margin: "0 auto",
-              borderRadius: "50%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 36,
-              fontWeight: 900,
-              color: C.abyss,
-              background: `linear-gradient(135deg, ${C.lime}, ${C.cyan})`,
-              boxShadow: `0 0 32px ${C.lime}aa, inset 0 0 0 2px rgba(255,255,255,0.35)`,
-            }}
-          >
-            ✓
-          </div>
-
-          <div>
-            <div style={{ ...eyebrow, color: C.lime, marginBottom: 6, textShadow: `0 0 10px ${C.lime}66` }}>Access granted</div>
-            <h1 style={headline}>
-              <span aria-hidden style={{ marginRight: 8 }}>
-                {product.emoji}
-              </span>
-              {course.name} is yours
-            </h1>
-          </div>
-
-          <p style={bodyText}>Lifetime access starts now. Your receipt is on its way to your inbox.</p>
-
-          <Link href={course.home} style={{ ...primaryButton, background: `linear-gradient(135deg, ${C.lime}, ${C.cyan})`, boxShadow: `0 0 24px ${C.lime}66` }}>
+      <BuyFrame
+        skin={theme.skin}
+        course={theme.key}
+        title={`${course.name} is yours`}
+        sub="Lifetime access starts now. Your receipt is on its way to your inbox."
+      >
+        <section data-purchase-state="success" role="status" aria-live="polite" className="bx-order">
+          <p className="bx-done">
+            {TICK}
+            <span>Payment received</span>
+          </p>
+          <Link href={course.home} className={buttonClass(theme.skin)}>
             Start {course.name}
           </Link>
         </section>
-      </FadeIn>
-    </PurchaseFrame>
+      </BuyFrame>
+    </>
   );
 }
 
 /* ─────────────────────────────────────────────────────────────────────
-   Shared pieces
+   Helpers
    ──────────────────────────────────────────────────────────────────── */
 
-function CourseHeader({ eyebrow: label, eyebrowColour, name, emoji }: { eyebrow: string; eyebrowColour: string; name: string; emoji: string }) {
-  return (
-    <header style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <div
-        style={{
-          flexShrink: 0,
-          width: 64,
-          height: 64,
-          borderRadius: 16,
-          background: `${C.cyan}18`,
-          border: `1px solid ${C.cyan}55`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 36,
-          boxShadow: `inset 0 0 16px ${C.cyan}33`,
-        }}
-        aria-hidden
-      >
-        {emoji}
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ ...eyebrow, color: eyebrowColour, marginBottom: 4 }}>{label}</div>
-        <h1 style={headline}>{name}</h1>
-      </div>
-    </header>
-  );
-}
-
-function cardStyle(accent: string): React.CSSProperties {
-  return {
-    display: "grid",
-    gridTemplateColumns: "1fr",
-    gap: 18,
-    padding: "30px 26px",
-    borderRadius: 22,
-    background: CYBER_GRAD.card,
-    border: `1px solid ${accent}33`,
-    boxShadow: CYBER_SHADOW.cardHero,
-    backdropFilter: "blur(10px)",
-  };
-}
-
-const eyebrow: React.CSSProperties = {
-  fontFamily: "ui-monospace, 'JetBrains Mono', Menlo, monospace",
-  fontSize: 11,
-  letterSpacing: 2,
-  textTransform: "uppercase",
-};
-
-const headline: React.CSSProperties = {
-  margin: 0,
-  fontSize: 26,
-  fontWeight: 900,
-  lineHeight: 1.15,
-  fontFamily: "'Space Grotesk', system-ui, sans-serif",
-  color: C.textBright,
-};
-
-const bodyText: React.CSSProperties = {
-  margin: 0,
-  color: C.text,
-  fontSize: 15,
-  lineHeight: 1.55,
-  fontFamily: "'DM Sans', system-ui, sans-serif",
-};
-
-const panelText: React.CSSProperties = {
-  ...bodyText,
-  padding: "16px 18px",
-  borderRadius: 14,
-  background: "rgba(8, 10, 22, 0.4)",
-  border: `1px solid ${C.cyan}1f`,
-};
-
-const primaryButton: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 8,
-  alignSelf: "stretch",
-  padding: "14px 22px",
-  borderRadius: 14,
-  background: CYBER_GRAD.hero,
-  color: C.abyss,
-  fontFamily: "'Space Grotesk', system-ui, sans-serif",
-  fontWeight: 900,
-  fontSize: 16,
-  letterSpacing: "0.01em",
-  textDecoration: "none",
-  boxShadow: CYBER_SHADOW.buttonGlow,
-};
-
-const smallLink: React.CSSProperties = {
-  justifySelf: "center",
-  color: C.cyanSoft,
-  fontWeight: 700,
-  fontSize: 13,
-  textDecoration: "none",
-  fontFamily: "'DM Sans', system-ui, sans-serif",
-};
-
-/* ─────────────────────────────────────────────────────────────────────
-   Frame / helpers
-   ──────────────────────────────────────────────────────────────────── */
-
-function PurchaseFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: CYBER_GRAD.page,
-        color: C.text,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "40px 18px",
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: 560 }}>{children}</div>
-    </main>
-  );
+/* The course frame's own main button. */
+function buttonClass(skin: "night" | "door") {
+  return skin === "door" ? "r8-btn wide bx-linkbtn" : "na1-btn bx-linkbtn";
 }
 
 /* "Ages 6 to 9", "Ages 18+", but "Adults" on its own. */
 function ageLabel(range: string) {
   return /^\d/.test(range) ? `Ages ${range}` : range;
-}
-
-function MetaPill({ label, accent }: { label: string; accent: string }) {
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        padding: "4px 10px",
-        fontSize: 11.5,
-        fontWeight: 700,
-        letterSpacing: 0.4,
-        fontFamily: "ui-monospace, 'JetBrains Mono', Menlo, monospace",
-        color: accent,
-        background: "rgba(8, 10, 22, 0.55)",
-        border: `1px solid ${accent}44`,
-        borderRadius: 999,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {label}
-    </span>
-  );
 }

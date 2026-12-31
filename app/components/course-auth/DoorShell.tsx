@@ -108,7 +108,7 @@ export function DoorPause({ paused, onToggle }: { paused: boolean; onToggle: () 
 }
 
 /* A course door, under the title: the motif, the facts and the price. */
-function CourseSide({ course }: { course: DoorCourse }) {
+function CourseSide({ course, buying }: { course: DoorCourse; buying: boolean }) {
   const side = DOOR_SIDE[course];
   return (
     <>
@@ -119,7 +119,7 @@ function CourseSide({ course }: { course: DoorCourse }) {
       </ul>
       <div className="r8-price" {...rise(5)}>
         <span className="amt"><sup>£</sup>{poundsFigure(INDIVIDUAL_WORKPLACE_COURSE_PENCE)}</span>
-        <p><b>{DOOR_PRICE.lead}</b><br />{DOOR_PRICE.rest}</p>
+        <p><b>{DOOR_PRICE.lead}</b><br />{buying ? DOOR_PRICE.buyRest : DOOR_PRICE.rest}</p>
       </div>
     </>
   );
@@ -200,7 +200,7 @@ export default function DoorShell({
           <section className="r8-side" aria-labelledby="r8-course">
             <span className="r8-eyebrow" {...rise(0)}><i />{firm ? SECURED_SIDE.who : DOOR_SIDE[course].who}</span>
             <h1 id="r8-course" {...rise(1)}>{plain} <em>{acc}</em></h1>
-            {firm ? <SecuredSide /> : <CourseSide course={course} />}
+            {firm ? <SecuredSide /> : <CourseSide course={course} buying={mode === "buy"} />}
           </section>
 
           <section className="r8-form" aria-labelledby="r8-title" {...rise(2)}>

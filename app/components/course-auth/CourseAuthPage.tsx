@@ -40,7 +40,7 @@ const NIGHT_BG: Record<CourseAuthKey, string> = {
   awareness: "#f7f8fb",
 };
 
-export default function CourseAuthPage({ course, mode }: { course: CourseAuthKey; mode: NightMode }) {
+export default function CourseAuthPage({ course, mode }: { course: CourseAuthKey; mode: Exclude<NightMode, "buy"> }) {
   return (
     <Suspense fallback={<div style={{ minHeight: "100vh", background: NIGHT_BG[course] }} />}>
       {isDoorCourse(course) ? (

@@ -32,7 +32,8 @@ const inter = Inter({ weight: ["400", "500", "600", "700", "800"], subsets: ["la
 const jet = JetBrains_Mono({ weight: ["400", "500", "700", "800"], subsets: ["latin"], variable: "--na1-jet", display: "swap" });
 const chakra = Chakra_Petch({ weight: ["700"], subsets: ["latin"], variable: "--na1-chakra", display: "swap" });
 
-export type NightMode = "login" | "signup" | "forgot" | "reset";
+/** "buy" is the course buy page (app/purchase/[slug]), which borrows this frame. */
+export type NightMode = "login" | "signup" | "forgot" | "reset" | "buy";
 export type NightLight = { flash: () => void };
 
 /* ── lockups: the canonical course marks (CourseLockup.tsx glyphs; the four
