@@ -69,3 +69,34 @@
     -webkit-mask-composite: source-over; mask-composite: add;
   }
 }
+
+/* tablets held upright: one deliberate screen, the words at the top and the
+ * whole laptop on its desk below. --hh is the hero's height: the part of the
+ * screen Safari really shows, or less on a tall narrow window so the photo
+ * never leaves a gap. --ph is the photo's height: it starts behind the
+ * button, faded out, and ends with the hero. The laptop sits 69% of the way
+ * across the photo, so --desk-pull centres it as far as the photo's own
+ * right edge allows. */
+@media (min-width: 600px) and (max-width: 1100px) and (orientation: portrait) {
+  .hv4 .hero.desk {
+    --hh: min(100vh, 330px + 112vw);
+    --ph: calc(var(--hh) - 330px);
+    --desk-w: calc(var(--ph) * 1.7917);
+    --desk-pull: min(0px, 50vw - var(--desk-w) * .31);
+    grid-template-columns: minmax(0, 1fr); align-content: start; min-height: var(--hh); padding: 128px 0 0;
+  }
+  /* the laptop is in the photo here, so the empty stage takes no room */
+  .hv4 .hero.desk .stage { display: none; }
+  .hv4 .hero.desk .deskscene { top: auto; bottom: 0; height: var(--ph); }
+  .hv4 .hero.desk .deskphoto { width: max(100vw, var(--desk-w)); right: var(--desk-pull); }
+  .hv4 .hero.desk .deskmask {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 26%, #000 90%, transparent 100%);
+    -webkit-mask-composite: source-over; mask-composite: add;
+  }
+  /* the desk already gives the laptop room below, so the next strip starts sooner */
+  .hv4.clean .hero.desk + .s { padding-top: 32px; }
+  @supports (height: 100svh) {
+    .hv4 .hero.desk { --hh: min(100svh, 330px + 112vw); }
+  }
+}

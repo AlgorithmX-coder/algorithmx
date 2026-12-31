@@ -29,6 +29,8 @@
 /* nav */
 .hv4 .nav{position:fixed;top:14px;left:0;right:0;z-index:50;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
 .hv4 .nav .capsule{pointer-events:auto;display:flex;align-items:center;gap:22px;padding:8px 10px 8px 16px;border-radius:999px;background:rgba(255,255,255,.8);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--line2);box-shadow:0 10px 40px -14px rgba(20,30,60,.28),inset 0 1px 0 #fff;animation:hv-navIn 1s .2s cubic-bezier(.2,.7,.2,1) both}
+/* phones and tablets: the page scrolls right behind the pill, so it is near solid and headline letters never read through it */
+@media (max-width:1180px){.hv4 .nav .capsule{background:rgba(255,255,255,.97)}}
 @keyframes hv-navIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
 .hv4 .trust{display:flex;align-items:center;gap:6px;padding-left:18px;border-left:1px solid var(--line)}
 .hv4 .trust .mark{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:999px;border:1px solid transparent;transition:border-color .25s,background .25s}

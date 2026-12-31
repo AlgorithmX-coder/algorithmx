@@ -107,7 +107,7 @@ export default function DeskLaptop() {
       <div className={opened ? "deskphoto opened" : "deskphoto"} ref={photoRef}>
         <div className="deskmask">
         <picture>
-          <source media="(max-width:900px)" srcSet="/home-bg/desk-laptop-sm.webp" />
+          <source media="(max-width:599px), (max-width:900px) and (orientation:landscape)" srcSet="/home-bg/desk-laptop-sm.webp" />
           <img className="deskimg" src="/home-bg/desk-laptop.webp" alt="" />
         </picture>
         <video className="deskimg deskfilm" ref={filmRef} muted playsInline preload="auto" poster="/home-bg/desk-laptop-closed.webp" src="/home-bg/desk-laptop-open.mp4" />
