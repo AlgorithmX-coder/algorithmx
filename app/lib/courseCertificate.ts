@@ -1,4 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { makeSerial, fmtDate } from "@/app/lib/aiClearedCertificate";
 import { firstNameOf } from "@/app/lib/aiCleared";
 import { maySeeClass } from "@/app/lib/schoolClasses";
@@ -22,7 +23,9 @@ import type { CertificateSheet } from "@/app/lib/nightCertificate";
  * Progress rows; Desk Ready: DeskProgress; see courseCompletion.ts). The
  * first time a finished course is asked for its certificate a
  * CourseCertificate row is made with a serial, and from then on that row is
- * the certificate: the same serial and the same date on every download.
+ * the certificate: the same serial and the same date on every download. That
+ * first making needs the learner to hold the course (courseHolder.ts); one
+ * already made always opens.
  *
  * WHO MAY ASK. The learner, for themselves; and a member of staff at the
  * school whose class the learner sits in (the same rule as the Cyber Heroes
@@ -39,6 +42,8 @@ export type CourseCertificateKey = "pro" | "explorers" | "ops" | "desk-ready";
 
 export interface CourseCertificateDef {
   name: string;
+  /** The product a learner holds to have one made. */
+  product: string;
   /** The serial's prefix. */
   prefix: string;
   /** The certificate page, and the course home it goes back to. */
@@ -51,10 +56,10 @@ export interface CourseCertificateDef {
 }
 
 export const COURSE_CERTIFICATES: Record<CourseCertificateKey, CourseCertificateDef> = {
-  pro: { name: "Cyber Pro", prefix: "AXP", page: "/pro/certificate", home: "/pro/course", sheet: "cyber-pro", child: false },
-  explorers: { name: "Cyber Explorers", prefix: "AXE", page: "/explorers/certificate", home: "/explorers", sheet: "cyber-explorers", child: true },
-  ops: { name: "Cyber Ops", prefix: "AXO", page: "/operators/certificate", home: "/operators/portfolio", sheet: "cyber-ops", child: true },
-  "desk-ready": { name: "Desk Ready", prefix: "AXD", page: "/desk-ready/certificate", home: "/desk-ready/course", sheet: "desk-ready", child: false },
+  pro: { name: "Cyber Pro", product: "cyberstart-pro", prefix: "AXP", page: "/pro/certificate", home: "/pro/course", sheet: "cyber-pro", child: false },
+  explorers: { name: "Cyber Explorers", product: "cyberexplorers", prefix: "AXE", page: "/explorers/certificate", home: "/explorers", sheet: "cyber-explorers", child: true },
+  ops: { name: "Cyber Ops", product: "cyberstart", prefix: "AXO", page: "/operators/certificate", home: "/operators/portfolio", sheet: "cyber-ops", child: true },
+  "desk-ready": { name: "Desk Ready", product: "desk-ready", prefix: "AXD", page: "/desk-ready/certificate", home: "/desk-ready/course", sheet: "desk-ready", child: false },
 };
 
 export function isCourseCertificateKey(v: unknown): v is CourseCertificateKey {
@@ -90,12 +95,13 @@ export async function proFinishedOn(userId: string): Promise<Date | null> {
 }
 
 /** Whether this account has a certificate to download for the course: one
- *  already made, or a course the server holds finished. For the screens
+ *  already made, or a course they hold and the server has finished. For the screens
  *  that offer the link; reads, never issues. */
 export async function certificateAvailable(userId: string, course: CourseCertificateKey): Promise<boolean> {
   if (!userId) return false;
   const made = await prisma.courseCertificate.findUnique({ where: { userId_course: { userId, course } }, select: { id: true } });
-  return made !== null || (await courseFinished(userId, course)) !== null;
+  if (made) return true;
+  return (await courseFinished(userId, course)) !== null && (await holdsCourse(userId, COURSE_CERTIFICATES[course].product));
 }
 
 /** Whether the server holds the whole course finished for this account's
@@ -169,6 +175,8 @@ export async function courseCertificateFor(args: {
   if (!cert) {
     const finished = await courseFinished(learnerId, args.course);
     if (!finished) return REFUSED;
+    /* The learner, not the asker: a teacher prints for a pupil who holds it. */
+    if (!(await holdsCourse(learnerId, COURSE_CERTIFICATES[args.course].product))) return REFUSED;
     cert = await issue(learnerId, args.course, finished.completedAt, finished.childProfileId);
   }
 

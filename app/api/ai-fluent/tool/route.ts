@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { AI_FLUENT_SLUG } from "@/app/lib/aiCleared";
 import { isTool } from "@/app/corporate-v2/player/toolChoice";
@@ -16,6 +17,7 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ ok: false, error: "Sign in first." }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, AI_FLUENT_SLUG))) return Response.json({ ok: false, error: NOT_YOUR_COURSE }, { status: 403 });
   const body = (await req.json().catch(() => null)) as { tool?: unknown } | null;
   const tool = body?.tool;
   if (!isTool(tool)) return Response.json({ ok: false, error: "Bad request." }, { status: 400 });

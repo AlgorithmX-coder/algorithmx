@@ -2,7 +2,8 @@
  * One person buying one course: the Stripe checkout and its fulfilment.
  *
  * Owner, 2026-11-26: a person pays once for one course and keeps it for
- * life. The price is the whole price, VAT included, from consumerCatalogue.ts.
+ * life. The price is the whole price, from consumerCatalogue.ts, with no VAT
+ * on it until the business is registered (vatRegistered.ts).
  * Nothing here grants anything until Stripe says the money has arrived: the
  * buy page only creates a Checkout Session, and the webhook calls
  * fulfilConsumerSession, which writes the PURCHASE entitlement and the
@@ -14,9 +15,11 @@ import type Stripe from "stripe";
 import { prisma } from "@/app/lib/prisma";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { stripe, vatInclusiveTaxRateId, vatMode } from "@/app/lib/stripe";
+import { sendPurchaseEmails } from "@/app/lib/purchaseEmail";
 import { consumerCourse, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { INDIVIDUAL_LEARNERS_ORG_NAME, INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
+import { VAT_REGISTERED } from "@/app/lib/vatRegistered";
 import { newEnrolmentEdition } from "@/app/lib/fluentLibrary";
 
 /* The edition column only when it is not the default, so a course without
@@ -47,12 +50,21 @@ export interface ConsumerCheckoutInput {
   paidBy?: "self" | "parent";
 }
 
+/** How one consumer checkout handles VAT. */
+export interface ConsumerTax {
+  taxRates?: string[];
+  taxBehavior?: "inclusive";
+  automaticTax: boolean;
+}
+
 /**
- * The Stripe fields that make the price VAT-inclusive, for the current
- * VAT_MODE. The amount charged is the catalogue price in every mode; only
- * how the receipt shows the VAT differs. Exported for the unit test.
+ * The Stripe tax fields for a consumer checkout. Not VAT registered: none
+ * at all, whatever VAT_MODE is set to. Registered: the VAT already inside
+ * the catalogue price, shown the way VAT_MODE says. The amount charged is
+ * the catalogue price in every case. Exported for the unit test.
  */
-export async function inclusiveTax(): Promise<{ taxRates?: string[]; taxBehavior?: "inclusive"; automaticTax: boolean }> {
+export async function inclusiveTax(registered: boolean = VAT_REGISTERED): Promise<ConsumerTax> {
+  if (!registered) return { automaticTax: false };
   const mode = vatMode();
   if (mode === "fixed") return { taxRates: [await vatInclusiveTaxRateId()], automaticTax: false };
   if (mode === "automatic") return { taxBehavior: "inclusive", automaticTax: true };
@@ -63,7 +75,7 @@ export async function inclusiveTax(): Promise<{ taxRates?: string[]; taxBehavior
 export function consumerSessionParams(
   course: ConsumerCourse,
   input: ConsumerCheckoutInput,
-  tax: { taxRates?: string[]; taxBehavior?: "inclusive"; automaticTax: boolean },
+  tax: ConsumerTax,
 ): Stripe.Checkout.SessionCreateParams {
   const email = input.email.trim().toLowerCase();
   const metadata = {
@@ -74,20 +86,21 @@ export function consumerSessionParams(
     paidBy: input.paidBy ?? "self",
   };
   const success = input.successPath ?? `${purchasePath(course.slug)}?status=success`;
+  const vatInside = Boolean(tax.taxRates?.length) || tax.automaticTax;
   const join = success.includes("?") ? "&" : "?";
   return {
     mode: "payment",
     line_items: [
       {
         quantity: 1,
-        tax_rates: tax.taxRates,
+        ...(tax.taxRates ? { tax_rates: tax.taxRates } : {}),
         price_data: {
           currency: "gbp",
           unit_amount: course.pence,
-          tax_behavior: tax.taxBehavior,
+          ...(tax.taxBehavior ? { tax_behavior: tax.taxBehavior } : {}),
           product_data: {
             name: `${course.name}, lifetime access`,
-            description: `${course.line} One payment, VAT included.`,
+            description: `${course.line} One payment${vatInside ? ", VAT included" : ""}.`,
           },
         },
       },
@@ -234,7 +247,12 @@ export type ConsumerFulfilment =
   | { already: true; slug: string }
   | { granted: true; slug: string; userId: string };
 
-/** Called by the webhook once a "consumer-course" checkout has been paid. */
+/**
+ * Called by the webhook once a "consumer-course" checkout has been paid.
+ * The first time a purchase is recorded the buyer gets their confirmation
+ * email and support a note of the sale (purchaseEmail.ts, which never
+ * throws); a repeated delivery sends nothing.
+ */
 export async function fulfilConsumerSession(session: Stripe.Checkout.Session): Promise<ConsumerFulfilment> {
   const m = session.metadata ?? {};
   if (m.product !== CONSUMER_PRODUCT) return { skipped: "not a consumer course purchase" };
@@ -248,24 +266,27 @@ export async function fulfilConsumerSession(session: Stripe.Checkout.Session): P
   const recorded = await prisma.consumerPurchase.findUnique({ where: { stripeSessionId: session.id }, select: { slug: true } });
   if (recorded) return { already: true, slug: recorded.slug };
 
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
   if (!user) return { skipped: "the account this was bought for no longer exists" };
 
   await grantPurchasedCourse(userId, course);
 
-  const consent = m.waiverConsentAt ? new Date(m.waiverConsentAt) : null;
+  const ticked = m.waiverConsentAt ? new Date(m.waiverConsentAt) : null;
+  const waiverConsentAt = ticked && !Number.isNaN(ticked.getTime()) ? ticked : null;
+  const amountPence = session.amount_total ?? course.pence;
+  const buyerEmail = (session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase();
   const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
   try {
     await prisma.consumerPurchase.create({
       data: {
         userId,
         slug: course.slug,
-        amountPence: session.amount_total ?? course.pence,
+        amountPence,
         currency: session.currency ?? "gbp",
         stripeSessionId: session.id,
         paymentIntentId,
-        buyerEmail: (session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase(),
-        waiverConsentAt: consent && !Number.isNaN(consent.getTime()) ? consent : null,
+        buyerEmail,
+        waiverConsentAt,
       },
     });
   } catch (err) {
@@ -274,6 +295,7 @@ export async function fulfilConsumerSession(session: Stripe.Checkout.Session): P
     if ((err as { code?: string } | null)?.code === "P2002") return { already: true, slug: course.slug };
     throw err;
   }
+  await sendPurchaseEmails({ course, amountPence, paidAt: new Date(), waiverConsentAt, buyerEmail: buyerEmail || user.email, userId, stripeSessionId: session.id, live: session.livemode });
   return { granted: true, slug: course.slug, userId };
 }
 

@@ -7,6 +7,8 @@ const m = vi.hoisted(() => ({
   session: null as null | { user: { id: string } },
   updateMany: vi.fn(),
 }));
+/* The learner holds the course; who does not is app/lib/courseHolderRoutes.test.ts. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => true) }));
 vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => m.session) }));
 vi.mock("@/app/lib/prisma", () => ({ prisma: { enrolment: { updateMany: m.updateMany } } }));
 vi.mock("@/app/lib/aiCleared", () => ({ AI_FLUENT_SLUG: "ai-fluent" }));

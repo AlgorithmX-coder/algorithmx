@@ -1,4 +1,5 @@
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { upsertProgress } from "@/app/lib/progressService";
 import { NextResponse } from "next/server";
@@ -57,6 +58,11 @@ export async function POST(request: Request) {
       },
       { status: 400 },
     );
+  }
+
+  // Progress is saved only for someone who holds the course.
+  if (!(await holdsCourse(session.user.id, productSlug))) {
+    return NextResponse.json({ error: NOT_YOUR_COURSE }, { status: 403 });
   }
 
   const result = await upsertProgress({

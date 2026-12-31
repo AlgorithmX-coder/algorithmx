@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { getDoneTopics, markTopicsDone, proAccountTag, resetModuleProgress } from "@/app/lib/proProgress";
 import { recordLearningDay } from "@/app/lib/learningDays";
 
@@ -14,6 +15,10 @@ import { recordLearningDay } from "@/app/lib/learningDays";
  *             Idempotent: a repeat changes nothing, so the client retries
  *             freely. 500 when it could not be saved, so the client tries again.
  *   DELETE { moduleId }           clear a module's progress ("start over").
+ *
+ * Saving and clearing are for an account that holds Cyber Pro (403 without it,
+ * which the client does not repeat); reading your own record needs only a
+ * sign-in.
  *
  * `account` is an opaque tag for the signed-in account (proAccountTag), so the
  * browser's queue of finished topics is only sent for the account that
@@ -45,6 +50,7 @@ export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ ok: false }, { status: 401 });
   const account = proAccountTag(session.user.id);
+  if (!(await holdsCourse(session.user.id, "cyberstart-pro"))) return Response.json({ ok: false, account }, { status: 403 });
   const parsed = Post.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false, account }, { status: 400 });
   const ok = await markTopicsDone(session.user.id, parsed.data.moduleId, parsed.data.topicIds);
@@ -56,6 +62,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ ok: false }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, "cyberstart-pro"))) return Response.json({ ok: false }, { status: 403 });
   const parsed = Del.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false }, { status: 400 });
   const ok = await resetModuleProgress(session.user.id, parsed.data.moduleId);

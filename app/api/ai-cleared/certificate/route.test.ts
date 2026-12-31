@@ -8,8 +8,11 @@ const m = vi.hoisted(() => ({
   session: null as null | { user: { id: string } },
   enrolment: null as null | Record<string, unknown>,
   created: [] as Record<string, unknown>[],
+  holds: true,
 }));
 
+/* Who holds a course is courseHolder.test.ts; here the learner does unless a test says not. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => m.holds) }));
 vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => m.session) }));
 vi.mock("@/app/lib/resend", () => ({ sendEmail: vi.fn(async () => ({ id: "e" })) }));
 vi.mock("@/app/lib/opsAlert", () => ({ opsAlert: vi.fn() }));
@@ -50,6 +53,28 @@ describe("/api/ai-cleared/certificate GET", { timeout: 120_000 }, () => {
   beforeEach(() => {
     m.session = { user: { id: "u1" } };
     m.created = [];
+    m.holds = true;
+  });
+
+  it("the first certificate is issued only to someone who holds the course", async () => {
+    m.holds = false;
+    m.enrolment = enrolment("ai-cleared");
+    expect((await get("ai-cleared")).status).toBe(403);
+    expect(m.created).toHaveLength(0);
+  });
+
+  it("a certificate already issued always opens", async () => {
+    m.holds = false;
+    m.enrolment = enrolment("ai-cleared", { certificate: { serial: "AXC-ABCD-1234", issuedAt: new Date("2026-12-02T09:00:00Z"), expiresAt: new Date("2027-12-02T09:00:00Z"), score: 90 } });
+    const res = await get("ai-cleared");
+    expect(res.status).toBe(200);
+    expect(pdfText(await res.arrayBuffer())).toContain("AXC-ABCD-1234");
+    expect(m.created).toHaveLength(0);
+  });
+
+  it("signed out: 401", async () => {
+    m.session = null;
+    expect((await get("ai-cleared")).status).toBe(401);
   });
 
   it("Cyber Awareness not complete: 404, nothing issued", async () => {

@@ -17,12 +17,15 @@
  *   - Per-question / per-hint analytics is no-op'd at the DB layer;
  *     the client analytics layer (Plausible) still fires.
  *
+ * Every write is for an account that holds Cyber Heroes (courseHolder.ts).
+ *
  * The signature shape of every action and type export is preserved
  * verbatim so the consumers (useLessonProgress, DynamicLesson) do
  * not need to change.
  */
 
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import {
   upsertProgress,
@@ -126,6 +129,7 @@ export async function startOrResumeAttempt(
     throw new Error("Invalid week number");
   }
 
+  if (!(await holdsCourse(userId, PRODUCT_SLUG))) throw new Error(NOT_YOUR_COURSE);
   const childProfileId = await resolveActiveChildProfileId(userId);
   if (!childProfileId) {
     throw new Error(
@@ -172,7 +176,7 @@ export async function saveScreenResult(input: ScreenResultInput): Promise<void> 
   const starsEarned = clampInt(input.starsEarned, 0, 3, 3);
 
   const childProfileId = await resolveActiveChildProfileId(userId);
-  if (!childProfileId) return; // no child = nothing to write; never throw
+  if (!childProfileId || !(await holdsCourse(userId, PRODUCT_SLUG))) return; // no child = nothing to write; never throw
 
   await upsertProgress({
     userId,
@@ -208,7 +212,7 @@ export async function saveQuestionResponse(
 export async function saveBossResult(input: BossResultInput): Promise<void> {
   const userId = await requireUserId();
   const childProfileId = await resolveActiveChildProfileId(userId);
-  if (!childProfileId) return;
+  if (!childProfileId || !(await holdsCourse(userId, PRODUCT_SLUG))) return;
 
   const week = await weekFromAttemptId(input.attemptId, childProfileId);
   const stars = input.won ? (input.wrongCount === 0 ? 3 : 2) : 1;
@@ -237,7 +241,7 @@ export async function completeAttempt(
 ): Promise<void> {
   const userId = await requireUserId();
   const childProfileId = await resolveActiveChildProfileId(userId);
-  if (!childProfileId) return;
+  if (!childProfileId || !(await holdsCourse(userId, PRODUCT_SLUG))) return;
 
   const week = await weekFromAttemptId(input.attemptId, childProfileId);
   const finalScreenIndex = clampInt(input.finalScreenIndex, 0, 200, 0);
@@ -328,6 +332,7 @@ export async function restartAttempt(
   if (!isValidWeek(weekNumber)) {
     throw new Error("Invalid week number");
   }
+  if (!(await holdsCourse(userId, PRODUCT_SLUG))) throw new Error(NOT_YOUR_COURSE);
   const childProfileId = await resolveActiveChildProfileId(userId);
   if (!childProfileId) {
     throw new Error("No child profile to restart against.");

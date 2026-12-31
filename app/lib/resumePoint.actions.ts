@@ -17,6 +17,7 @@
  */
 
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, RESUME_COURSE_PRODUCT } from "@/app/lib/courseHolder";
 import { prisma } from "@/app/lib/prisma";
 import { isResumeCourse, isResumeUnit, unwrapState, type ResumeCourse } from "@/app/lib/resumePoint";
 import { writeResumePoint } from "@/app/lib/resumePoint.server";
@@ -87,7 +88,9 @@ export async function listResumePoints(course: ResumeCourse): Promise<{ unit: st
  *  `at` is the sending page's own sequence (strictly increasing) and `sid`
  *  names that page; see incomingWins in resumePoint.ts for which save wins.
  *  On Explorers and Ops a move also counts this week for the weekly streak,
- *  unless it is `legacy` (a place carried over from an older save). */
+ *  unless it is `legacy` (a place carried over from an older save). Saved only
+ *  for someone who holds the course: anyone else gets { ok: false }, which the
+ *  client does not repeat. */
 export async function saveResumePoint(
   course: ResumeCourse,
   unit: string,
@@ -100,6 +103,7 @@ export async function saveResumePoint(
   try {
     const uid = await userId();
     if (!uid) return { signedIn: false, ok: false };
+    if (isResumeCourse(course) && !(await holdsCourse(uid, RESUME_COURSE_PRODUCT[course]))) return { signedIn: true, ok: false };
     const ok = await writeResumePoint(uid, course, unit, state, label ?? null, at, sid);
     if (ok) await recordResumeStep(uid, course, legacy);
     return { signedIn: true, ok };

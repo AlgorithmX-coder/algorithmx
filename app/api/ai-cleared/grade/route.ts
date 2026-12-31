@@ -1,14 +1,15 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse, NOT_YOUR_COURSE } from "@/app/lib/courseHolder";
 import { ALLOWANCE_MESSAGE, modelAllowance, recordModelCall } from "@/app/lib/modelAllowance";
 import { TRACKS } from "@/app/ai-cleared/engine/types";
 import { gradePrompt } from "@/app/lib/aiClearedGrader";
 
 /* POST /api/ai-cleared/grade
  * The sandbox grader. The grading itself lives in app/lib/aiClearedGrader
- * so the eval script runs the same code. Nothing is stored: this route
- * never touches the database. */
+ * so the eval script runs the same code. For someone who holds AI Cleared.
+ * Nothing the learner wrote is stored. */
 
 export const runtime = "nodejs";
 
@@ -28,6 +29,7 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, "ai-cleared"))) return Response.json({ error: NOT_YOUR_COURSE }, { status: 403 });
   if ((await modelAllowance(session.user.id)).over) return Response.json({ error: ALLOWANCE_MESSAGE }, { status: 429 });
 
   const parsed = Body.safeParse(await req.json().catch(() => null));

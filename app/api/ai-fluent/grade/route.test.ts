@@ -9,6 +9,8 @@ const m = vi.hoisted(() => ({
   noPack: false,
   noKey: false,
 }));
+/* The learner holds the course; who does not is app/lib/courseHolderRoutes.test.ts. */
+vi.mock("@/app/lib/courseHolder", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/app/lib/courseHolder")>()), holdsCourse: vi.fn(async () => true) }));
 vi.mock("@/app/lib/auth", () => ({ auth: vi.fn(async () => ({ user: { id: "u1" } })) }));
 vi.mock("@/app/lib/modelAllowance", () => ({
   ALLOWANCE_MESSAGE: "Allowance used.",

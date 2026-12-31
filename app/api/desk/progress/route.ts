@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/app/lib/auth";
+import { holdsCourse } from "@/app/lib/courseHolder";
 import { DESK_ITEM, getDeskDone, getDeskPlaces, markDeskDone, resetDeskDone, saveDeskPlaces } from "@/app/lib/deskProgress";
 import { DESK_UNIT, MAX_BEAT } from "@/app/desk-ready/learn/deskSync";
 
@@ -22,7 +23,9 @@ import { DESK_UNIT, MAX_BEAT } from "@/app/desk-ready/learn/deskSync";
  *           finished id and every place, and leave one new reset marker, in
  *           one transaction.
  *
- * The user is always resolved from the session, never from the body. */
+ * POST and DELETE are for an account that holds Desk Ready (403 without it,
+ * which the client does not repeat); reading your own record needs only a
+ * sign-in. The user is always resolved from the session, never from the body. */
 
 export const runtime = "nodejs";
 
@@ -50,6 +53,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ ok: false }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, "desk-ready"))) return Response.json({ ok: false }, { status: 403 });
   const parsed = Post.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false }, { status: 400 });
   const { ids, positions, last } = parsed.data;
@@ -65,6 +69,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE() {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ ok: false }, { status: 401 });
+  if (!(await holdsCourse(session.user.id, "desk-ready"))) return Response.json({ ok: false }, { status: 403 });
   const reset = await resetDeskDone(session.user.id);
   if (!reset) return Response.json({ ok: false }, { status: 503 });
   return Response.json({ ok: true, reset });
