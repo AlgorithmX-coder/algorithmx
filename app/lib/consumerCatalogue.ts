@@ -34,6 +34,8 @@ export interface ConsumerCourse {
   home: string;
   /** A one-line promise for the order summary and the receipt. */
   line: string;
+  /** Who it is for, in the same words as its landing page. */
+  ages: string;
   /**
    * True for the three workplace courses (AI Cleared, AI Fluent, Cyber
    * Awareness). Firms license them per seat; an individual buyer is given
@@ -43,14 +45,14 @@ export interface ConsumerCourse {
 }
 
 export const CONSUMER_CATALOGUE: readonly ConsumerCourse[] = [
-  { slug: "cyber-heroes", name: "Cyber Heroes", pence: 9900, landing: "/cyberheroes", signUp: "/cyberheroes/signup", signIn: "/cyberheroes/login", home: "/dashboard", line: "Twenty weeks of cyber safety missions for ages 6 to 9.", workplace: false },
-  { slug: "cyberexplorers", name: "Cyber Explorers", pence: 9900, landing: "/cyberexplorers", signUp: "/cyberexplorers/signup", signIn: "/cyberexplorers/login", home: "/explorers", line: "Narrated cyber safety adventures for ages 10 to 13.", workplace: false },
-  { slug: "cyberstart", name: "Cyber Ops", pence: 9900, landing: "/ops", signUp: "/ops/signup", signIn: "/ops/login", home: "/operators/portfolio", line: "Hands-on cyber security operations for teenagers.", workplace: false },
-  { slug: "cyberstart-pro", name: "Cyber Pro", pence: 9900, landing: "/pro", signUp: "/pro/signup", signIn: "/pro/login", home: "/pro/course", line: "The adult cyber security course, from first principles to the real tools.", workplace: false },
-  { slug: "desk-ready", name: "Desk Ready", pence: 2900, landing: "/desk-ready", signUp: "/desk-ready/signup", signIn: "/desk-ready/login", home: "/desk-ready/course", line: "The everyday computer skills every office job expects.", workplace: false },
-  { slug: "ai-cleared", name: "AI Cleared", pence: INDIVIDUAL_WORKPLACE_COURSE_PENCE, landing: "/ai-cleared", signUp: "/ai-cleared/signup", signIn: "/ai-cleared/login", home: "/ai-cleared/course", line: "Use AI tools at work safely and with confidence.", workplace: true },
-  { slug: "ai-fluent", name: "AI Fluent", pence: INDIVIDUAL_WORKPLACE_COURSE_PENCE, landing: "/ai-fluent", signUp: "/ai-fluent/signup", signIn: "/ai-fluent/login", home: "/ai-fluent/course", line: "Get real, checked work out of AI on your own desk.", workplace: true },
-  { slug: "cyber-awareness", name: "Cyber Awareness", pence: INDIVIDUAL_WORKPLACE_COURSE_PENCE, landing: "/cyber-awareness", signUp: "/cyber-awareness/signup", signIn: "/cyber-awareness/login", home: "/cyber-awareness/course", line: "Spot the scams and attacks aimed at people at work.", workplace: true },
+  { slug: "cyber-heroes", name: "Cyber Heroes", pence: 9900, landing: "/cyberheroes", signUp: "/cyberheroes/signup", signIn: "/cyberheroes/login", home: "/dashboard", line: "Twenty weeks of cyber safety missions for ages 6 to 9.", ages: "6 to 9", workplace: false },
+  { slug: "cyberexplorers", name: "Cyber Explorers", pence: 9900, landing: "/cyberexplorers", signUp: "/cyberexplorers/signup", signIn: "/cyberexplorers/login", home: "/explorers", line: "Narrated cyber safety adventures for ages 10 to 13.", ages: "10 to 13", workplace: false },
+  { slug: "cyberstart", name: "Cyber Ops", pence: 9900, landing: "/ops", signUp: "/ops/signup", signIn: "/ops/login", home: "/operators/portfolio", line: "Hands-on cyber security operations for teenagers.", ages: "14 to 17", workplace: false },
+  { slug: "cyberstart-pro", name: "Cyber Pro", pence: 9900, landing: "/pro", signUp: "/pro/signup", signIn: "/pro/login", home: "/pro/course", line: "The adult cyber security course, from first principles to the real tools.", ages: "18+", workplace: false },
+  { slug: "desk-ready", name: "Desk Ready", pence: 2900, landing: "/desk-ready", signUp: "/desk-ready/signup", signIn: "/desk-ready/login", home: "/desk-ready/course", line: "The everyday computer skills every office job expects.", ages: "Adults", workplace: false },
+  { slug: "ai-cleared", name: "AI Cleared", pence: INDIVIDUAL_WORKPLACE_COURSE_PENCE, landing: "/ai-cleared", signUp: "/ai-cleared/signup", signIn: "/ai-cleared/login", home: "/ai-cleared/course", line: "Use AI tools at work safely and with confidence.", ages: "Working adults", workplace: true },
+  { slug: "ai-fluent", name: "AI Fluent", pence: INDIVIDUAL_WORKPLACE_COURSE_PENCE, landing: "/ai-fluent", signUp: "/ai-fluent/signup", signIn: "/ai-fluent/login", home: "/ai-fluent/course", line: "Get real, checked work out of AI on your own desk.", ages: "Working adults", workplace: true },
+  { slug: "cyber-awareness", name: "Cyber Awareness", pence: INDIVIDUAL_WORKPLACE_COURSE_PENCE, landing: "/cyber-awareness", signUp: "/cyber-awareness/signup", signIn: "/cyber-awareness/login", home: "/cyber-awareness/course", line: "Spot the scams and attacks aimed at people at work.", ages: "Working adults", workplace: true },
 ];
 
 const BY_SLUG = new Map(CONSUMER_CATALOGUE.map((c) => [c.slug, c]));

@@ -51,7 +51,7 @@ interface PageProps {
   searchParams: Promise<{ status?: string; error?: string; session_id?: string; retest?: string }>;
 }
 
-type ProductView = { slug: string; name: string; emoji: string; ageRange: string; duration: string };
+type ProductView = { slug: string; name: string; emoji: string; duration: string };
 
 export default async function PurchasePage({ params, searchParams }: PageProps) {
   const { slug: rawSlug } = await params;
@@ -78,7 +78,7 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
   /* ──────────────────── product ──────────────────── */
   const product = await prisma.product.findUnique({
     where: { slug: course.slug },
-    select: { slug: true, name: true, emoji: true, ageRange: true, duration: true },
+    select: { slug: true, name: true, emoji: true, duration: true },
   });
   if (!product) redirect(CATALOGUE);
 
@@ -154,7 +154,7 @@ function BuyView({
           <CourseHeader eyebrow="Your order" eyebrowColour={C.cyan} name={course.name} emoji={product.emoji} />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {product.ageRange && <MetaPill label={ageLabel(product.ageRange)} accent={C.cyan} />}
+            <MetaPill label={ageLabel(course.ages)} accent={C.cyan} />
             {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
             <MetaPill label="Lifetime access" accent={C.lime} />
           </div>
@@ -223,7 +223,7 @@ function OpensSoon({ course, product }: { course: ConsumerCourse; product: Produ
           <CourseHeader eyebrow="Buying opens soon" eyebrowColour={C.amber} name={course.name} emoji={product.emoji} />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {product.ageRange && <MetaPill label={ageLabel(product.ageRange)} accent={C.cyan} />}
+            <MetaPill label={ageLabel(course.ages)} accent={C.cyan} />
             {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
             <MetaPill label={`${price} once`} accent={C.amber} />
           </div>
@@ -475,7 +475,7 @@ function PurchaseFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* "Ages 6-9", "Ages 18+", but "Adults" on its own. */
+/* "Ages 6 to 9", "Ages 18+", but "Adults" on its own. */
 function ageLabel(range: string) {
   return /^\d/.test(range) ? `Ages ${range}` : range;
 }

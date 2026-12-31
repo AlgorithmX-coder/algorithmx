@@ -66,3 +66,14 @@ describe("consumer catalogue", () => {
     expect(enrolHref("unknown", true)).toBe("/");
   });
 });
+
+describe("who each course is for", () => {
+  it.each([
+    ["cyber-heroes", "6 to 9"],
+    ["cyberexplorers", "10 to 13"],
+    ["cyberstart", "14 to 17"],
+    ["cyberstart-pro", "18+"],
+  ])("%s says the ages its landing page says", (slug, ages) => {
+    expect(consumerCourse(slug)?.ages).toBe(ages);
+  });
+});
