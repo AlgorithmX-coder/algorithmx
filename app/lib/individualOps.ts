@@ -19,6 +19,15 @@ export interface IndividualChild {
   name: string;
 }
 
+/** One card payment for one course. */
+export interface IndividualPayment {
+  id: string;
+  slug: string;
+  amountPence: number;
+  purchasedAt: string;
+  refundedAt: string | null;
+}
+
 export interface IndividualRow {
   id: string;
   name: string | null;
@@ -103,7 +112,9 @@ export async function listIndividuals(): Promise<IndividualRow[]> {
     where: {
       role: { notIn: ["staff", "pupil"] },
       email: { not: { endsWith: SMOKE_DOMAIN } },
-      entitlements: { some: {} },
+      /* or once paid for one: a refund closes the course, and the person
+         and their payment must stay findable */
+      OR: [{ entitlements: { some: {} } }, { consumerPurchases: { some: {} } }],
     },
     orderBy: { createdAt: "desc" },
     select: {
@@ -118,6 +129,16 @@ export async function listIndividuals(): Promise<IndividualRow[]> {
     },
   });
   return users.map(toRow);
+}
+
+/** Their card payments, newest first. */
+export async function listPayments(userId: string): Promise<IndividualPayment[]> {
+  const rows = await prisma.consumerPurchase.findMany({
+    where: { userId },
+    orderBy: { purchasedAt: "desc" },
+    select: { id: true, slug: true, amountPence: true, purchasedAt: true, refundedAt: true },
+  });
+  return rows.map((r) => ({ ...r, purchasedAt: r.purchasedAt.toISOString(), refundedAt: r.refundedAt?.toISOString() ?? null }));
 }
 
 export async function getIndividual(id: string): Promise<IndividualRow | null> {

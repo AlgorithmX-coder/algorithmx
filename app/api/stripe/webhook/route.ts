@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { fulfilCheckoutSession } from "@/app/lib/aiClearedCheckout";
 import { fulfilPlacesSession } from "@/app/lib/learnerPlaces";
 import { CONSUMER_PRODUCT, fulfilConsumerSession } from "@/app/lib/consumerCheckout";
+import { consumerChargeRefunded } from "@/app/lib/consumerRefund";
 import { stripe } from "@/app/lib/stripe";
 import { opsAlert } from "@/app/lib/opsAlert";
 import { invoicePaidInStripe, invoiceVoidedInStripe } from "@/app/lib/enquiryInvoices";
@@ -17,7 +18,10 @@ import { invoicePaidInStripe, invoiceVoidedInStripe } from "@/app/lib/enquiryInv
  * It also hears about invoices sent from /admin/enquiries: invoice.paid
  * ticks one Paid, invoice.voided marks one Cancelled. Both events must be
  * switched on for this endpoint in the Stripe dashboard; the enquiry page
- * also asks Stripe when it opens, so a missed event only delays the tick. */
+ * also asks Stripe when it opens, so a missed event only delays the tick.
+ *
+ * And charge.refunded: a course refunded in the Stripe dashboard closes,
+ * the same as one refunded from /admin/individuals. */
 
 export const runtime = "nodejs";
 
@@ -73,6 +77,17 @@ export async function POST(req: NextRequest) {
       console.error("[stripe/webhook] invoice update failed", err instanceof Error ? err.message : err);
       await opsAlert({ what: "An invoice payment was not recorded; Stripe will retry", detail: { eventType: event.type, invoiceId: inv.id ?? "", number: inv.number ?? "" }, error: err });
       return Response.json({ error: "Invoice update failed; will retry." }, { status: 500 });
+    }
+  }
+  if (event.type === "charge.refunded") {
+    const charge = event.data.object as Stripe.Charge;
+    try {
+      const result = await consumerChargeRefunded(charge);
+      if (result) console.log("[stripe/webhook]", event.type, charge.id, JSON.stringify(result));
+    } catch (err) {
+      console.error("[stripe/webhook] refund was not recorded", err instanceof Error ? err.message : err);
+      await opsAlert({ what: "A refunded course was not closed; Stripe will retry", detail: { eventType: event.type, chargeId: charge.id }, error: err });
+      return Response.json({ error: "Refund update failed; will retry." }, { status: 500 });
     }
   }
   return Response.json({ received: true });

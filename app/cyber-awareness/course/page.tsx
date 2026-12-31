@@ -5,13 +5,15 @@ import { hasEntitlement } from "@/app/lib/entitlements";
 import { CYBER_AWARENESS_SLUG, DB_TO_TRACK, firstNameOf, getEnrolment } from "@/app/lib/aiCleared";
 import { AWARENESS_MODULE_LIST } from "../manifests";
 import ConsoleHome from "@/app/ai-cleared/ConsoleHome";
-import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
+import { enrolHeldWorkplace, testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
+import { workplaceDenied } from "@/app/lib/courseAccess";
+import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 
 /* /cyber-awareness/course: the Cyber Awareness course home, as
  * /desk-ready/course is Desk Ready's. /cyber-awareness itself is the course
  * landing for everyone (owner, 2026-12-07). Signed out, the sign-in door; a
- * seatless person gets the tester grant while it is on, and the landing's
- * buy offer otherwise. Modules ship one at a time (see ../manifests):
+ * seatless person is sent to the buy page (workplaceDenied in
+ * app/lib/courseAccess.ts). Modules ship one at a time (see ../manifests):
  * released ones open, the rest show as coming. */
 export const dynamic = "force-dynamic";
 
@@ -28,8 +30,9 @@ export default async function CyberAwarenessCourse() {
   const [entitled, enrolment] = await Promise.all([hasEntitlement(userId, CYBER_AWARENESS_SLUG), getEnrolment(userId, "cyber-awareness")]);
 
   if (!entitled || !enrolment) {
+    if (entitled && (await enrolHeldWorkplace(userId, CYBER_AWARENESS_SLUG))) redirect("/cyber-awareness/course");
     if (await testerEnrolWorkplace(userId, CYBER_AWARENESS_SLUG)) redirect("/cyber-awareness/course");
-    redirect("/cyber-awareness");
+    redirect(await workplaceDenied(userId, CYBER_AWARENESS_SLUG));
   }
 
   const progress = new Map(enrolment.modules.map((m) => [m.module, m]));
@@ -49,6 +52,7 @@ export default async function CyberAwarenessCourse() {
       modules={modules}
       resumeN={resume?.n ?? null}
       complete={!!enrolment.completedAt}
+      individual={isIndividualLearnersOrg(enrolment.org)}
     />
   );
 }

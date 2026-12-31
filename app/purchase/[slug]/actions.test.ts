@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /* The buy button must never grant a course. It opens a Stripe checkout
- * only for staff while CONSUMER_CHECKOUT_OPEN is false, only with the
+ * for anyone once CONSUMER_CHECKOUT_OPEN is true (staff before then), only with the
  * 14-day cancellation tick, and only for a course on the owner's price
  * list. Everyone else goes back to the buy page ("Buying opens soon").
  * Session, database and Stripe are stubbed; redirect throws, as Next's
@@ -18,12 +18,20 @@ const m = vi.hoisted(() => ({
   isStaffUser: vi.fn(),
   createConsumerCheckout: vi.fn(),
   deleteMany: vi.fn(),
+  open: true,
+  neverAskedToPay: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("next/headers", () => ({ headers: async () => new Map([["host", "example.test"], ["x-forwarded-proto", "https"]]) }));
 vi.mock("@/app/lib/auth", () => ({ auth: m.auth }));
 vi.mock("@/app/lib/prisma", () => ({ prisma: { product: { findUnique: m.findUnique }, user: { findUnique: vi.fn() }, entitlement: { deleteMany: m.deleteMany } } }));
 vi.mock("@/app/lib/entitlements", () => ({ grantEntitlement: m.grantEntitlement, hasEntitlement: m.hasEntitlement }));
+vi.mock("@/app/lib/launchSwitch", () => ({
+  get CONSUMER_CHECKOUT_OPEN() {
+    return m.open;
+  },
+}));
+vi.mock("@/app/lib/courseAccess", () => ({ neverAskedToPay: m.neverAskedToPay }));
 vi.mock("@/app/lib/courseIntent", () => ({ CATALOGUE: "/" }));
 vi.mock("@/app/lib/aiClearedStaff", () => ({ isStaffUser: m.isStaffUser }));
 vi.mock("@/app/lib/consumerCheckout", () => ({ createConsumerCheckout: m.createConsumerCheckout }));
@@ -41,6 +49,8 @@ const ALL = ["cyber-heroes", "cyberexplorers", "cyberstart", "cyberstart-pro", "
 describe("startCheckoutAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    m.open = true;
+    m.neverAskedToPay.mockResolvedValue(null);
     m.auth.mockResolvedValue({ user: { id: "u1", email: "buyer@example.test" } });
     m.hasEntitlement.mockResolvedValue(false);
     m.isStaffUser.mockResolvedValue(false);
@@ -55,14 +65,22 @@ describe("startCheckoutAction", () => {
   });
 
   for (const slug of ALL) {
-    it(`keeps ${slug} shut to the public until launch, and never grants it`, async () => {
+    it(`opens a checkout for ${slug} once buying is open, and never grants it`, async () => {
+      await expect(startCheckoutAction(slug, ticked())).rejects.toThrow("REDIRECT https://checkout.stripe.test/c/1");
+      expect(m.createConsumerCheckout.mock.calls[0][0]).toMatchObject({ slug, userId: "u1" });
+      expect(m.grantEntitlement).not.toHaveBeenCalled();
+    });
+
+    it(`keeps ${slug} shut to the public while buying is shut, and never grants it`, async () => {
+      m.open = false;
       await expect(startCheckoutAction(slug, ticked())).rejects.toThrow(`REDIRECT /purchase/${slug}`);
       expect(m.grantEntitlement).not.toHaveBeenCalled();
       expect(m.createConsumerCheckout).not.toHaveBeenCalled();
     });
   }
 
-  it("opens a real checkout for staff, for that one course, to the signed-in address", async () => {
+  it("opens a real checkout for staff while buying is shut, for that one course, to the signed-in address", async () => {
+    m.open = false;
     m.isStaffUser.mockResolvedValue(true);
     await expect(startCheckoutAction("desk-ready", ticked())).rejects.toThrow("REDIRECT https://checkout.stripe.test/c/1");
     expect(m.createConsumerCheckout).toHaveBeenCalledTimes(1);
@@ -70,6 +88,12 @@ describe("startCheckoutAction", () => {
     expect(arg).toMatchObject({ slug: "desk-ready", userId: "u1", email: "buyer@example.test", origin: "https://example.test" });
     expect(arg.waiverConsentAt).toBeInstanceOf(Date);
     expect(m.grantEntitlement).not.toHaveBeenCalled();
+  });
+
+  it("never charges a school pupil or someone whose company seat covers the course", async () => {
+    m.neverAskedToPay.mockResolvedValue("/schools/no-course");
+    await expect(startCheckoutAction("cyber-heroes", ticked())).rejects.toThrow("REDIRECT /schools/no-course");
+    expect(m.createConsumerCheckout).not.toHaveBeenCalled();
   });
 
   it("refuses to open checkout without the 14-day tick", async () => {

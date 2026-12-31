@@ -27,6 +27,7 @@ export default function ConsoleHome({
   complete,
   isAdmin,
   isStaff,
+  individual,
   course = "ai-cleared",
   playbookCount,
   tool,
@@ -41,6 +42,9 @@ export default function ConsoleHome({
   complete: boolean;
   isAdmin?: boolean;
   isStaff?: boolean;
+  /* Bought for themselves. "All my courses" is a company seat's home, so
+   * it shows only for someone with a seat. */
+  individual?: boolean;
   course?: CourseSlug;
   /* Fluent only: how many playbook entries the learner has saved. */
   playbookCount?: number;
@@ -71,7 +75,7 @@ export default function ConsoleHome({
   return (
     <Frame
       course={course}
-      meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span><Link href="/cyber-secured" className="cf-link">All my courses</Link>{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}{fluent && tool && <ToolSwitch tool={tool} href={FLUENT_TOOL_CHANGE} />}</>}
+      meta={<><span className="cf-meta">{learnerName}{c.deskPractice && <> · {TRACK_LABEL[track]} <TrackChange current={track} locked={trackLocked} course={course} /></>}</span>{!individual && <Link href="/cyber-secured" className="cf-link">All my courses</Link>}{isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}{isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}{fluent && tool && <ToolSwitch tool={tool} href={FLUENT_TOOL_CHANGE} />}</>}
       aside={<CourseAside course={course} learnerName={learnerName} done={modules.filter((m) => m.done).map((m) => m.n)} showModules={false} showWindow={c.deskPractice} showReport={!c.deskPractice} tool={tool} />}
     >
       <span className="cf-eyebrow">

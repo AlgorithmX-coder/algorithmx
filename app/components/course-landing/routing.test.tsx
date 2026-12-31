@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   adminRow: null as null | { id: string },
   staff: false,
   tester: false,
+  /* Holds the course but has no enrolment yet (enrolHeldWorkplace). */
+  heal: false,
   /* The AI tool on the account (AI Cleared asks for it on the first visit). */
   aiTool: "copilot" as string | null,
   /* Rows the AI Fluent upgrade guard moves (app/lib/fluentUpgrade.ts): 0 = this learner keeps edition 1. */
@@ -26,13 +28,14 @@ const h = vi.hoisted(() => ({
 vi.mock("@/app/lib/auth", () => ({ auth: async () => h.session }));
 vi.mock("@/app/lib/entitlements", () => ({ hasEntitlement: async () => h.entitled }));
 vi.mock("@/app/lib/aiClearedStaff", () => ({ isStaffUser: async () => h.staff }));
-vi.mock("@/app/lib/consumerCheckout", () => ({ testerEnrolWorkplace: async () => h.tester }));
+vi.mock("@/app/lib/consumerCheckout", () => ({ testerEnrolWorkplace: async () => h.tester, enrolHeldWorkplace: async () => h.heal }));
 vi.mock("@/app/lib/aiTool", () => ({ getAiTool: async () => h.aiTool }));
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     orgMember: { findFirst: async () => h.adminRow },
     playbookEntry: { count: async () => 0 },
-    enrolment: { updateMany: async () => ({ count: h.upgraded }) },
+    childProfile: { findFirst: async () => null },
+    enrolment: { findFirst: async () => null, updateMany: async () => ({ count: h.upgraded }) },
   },
 }));
 vi.mock("@/app/lib/aiCleared", async (importOriginal) => ({
@@ -74,7 +77,7 @@ type El = ReactElement<{ slug?: string; signedIn?: boolean; hasCourse?: boolean;
 const typeName = (el: El) => (el.type as { name?: string }).name;
 
 beforeEach(() => {
-  Object.assign(h, { session: null, entitled: false, cleared: null, fluent: null, awareness: null, adminRow: null, staff: false, tester: false, aiTool: "copilot" });
+  Object.assign(h, { session: null, entitled: false, cleared: null, fluent: null, awareness: null, adminRow: null, staff: false, tester: false, heal: false, aiTool: "copilot" });
 });
 
 describe.each(PAGES)("%s", (slug, Landing, Course, seat) => {
@@ -134,9 +137,16 @@ describe.each(PAGES)("%s", (slug, Landing, Course, seat) => {
       await expect(Course()).rejects.toThrow(`redirect /${slug}/course`);
     });
 
-    it("sends someone with no seat and no tester grant to the landing", async () => {
+    it("opens a course they hold but were never enrolled on, rather than selling it to them", async () => {
       h.session = { user: { id: "u1" } };
-      await expect(Course()).rejects.toThrow(new RegExp(`redirect /${slug}$`));
+      h.entitled = true;
+      h.heal = true;
+      await expect(Course()).rejects.toThrow(new RegExp(`redirect /${slug}/course$`));
+    });
+
+    it("sends someone with no seat and no tester grant to the buy page", async () => {
+      h.session = { user: { id: "u1" } };
+      await expect(Course()).rejects.toThrow(new RegExp(`redirect /purchase/${slug}$`));
     });
 
     it("opens the course home for someone with a seat", async () => {
@@ -192,9 +202,9 @@ describe("the firm routes keep their order on /<slug>/course", () => {
     await expect(AiFluentHome()).rejects.toThrow("redirect /admin/firms");
   });
 
-  it("someone who bought one course for themselves is sent to the landing of another", async () => {
+  it("someone who bought one course for themselves is sent to the buy page of another, and shown its landing as a buyer", async () => {
     h.cleared = enrolment(HOUSE);
-    await expect(AiFluentHome()).rejects.toThrow(new RegExp("redirect /ai-fluent$"));
+    await expect(AiFluentHome()).rejects.toThrow(new RegExp("redirect /purchase/ai-fluent$"));
     const el = (await AiFluentLanding()) as El;
     expect(typeName(el)).toBe("CourseLanding");
     expect(el.props.signedIn).toBe(true);

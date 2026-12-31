@@ -31,6 +31,7 @@ export default function FluentHome({
   trackLocked,
   isAdmin,
   isStaff,
+  individual,
   playbookCount,
   tool,
   library,
@@ -42,6 +43,9 @@ export default function FluentHome({
   trackLocked: boolean;
   isAdmin?: boolean;
   isStaff?: boolean;
+  /* Bought for themselves. "All my courses" is a company seat's home, so
+   * it shows only for someone with a seat. */
+  individual?: boolean;
   playbookCount: number;
   tool: Tool;
   /* AI Fluent edition 2, the module library: where to change their
@@ -88,7 +92,7 @@ export default function FluentHome({
         )}
       </span>
       <ToolSwitch tool={tool} href={FLUENT_TOOL_CHANGE} />
-      <Link href="/cyber-secured" className="cf-link">All my courses</Link>
+      {!individual && <Link href="/cyber-secured" className="cf-link">All my courses</Link>}
       {isAdmin && <Link href="/cyber-secured/admin" className="cf-link">Your team</Link>}
       {isStaff && <Link href="/ai-cleared/ops" className="cf-link">Ops</Link>}
     </>

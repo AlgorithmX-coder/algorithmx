@@ -13,15 +13,16 @@ import { learnerMap } from "../library/learnerMap";
 import { CORE_MODULES, FINISH_MODULE } from "../library/catalogue";
 import { libraryPreview } from "@/app/lib/fluentLibrary";
 import { upgradeUntouchedFluent } from "@/app/lib/fluentUpgrade";
-import { testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
+import { enrolHeldWorkplace, testerEnrolWorkplace } from "@/app/lib/consumerCheckout";
+import { workplaceDenied } from "@/app/lib/courseAccess";
 import { isIndividualLearnersOrg } from "@/app/lib/cyberSecured";
 import { courseHomeTool, FLUENT_TOOL_PICKER } from "../toolGate";
 
 /* /ai-fluent/course: the AI Fluent course home, as /desk-ready/course is
  * Desk Ready's. /ai-fluent itself is the course landing for everyone
  * (owner, 2026-12-07). Signed out, the sign-in door; firm members, admins
- * and staff are sent on first, as before; a seatless individual gets the
- * tester grant while it is on, and the landing's buy offer otherwise. */
+ * and staff are sent on first, as before; a seatless individual is
+ * sent to the buy page (workplaceDenied in app/lib/courseAccess.ts). */
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -51,8 +52,9 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
     if (staff) redirect("/admin/firms");
     /* Anyone else, including someone who bought AI Cleared for themselves:
        AI Fluent is theirs to buy too. */
+    if (entitled && (await enrolHeldWorkplace(userId, AI_FLUENT_SLUG))) redirect("/ai-fluent/course");
     if (await testerEnrolWorkplace(userId, AI_FLUENT_SLUG)) redirect("/ai-fluent/course");
-    redirect("/ai-fluent");
+    redirect(await workplaceDenied(userId, AI_FLUENT_SLUG));
   }
 
   /* The first question (owner, 2026-12-09): which AI tool they use. Until
@@ -102,6 +104,7 @@ export default async function AiFluentCourse({ searchParams }: { searchParams: P
       trackLocked={!!enrolment.trackChangedAt}
       isAdmin={!!adminRow}
       isStaff={staff}
+      individual={isIndividualLearnersOrg(enrolment.org)}
       playbookCount={playbookCount}
       tool={tool}
       library={library ? { changeHref: "/ai-fluent/start?step=work" } : undefined}

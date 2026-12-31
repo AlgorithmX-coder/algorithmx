@@ -25,8 +25,9 @@ import { prisma } from "@/app/lib/prisma";
 import { hasEntitlement } from "@/app/lib/entitlements";
 import { FIRM_BUY_PATH, isFirmProduct } from "@/app/lib/cyberSecured";
 import { consumerCourse, formatPence, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
-import { consumerPurchaseRecorded } from "@/app/lib/consumerCheckout";
+import { consumerPurchaseRecorded, fulfilIfWebhookIsLate } from "@/app/lib/consumerCheckout";
 import { CONSUMER_CHECKOUT_OPEN } from "@/app/lib/launchSwitch";
+import { neverAskedToPay } from "@/app/lib/courseAccess";
 import { isStaffUser } from "@/app/lib/aiClearedStaff";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -50,7 +51,7 @@ interface PageProps {
   searchParams: Promise<{ status?: string; error?: string; session_id?: string; retest?: string }>;
 }
 
-type ProductView = { slug: string; name: string; emoji: string; ageRange: string; duration: string };
+type ProductView = { slug: string; name: string; emoji: string; duration: string };
 
 export default async function PurchasePage({ params, searchParams }: PageProps) {
   const { slug: rawSlug } = await params;
@@ -77,7 +78,7 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
   /* ──────────────────── product ──────────────────── */
   const product = await prisma.product.findUnique({
     where: { slug: course.slug },
-    select: { slug: true, name: true, emoji: true, ageRange: true, duration: true },
+    select: { slug: true, name: true, emoji: true, duration: true },
   });
   if (!product) redirect(CATALOGUE);
 
@@ -88,7 +89,12 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
     if (owned) return <SuccessView course={course} product={product} />;
     /* Back from Stripe, webhook not landed yet: wait for it. Anything else
        (a typed URL, a cancelled payment) goes back to the buy page. */
-    if (sessionId && !(await consumerPurchaseRecorded(sessionId, userId))) return <Processing course={course} />;
+    if (sessionId && !(await consumerPurchaseRecorded(sessionId, userId))) {
+      /* The page asks again every few seconds; once the payment is old
+         enough for the webhook to be late, this asks Stripe itself. */
+      if ((await fulfilIfWebhookIsLate(sessionId, userId)) && (await hasEntitlement(userId, course.slug))) return <SuccessView course={course} product={product} />;
+      return <Processing course={course} />;
+    }
     redirect(here);
   }
 
@@ -100,6 +106,11 @@ export default async function PurchasePage({ params, searchParams }: PageProps) 
   if (owned) redirect(course.home);
 
   const staff = await isStaffUser(userId);
+  /* A school pupil, or someone whose company seat covers this course, is
+     never shown a price. Staff still are, to test the checkout. */
+  const instead = staff ? null : await neverAskedToPay(userId, course.slug, course.workplace);
+  if (instead) redirect(instead);
+
   if (!CONSUMER_CHECKOUT_OPEN && !staff) return <OpensSoon course={course} product={product} />;
 
   return (
@@ -143,7 +154,7 @@ function BuyView({
           <CourseHeader eyebrow="Your order" eyebrowColour={C.cyan} name={course.name} emoji={product.emoji} />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {product.ageRange && <MetaPill label={`Ages ${product.ageRange}`} accent={C.cyan} />}
+            <MetaPill label={ageLabel(course.ages)} accent={C.cyan} />
             {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
             <MetaPill label="Lifetime access" accent={C.lime} />
           </div>
@@ -212,7 +223,7 @@ function OpensSoon({ course, product }: { course: ConsumerCourse; product: Produ
           <CourseHeader eyebrow="Buying opens soon" eyebrowColour={C.amber} name={course.name} emoji={product.emoji} />
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {product.ageRange && <MetaPill label={`Ages ${product.ageRange}`} accent={C.cyan} />}
+            <MetaPill label={ageLabel(course.ages)} accent={C.cyan} />
             {product.duration && <MetaPill label={product.duration} accent={C.cosmicSoft} />}
             <MetaPill label={`${price} once`} accent={C.amber} />
           </div>
@@ -462,6 +473,11 @@ function PurchaseFrame({ children }: { children: React.ReactNode }) {
       <div style={{ width: "100%", maxWidth: 560 }}>{children}</div>
     </main>
   );
+}
+
+/* "Ages 6 to 9", "Ages 18+", but "Adults" on its own. */
+function ageLabel(range: string) {
+  return /^\d/.test(range) ? `Ages ${range}` : range;
 }
 
 function MetaPill({ label, accent }: { label: string; accent: string }) {

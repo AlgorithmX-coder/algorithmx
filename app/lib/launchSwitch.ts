@@ -1,8 +1,8 @@
 /**
  * THE LAUNCH SWITCH. One constant for the whole tester period.
  *
- * Flip to false at launch: turns off free signup grants AND the gate's
- * tester grant.
+ * False since launch: no free signup grants and no tester grant at the gate.
+ * Courses testers were given before stay theirs (they are ordinary rows).
  *
  * While it is true (owner: testers stay fully open until launch):
  *   - /api/signup grants the course a person signed up through
@@ -15,7 +15,7 @@
  * Once false, buying (or an organisation's licence, or a staff grant) is the
  * only way into a course.
  */
-export const TESTER_FREE_ACCESS: boolean = true;
+export const TESTER_FREE_ACCESS: boolean = false;
 
 /**
  * THE CHECKOUT SWITCH. Whether the public can buy a course for themselves.
@@ -25,13 +25,13 @@ export const TESTER_FREE_ACCESS: boolean = true;
  * checkout so the owner can try it end to end on the sandbox keys. The
  * landing pages keep their sign-up buttons while it is false.
  *
- * Flip to true at launch, in the same change that sets TESTER_FREE_ACCESS
- * to false: the landing buttons then go to /purchase/<slug>, and a
- * signed-in adult who opens a course they do not hold is sent there too.
+ * True since launch, in the same change that set TESTER_FREE_ACCESS to
+ * false: the landing buttons go to /purchase/<slug>, and a signed-in adult
+ * who opens a course they do not hold is sent there too.
  *
  * Client-safe: plain constants, no imports.
  */
-export const CONSUMER_CHECKOUT_OPEN: boolean = false;
+export const CONSUMER_CHECKOUT_OPEN: boolean = true;
 
 /**
  * THE ORGANISATION CARD CHECKOUT. Whether a company (Cyber Secured seats)

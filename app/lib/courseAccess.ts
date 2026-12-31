@@ -6,6 +6,7 @@ import { grantEntitlement, hasEntitlement } from "@/app/lib/entitlements";
 import { CONSUMER_CHECKOUT_OPEN, TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
 import { purchasePath } from "@/app/lib/consumerCatalogue";
 import { pupilCourseHomeFor } from "@/app/lib/courseIntent";
+import { INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 import { COURSE_LANDING_ROUTES } from "@/app/lib/courseLandings";
 
 /**
@@ -87,10 +88,45 @@ export async function deniedDestination(
   /* An adult without the course: its buy page once checkout is open
      (app/lib/launchSwitch.ts), its landing until then. */
   if (!pupil) return CONSUMER_CHECKOUT_OPEN ? purchasePath(slug) : CONSUMER_COURSES[slug].landing;
+  return pupilSentTo(userId, slug, pupil);
+}
 
+/** A pupil's own course when it is still open to them, else the quiet page. */
+async function pupilSentTo(userId: string, slug: string, pupil: NonNullable<PupilRow>): Promise<string> {
   const own = pupil.class?.product.slug;
   if (own && own !== slug && (await hasEntitlement(userId, own))) return pupilCourseHomeFor(own);
   return PUPIL_NO_COURSE;
+}
+
+/**
+ * Somewhere better than a price, for a signed-in person looking at the buy
+ * page of a course they do not hold; null when it is theirs to buy.
+ *
+ *   - A school pupil is never asked to pay (owner): their own course, or
+ *     the page that says to ask their teacher.
+ *   - Someone with a seat at a company whose access is open: the seat
+ *     covers all three workplace courses, and their company's home opens
+ *     whichever one they are missing.
+ */
+export async function neverAskedToPay(userId: string, slug: string, workplace: boolean): Promise<string | null> {
+  const pupil = await findPupil(userId);
+  if (pupil) return pupilSentTo(userId, slug, pupil);
+  if (!workplace) return null;
+  const seated = await prisma.enrolment.findFirst({
+    where: { userId, org: { slug: { not: INDIVIDUAL_LEARNERS_ORG_SLUG }, revokedAt: null } },
+    select: { id: true },
+  });
+  return seated ? "/cyber-secured" : null;
+}
+
+/**
+ * Where a signed-in person without one of the three workplace courses is
+ * sent from its course home: the buy page once checkout is open, as
+ * deniedDestination does for the other courses, and the landing until then.
+ */
+export async function workplaceDenied(userId: string, slug: string): Promise<string> {
+  if (!CONSUMER_CHECKOUT_OPEN) return `/${slug}`;
+  return (await neverAskedToPay(userId, slug, true)) ?? purchasePath(slug);
 }
 
 /**
