@@ -76,3 +76,46 @@ export function deletePaidNotice(f: Pick<DeleteFacts, "sources" | "purchases">):
     unrefunded: bought || f.purchases.some((p) => !p.refunded),
   };
 }
+
+/* ── Remove all free access (owner, 2026-12-31) ──────────────────────────
+ * Card checkout is live, and everyone given a course free while the site
+ * was being tested still holds it. The owner: "remove everyone that has
+ * access to it because right now they've got it for free", and for those
+ * accounts, delete them. Staff (the owner) keep theirs.
+ *
+ * Free means not paid by card: a MANUAL grant, or a PURCHASE row from the
+ * old zero-payment click-through. A real payment always leaves a
+ * ConsumerPurchase row, so that is the only proof of money we trust.
+ * BUNDLE access comes with a school place or a company seat and is left
+ * alone. */
+
+export interface SweepFacts extends DeleteFacts {
+  /** Every course they hold, with how they got it. */
+  courses: { slug: string; name: string; source: string }[];
+  /** Courses they have paid for by card and not been refunded. */
+  paidSlugs: string[];
+}
+
+export type SweepAction =
+  | { kind: "none" }
+  | { kind: "keep-staff"; free: { slug: string; name: string }[] }
+  | { kind: "delete-account"; free: { slug: string; name: string }[] }
+  | { kind: "remove-courses"; free: { slug: string; name: string }[]; why: string };
+
+/** The courses this person holds without having paid for them. */
+export function freeCourses(f: Pick<SweepFacts, "courses" | "paidSlugs">): { slug: string; name: string }[] {
+  return f.courses.filter((c) => c.source !== "BUNDLE" && !f.paidSlugs.includes(c.slug)).map(({ slug, name }) => ({ slug, name }));
+}
+
+export function sweepAction(f: SweepFacts): SweepAction {
+  const free = freeCourses(f);
+  if (free.length === 0) return { kind: "none" };
+  if (f.isSelf || f.isStaff) return { kind: "keep-staff", free };
+  /* A school pupil's access is the school's; never touched here. */
+  if (f.role === "pupil" || f.pupilAt.length > 0) return { kind: "none" };
+  /* Any card payment at all, even refunded, means a real customer: the
+     account and its payment history stay, only the free courses go. */
+  if (f.purchases.length > 0) return { kind: "remove-courses", free, why: "Has paid by card, so the account stays" };
+  if (deleteRefusal(f)) return { kind: "remove-courses", free, why: "Belongs to a school or company, so the account stays" };
+  return { kind: "delete-account", free };
+}

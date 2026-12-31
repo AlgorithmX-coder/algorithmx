@@ -3,7 +3,7 @@ import { prisma } from "@/app/lib/prisma";
 import { staffEmails } from "@/app/lib/aiClearedStaff";
 import { normaliseEmail } from "@/app/lib/emailIdentity";
 import { INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
-import { deletePaidNotice, deleteRefusal, type DeleteFacts, type PaidNotice } from "@/app/lib/individualDeleteRule";
+import { deletePaidNotice, deleteRefusal, sweepAction, type DeleteFacts, type PaidNotice, type SweepAction, type SweepFacts } from "@/app/lib/individualDeleteRule";
 
 /* Delete an individual's account from the staff console
  * (/admin/individuals/[id], POST /api/admin/individuals/delete). Who may
@@ -51,13 +51,13 @@ async function gather(db: Db, userId: string, actorId: string) {
       id: true,
       email: true,
       role: true,
-      entitlements: { select: { source: true, product: { select: { name: true } } } },
+      entitlements: { select: { source: true, product: { select: { name: true, slug: true } } } },
       children: { select: { id: true, classId: true, class: { select: { org: { select: { name: true } } } } } },
       classesTaught: { select: { org: { select: { name: true } } } },
       orgMemberships: { select: { org: { select: { name: true, school: { select: { orgId: true } } } } } },
       seats: { select: { org: { select: { name: true } } } },
       enrolments: { select: { id: true, org: { select: { name: true, slug: true } } } },
-      consumerPurchases: { select: { refundedAt: true } },
+      consumerPurchases: { select: { slug: true, refundedAt: true } },
       _count: { select: { teacherInvites: true } },
     },
   });
@@ -78,6 +78,20 @@ async function gather(db: Db, userId: string, actorId: string) {
   return { user, facts };
 }
 
+/** What "Remove all free access" would do to this person, decided from
+ *  the same facts the single delete uses. Null when there is no account. */
+export async function sweepActionFor(db: Db, userId: string, actorId: string): Promise<{ email: string; action: SweepAction } | null> {
+  const found = await gather(db, userId, actorId);
+  if (!found) return null;
+  const { user, facts } = found;
+  const sweep: SweepFacts = {
+    ...facts,
+    courses: user.entitlements.map((e) => ({ slug: e.product.slug, name: e.product.name, source: e.source })),
+    paidSlugs: user.consumerPurchases.filter((p) => !p.refundedAt).map((p) => p.slug),
+  };
+  return { email: user.email, action: sweepAction(sweep) };
+}
+
 /** Why this account cannot be deleted, or null when it can, and whether the
  *  person has paid. For the page, so both show before anyone types; the
  *  delete checks again. */
@@ -87,7 +101,11 @@ export async function individualDeleteStatus(userId: string, actorId: string): P
   return { refusal: deleteRefusal(found.facts), notice: deletePaidNotice(found.facts) };
 }
 
-export async function deleteIndividual(userId: string, actorId: string, { confirmPaid = false }: { confirmPaid?: boolean } = {}): Promise<DeleteResult> {
+/* freeOnly is for "Remove all free access": the account goes only if it
+ * has never paid by card, checked inside the same transaction as the
+ * delete. A PURCHASE row with no card payment came from the old
+ * zero-payment click-through, so it needs no confirmPaid there. */
+export async function deleteIndividual(userId: string, actorId: string, { confirmPaid = false, freeOnly = false }: { confirmPaid?: boolean; freeOnly?: boolean } = {}): Promise<DeleteResult> {
   /* The check and the delete share one transaction, so nothing bought or
      joined in between is deleted on the strength of an older check. */
   return prisma.$transaction(
@@ -97,7 +115,8 @@ export async function deleteIndividual(userId: string, actorId: string, { confir
       const refusal = deleteRefusal(found.facts);
       if (refusal) return { ok: false, status: 409, message: refusal };
       const { paid } = deletePaidNotice(found.facts);
-      if (paid && confirmPaid !== true) return { ok: false, status: 409, message: "This person has paid. Confirm you want to delete a paying customer." };
+      if (freeOnly && found.user.consumerPurchases.length > 0) return { ok: false, status: 409, message: "This person has paid by card, so the account was kept." };
+      if (paid && confirmPaid !== true && !freeOnly) return { ok: false, status: 409, message: "This person has paid. Confirm you want to delete a paying customer." };
 
       const { user } = found;
       const email = normaliseEmail(user.email);

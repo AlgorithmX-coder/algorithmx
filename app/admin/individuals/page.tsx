@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { staffPage } from "@/app/lib/staffPage";
 import { listIndividuals, platformIndividualTotals } from "@/app/lib/individualOps";
 import { IndividualsIcon } from "../icons";
@@ -40,6 +41,7 @@ export default async function AdminIndividualsPage({ searchParams }: { searchPar
         </p>
       </header>
 
+      <p className="ad-note"><Link href="/admin/individuals/free-access">Remove free access from the testing period</Link></p>
       {deleted && <p className="ad-made" role="status">The account has been deleted.</p>}
       <IndividualsTable rows={rows} />
     </div>
