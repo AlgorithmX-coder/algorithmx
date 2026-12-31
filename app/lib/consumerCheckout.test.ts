@@ -18,9 +18,14 @@ vi.mock("@/app/lib/prisma", () => ({ prisma: db }));
 const vat = vi.hoisted(() => ({ mode: "fixed" as "fixed" | "automatic" | "none" }));
 vi.mock("@/app/lib/stripe", () => ({ stripe: vi.fn(), vatMode: () => vat.mode, vatInclusiveTaxRateId: async () => "txr_incl" }));
 
+const mail = vi.hoisted(() => ({ sendEmail: vi.fn() }));
+vi.mock("@/app/lib/resend", () => ({ sendEmail: mail.sendEmail }));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+
 import { consumerSessionParams, fulfilConsumerSession, inclusiveTax } from "./consumerCheckout";
 import { CONSUMER_CATALOGUE, consumerCourse } from "./consumerCatalogue";
 import { VAT_REGISTERED } from "./vatRegistered";
+import { OPS_ALERT_TO } from "./opsAlert";
 
 const AT = new Date("2026-11-26T10:00:00.000Z");
 
@@ -30,6 +35,7 @@ function paid(over: Partial<Stripe.Checkout.Session> = {}, meta: Record<string, 
     payment_status: "paid",
     amount_total: 9900,
     currency: "gbp",
+    livemode: true,
     payment_intent: "pi_1",
     customer_details: { email: "Buyer@Example.test" },
     metadata: { product: "consumer-course", slug: "cyber-heroes", userId: "u1", waiverConsentAt: AT.toISOString(), ...meta },
@@ -98,7 +104,8 @@ describe("fulfilConsumerSession", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     db.consumerPurchase.findUnique.mockResolvedValue(null);
-    db.user.findUnique.mockResolvedValue({ id: "u1" });
+    db.user.findUnique.mockResolvedValue({ id: "u1", email: "account@example.test" });
+    mail.sendEmail.mockReset().mockResolvedValue({ id: "m" });
     db.product.findUnique.mockImplementation(async ({ where }: { where: { slug: string } }) => ({ id: `p-${where.slug}` }));
     db.enrolment.findUnique.mockResolvedValue(null);
     db.enrolment.findFirst.mockResolvedValue(null);
@@ -125,6 +132,41 @@ describe("fulfilConsumerSession", () => {
       waiverConsentAt: AT,
     });
     expect(db.enrolment.createMany).not.toHaveBeenCalled();
+  });
+
+  it("emails the buyer one confirmation and support one note, the first time it is recorded", async () => {
+    await fulfilConsumerSession(paid());
+    expect(mail.sendEmail).toHaveBeenCalledTimes(2);
+    const [buyer] = mail.sendEmail.mock.calls.map(([a]) => a).filter((a) => a.to === "buyer@example.test");
+    expect(buyer.subject).toBe("Thank you for buying Cyber Heroes");
+    expect(buyer.text).toContain("Amount paid: £99");
+    expect(buyer.text).toContain("26 November 2026 at 10:00, UK time");
+    const [note] = mail.sendEmail.mock.calls.map(([a]) => a).filter((a) => a.to === OPS_ALERT_TO);
+    expect(note.subject).toBe("[AlgorithmX] New sale: Cyber Heroes, £99");
+  });
+
+  it("writes to the account's own address when the checkout carries none", async () => {
+    await fulfilConsumerSession(paid({ customer_details: null, customer_email: null }));
+    expect(mail.sendEmail.mock.calls.map(([a]) => a.to)).toContain("account@example.test");
+  });
+
+  it("sends nothing on a repeated delivery, a lost race, an unpaid session or a purchase that was not recorded", async () => {
+    db.consumerPurchase.findUnique.mockResolvedValue({ slug: "cyber-heroes" });
+    await fulfilConsumerSession(paid());
+    db.consumerPurchase.findUnique.mockResolvedValue(null);
+    await fulfilConsumerSession(paid({ payment_status: "unpaid" }));
+    db.consumerPurchase.create.mockRejectedValue(Object.assign(new Error("dupe"), { code: "P2002" }));
+    await fulfilConsumerSession(paid());
+    db.consumerPurchase.create.mockRejectedValue(new Error("db down"));
+    await expect(fulfilConsumerSession(paid())).rejects.toThrow("db down");
+    expect(mail.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("the purchase stands when no email can be sent", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mail.sendEmail.mockRejectedValue(new Error("mail down"));
+    expect(await fulfilConsumerSession(paid())).toEqual({ granted: true, slug: "cyber-heroes", userId: "u1" });
+    expect(db.consumerPurchase.create).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing twice when Stripe delivers the same session again", async () => {

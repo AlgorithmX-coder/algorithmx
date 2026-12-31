@@ -14,6 +14,7 @@
 import type Stripe from "stripe";
 import { prisma } from "@/app/lib/prisma";
 import { stripe, vatInclusiveTaxRateId, vatMode } from "@/app/lib/stripe";
+import { sendPurchaseEmails } from "@/app/lib/purchaseEmail";
 import { consumerCourse, purchasePath, type ConsumerCourse } from "@/app/lib/consumerCatalogue";
 import { INDIVIDUAL_LEARNERS_ORG_NAME, INDIVIDUAL_LEARNERS_ORG_SLUG } from "@/app/lib/cyberSecured";
 import { TESTER_FREE_ACCESS } from "@/app/lib/launchSwitch";
@@ -225,7 +226,12 @@ export type ConsumerFulfilment =
   | { already: true; slug: string }
   | { granted: true; slug: string; userId: string };
 
-/** Called by the webhook once a "consumer-course" checkout has been paid. */
+/**
+ * Called by the webhook once a "consumer-course" checkout has been paid.
+ * The first time a purchase is recorded the buyer gets their confirmation
+ * email and support a note of the sale (purchaseEmail.ts, which never
+ * throws); a repeated delivery sends nothing.
+ */
 export async function fulfilConsumerSession(session: Stripe.Checkout.Session): Promise<ConsumerFulfilment> {
   const m = session.metadata ?? {};
   if (m.product !== CONSUMER_PRODUCT) return { skipped: "not a consumer course purchase" };
@@ -239,24 +245,27 @@ export async function fulfilConsumerSession(session: Stripe.Checkout.Session): P
   const recorded = await prisma.consumerPurchase.findUnique({ where: { stripeSessionId: session.id }, select: { slug: true } });
   if (recorded) return { already: true, slug: recorded.slug };
 
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
   if (!user) return { skipped: "the account this was bought for no longer exists" };
 
   await grantPurchasedCourse(userId, course);
 
-  const consent = m.waiverConsentAt ? new Date(m.waiverConsentAt) : null;
+  const ticked = m.waiverConsentAt ? new Date(m.waiverConsentAt) : null;
+  const waiverConsentAt = ticked && !Number.isNaN(ticked.getTime()) ? ticked : null;
+  const amountPence = session.amount_total ?? course.pence;
+  const buyerEmail = (session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase();
   const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
   try {
     await prisma.consumerPurchase.create({
       data: {
         userId,
         slug: course.slug,
-        amountPence: session.amount_total ?? course.pence,
+        amountPence,
         currency: session.currency ?? "gbp",
         stripeSessionId: session.id,
         paymentIntentId,
-        buyerEmail: (session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase(),
-        waiverConsentAt: consent && !Number.isNaN(consent.getTime()) ? consent : null,
+        buyerEmail,
+        waiverConsentAt,
       },
     });
   } catch (err) {
@@ -265,6 +274,7 @@ export async function fulfilConsumerSession(session: Stripe.Checkout.Session): P
     if ((err as { code?: string } | null)?.code === "P2002") return { already: true, slug: course.slug };
     throw err;
   }
+  await sendPurchaseEmails({ course, amountPence, paidAt: new Date(), waiverConsentAt, buyerEmail: buyerEmail || user.email, userId, stripeSessionId: session.id, live: session.livemode });
   return { granted: true, slug: course.slug, userId };
 }
 
