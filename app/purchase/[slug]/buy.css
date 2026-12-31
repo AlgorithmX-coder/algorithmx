@@ -84,7 +84,7 @@
 /* ── after payment: the paid screen, on every course ──
    A seal that draws itself, the title, then a pass with what was bought.
    Everything is centred. Colours are the course's own accent. */
-.na1[data-mode="buy"] .na1-console:has(.bx-won){width:min(560px,100%);display:flex;flex-direction:column;padding:38px 40px 28px}
+.na1[data-mode="buy"] .na1-console:has(.bx-won){width:min(600px,100%);display:flex;flex-direction:column;padding:38px 40px 28px}
 .na1[data-mode="buy"] .na1-console:has(.bx-won) .na1-head{margin:0 auto 20px;text-align:center}
 .na1 .na1-console:has(.bx-won) .bx-single{display:contents}
 .r8d .r8-form:has(.bx-won) .bx-door{display:contents}
@@ -153,4 +153,114 @@
   .bx-pass{grid-template-columns:1fr}
   .bx-pass > div:nth-of-type(odd){border-right:0}
   .bx-pass > div:nth-of-type(n+2){border-top:1px solid rgba(var(--na1-acc-rgb,var(--acc-rgb)),.2)}
+}
+
+/* ── the paid screen's moving picture, one per course (PaidScene.tsx) ── */
+.bx-scene{order:-1;position:relative;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:0 auto 20px;flex:0 0 auto}
+.bx-scene .bx-seal-won{order:0;margin:0 0 10px}
+
+/* Cyber Heroes: Adam and Layla */
+.bx-scene.heroes{display:block;margin-bottom:54px}
+.bx-film{position:relative;display:block;overflow:hidden;aspect-ratio:16/7.4;border-radius:calc(var(--na1-r,18px) - 6px);
+  border:1px solid rgba(var(--na1-acc-rgb),.5);box-shadow:0 26px 50px -28px rgba(var(--na1-acc-rgb),.9),inset 0 0 0 1px rgba(255,255,255,.05)}
+.bx-film img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.bx-film::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 45%,rgba(8,10,28,.82) 100%),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(8,10,28,.55))}
+.bx-film-scan{position:absolute;left:0;right:0;top:0;height:38%;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,transparent,rgba(var(--na1-keyw,255,236,200),.16) 80%,rgba(var(--na1-keyw,255,236,200),.5))}
+.bx-scene.heroes > .bx-seal-won{position:absolute;left:50%;bottom:-44px;width:88px;height:88px;margin:0 0 0 -44px;border-radius:50%;
+  background:radial-gradient(circle,var(--na1-panel2,#0c0f26) 62%,transparent 64%)}
+
+/* Cyber Explorers: Alex and the hackers */
+.bx-scene.explorers{align-items:center;gap:16px}
+.bx-alex{position:relative;flex:0 0 auto;width:128px;height:128px;border-radius:50%;padding:4px;
+  background:conic-gradient(from 0deg,var(--na1-acc),rgba(var(--na1-acc-rgb),.15) 35%,var(--na1-acc2,var(--na1-acc)) 60%,rgba(var(--na1-acc-rgb),.15) 85%,var(--na1-acc));
+  box-shadow:0 0 34px -6px rgba(var(--na1-acc-rgb),.75)}
+.bx-alex img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 16%}
+.bx-alex b{position:absolute;right:-2px;bottom:2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  background:var(--na1-acc);color:var(--na1-on-acc,#04121a);box-shadow:0 0 0 3px var(--na1-panel2,#07111c)}
+.bx-alex b svg,.bx-radar b svg{width:16px;height:16px;display:block}
+.bx-crew{display:flex;gap:7px;flex:0 0 auto}
+.bx-crew span{position:relative;display:block;width:60px;height:76px;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(var(--na1-acc-rgb),.45);box-shadow:0 10px 20px -12px rgba(0,0,0,.9)}
+.bx-crew img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:saturate(.55) brightness(.72)}
+.bx-crew span::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--na1-acc);box-shadow:0 0 10px 2px rgba(var(--na1-acc-rgb),.8);opacity:0}
+.bx-crew.l span:nth-child(1),.bx-crew.r span:nth-child(3){transform:translateY(8px) scale(.9)}
+.bx-crew.l span:nth-child(2),.bx-crew.r span:nth-child(2){transform:translateY(-4px)}
+
+/* Cyber Ops: the radar */
+.bx-scene.ops{flex-direction:column;align-items:center;gap:14px}
+.bx-radar{position:relative;width:124px;height:124px;border-radius:50%;overflow:hidden;color:var(--na1-acc);
+  border:1.5px solid rgba(var(--na1-acc-rgb),.7);box-shadow:0 0 34px -8px rgba(var(--na1-acc-rgb),.8),inset 0 0 24px rgba(var(--na1-acc-rgb),.18);
+  background:
+    linear-gradient(rgba(var(--na1-acc-rgb),.28),rgba(var(--na1-acc-rgb),.28)) 50% 0/1px 100% no-repeat,
+    linear-gradient(rgba(var(--na1-acc-rgb),.28),rgba(var(--na1-acc-rgb),.28)) 0 50%/100% 1px no-repeat,
+    repeating-radial-gradient(circle,transparent 0 19px,rgba(var(--na1-acc-rgb),.3) 19px 20px),
+    rgba(var(--na1-acc-rgb),.05)}
+.bx-radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(var(--na1-acc-rgb),.08) 78%,rgba(var(--na1-acc-rgb),.6) 100%)}
+.bx-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--na1-acc2,var(--na1-acc));box-shadow:0 0 10px 3px rgba(var(--na1-acc-rgb),.8)}
+.bx-radar .blip.a{left:68%;top:24%}.bx-radar .blip.b{left:22%;top:38%}.bx-radar .blip.c{left:58%;top:72%}
+.bx-radar b{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;
+  background:var(--na1-acc);color:var(--na1-on-acc,#0b0a1c);box-shadow:0 0 18px rgba(var(--na1-acc-rgb),.9)}
+.bx-readout{margin:0;font-family:var(--na1-mono);font-size:12px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--na1-acc2,var(--na1-acc))}
+.bx-readout span,.bx-term p span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;max-width:100%}
+
+/* Cyber Pro: the terminal */
+.bx-term{width:min(400px,100%);text-align:left;border-radius:12px;overflow:hidden;border:1px solid rgba(var(--na1-acc-rgb),.42);
+  background:rgba(0,0,0,.42);box-shadow:0 22px 44px -26px rgba(var(--na1-acc-rgb),.85),inset 0 1px 0 rgba(255,255,255,.06)}
+.bx-term .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid rgba(var(--na1-acc-rgb),.25);background:rgba(var(--na1-acc-rgb),.08)}
+.bx-term .bar i{width:9px;height:9px;border-radius:50%;background:rgba(var(--na1-acc-rgb),.55)}
+.bx-term .bar i:first-child{background:var(--na1-acc)}
+.bx-term .bar em{margin-left:auto;font:700 10px var(--na1-mono);letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:var(--na1-dim)}
+.bx-term p{margin:0;padding:0 14px;font-family:var(--na1-mono);font-size:13px;line-height:1.9;color:var(--na1-body)}
+.bx-term p:nth-of-type(1){padding-top:10px}.bx-term p:last-child{padding-bottom:12px}
+.bx-term .cmd{color:var(--na1-ink)}
+.bx-term .ok{color:var(--na1-ok);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.bx-term .ok span::after{content:"";display:inline-block;width:.55em;height:1em;margin-left:6px;vertical-align:-.15em;background:var(--na1-acc)}
+
+@media (prefers-reduced-motion:no-preference){
+  .bx-film{animation:bxpop .8s cubic-bezier(.2,.8,.2,1) .15s backwards}
+  .bx-film img{animation:bxdrift 14s ease-in-out infinite alternate}
+  .bx-film-scan{animation:bxfilmscan 5s ease-in-out 1.2s infinite}
+
+  .bx-alex{animation:bxpop .7s cubic-bezier(.2,.9,.3,1.3) .2s backwards}
+  .bx-alex b{animation:bxpop .5s cubic-bezier(.2,.9,.3,1.5) 1.9s backwards}
+  .bx-crew span{animation:bxcrew .6s cubic-bezier(.2,.7,.2,1) calc(.5s + var(--i) * .14s) backwards}
+  .bx-crew img{animation:bxdim 1s ease calc(1.1s + var(--i) * .14s) backwards}
+  .bx-crew span::after{animation:bxscan 1s ease-in-out calc(1.1s + var(--i) * .14s) 1}
+
+  .bx-radar .sweep{animation:bxspin 2.8s linear infinite}
+  .bx-radar .blip{animation:bxblip 2.8s linear infinite backwards}
+  .bx-radar .blip.a{animation-delay:.45s}.bx-radar .blip.c{animation-delay:1.25s}.bx-radar .blip.b{animation-delay:2.2s}
+  .bx-radar b{animation:bxpop .6s cubic-bezier(.2,.9,.3,1.4) 1.5s backwards}
+  .bx-readout span{animation:bxtype .9s steps(14) 1.9s backwards}
+
+  .bx-term{animation:bxup .6s cubic-bezier(.2,.7,.2,1) .15s backwards}
+  .bx-term .cmd span{animation:bxtype 1.1s steps(29) .6s backwards}
+  .bx-term .out.a span{animation:bxtype .35s steps(16) 1.9s backwards}
+  .bx-term .out.b span{animation:bxtype .35s steps(16) 2.4s backwards}
+  .bx-term .ok span{animation:bxtype .4s steps(14) 2.9s backwards}
+  .bx-term .ok span::after{animation:bxcaret 1s steps(1) 3.3s infinite}
+}
+@keyframes bxdrift{from{transform:scale(1.02)}to{transform:scale(1.12) translateY(-2%)}}
+@keyframes bxfilmscan{0%{transform:translateY(-110%);opacity:0}15%{opacity:1}60%{opacity:1}75%,100%{transform:translateY(270%);opacity:0}}
+@keyframes bxcrew{from{opacity:0;translate:0 14px}}
+@keyframes bxdim{from{filter:none}}
+@keyframes bxscan{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes bxblip{0%{opacity:1;transform:scale(1.5)}60%,100%{opacity:.18;transform:scale(1)}}
+@keyframes bxtype{from{max-width:0}}
+@keyframes bxcaret{50%{opacity:0}}
+
+@media (max-width:520px){
+  .bx-film{aspect-ratio:16/11}
+  .bx-film img{object-position:50% 30%}
+  .bx-scene.heroes > .bx-seal-won{width:72px;height:72px;bottom:-36px;margin-left:-36px}
+  .bx-scene.heroes{margin-bottom:44px}
+  .bx-scene{gap:8px}
+  .bx-scene.explorers{gap:10px}
+  .bx-alex{width:96px;height:96px}
+  .bx-crew{gap:5px}
+  .bx-crew span{width:40px;height:50px}
+  .bx-crew.l span:nth-child(1),.bx-crew.r span:nth-child(3){display:none}
+  .bx-term p{font-size:12px}
 }
