@@ -61,19 +61,20 @@
 @keyframes hv-copyIn{from{opacity:.25;transform:translateY(10px)}}
 .hv4 h1.h{--h1:clamp(40px,4.5vw,64px);font-family:var(--font-fraunces),Georgia,"Times New Roman",serif;font-weight:400;color:var(--navy);font-size:var(--h1);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 .hv4 h1.h em{font-style:italic;font-weight:500}
+/* the three groups run through the cube colours: cyan, violet, the pink of its arrows */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.hv4 h1.h em{padding-right:.06em;background:linear-gradient(90deg,#0891b2,#7c3aed 55%,#e11dbb);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
 .hv4 h1.h .lastWord{white-space:nowrap}
 /* the real neon brand cube, inline after the last word, pink glyph inside.
  * Sized from the headline's own size, so nothing has to be measured first. */
 .hv4 h1.h .cubeSlot{display:inline-grid;place-items:center;width:.76em;height:.76em;margin-left:.28em;vertical-align:-.03em;font-style:normal}
 .hv4 h1.h .cubeSlot .lv2-cube-wrap{--s:calc(var(--h1) * .7);margin:0;filter:drop-shadow(0 0 calc(var(--u) * 3) rgba(0,229,255,.75)) drop-shadow(0 0 calc(var(--u) * 7) rgba(0,229,255,.35))}
 .hv4 h1.h .cubeSlot .lv2-cube-glyph{color:#ff2bd6;font-size:calc(var(--u) * 6.6);filter:drop-shadow(0 0 calc(var(--u) * 1.6) rgba(255,43,214,.95)) drop-shadow(0 0 calc(var(--u) * 4) rgba(255,43,214,.6))}
-.hv4 .heroRule{width:68px;height:3px;margin:26px 0 22px;border-radius:2px;background:#0b7285}
+.hv4 .heroRule{width:68px;height:3px;margin:26px 0 22px;border-radius:2px;background:#e11dbb}
 .hv4 .sub{color:#2f3b52}
 .hv4 .sub p{margin:0;max-width:38ch;font-size:17px;line-height:1.6;text-wrap:pretty}
 .hv4 .sub .subLead{max-width:none;margin-bottom:10px;font-weight:600;font-size:clamp(19px,1.6vw,23px);line-height:1.3;letter-spacing:-.012em;color:var(--navy);text-wrap:balance}
-.hv4 .cta{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:16px;font-weight:600;font-size:17px;color:var(--navy)}
-.hv4 .cta span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
-.hv4 .cta svg{transition:transform .25s}
+.hv4 .cta{display:inline-flex;align-items:center;gap:14px;min-height:52px;margin-top:22px;padding:7px 8px 7px 24px;border-radius:999px;background:var(--navy);font-weight:600;font-size:17px;color:#fff;box-shadow:0 10px 24px rgba(11,27,51,.22)}
+.hv4 .cta svg{box-sizing:content-box;padding:10px;border-radius:50%;background:#ff2bd6;color:#fff;transition:transform .25s}
 .hv4 .cta:hover svg{transform:translateX(4px)}
 /* machine, lower-left of the right half; the field sits upper-right behind it */
 .hv4 .stage{position:relative;height:min(520px,64vh);perspective:1400px;perspective-origin:50% 40%;z-index:2}
