@@ -8,6 +8,7 @@ import BrandCube from "@/app/components/BrandCube";
 import AdminNav from "./AdminNav";
 import AdminCrumb from "./AdminCrumb";
 import LiveRefresh from "./RefreshButton";
+import SkipStaffCounting from "./SkipStaffCounting";
 import Wordmark from "./Wordmark";
 import { SignOutIcon } from "./icons";
 import "./admin.css";
@@ -60,6 +61,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="admin-ui">
+      <SkipStaffCounting />
       <div className="admin-shell">
         <aside className="admin-side">
           <Link href="/admin" className="admin-brand" aria-label="AlgorithmX admin, overview">

@@ -16,11 +16,13 @@
  * per-site script, transformRequest returns null there, which is Plausible's
  * documented way to drop an event. With the older script the page view is not
  * sent. Both look at each event's own address, so moving between the site and
- * the console without a reload counts the site pages only.
+ * the console without a reload counts the site pages only. A staff browser is
+ * not counted on the public pages either (see plausibleIgnore.ts).
  *
  * Nothing here ever throws. */
 
 import { analyticsReferrer, analyticsUrl, isStaffAddress } from "./analyticsPath";
+import { isCountingIgnored } from "./plausibleIgnore";
 
 type Payload = { u?: unknown; r?: unknown; [key: string]: unknown };
 type PlausibleStub = ((...args: unknown[]) => void) & {
@@ -43,10 +45,11 @@ export function plausibleMode(
 }
 
 /** Plausible's documented transformRequest: group the address and our own
- *  referrers, leave the rest of the payload as it is. Null on a staff page,
- *  which tells Plausible to send nothing. */
+ *  referrers, leave the rest of the payload as it is. Null on a staff page
+ *  or in a browser that has opted out, which tells Plausible to send nothing. */
 export function transformRequest<T extends Payload>(payload: T, currentHost?: string): T | null {
   try {
+    if (isCountingIgnored()) return null;
     if (typeof payload.u === "string" && isStaffAddress(payload.u)) return null;
     if (typeof payload.u === "string") payload.u = analyticsUrl(payload.u);
     if (typeof payload.r === "string") payload.r = analyticsReferrer(payload.r, currentHost);
