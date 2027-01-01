@@ -89,23 +89,42 @@
   .hv4.clean #subjects > .crs[data-in] ~ #cyberPanel .pane-card{opacity:1;transform:none}
 }
 
-/* accreditations: the short line is not shown at any width for now. Phones show
- * the mark and the name only; wider screens show the full description. */
-.hv4.clean #accreditations .acc-card .accShort{display:none}
+/* accreditations: one compact strip at every width, so it passes in a single
+ * scroll. The longer lines stay in the markup, hidden; take out the display:none
+ * rule to bring them back. Every mark sits in a plate of the same height and
+ * keeps its own proportions. */
+.hv4.clean section.s#accreditations{padding:28px 0}
+.hv4.clean #accreditations .kicker{margin-bottom:0}
+.hv4.clean #accreditations .acc-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+.hv4.clean #accreditations .acc-card{padding:14px 10px;border-radius:14px;text-align:center}
+.hv4.clean #accreditations .plate{display:flex;justify-content:center;width:100%;height:64px;padding:6px 8px;margin:0 0 10px}
+.hv4.clean #accreditations .plate img{width:auto;height:auto;max-width:100%;max-height:100%}
+/* the NCSC file carries no size of its own, so it fills its plate */
+.hv4.clean #accreditations .plate.dark img{width:100%}
+.hv4.clean #accreditations .plate.seal{padding:0}
+.hv4.clean #accreditations .plate.seal img{height:100%}
+.hv4.clean #accreditations h3{font-size:14px;line-height:1.25;margin:0;text-wrap:balance}
+.hv4.clean #accreditations .accSub,.hv4.clean #accreditations .acc-card p{display:none}
 
-/* phones: three small cards to a row, mark above name. Every mark sits in a
- * plate of the same height, so the names line up, and keeps its proportions. */
-@media (max-width:640px){
-  .hv4.clean section.s#accreditations{padding:24px 0}
-  .hv4.clean #accreditations .kicker{margin-bottom:0}
-  .hv4.clean #accreditations .acc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
-  .hv4.clean #accreditations .acc-card{padding:8px 5px;border-radius:12px;text-align:center}
-  .hv4.clean #accreditations .plate{display:flex;justify-content:center;width:100%;height:48px;padding:4px 5px;margin:0 0 7px}
-  .hv4.clean #accreditations .plate img{width:auto;height:auto;max-width:100%;max-height:100%}
-  /* the NCSC file carries no size of its own, so it fills its plate */
-  .hv4.clean #accreditations .plate.dark img{width:100%}
-  .hv4.clean #accreditations .plate.seal{padding:0}
-  .hv4.clean #accreditations .plate.seal img{height:100%}
-  .hv4.clean #accreditations h3{font-size:12px;line-height:1.25;margin:0 -3px;text-wrap:balance}
-  .hv4.clean #accreditations .accSub,.hv4.clean #accreditations .acc-card p{display:none}
+/* laptops: room for every name on one line */
+@media (min-width:1340px){
+  .hv4.clean #accreditations h3{font-size:13px;margin:0 -6px}
+}
+
+/* tablets: three to a row */
+@media (max-width:1023px){
+  .hv4.clean #accreditations .acc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .hv4.clean #accreditations .acc-card{padding:10px}
+  .hv4.clean #accreditations .plate{height:56px;margin-bottom:8px}
+}
+
+/* phones: the marks alone. The names are still read out by screen readers. */
+@media (max-width:639px){
+  .hv4.clean section.s#accreditations{padding:14px 0}
+  .hv4.clean #accreditations .kicker{display:block;font-size:12px;letter-spacing:.03em;line-height:16px;white-space:nowrap}
+  .hv4.clean #accreditations .kicker i{margin-right:6px}
+  .hv4.clean #accreditations .acc-grid{gap:6px;margin-top:10px}
+  .hv4.clean #accreditations .acc-card{padding:5px 3px;border-radius:12px}
+  .hv4.clean #accreditations .plate{height:58px;padding:4px 3px;margin:0}
+  .hv4.clean #accreditations h3{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
