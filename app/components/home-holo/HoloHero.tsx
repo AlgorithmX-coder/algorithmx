@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMotionValue } from "framer-motion";
 import BrandCube from "@/app/components/BrandCube";
 import HoloMachine from "./HoloMachine";
@@ -52,6 +52,14 @@ function makeCubePoints(cyan: number, lite: number, mag: number): Pt[] {
 /* Owner 12-05: the page felt too animated. The headline prints once and then
  * holds still; the repeating scan pass is switched off, not deleted. */
 const RESCAN: boolean = false;
+
+/* On phones the courses come straight after the hero (clean.css, same width),
+ * so there the button goes to them; everywhere else the link is used as it is. */
+function toNextSection(e: MouseEvent<HTMLAnchorElement>) {
+  if (!window.matchMedia("(max-width: 640px)").matches) return;
+  e.preventDefault();
+  window.location.hash = "subjects";
+}
 
 export default function HoloHero({ desk = false }: { desk?: boolean }) {
   const sc = AX.hero.screen;
@@ -243,7 +251,7 @@ export default function HoloHero({ desk = false }: { desk?: boolean }) {
         </div>
         <noscript><style>{`.hv4 h1.h .txt,.hv4 h1.h .cubeSlot{opacity:1}`}</style></noscript>
         <div className="sub"><p className="subLead">{AX.hero.subLead}<b>{AX.hero.subPunch}</b></p><p>{AX.hero.sub}</p></div>
-        <a className="cta" href="#accreditations">{AX.hero.cta}<span className="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS.chevron} /></svg></span></a>
+        <a className="cta" href="#accreditations" onClick={toNextSection}>{AX.hero.cta}<span className="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS.chevron} /></svg></span></a>
       </div>
       <div className="stage holo" aria-label="AlgorithmX laptop">
         {!desk && <HoloMachine drive={drive} />}

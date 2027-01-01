@@ -66,3 +66,65 @@
   .hv4.clean .kicker{display:inline-block;line-height:1.5}
   .hv4.clean .kicker i{display:inline-block;vertical-align:middle;margin:-2px 8px 0 0}
 }
+
+/* the new streams carry on from the course panels with no gap of their own */
+.hv4.clean section.s#subjects{padding-bottom:0}
+.hv4.clean section.s.streams{padding-top:0}
+
+/* phones: a shorter way to the courses. The courses move up above the
+ * accreditations; everything else keeps the order of the markup. HoloHero sends
+ * the hero button to the courses at this same width. */
+@media (max-width:640px){
+  .hv4.clean main{display:flex;flex-direction:column}
+  .hv4.clean main > *{order:2;flex-shrink:0}
+  .hv4.clean main > #hero{order:0}
+  .hv4.clean main > #subjects{order:1}
+  .hv4.clean section.s#subjects{padding-bottom:56px}
+  .hv4.clean section.s.streams{padding-top:56px}
+  .hv4.clean .streams .road{margin-top:0}
+  /* the first course panel is far taller than the screen, so it waited for a
+   * long scroll before showing and left the hero button landing on a half
+   * empty screen. It now shows together with the courses heading. */
+  .hv4.clean #subjects > .crs[data-in] ~ #cyberPanel,
+  .hv4.clean #subjects > .crs[data-in] ~ #cyberPanel .pane-card{opacity:1;transform:none}
+}
+
+/* accreditations: one compact strip at every width, so it passes in a single
+ * scroll. The longer lines stay in the markup, hidden; take out the display:none
+ * rule to bring them back. Every mark sits in a plate of the same height and
+ * keeps its own proportions. */
+.hv4.clean section.s#accreditations{padding:28px 0}
+.hv4.clean #accreditations .kicker{margin-bottom:0}
+.hv4.clean #accreditations .acc-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+.hv4.clean #accreditations .acc-card{padding:14px 10px;border-radius:14px;text-align:center}
+.hv4.clean #accreditations .plate{display:flex;justify-content:center;width:100%;height:64px;padding:6px 8px;margin:0 0 10px}
+.hv4.clean #accreditations .plate img{width:auto;height:auto;max-width:100%;max-height:100%}
+/* the NCSC file carries no size of its own, so it fills its plate */
+.hv4.clean #accreditations .plate.dark img{width:100%}
+.hv4.clean #accreditations .plate.seal{padding:0}
+.hv4.clean #accreditations .plate.seal img{height:100%}
+.hv4.clean #accreditations h3{font-size:14px;line-height:1.25;margin:0;text-wrap:balance}
+.hv4.clean #accreditations .accSub,.hv4.clean #accreditations .acc-card p{display:none}
+
+/* laptops: room for every name on one line */
+@media (min-width:1340px){
+  .hv4.clean #accreditations h3{font-size:13px;margin:0 -6px}
+}
+
+/* tablets: three to a row */
+@media (max-width:1023px){
+  .hv4.clean #accreditations .acc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .hv4.clean #accreditations .acc-card{padding:10px}
+  .hv4.clean #accreditations .plate{height:56px;margin-bottom:8px}
+}
+
+/* phones: the marks alone. The names are still read out by screen readers. */
+@media (max-width:639px){
+  .hv4.clean section.s#accreditations{padding:14px 0}
+  .hv4.clean #accreditations .kicker{display:block;font-size:12px;letter-spacing:.03em;line-height:16px;white-space:nowrap}
+  .hv4.clean #accreditations .kicker i{margin-right:6px}
+  .hv4.clean #accreditations .acc-grid{gap:6px;margin-top:10px}
+  .hv4.clean #accreditations .acc-card{padding:5px 3px;border-radius:12px}
+  .hv4.clean #accreditations .plate{height:58px;padding:4px 3px;margin:0}
+  .hv4.clean #accreditations h3{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

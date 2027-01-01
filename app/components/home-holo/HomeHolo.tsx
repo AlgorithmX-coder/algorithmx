@@ -151,13 +151,7 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
 
         <section className="s wrap" id="accreditations">
           <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{A.kicker}</span></div>
-          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p></article>)}</div>
-        </section>
-
-        <section className="s wrap" id="the-state-of-play">
-          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{S.kicker}</span></div>
-          <div className="stats-grid">{S.items.map((s, i) => <article className="glass stat" key={s.value} data-reveal style={{ "--d": `${i * 0.12}s`, "--c": s.accent } as React.CSSProperties}><div className="dots"><i /><i /><i /><i /></div><div className="v" data-count={s.value}>{s.value}</div><div className="l">{s.label}</div><div className="mid"><Spark pts={s.spark} color={s.accent} /><div className="chip"><b>{s.chip[0]}</b>{s.chip[1]}</div></div><div className="src">{s.source}</div></article>)}</div>
-          <p className="closing" data-reveal>{S.closing.lead}<b>{S.closing.brand}</b>{S.closing.tail}</p>
+          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p><p className="accShort">{it.short}</p></article>)}</div>
         </section>
 
         <section className="s wrap" id="subjects">
@@ -176,6 +170,11 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
+        </section>
+
+        {/* its own section so phones can place the accreditations between it and
+            the course panels (clean.css) */}
+        <section className="s wrap streams">
           <div className="road" id="roadmap">
             <div data-reveal><span className="kicker"><i />{R.kicker}</span><h2 className="t"><span className="acc">{R.titleAccent}</span>{R.titleTail}</h2><p className="lead">{R.sub}</p></div>
             <div className="vaults">{R.cards.map((c, i) => (
@@ -191,6 +190,12 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
               </article>
             ))}</div>
           </div>
+        </section>
+
+        <section className="s wrap" id="the-state-of-play">
+          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{S.kicker}</span></div>
+          <div className="stats-grid">{S.items.map((s, i) => <article className="glass stat" key={s.value} data-reveal style={{ "--d": `${i * 0.12}s`, "--c": s.accent } as React.CSSProperties}><div className="dots"><i /><i /><i /><i /></div><div className="v" data-count={s.value}>{s.value}</div><div className="l">{s.label}</div><div className="mid"><Spark pts={s.spark} color={s.accent} /><div className="chip"><b>{s.chip[0]}</b>{s.chip[1]}</div></div><div className="src">{s.source}</div></article>)}</div>
+          <p className="closing" data-reveal>{S.closing.lead}<b>{S.closing.brand}</b>{S.closing.tail}</p>
         </section>
 
         <section className="s wrap" id="testimonials">

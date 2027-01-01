@@ -97,17 +97,20 @@ export const AX = {
       {
         "logo": "/logos/cyber-essentials.png",
         "title": "Cyber Essentials certified",
+        "short": "UK government backed standard",
         "desc": "The UK government backed standard for cyber security practice."
       },
       {
         "logo": "/logos/ncsc.svg",
         "dark": true,
         "title": "Aligned with the NCSC",
+        "short": "Content follows NCSC guidance",
         "desc": "Course content follows National Cyber Security Centre guidance."
       },
       {
         "logo": "/logos/microsoft-for-startups.webp",
         "title": "Collaborating with Microsoft",
+        "short": "Microsoft for Startups programme",
         "desc": "AlgorithmX is part of the Microsoft for Startups programme."
       },
       {
@@ -115,6 +118,7 @@ export const AX = {
         "seal": true,
         "alt": "CPD Accredited Course",
         "title": "CPD accredited courses",
+        "short": "Cyber Pro and workplace courses",
         "desc": "Cyber Pro and our workplace courses are CPD accredited. Complete a course and you receive a CPD accredited certificate."
       },
       {
@@ -122,6 +126,7 @@ export const AX = {
         "seal": true,
         "alt": "YLEA Accredited Course",
         "title": "YLEA accredited courses",
+        "short": "Heroes, Explorers and Ops",
         "sub": "Youth Learning Excellence Accreditation",
         "desc": "Cyber Heroes, Cyber Explorers and Cyber Ops are YLEA accredited. Complete a course and you receive a YLEA accredited certificate."
       },
@@ -130,6 +135,7 @@ export const AX = {
         "tall": true,
         "alt": "CPD International Group Provider Member, member number CPD-PM-1715",
         "title": "CPD provider member",
+        "short": "Member CPD-PM-1715",
         "desc": "AlgorithmX is a provider member of CPD International Group, member number CPD-PM-1715."
       }
     ]
