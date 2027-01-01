@@ -513,7 +513,7 @@ export default function ProEmber({ product }: { product: Product }) {
   const canBuy = isActive && PURCHASE_OPEN;
   const ctaHref = canBuy ? buyHref : ENROL_ANCHOR;
   const ctaLabel = canBuy ? `${AXP.hero.cta.forPrice} ${priceLine}` : isActive ? AXP.hero.cta.active : AXP.hero.cta.inactive;
-  const navLabel = isActive ? AXP.nav.cta.active : AXP.nav.cta.inactive;
+  const navLabel = canBuy ? `${AXP.nav.cta.forPrice} ${priceLine}` : isActive ? AXP.nav.cta.active : AXP.nav.cta.inactive;
 
   const N = AXP.nav, H = AXP.hero, T = AXP.tryLab, C = AXP.career, HW = AXP.how, FY = AXP.forYou, J = AXP.journey, B = AXP.breaches, HO = AXP.honest, F = AXP.faq, E = AXP.enrol, FO = AXP.footer;
   const names = J.modules.map((m, i) => ({ n: pad2(i + 1), t: m.title.toUpperCase() }));
