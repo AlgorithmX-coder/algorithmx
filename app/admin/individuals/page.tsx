@@ -37,7 +37,7 @@ export default async function AdminIndividualsPage({ searchParams }: { searchPar
           ]}
         />
         <p className="ad-callout">
-          Worth knowing: today every consumer course is free on signup or a zero-payment click-through (real card payment for Cyber Pro is still pending) - &ldquo;Bought&rdquo; below records how they got access, not that money changed hands yet.
+          Worth knowing: every course is now paid for by card. &ldquo;Bought&rdquo; on an account from before 31 December 2026 can be free access from the testing period.
         </p>
       </header>
 
