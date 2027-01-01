@@ -27,7 +27,7 @@ type NavProps = {
   centre?: ReactNode;
   /** Replaces the "Get Started" pill. A "#id" href stays on the page.
    * null removes the pill entirely (the homepage: no jump to signup). */
-  cta?: { label: string; href: string } | null;
+  cta?: { label: string; href: string; /** Name in the tap counts (data-track). */ track?: string } | null;
   /** One page-owned link, in the bar beside the CTA. */
   aside?: { label: string; href: string };
   /** The trust strip (Cyber Essentials, NCSC, Microsoft) in the centre of the bar. */
@@ -242,11 +242,11 @@ export default function Nav({ centre, cta, aside, showTelemetry = true, showSite
           ) : null}
           {cta === null ? null : ctaHref.startsWith("#") ? (
             /* Same-page anchor: a plain <a> scrolls without a route change. */
-            <a ref={ctaRef} href={ctaHref} data-cta className={ctaTone === "teal" ? "lv2-nav-cta-teal" : "lv2-nav-cta"} style={ctaTone === "teal" ? ctaPillTeal : ctaPill}>
+            <a ref={ctaRef} href={ctaHref} data-cta data-track={cta?.track} className={ctaTone === "teal" ? "lv2-nav-cta-teal" : "lv2-nav-cta"} style={ctaTone === "teal" ? ctaPillTeal : ctaPill}>
               {ctaInner}
             </a>
           ) : (
-            <Link ref={ctaRef} href={ctaHref} data-cta className={ctaTone === "teal" ? "lv2-nav-cta-teal" : "lv2-nav-cta"} style={ctaTone === "teal" ? ctaPillTeal : ctaPill}>
+            <Link ref={ctaRef} href={ctaHref} data-cta data-track={cta?.track} className={ctaTone === "teal" ? "lv2-nav-cta-teal" : "lv2-nav-cta"} style={ctaTone === "teal" ? ctaPillTeal : ctaPill}>
               {ctaInner}
             </Link>
           )}

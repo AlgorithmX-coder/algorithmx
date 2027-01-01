@@ -387,14 +387,15 @@ export default function CourseLanding({
     </a>
   );
 
-  const buyButton = (className: string) =>
+  /* `place` names the button in the tap counts (app/lib/tapTracking.ts). */
+  const buyButton = (className: string, place: "hero" | "price" | "closing") =>
     hasCourse ? (
-      <Link href={courseHref} className={className}>
+      <Link href={courseHref} className={className} data-track={`open-course:${place}`}>
         Open the course
         {ARROW}
       </Link>
     ) : (
-      <Link href={buyHref} className={className}>
+      <Link href={buyHref} className={className} data-track={`buy:${place}`}>
         Purchase for {price}
         {ARROW}
       </Link>
@@ -422,7 +423,7 @@ export default function CourseLanding({
       />
       <main className="clp-main">
         {/* HERO ───────────────────────────────────────────── */}
-        <section ref={heroRef} className="clp-hero-band">
+        <section ref={heroRef} className="clp-hero-band" data-track-area="hero">
           <div className="clp-hero-media" aria-hidden>
             <picture>
               {copy.photo.webp ? <source type="image/webp" srcSet={copy.photo.webp} /> : null}
@@ -452,7 +453,7 @@ export default function CourseLanding({
                 </FadeUp>
                 <FadeUp delay={0.18}>
                   <div className="clp-cta-row">
-                    {buyButton("clp-pill")}
+                    {buyButton("clp-pill", "hero")}
                     <a href="#learn" className="clp-pill-ghost">
                       See what you learn
                     </a>
@@ -612,7 +613,7 @@ export default function CourseLanding({
                     <small>lifetime access</small>
                   </span>
                 </div>
-                {buyButton("clp-buy-btn")}
+                {buyButton("clp-buy-btn", "price")}
                 {hasCourse ? null : signedIn ? (
                   <p className="clp-buy-signin">{FIRM_LICENCE_LINE}</p>
                 ) : (
@@ -671,7 +672,7 @@ export default function CourseLanding({
         </section>
 
         {/* FINAL CALL ─────────────────────────────────────── */}
-        <section className="clp-section clp-close-section">
+        <section className="clp-section clp-close-section" data-track-area="closing">
           <FadeUp>
             <div className="clp-close">
               <span className="clp-close-mark" aria-hidden>
@@ -683,7 +684,7 @@ export default function CourseLanding({
               </h2>
               <p className="clp-close-text">{copy.close.text}</p>
               <div className="clp-cta-row clp-close-ctas">
-                {buyButton("clp-pill")}
+                {buyButton("clp-pill", "closing")}
                 <a href="#learn" className="clp-pill-quiet">
                   See what you learn
                 </a>

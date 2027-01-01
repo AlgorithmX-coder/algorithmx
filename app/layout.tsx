@@ -4,6 +4,7 @@ import BackStep from "./components/back-step/BackStep";
 import OpenAtTop from "./components/OpenAtTop";
 import DevFpsCounter from "./components/DevFpsCounter";
 import PlausibleScript from "./components/PlausibleScript";
+import TapTracking from "./components/TapTracking";
 import "./globals.css";
 import StyledJsxRegistry from "./StyledJsxRegistry";
 
@@ -89,6 +90,8 @@ export default function RootLayout({
         {/* Every page opens at its top, not where the last one was scrolled to. */}
         <OpenAtTop />
         <PlausibleScript />
+        {/* Counts taps on the public marketing pages; the list is in lib/tapTracking.ts. */}
+        <TapTracking />
         <DevFpsCounter />
       </body>
     </html>

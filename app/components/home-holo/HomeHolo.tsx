@@ -90,7 +90,7 @@ function TrackCard({ t, i, icon, mark, more }: { t: Track; i: number; icon: keyo
       {/* owner 2026-12-07: a homepage card takes you to that course's own
           landing. One link laid over the whole card, last in the card, so
           nothing is nested inside it and the card's text stays as it is. */}
-      {t.href && <a className="cardLink" href={t.href} aria-label={`${t.family} ${t.label}, see the course`} />}
+      {t.href && <a className="cardLink" href={t.href} data-track={`card:${t.family}-${t.label}`.toLowerCase()} aria-label={`${t.family} ${t.label}, see the course`} />}
     </article>
   );
 }
@@ -160,7 +160,7 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
           <p className="closing" data-reveal>{S.closing.lead}<b>{S.closing.brand}</b>{S.closing.tail}</p>
         </section>
 
-        <section className="s wrap" id="subjects">
+        <section className="s wrap" id="subjects" data-track-area="courses">
           <div className="crs" data-reveal>
             <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
           </div>
@@ -168,13 +168,13 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
             <div className="hud"><span>{C.tag}</span><span>{C.meta}</span></div>
             <div className="head"><div className="hex xsm-slot"><CyberLattice size={72} /></div><div><h3>{C.name}</h3><div className="ages">{C.ages}</div><p className="blurb">{C.blurb}</p></div><div className="badges"><span className="badge2"><span className="plate"><img src={C.badgeLogo} alt="" /></span>{C.badge}</span><span className="badge2 acc"><img src="/logos/ylea-accredited-course-cpd26-126.webp" alt="YLEA Accredited Course" /><img src="/logos/cpd-accredited-course-cpd26-803.webp" alt="CPD Accredited Course" />{C.accBadge}</span></div></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes">{C.tracks.map((t, i) => <TrackCard key={t.label} t={t} i={i} icon={icons[i]} more={C.more} />)}</div></div>
-            <div className="ctaRow"><a className="btn2" href={C.href}>{C.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
+            <div className="ctaRow"><a className="btn2" href={C.href} data-track="streams:cybersecurity">{C.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <article className="dossier blue" data-reveal id="workPanel"><Brackets />
             <div className="hud"><span>{W.tag}</span><span>{W.meta}</span></div>
             <div className="head"><div className="hex xsm-slot"><WorkDesk size={72} /></div><div><h3>{W.name}</h3><div className="ages">{W.ages}</div><p className="blurb">{W.blurb}</p></div><div className="badges"><span className="badge2">{W.badge}</span><span className="badge2 acc"><img src="/logos/cpd-accredited-course-cpd26-803.webp" alt="CPD Accredited Course" />{W.accBadge}</span></div></div>
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
-            <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
+            <div className="ctaRow"><a className="btn2" href={W.href} data-track="streams:workplace-skills">{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
           <div className="road" id="roadmap">
             <div data-reveal><span className="kicker"><i />{R.kicker}</span><h2 className="t"><span className="acc">{R.titleAccent}</span>{R.titleTail}</h2><p className="lead">{R.sub}</p></div>

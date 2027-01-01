@@ -57,7 +57,7 @@ function Nav() {
             ? <a key={l.label} className="l" href={l.href}>{l.label}</a>
             : <Link key={l.label} className="l" href={l.href}>{l.label}</Link>,
         )}
-        <Link className="btn" href={ENROL}>{N.enrol}</Link>
+        <Link className="btn" href={ENROL} data-track="buy:nav">{N.enrol}</Link>
       </nav>
     </div>
   );
@@ -209,7 +209,7 @@ function Hero({ still }: { still: boolean }) {
       <div className="beams" aria-hidden="true">
         {CX.crew.villains.map((v, i) => <i key={v.id} style={{ "--c": v.c, left: `${6 + i * 15.5}%` } as CSSProperties} />)}
       </div>
-      <header className="cx9-hero" id="top">
+      <header className="cx9-hero" id="top" data-track-area="hero">
         <div className="wrap g">
           <div className="cx9-copy">
             <ul className="cx9-chips" data-reveal>
@@ -219,7 +219,7 @@ function Hero({ still }: { still: boolean }) {
             <h1 data-reveal style={iv(1)}>{H.h1} <em>{H.h1Em}</em></h1>
             <p className="lead" data-reveal style={iv(2)}>{H.lead}</p>
             <div className="cx9-cta" data-reveal style={iv(3)}>
-              <Link className="btn" href={ENROL}>{H.primary} <Arrow /></Link>
+              <Link className="btn" href={ENROL} data-track="buy:hero">{H.primary} <Arrow /></Link>
               <a className="btn ghost" href={H.secondary.href}>{H.secondary.label}</a>
             </div>
             <div className="cx9-acc" data-reveal style={iv(4)}><AccreditedMark course="cyber-explorers" size={34} /></div>
@@ -479,7 +479,7 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
 
         <Faq />
 
-        <section className="flush" aria-labelledby="cx9-price-h">
+        <section className="flush" data-track-area="price" aria-labelledby="cx9-price-h">
           <div className="wrap">
             <div className="cx9-price hud" data-reveal>
               <div>
@@ -490,7 +490,7 @@ export default function FieldUnit({ fontClass }: { fontClass: string }) {
                 <h2 id="cx9-price-h">{PR.h2}</h2>
                 <ul>{PR.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
                 <div className="row">
-                  <Link className="btn" href={ENROL}>{PR.primary}</Link>
+                  <Link className="btn" href={ENROL} data-track="buy:price">{PR.primary}</Link>
                   <Link className="l" href={LOGIN}>{PR.login}</Link>
                 </div>
               </div>

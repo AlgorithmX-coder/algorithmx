@@ -527,20 +527,20 @@ export default function ProEmber({ product }: { product: Product }) {
             ? <Link key={l.label} className="l" href={l.href}>{l.label}</Link>
             : <a key={l.label} className="l" href={l.href}>{l.label}</a>)}
           <Link className="l" href={N.signIn.href}>{N.signIn.label}</Link>
-          <a className="pr9a-btn" href={ctaHref}>{navLabel}</a>
+          <a className="pr9a-btn" href={ctaHref} data-track="buy:nav">{navLabel}</a>
         </nav>
       </div>
 
       <main>
         {/* HERO + the film */}
-        <section className="pr9a-hero" id="top">
+        <section className="pr9a-hero" id="top" data-track-area="hero">
           <div className="pr9a-wrap g">
             <div>
               <span className="pr9a-eyebrow" data-reveal><i aria-hidden="true" />{H.eyebrow}</span>
               <h1 data-reveal style={d(1)}>{H.h1Plain}<br /> <mark>{H.h1Accent}</mark><span className="pr9a-cur" aria-hidden="true" /></h1>
               <p className="lead" data-reveal style={d(2)}>{H.lead}</p>
               <div className="pr9a-cta" data-reveal style={d(3)}>
-                <a className="pr9a-btn" href={ctaHref}>{ctaLabel}<Arrow /></a>
+                <a className="pr9a-btn" href={ctaHref} data-track="buy:hero">{ctaLabel}<Arrow /></a>
                 <span className="pr9a-price"><b>{priceLine}<small>{H.priceStack.once}</small></b><span>{H.priceStack.line2}</span></span>
               </div>
               <div className="pr9a-srow" data-reveal style={d(4)}>
@@ -704,7 +704,7 @@ export default function ProEmber({ product }: { product: Product }) {
                 <div className="r">
                   {isActive && <span className="pr9a-live">{E.action.live}</span>}
                   {canBuy ? (
-                    <div className="buy"><a className="pr9a-btn" href={buyHref}>{AXP.hero.cta.forPrice} {priceLine}<Arrow /></a></div>
+                    <div className="buy"><a className="pr9a-btn" href={buyHref} data-track="buy:closing">{AXP.hero.cta.forPrice} {priceLine}<Arrow /></a></div>
                   ) : (
                     <>
                       <h3>{isActive ? E.action.headlineActive : E.action.headlineInactive}</h3>
