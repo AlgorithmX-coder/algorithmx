@@ -4,11 +4,15 @@
  * Moved here from app/ops/holo/content.ts. The routes, the enrol logic, the
  * sign-in link, the footer links and the footer fine print are unchanged
  * from the page it replaces; the body copy is the design's shorter, approved
- * wording. No price exists on /ops. Age ranges are written "14 to 17". */
+ * wording. The only price on /ops is in the enrol buttons, and it comes
+ * from the consumer catalogue. Age ranges are written "14 to 17". */
 
-import { enrolHref } from "@/app/lib/consumerCatalogue";
+import { consumerCourse, enrolHref, formatPence } from "@/app/lib/consumerCatalogue";
 
-/* The primary Sign up buttons: sign-up until checkout opens, then the buy
+/* "£99", from the catalogue, so the page can never disagree with checkout. */
+const PRICE = formatPence(consumerCourse("cyberstart")?.pence ?? 9900);
+
+/* The primary enrol buttons: sign-up until checkout opens, then the buy
  * page (CONSUMER_CHECKOUT_OPEN in app/lib/launchSwitch.ts). */
 const ENROL = enrolHref("cyberstart");
 
@@ -32,7 +36,7 @@ export const AXO = {
       { label: "FAQ", href: "#faq" },
     ],
     signIn: { label: "Sign in", href: "/ops/login" },
-    cta: { label: "Sign up", href: ENROL },
+    cta: { label: `Enrol for ${PRICE}`, href: ENROL },
   },
 
   hero: {
@@ -46,7 +50,7 @@ export const AXO = {
     lead: "Cyber Ops hires you as a junior security operator. Break into real targets and defend against real attacks, inside a walled range.",
     leadBold: "You leave with a portfolio and a certificate.",
     buttons: [
-      { label: "Sign up", href: ENROL, style: "primary" },
+      { label: `Enrol now for ${PRICE}`, href: ENROL, style: "primary" },
       { label: "See the 20 modules", href: "#curriculum", style: "ghost" },
     ],
     note: "The top tier of AlgorithmX, after Cyber Heroes and Cyber Explorers.",
@@ -201,7 +205,7 @@ export const AXO = {
     h2: "The range is open",
     lead: "Create an operator account and take the first engagement today. Twenty modules, one payment, a portfolio at the end.",
     buttons: [
-      { label: "Sign up", href: ENROL, style: "primary" },
+      { label: `Enrol now for ${PRICE}`, href: ENROL, style: "primary" },
       { label: "Sign in", href: "/ops/login", style: "ghost" },
     ],
   },

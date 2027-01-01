@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enrolHref } from "@/app/lib/consumerCatalogue";
+import { consumerCourse, enrolHref, formatPence } from "@/app/lib/consumerCatalogue";
 import { AXO, moduleArc, stepLabel } from "./content";
 
 /* Every string on the page, walked out of the content object. */
@@ -13,12 +13,16 @@ function strings(v: unknown): string[] {
 describe("/ops Glass Console content", () => {
   const all = strings(AXO);
 
-  it("has no em-dashes and no price", () => {
+  it("has no em-dashes and no price outside the enrol buttons", () => {
     expect(all.filter((s) => s.includes(String.fromCharCode(0x2014)))).toEqual([]);
-    expect(all.filter((s) => s.includes("£"))).toEqual([]);
+    const price = formatPence(consumerCourse("cyberstart")!.pence);
+    expect(all.filter((s) => s.includes("£"))).toHaveLength(3);
+    expect(AXO.nav.cta.label).toBe(`Enrol for ${price}`);
+    expect(AXO.hero.buttons[0].label).toBe(`Enrol now for ${price}`);
+    expect(AXO.cta.buttons[0].label).toBe(`Enrol now for ${price}`);
   });
 
-  it("sends every Sign up button through the enrol switch", () => {
+  it("sends every enrol button through the enrol switch", () => {
     const enrol = enrolHref("cyberstart");
     expect(AXO.nav.cta.href).toBe(enrol);
     expect(AXO.hero.buttons[0].href).toBe(enrol);

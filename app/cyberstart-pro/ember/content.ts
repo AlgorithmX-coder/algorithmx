@@ -60,8 +60,8 @@ export const AXP = {
       { label: "Pricing", href: "#enrol" },
     ],
     signIn: { label: "Sign in", href: "/pro/login" },
-    /* label is `isActive ? active : inactive`; href is `canBuy ? /purchase/<slug> : #enrol` */
-    cta: { active: "Get the course", inactive: "Enrol" },
+    /* label: canBuy ? `${forPrice} ${price}` : isActive ? active : inactive; href: `canBuy ? /purchase/<slug> : #enrol` */
+    cta: { forPrice: "Enrol for", active: "Enrol", inactive: "Enrol" },
   },
 
   motionButton: { playing: "Pause animation", paused: "Play animation" },
@@ -72,7 +72,7 @@ export const AXP = {
     h1Accent: "you will be by the end",
     lead: "Cyber security is one of the best-paid, most in-demand careers going. Learn it from zero by doing, right in your browser.",
     /* canBuy ? `${forPrice} ${price}` : isActive ? active : inactive */
-    cta: { forPrice: "Get the course for", active: "Get the course", inactive: "Enrol now" },
+    cta: { forPrice: "Enrol now for", active: "Enrol now", inactive: "Enrol now" },
     priceStack: { once: "once", line2: "lifetime, no subscription" },
     secondaryRow: {
       link: { label: "See all 22 modules", href: "#journey" },

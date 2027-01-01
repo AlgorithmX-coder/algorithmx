@@ -19,6 +19,12 @@ describe("/pro Ember Console content", () => {
     expect(all.filter((s) => s.includes("£") && !s.includes("£25,000"))).toEqual([]);
   });
 
+  it("words the buy buttons as Enrol, with the price added by the page", () => {
+    expect(AXP.nav.cta).toEqual({ forPrice: "Enrol for", active: "Enrol", inactive: "Enrol" });
+    expect(AXP.hero.cta).toEqual({ forPrice: "Enrol now for", active: "Enrol now", inactive: "Enrol now" });
+    expect(all.filter((s) => s.includes("Get the course"))).toEqual([]);
+  });
+
   it("keeps the live link targets", () => {
     expect(AXP.nav.logo.href).toBe("/");
     expect(AXP.nav.links.map((l) => l.href)).toEqual(["/pro/course", "#enrol"]);
