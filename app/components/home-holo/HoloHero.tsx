@@ -227,7 +227,7 @@ export default function HoloHero({ desk = false }: { desk?: boolean }) {
   }, [drive]);
 
   return (
-    <section className={desk ? "hero wrap desk" : "hero wrap"} id="hero" ref={heroRef}>
+    <section className={desk ? "hero wrap desk" : "hero wrap"} id="hero" data-track-area="hero" ref={heroRef}>
       {desk && <DeskLaptop />}
       <div className="copy">
         <div className="eyebrow"><i /><span>{sc.sys}</span></div>

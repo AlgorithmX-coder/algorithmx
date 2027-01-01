@@ -366,7 +366,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         homeHref="/desk-ready"
         ctaTone="teal"
         aside={{ label: "Sign in", href: "/desk-ready/login" }}
-        cta={{ label: `Purchase ${price}`, href: SIGNUP }}
+        cta={{ label: `Purchase ${price}`, href: SIGNUP, track: "buy:nav" }}
         centre={<nav className="dr-navsections" aria-label="On this page">{SECTIONS.map(chip)}</nav>}
       />
       <main style={{ position: "relative", color: "var(--lv2-ink)", minHeight: "100vh", overflowX: "clip" }}>
@@ -374,7 +374,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
         {/* A dark photographic band: the warehouse office, the floor through
             the glass behind him. The wall on the left carries the headline;
             the live taste of Module 2 sits on dark glass to the right. */}
-        <section ref={heroRef} className="dr-hero-band">
+        <section ref={heroRef} className="dr-hero-band" data-track-area="hero">
           <div className="dr-hero-media" aria-hidden>
             <picture>
               <source type="image/webp" srcSet="/desk-ready/hero-1200.webp 1200w, /desk-ready/hero.webp 2200w" sizes="100vw" />
@@ -401,7 +401,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                 </FadeUp>
                 <FadeUp delay={0.18}>
                   <div className="dr-cta-row">
-                    <Link href={SIGNUP} className="dr-pill">
+                    <Link href={SIGNUP} className="dr-pill" data-track="buy:hero">
                       Purchase for {price}
                       <span aria-hidden style={{ marginLeft: 10, fontSize: 17, lineHeight: 1 }}>&rarr;</span>
                     </Link>
@@ -588,7 +588,7 @@ export default function DeskReadyLanding({ priceGBP, hero = "tour" }: { priceGBP
                     <span className="dr-amount-chip">lifetime access</span>
                   </span>
                 </div>
-                <Link href={SIGNUP} className="dr-buy-btn">
+                <Link href={SIGNUP} className="dr-buy-btn" data-track="buy:price">
                   Purchase for {price}
                   <span aria-hidden>&rarr;</span>
                 </Link>

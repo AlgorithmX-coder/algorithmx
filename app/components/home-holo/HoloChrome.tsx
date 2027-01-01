@@ -30,7 +30,7 @@ export function HoloNav({ streamsHref, streamsCurrent = false }: { streamsHref?:
   const glowRef = useRef<HTMLSpanElement>(null);
   const lit = (a: HTMLAnchorElement) => { const g = glowRef.current, s = segRef.current; if (!g || !s) return; g.style.left = a.offsetLeft + "px"; g.style.width = a.offsetWidth + "px"; s.classList.add("lit"); };
   return (
-    <header className="nav">
+    <header className="nav" data-track-area="nav">
       <div className="capsule">
         <Link className="ax-brand" href="/" aria-label="AlgorithmX home"><BrandCube size={24} /><span className="lv2-wordmark"><span className="lv2-wordmark-main">ALGORITHM</span><span className="lv2-wordmark-x">X</span></span></Link>
         <div className="trust">{AX.nav.trust.map((t) => <span className="mark" key={t.word} title={t.name}><span className={`plate ${"dark" in t && t.dark ? "dark" : ""} ${"seal" in t && t.seal ? "seal" : ""}`}><img src={t.logo} alt={t.name} /></span><span className="word">{t.word}</span></span>)}</div>

@@ -49,7 +49,7 @@ const LOCK = (
 function PayButton({ price, skin }: { price: string; skin: BuySkin }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={skin === "door" ? "r8-btn wide bx-paybtn" : "na1-btn bx-paybtn"}>
+    <button type="submit" data-track="buy:pay" disabled={pending} className={skin === "door" ? "r8-btn wide bx-paybtn" : "na1-btn bx-paybtn"}>
       {LOCK}
       <span>{pending ? "Opening secure checkout..." : `Pay ${price} securely`}</span>
     </button>

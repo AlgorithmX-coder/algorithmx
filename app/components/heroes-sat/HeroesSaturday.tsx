@@ -97,7 +97,7 @@ function Nav() {
             ))}
           </nav>
           <a className="login" href={N.login.href}>{N.login.label}</a>
-          <a className="btn primary sm" href={N.enrol.href}>{N.enrol.label}</a>
+          <a className="btn primary sm" href={N.enrol.href} data-track="buy:nav">{N.enrol.label}</a>
           <button type="button" className="burger" aria-label={open ? N.burger.ariaLabelOpen : N.burger.ariaLabelClosed} aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen((o) => !o)}>
             <Icon name={open ? "close" : "burger"} size={22} sw={2.4} />
           </button>
@@ -110,7 +110,7 @@ function Nav() {
               <a key={l.id} href={`#${l.id}`} className={activeId === l.id ? "on" : undefined} aria-current={activeId === l.id ? "true" : undefined} onClick={(e) => { e.preventDefault(); jump(l.id); }}>{l.label}</a>
             ))}
             <a href={N.login.href} onClick={() => setOpen(false)}>{N.mobileSheet.login}</a>
-            <a className="btn primary" href={N.enrol.href} onClick={() => setOpen(false)}>{N.mobileSheet.enrol}</a>
+            <a className="btn primary" href={N.enrol.href} data-track="buy:menu" onClick={() => setOpen(false)}>{N.mobileSheet.enrol}</a>
           </div>
         </div>
       )}
@@ -199,7 +199,7 @@ function Hero() {
 
   const lead = H.h1Lead.split(" ");
   return (
-    <section className="hero" aria-labelledby="hs-h1">
+    <section className="hero" data-track-area="hero" aria-labelledby="hs-h1">
       <div className="sunwrap" aria-hidden="true">
         <div className={`sun${run}`} />
         <div className={`cloud c1${run}`} /><div className={`cloud c2${run}`} /><div className={`cloud c3${run}`} />
@@ -223,7 +223,7 @@ function Hero() {
           <div className="plate"><span>{H.ncsc.text}</span><i /><img src={H.ncsc.logo} alt={H.ncsc.logoAlt} loading="lazy" /></div>
           <p className="honest"><b>{H.honestLine.check}</b>{H.honestLine.text}</p>
           <div className="ctas">
-            <a className="btn primary" href={H.ctas[0].href}>{H.ctas[0].label}<Icon name="arrow" size={18} sw={2.4} /></a>
+            <a className="btn primary" href={H.ctas[0].href} data-track="buy:hero">{H.ctas[0].label}<Icon name="arrow" size={18} sw={2.4} /></a>
             <a className="btn ghost" href={H.ctas[1].href} onClick={(e) => { e.preventDefault(); goTo("how"); }}>{H.ctas[1].label}</a>
           </div>
         </div>
@@ -290,7 +290,7 @@ function Guide() {
             <h3>{U.headline(locked)}</h3>
             <p>{U.body}</p>
             <ul>{U.bullets.map((b) => <li key={b}><Icon name="check" size={13} sw={3} />{b}</li>)}</ul>
-            <a className="btn primary" href={U.cta.href}>{U.cta.label} <span aria-hidden="true">{U.cta.arrow}</span></a>
+            <a className="btn primary" href={U.cta.href} data-track="buy:curriculum">{U.cta.label} <span aria-hidden="true">{U.cta.arrow}</span></a>
           </div>
         </div>
       </div>
@@ -422,12 +422,12 @@ export default function HeroesSaturday() {
 
         <Faq />
 
-        <section className="cta">
+        <section className="cta" data-track-area="closing">
           <div className="wrap">
             <div className="slab" data-reveal>
               <h2>{T.h2Lead} <span className="acc">{T.h2Accent}</span>{T.h2Tail}</h2>
               <p>{T.sub}</p>
-              <a className="btn primary" href={T.button.href}>{T.button.label}<Icon name="arrow" size={20} sw={2.4} /></a>
+              <a className="btn primary" href={T.button.href} data-track="buy:closing">{T.button.label}<Icon name="arrow" size={20} sw={2.4} /></a>
               <div className="fine">{T.fine}</div>
             </div>
           </div>

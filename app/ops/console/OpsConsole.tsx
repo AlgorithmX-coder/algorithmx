@@ -305,13 +305,13 @@ export default function OpsConsole() {
           <Lockup />
           {N.links.map((l) => <a key={l.href} className="l" href={l.href}>{l.label}</a>)}
           <a className="l" href={N.signIn.href}>{N.signIn.label}</a>
-          <a className="op9-btn" href={N.cta.href}>{N.cta.label}</a>
+          <a className="op9-btn" href={N.cta.href} data-track="buy:nav">{N.cta.label}</a>
         </nav>
       </header>
 
       <main>
         {/* HERO */}
-        <section className="op9-hero" id="top">
+        <section className="op9-hero" id="top" data-track-area="hero">
           <div className="op9-wrap g">
             <div>
               <ul className="op9-chips" data-reveal>
@@ -320,7 +320,7 @@ export default function OpsConsole() {
               <h1 data-reveal style={d(1)}>{H.h1Line1}<br /><mark>{H.h1Accent}</mark><span className="op9-cur" aria-hidden="true" /></h1>
               <p className="lead" data-reveal style={d(2)}>{H.lead} <b>{H.leadBold}</b></p>
               <div className="op9-cta" data-reveal style={d(3)}>
-                {H.buttons.map((b) => <a key={b.label} className="op9-btn" data-ghost={b.style === "ghost" ? "" : undefined} href={b.href}>{b.label}{b.style === "primary" && <Arrow />}</a>)}
+                {H.buttons.map((b) => <a key={b.label} className="op9-btn" data-track={b.style === "primary" ? "buy:hero" : undefined} data-ghost={b.style === "ghost" ? "" : undefined} href={b.href}>{b.label}{b.style === "primary" && <Arrow />}</a>)}
               </div>
               <p className="op9-note" data-reveal style={d(4)}>{H.note}</p>
               <div data-reveal style={{ ...d(5), marginTop: 16 }}><AccreditedMark course="cyber-ops" size={40} /></div>
@@ -427,7 +427,7 @@ export default function OpsConsole() {
               <h2>{J.h2}<span className="op9-cur" aria-hidden="true" /></h2>
               <p>{J.lead}</p>
               <div className="row">
-                {J.buttons.map((b) => <a key={b.label} className="op9-btn" data-ghost={b.style === "ghost" ? "" : undefined} href={b.href}>{b.label}{b.style === "primary" && <Arrow />}</a>)}
+                {J.buttons.map((b) => <a key={b.label} className="op9-btn" data-track={b.style === "primary" ? "buy:closing" : undefined} data-ghost={b.style === "ghost" ? "" : undefined} href={b.href}>{b.label}{b.style === "primary" && <Arrow />}</a>)}
               </div>
             </div>
           </div>
