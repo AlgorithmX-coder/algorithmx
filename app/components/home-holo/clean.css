@@ -66,3 +66,13 @@
   .hv4.clean .kicker{display:inline-block;line-height:1.5}
   .hv4.clean .kicker i{display:inline-block;vertical-align:middle;margin:-2px 8px 0 0}
 }
+
+/* phones: the courses come straight after the hero, then the page carries on
+ * in its usual order. Only the visual order changes; the markup stays as it is.
+ * HoloHero sends the hero button to the courses at this same width. */
+@media (max-width:640px){
+  .hv4.clean main{display:flex;flex-direction:column}
+  .hv4.clean main > *{order:2;flex-shrink:0}
+  .hv4.clean main > #hero{order:0}
+  .hv4.clean main > #subjects{order:1}
+}
