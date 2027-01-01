@@ -25,6 +25,8 @@
 .hv4 main,.hv4 header,.hv4 footer{position:relative;z-index:1}
 /* real brand lockup: a soft tile behind the glass cube so it reads on white, like the live nav */
 .hv4 .ax-brand .lv2-cube-wrap{margin:4px 6px 4px 4px;border-radius:7px;box-shadow:0 0 0 6px #e4fbff,0 0 0 7px rgba(0,229,255,.35),0 6px 16px -6px rgba(0,180,216,.5)}
+/* owner 01-01: the logo cube's < > arrows are pink, like the headline cube */
+.hv4 .ax-brand .lv2-cube-glyph{color:#ff2bd6;filter:drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255,43,214,.55))}
 .hv4 .ax-brand .lv2-wordmark{font-size:14px}
 /* nav */
 .hv4 .nav{position:fixed;top:14px;left:0;right:0;z-index:50;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
@@ -68,7 +70,10 @@
  * Sized from the headline's own size, so nothing has to be measured first. */
 .hv4 h1.h .cubeSlot{display:inline-grid;place-items:center;width:.76em;height:.76em;margin-left:.28em;vertical-align:-.03em;font-style:normal}
 .hv4 h1.h .cubeSlot .lv2-cube-wrap{--s:calc(var(--h1) * .7);margin:0;filter:drop-shadow(0 0 calc(var(--u) * 3) rgba(0,229,255,.75)) drop-shadow(0 0 calc(var(--u) * 7) rgba(0,229,255,.35))}
-.hv4 h1.h .cubeSlot .lv2-cube-glyph{color:#ff2bd6;font-size:calc(var(--u) * 6.6);filter:drop-shadow(0 0 calc(var(--u) * 1.6) rgba(255,43,214,.95)) drop-shadow(0 0 calc(var(--u) * 4) rgba(255,43,214,.6))}
+/* The arrows are a drawn picture here, not letters. The gradient on the coloured words is clipped to
+   every letter inside them, so letter arrows were painted a second time (a ghost copy) and, with the
+   see-through fill the gradient needs, the real ones vanished. */
+.hv4 h1.h .cubeSlot .lv2-cube-glyph{font-size:0;width:calc(var(--u) * 12);height:calc(var(--u) * 6.5);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 14' fill='none' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2 2 7l6 5M18 2l6 5-6 5' stroke='%23ff2bd6'/%3E%3Cpath d='M15 1.5 11 12.5' stroke='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 calc(var(--u) * 1.6) rgba(255,43,214,.95)) drop-shadow(0 0 calc(var(--u) * 4) rgba(255,43,214,.6))}
 .hv4 .heroRule{width:68px;height:3px;margin:26px 0 22px;border-radius:2px;background:#e11dbb}
 .hv4 .sub{color:#2f3b52}
 .hv4 .sub p{margin:0;max-width:38ch;font-size:17px;line-height:1.6;text-wrap:pretty}
