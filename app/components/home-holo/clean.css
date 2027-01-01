@@ -132,14 +132,25 @@
 .hv4.clean #accreditations .plate.seal{padding:0}
 .hv4.clean #accreditations h3{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal;font-size:12.5px;line-height:1.25;font-weight:600;max-width:11ch;text-wrap:balance}
 @media (max-width:1180px){
-  .hv4.clean #accreditations h3{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;max-width:none}
-  .hv4.clean #accreditations .acc-grid{justify-content:space-around}
+  /* tablets: one line, each mark with its name underneath */
+  .hv4.clean #accreditations .acc-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:8px;padding:12px 12px 10px}
+  .hv4.clean #accreditations .acc-card,.hv4.clean #accreditations .acc-card:hover{flex-direction:column;gap:6px;text-align:center}
+  .hv4.clean #accreditations .plate{height:38px;max-width:100%}
+  .hv4.clean #accreditations .plate img{max-width:100%;object-fit:contain}
+  .hv4.clean #accreditations h3{font-size:11.5px;line-height:1.25;max-width:none}
 }
 @media (max-width:639px){
-  .hv4.clean section.s#accreditations{padding:12px 0 0}
-  .hv4.clean section.s#accreditations + section.s#subjects{padding-top:32px}
-  .hv4.clean #accreditations .acc-grid{flex-wrap:wrap;justify-content:space-around;gap:8px 10px;padding:9px 10px}
+  /* phones: three lines of two, directly under the laptop */
+  .hv4.clean section.s#accreditations{padding:6px 0 0}
+  .hv4.clean section.s#accreditations + section.s#subjects{padding-top:30px}
+  .hv4.clean #accreditations .acc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;padding:12px 10px 10px}
+  .hv4.clean #accreditations .acc-card,.hv4.clean #accreditations .acc-card:hover{gap:4px}
   .hv4.clean #accreditations .plate{height:30px;padding:3px 4px}
   .hv4.clean #accreditations .plate.seal{height:34px}
-  .hv4.clean #accreditations .plate.dark{width:72px}
+  .hv4.clean #accreditations .plate.dark{width:76px}
+  .hv4.clean #accreditations h3{font-size:11.5px;white-space:nowrap}
 }
+@media (max-width:379px){
+  .hv4.clean #accreditations h3{font-size:10.5px}
+}
+.hv4.clean #accreditations .acc-card::before,.hv4.clean #accreditations .acc-card::after{display:none}
