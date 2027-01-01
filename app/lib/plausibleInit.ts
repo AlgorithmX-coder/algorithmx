@@ -12,9 +12,15 @@
  *    which sends nothing by itself. Page views are sent from here with the
  *    url option, on load and on every app navigation.
  *
+ * The staff console (/admin and /admin-login) is not counted at all. With the
+ * per-site script, transformRequest returns null there, which is Plausible's
+ * documented way to drop an event. With the older script the page view is not
+ * sent. Both look at each event's own address, so moving between the site and
+ * the console without a reload counts the site pages only.
+ *
  * Nothing here ever throws. */
 
-import { analyticsReferrer, analyticsUrl } from "./analyticsPath";
+import { analyticsReferrer, analyticsUrl, isStaffAddress } from "./analyticsPath";
 
 type Payload = { u?: unknown; r?: unknown; [key: string]: unknown };
 type PlausibleStub = ((...args: unknown[]) => void) & {
@@ -37,9 +43,11 @@ export function plausibleMode(
 }
 
 /** Plausible's documented transformRequest: group the address and our own
- *  referrers, leave the rest of the payload as it is. */
-export function transformRequest<T extends Payload>(payload: T, currentHost?: string): T {
+ *  referrers, leave the rest of the payload as it is. Null on a staff page,
+ *  which tells Plausible to send nothing. */
+export function transformRequest<T extends Payload>(payload: T, currentHost?: string): T | null {
   try {
+    if (typeof payload.u === "string" && isStaffAddress(payload.u)) return null;
     if (typeof payload.u === "string") payload.u = analyticsUrl(payload.u);
     if (typeof payload.r === "string") payload.r = analyticsReferrer(payload.r, currentHost);
   } catch {
@@ -80,7 +88,7 @@ export function startPlausible(mode: PlausibleMode = plausibleMode()): void {
     }
 
     /* script.manual.js: the first page view is ours to send. */
-    stub("pageview", { u: currentAnalyticsUrl() });
+    if (!isStaffAddress(window.location.href)) stub("pageview", { u: currentAnalyticsUrl() });
   } catch {
     /* Never break the page for analytics. */
   }
@@ -94,7 +102,7 @@ export function plausibleNavigation(url: string, navigationType: string): void {
     const w = window as unknown as PlausibleWindow;
     if (typeof w.plausible !== "function") return;
     const target = new URL(url, window.location.href).href;
-    w.plausible("pageview", { u: analyticsUrl(target) });
+    if (!isStaffAddress(target)) w.plausible("pageview", { u: analyticsUrl(target) });
   } catch {
     /* Never break navigation for analytics. */
   }

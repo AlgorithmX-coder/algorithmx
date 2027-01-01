@@ -13,9 +13,11 @@
  * Every goal carries the page address grouped by route (analyticsUrl), the
  * same as page views, so the older script never sends the raw address.
  *
+ * Nothing is sent from the staff console (isStaffAddress).
+ *
  * Nothing here ever throws: analytics must never break a page. */
 
-import { analyticsUrl } from "./analyticsPath";
+import { analyticsUrl, isStaffAddress } from "./analyticsPath";
 
 export type PlausibleProps = Record<string, string | number | boolean>;
 
@@ -71,7 +73,7 @@ function withUrl(opts?: GoalOptions): PlausibleOptions {
 function fire(name: string, opts?: GoalOptions): boolean {
   try {
     const fn = plausibleFn();
-    if (!fn) return false;
+    if (!fn || isStaffAddress(window.location?.href ?? "")) return false;
     fn(name, withUrl(opts));
     return true;
   } catch {

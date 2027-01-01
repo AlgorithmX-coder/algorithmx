@@ -171,6 +171,17 @@ export function analyticsUrl(href: string): string {
   }
 }
 
+/** True for the staff console and its sign-in page. Those are our own visits,
+ *  not a customer's, so nothing about them is sent to analytics. */
+export function isStaffAddress(href: string): boolean {
+  try {
+    const { pathname } = new URL(String(href ?? ""), "http://relative.invalid");
+    return /^\/(admin|admin-login)(\/|$)/.test(pathname);
+  } catch {
+    return false;
+  }
+}
+
 /** True when the host is one of ours (or the one the page is on). */
 export function isOwnHost(host: string, currentHost?: string): boolean {
   const h = host.toLowerCase();

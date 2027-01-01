@@ -48,6 +48,43 @@ describe("transformRequest", () => {
   });
 });
 
+describe("staff pages", () => {
+  const SITE = "https://algorithmx.io";
+  const STAFF = ["/admin", "/admin/", "/admin/schools/some-school?tab=1", "/admin-login", "/admin-login?from=x"];
+
+  beforeEach(() => {
+    resetPlausibleForTests();
+    g.window = { location: { href: `${SITE}/admin`, host: "algorithmx.io" } };
+  });
+  afterEach(() => {
+    delete g.window;
+    resetPlausibleForTests();
+  });
+
+  it("transformRequest drops every event on them and keeps the rest", () => {
+    for (const p of STAFF) {
+      expect(transformRequest({ n: "pageview", u: SITE + p }), p).toBeNull();
+      expect(transformRequest({ n: "Form: Submission", u: SITE + p }), p).toBeNull();
+    }
+    for (const p of ["/", "/administration", "/ai-cleared/admin", "/schools"]) {
+      expect(transformRequest({ u: SITE + p }), p).toEqual({ u: SITE + p });
+    }
+  });
+
+  it("the older script sends no page view for them, in or out", () => {
+    startPlausible("domain");
+    expect(g.window!.plausible!.q).toBeUndefined();
+    plausibleNavigation("/", "push");
+    plausibleNavigation("/admin/schools", "push");
+    plausibleNavigation("/admin-login", "push");
+    plausibleNavigation("/", "traverse");
+    expect(g.window!.plausible!.q).toEqual([
+      ["pageview", { u: `${SITE}/` }],
+      ["pageview", { u: `${SITE}/` }],
+    ]);
+  });
+});
+
 describe("startPlausible", () => {
   beforeEach(() => {
     resetPlausibleForTests();
