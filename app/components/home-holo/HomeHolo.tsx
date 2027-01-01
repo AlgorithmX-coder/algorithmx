@@ -149,6 +149,11 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
       <main>
         <HoloHero desk={desk} />
 
+        <section className="s wrap" id="accreditations">
+          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{A.kicker}</span></div>
+          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p><p className="accShort">{it.short}</p></article>)}</div>
+        </section>
+
         <section className="s wrap" id="subjects">
           <div className="crs" data-reveal>
             <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
@@ -165,11 +170,6 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
-        </section>
-
-        <section className="s wrap" id="accreditations">
-          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{A.kicker}</span></div>
-          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p><p className="accShort">{it.short}</p></article>)}</div>
         </section>
 
         <section className="s wrap streams">
