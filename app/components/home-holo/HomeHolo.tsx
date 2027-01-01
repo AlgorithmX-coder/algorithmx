@@ -151,7 +151,7 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
 
         <section className="s wrap" id="accreditations">
           <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{A.kicker}</span></div>
-          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p></article>)}</div>
+          <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p><p className="accShort">{it.short}</p></article>)}</div>
         </section>
 
         <section className="s wrap" id="the-state-of-play">
