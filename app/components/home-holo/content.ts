@@ -58,7 +58,7 @@ export const AX = {
     "subLead": "AI is rewriting every job. ",
     "subPunch": "Be the one who is ready.",
     "sub": "Hands-on cyber and AI skills from age 6 to adulthood. You learn by doing real projects, never by watching videos.",
-    "cta": "SCROLL TO CONTINUE",
+    "cta": "See the courses",
     "screen": {
       "os": "ALGORITHMX_OS",
       "status": "SHIELDS UP",
@@ -86,7 +86,6 @@ export const AX = {
         "secure": "ALL SYSTEMS SECURE",
         "analysing": "ANALYSING"
       },
-      "sys": "SYS-07 SHIELDS UP",
       "deckBadge": "AlgorithmX",
       "deckModel": "MODEL AX-26, DESIGNED BY ALGORITHMX LABS"
     }
