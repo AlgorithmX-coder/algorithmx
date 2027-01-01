@@ -154,12 +154,6 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
           <div className="acc-grid">{A.items.map((it, i) => <article className="glass acc-card" key={it.title} data-reveal style={{ "--d": `${i * 0.1}s` } as React.CSSProperties}><span className={`plate ${"dark" in it && it.dark ? "dark" : ""} ${"seal" in it && it.seal ? "seal" : ""} ${"tall" in it && it.tall ? "tall" : ""}`}><img src={it.logo} alt={"alt" in it ? it.alt : ""} /></span><h3>{it.title}</h3>{"sub" in it && <span className="accSub">{it.sub}</span>}<p>{it.desc}</p><p className="accShort">{it.short}</p></article>)}</div>
         </section>
 
-        <section className="s wrap" id="the-state-of-play">
-          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{S.kicker}</span></div>
-          <div className="stats-grid">{S.items.map((s, i) => <article className="glass stat" key={s.value} data-reveal style={{ "--d": `${i * 0.12}s`, "--c": s.accent } as React.CSSProperties}><div className="dots"><i /><i /><i /><i /></div><div className="v" data-count={s.value}>{s.value}</div><div className="l">{s.label}</div><div className="mid"><Spark pts={s.spark} color={s.accent} /><div className="chip"><b>{s.chip[0]}</b>{s.chip[1]}</div></div><div className="src">{s.source}</div></article>)}</div>
-          <p className="closing" data-reveal>{S.closing.lead}<b>{S.closing.brand}</b>{S.closing.tail}</p>
-        </section>
-
         <section className="s wrap" id="subjects">
           <div className="crs" data-reveal>
             <div><span className="kicker"><i />{ST.kicker}</span><h2 className="t">{ST.title}<span className="acc">{ST.titleAccent}</span></h2><p className="lead">{ST.intro}</p></div>
@@ -178,8 +172,8 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
           </article>
         </section>
 
-        {/* its own section so phones can place it on its own (clean.css); on wider
-            screens it follows the course panels exactly as before */}
+        {/* its own section so phones can place the accreditations between it and
+            the course panels (clean.css) */}
         <section className="s wrap streams">
           <div className="road" id="roadmap">
             <div data-reveal><span className="kicker"><i />{R.kicker}</span><h2 className="t"><span className="acc">{R.titleAccent}</span>{R.titleTail}</h2><p className="lead">{R.sub}</p></div>
@@ -196,6 +190,12 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
               </article>
             ))}</div>
           </div>
+        </section>
+
+        <section className="s wrap" id="the-state-of-play">
+          <div data-reveal style={{ textAlign: "center" }}><span className="kicker"><i />{S.kicker}</span></div>
+          <div className="stats-grid">{S.items.map((s, i) => <article className="glass stat" key={s.value} data-reveal style={{ "--d": `${i * 0.12}s`, "--c": s.accent } as React.CSSProperties}><div className="dots"><i /><i /><i /><i /></div><div className="v" data-count={s.value}>{s.value}</div><div className="l">{s.label}</div><div className="mid"><Spark pts={s.spark} color={s.accent} /><div className="chip"><b>{s.chip[0]}</b>{s.chip[1]}</div></div><div className="src">{s.source}</div></article>)}</div>
+          <p className="closing" data-reveal>{S.closing.lead}<b>{S.closing.brand}</b>{S.closing.tail}</p>
         </section>
 
         <section className="s wrap" id="testimonials">

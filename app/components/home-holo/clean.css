@@ -71,18 +71,14 @@
 .hv4.clean section.s#subjects{padding-bottom:0}
 .hv4.clean section.s.streams{padding-top:0}
 
-/* phones: a shorter way to the courses. The order is hero, courses,
- * accreditations, new streams, today's risks, then the page as usual. Only the
- * visual order changes; the markup stays as it is. HoloHero sends the hero
- * button to the courses at this same width. */
+/* phones: a shorter way to the courses. The courses move up above the
+ * accreditations; everything else keeps the order of the markup. HoloHero sends
+ * the hero button to the courses at this same width. */
 @media (max-width:640px){
   .hv4.clean main{display:flex;flex-direction:column}
-  .hv4.clean main > *{order:5;flex-shrink:0}
+  .hv4.clean main > *{order:2;flex-shrink:0}
   .hv4.clean main > #hero{order:0}
   .hv4.clean main > #subjects{order:1}
-  .hv4.clean main > #accreditations{order:2}
-  .hv4.clean main > .streams{order:3}
-  .hv4.clean main > #the-state-of-play{order:4}
   .hv4.clean section.s#subjects{padding-bottom:56px}
   .hv4.clean section.s.streams{padding-top:56px}
   .hv4.clean .streams .road{margin-top:0}
