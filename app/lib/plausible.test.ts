@@ -67,6 +67,19 @@ describe("plausible goals", () => {
     });
   });
 
+  it("sends nothing and stores nothing from the staff console", () => {
+    const fn = vi.fn();
+    g.window!.plausible = fn;
+    g.window!.location = { href: "https://algorithmx.io/admin/schools" };
+    trackGoal("Sign Up");
+    trackOnce("k", "Purchase");
+    expect(fn).not.toHaveBeenCalled();
+    expect(g.window!.sessionStorage.getItem("plausible:k")).toBeNull();
+    g.window!.location = { href: "https://algorithmx.io/" };
+    trackGoal("Sign Up");
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
   it("never throws when Plausible itself throws", () => {
     g.window!.plausible = () => {
       throw new Error("boom");
