@@ -67,7 +67,7 @@
   .hv4.clean .kicker i{display:inline-block;vertical-align:middle;margin:-2px 8px 0 0}
 }
 
-/* order at every width: hero, courses, accreditations, new streams. The hero
+/* order at every width: hero, accreditations strip, courses, new streams. The hero
  * button goes to the courses. */
 .hv4.clean .streams .road{margin-top:0}
 @media (max-width:640px){
@@ -120,8 +120,9 @@
   .hv4.clean #accreditations h3{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
-/* MOCK 01-01: accreditations sit just above the courses as one slim strip.
- * Laptops: one line, mark and name. Tablets: one line of marks. Phones: two lines of marks. */
+/* owner 01-01: accreditations sit just above the courses as one slim strip.
+ * Laptops: one line, mark and name. Tablets: one line, name under each mark. Phones: three lines of two.
+ * These rules come last and replace the card layout above. */
 .hv4.clean section.s#accreditations{padding:20px 0 0}
 .hv4.clean section.s#accreditations + section.s#subjects{padding-top:44px}
 .hv4.clean #accreditations > div:first-child{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
