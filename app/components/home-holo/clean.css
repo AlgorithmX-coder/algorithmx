@@ -67,12 +67,28 @@
   .hv4.clean .kicker i{display:inline-block;vertical-align:middle;margin:-2px 8px 0 0}
 }
 
-/* phones: the courses come straight after the hero, then the page carries on
- * in its usual order. Only the visual order changes; the markup stays as it is.
- * HoloHero sends the hero button to the courses at this same width. */
+/* the new streams carry on from the course panels with no gap of their own */
+.hv4.clean section.s#subjects{padding-bottom:0}
+.hv4.clean section.s.streams{padding-top:0}
+
+/* phones: a shorter way to the courses. The order is hero, courses,
+ * accreditations, new streams, today's risks, then the page as usual. Only the
+ * visual order changes; the markup stays as it is. HoloHero sends the hero
+ * button to the courses at this same width. */
 @media (max-width:640px){
   .hv4.clean main{display:flex;flex-direction:column}
-  .hv4.clean main > *{order:2;flex-shrink:0}
+  .hv4.clean main > *{order:5;flex-shrink:0}
   .hv4.clean main > #hero{order:0}
   .hv4.clean main > #subjects{order:1}
+  .hv4.clean main > #accreditations{order:2}
+  .hv4.clean main > .streams{order:3}
+  .hv4.clean main > #the-state-of-play{order:4}
+  .hv4.clean section.s#subjects{padding-bottom:56px}
+  .hv4.clean section.s.streams{padding-top:56px}
+  .hv4.clean .streams .road{margin-top:0}
+  /* the first course panel is far taller than the screen, so it waited for a
+   * long scroll before showing and left the hero button landing on a half
+   * empty screen. It now shows together with the courses heading. */
+  .hv4.clean #subjects > .crs[data-in] ~ #cyberPanel,
+  .hv4.clean #subjects > .crs[data-in] ~ #cyberPanel .pane-card{opacity:1;transform:none}
 }

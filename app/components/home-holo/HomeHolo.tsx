@@ -176,6 +176,11 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
             <div className="panesWrap"><span className="srcCube"><BrandCube size={28} /></span><svg className="wires" aria-hidden="true" /><div className="panes"><TrackCard t={W.live} i={0} icon="monitor" mark={<DeskTile size={34} />} more={W.more} />{W.firm.map((t, i) => <TrackCard key={t.label} t={t} i={i + 1} icon={firmIcons[i]} mark={FIRM_MARK[t.label]} more={W.more} />)}</div></div>
             <div className="ctaRow"><a className="btn2" href={W.href}>{W.cta} <Icon name="arrow" size={18} sw={2.2} /></a></div>
           </article>
+        </section>
+
+        {/* its own section so phones can place it on its own (clean.css); on wider
+            screens it follows the course panels exactly as before */}
+        <section className="s wrap streams">
           <div className="road" id="roadmap">
             <div data-reveal><span className="kicker"><i />{R.kicker}</span><h2 className="t"><span className="acc">{R.titleAccent}</span>{R.titleTail}</h2><p className="lead">{R.sub}</p></div>
             <div className="vaults">{R.cards.map((c, i) => (
