@@ -67,8 +67,8 @@
   .hv4.clean .kicker i{display:inline-block;vertical-align:middle;margin:-2px 8px 0 0}
 }
 
-/* order at every width: hero, accreditations strip, courses, new streams. The hero
- * button goes to the courses. */
+/* order at every width: hero, accreditations strip, courses, new streams. The
+ * welcome pop-up goes to the courses. */
 .hv4.clean .streams .road{margin-top:0}
 @media (max-width:640px){
   .hv4.clean section.s#subjects{padding-bottom:56px}

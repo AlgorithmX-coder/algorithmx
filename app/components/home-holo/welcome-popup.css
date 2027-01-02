@@ -1,0 +1,56 @@
+/* The homepage welcome pop-up. See WelcomePopup.tsx. It lies over the words,
+ * never over the laptop, except on phones, where it is a sheet at the foot of
+ * the screen so a thumb can reach it. */
+
+.hv4 .wpop {
+  --navy: #0b1b33;
+  position: fixed; inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; overflow: auto;
+  width: min(430px, calc(50vw - 48px)); max-width: none; max-height: calc(100vh - 32px);
+  top: 50%; left: max(32px, calc(50vw - 606px)); transform: translateY(-50%);
+  border-radius: 24px; background: #fff; color: var(--navy); font-family: var(--sans);
+  box-shadow: 0 0 0 1px rgba(11,27,51,.08), 0 30px 70px -18px rgba(11,27,51,.45);
+}
+/* a soft dim, lighter on the laptop's side */
+.hv4 .wpop::backdrop { background: linear-gradient(90deg, rgba(11,27,51,.34) 0, rgba(11,27,51,.28) 45%, rgba(11,27,51,.10) 70%); }
+.hv4 .wpop[open] { animation: wpop-in .28s cubic-bezier(.2, .7, .2, 1); }
+.hv4 .wpop[open]::backdrop { animation: wpop-dim .28s ease-out; }
+@keyframes wpop-in { from { opacity: 0; translate: 0 14px; } }
+@keyframes wpop-dim { from { opacity: 0; } }
+
+.hv4 .wpopCard { position: relative; padding: 32px 32px 30px; }
+.hv4 .wpop h2 {
+  margin: 0; padding-right: 36px; font-family: var(--font-fraunces), Georgia, "Times New Roman", serif; font-weight: 400;
+  font-size: 34px; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance;
+}
+.hv4 .wpop h2:focus { outline: none; }
+.hv4 .wpop p { margin: 12px 0 0; font-size: 17px; line-height: 1.45; color: #2f3b52; text-wrap: balance; }
+.hv4 .wpopX {
+  position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: #eef1f6; color: var(--navy); cursor: pointer;
+}
+.hv4 .wpopX:hover { background: #e1e6ef; }
+
+/* tablets held upright: over the words, above the laptop */
+@media (min-width: 600px) and (max-width: 1100px) and (orientation: portrait) {
+  .hv4 .wpop { width: 460px; top: 120px; left: 50%; transform: translateX(-50%); }
+  .hv4 .wpop::backdrop { background: linear-gradient(180deg, rgba(11,27,51,.32) 0, rgba(11,27,51,.26) 38%, rgba(11,27,51,.10) 58%); }
+}
+
+/* phones: a sheet at the foot of the screen */
+@media (max-width: 599px) {
+  .hv4 .wpop {
+    top: auto; bottom: 0; left: 0; right: 0; width: 100%; transform: none; border-radius: 22px 22px 0 0;
+    box-shadow: 0 -18px 50px -12px rgba(11,27,51,.4);
+  }
+  .hv4 .wpop::backdrop { background: rgba(11,27,51,.16); }
+  .hv4 .wpopCard { padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); }
+  .hv4 .wpop h2 { font-size: 27px; }
+  .hv4 .wpop p { margin-top: 8px; font-size: 15px; }
+  .hv4 .wpop .cta { display: flex; justify-content: space-between; margin-top: 14px; }
+  .hv4 .wpopX { top: 12px; right: 12px; }
+  @keyframes wpop-in { from { translate: 0 100%; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv4 .wpop[open], .hv4 .wpop[open]::backdrop { animation: none; }
+}

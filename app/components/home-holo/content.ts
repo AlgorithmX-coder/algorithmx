@@ -58,7 +58,6 @@ export const AX = {
     "subLead": "AI is rewriting every job. ",
     "subPunch": "Be the one who is ready.",
     "sub": "Hands-on cyber and AI skills from age 6 to adulthood. You learn by doing real projects, never by watching videos.",
-    "cta": "See the courses",
     "screen": {
       "os": "ALGORITHMX_OS",
       "status": "SHIELDS UP",
