@@ -4,6 +4,8 @@
 .hv4 .hero.desk::before { display: none; }
 .hv4 .hero.desk .stage { perspective: none; }
 .hv4 .hero.desk .stage::before { display: none; }
+/* the stage is empty here and lies over the laptop, whose screen is a link */
+.hv4 .hero.desk .stage { pointer-events: none; }
 
 /* the full-bleed scene behind the hero */
 .hv4 .hero.desk .deskscene {
