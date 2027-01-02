@@ -12,6 +12,7 @@ import CyberLattice from "@/app/components/subject-marks/CyberLattice";
 import WorkDesk from "@/app/components/subject-marks/WorkDesk";
 import HoloHero from "./HoloHero";
 import { HoloFooter, HoloNav } from "./HoloChrome";
+import WelcomePopup from "./WelcomePopup";
 import { AX } from "./content";
 import { accreditationForHref, chipLabel } from "@/app/lib/courseAccreditation";
 import { ICONS, countUp, reveal, scramble, sparkPath } from "./fx";
@@ -205,6 +206,7 @@ export default function HomeHolo({ desk = false }: { desk?: boolean }) {
       </main>
 
       <HoloFooter />
+      <WelcomePopup />
     </div>
   );
 }
