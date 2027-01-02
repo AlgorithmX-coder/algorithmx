@@ -70,8 +70,6 @@ export default function DeskLaptop() {
   const [loadRest, setLoadRest] = useState(false);
   const [globe, setGlobe] = useState(false);
 
-  useEffect(() => { if (new URLSearchParams(window.location.search).has("globe")) setGlobe(true); }, []);
-
   useEffect(() => {
     const photo = photoRef.current, screen = screenRef.current;
     if (!photo || !screen) return;
@@ -92,14 +90,15 @@ export default function DeskLaptop() {
 
   useEffect(() => {
     const film = filmRef.current;
+    const params = new URLSearchParams(window.location.search);
     let done = false, ctl: { stop: () => void } | null = null;
     const finish = (instant: boolean) => {
       if (done) return; done = true;
-      setOpened(true); setLoadRest(true);
+      setGlobe(params.has("globe")); setOpened(true); setLoadRest(true);
       /* quick: the first course should be readable almost at once */
       if (instant) lit.set(1); else ctl = animate(lit, 1, { duration: 0.45, ease: "easeOut" });
     };
-    const skip = reduced() || new URLSearchParams(window.location.search).has("open");
+    const skip = reduced() || params.has("open");
     if (!film || skip) { finish(true); return; }
     const onEnd = () => finish(false);
     const onErr = () => finish(true);
